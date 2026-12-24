@@ -1,0 +1,151 @@
+# Parzellen-Profi – Manual
+
+Este manual explica las reglas del juego. El juego es una simulación. No sustituye el asesoramiento jurídico.
+
+## 1. Objetivo y desarrollo del juego
+
+Recibes una parcela de huerto urbano abandonada de 384 m² y la cultivas durante una temporada, desde la semana 10 hasta la semana 52. La primavera, el verano, el otoño y el invierno cambian el tiempo, la necesidad de agua y los cultivos que puedes sembrar. Al final de la semana 52, la junta evalúa tu parcela en el concurso anual de jardines.
+
+Cada semana decides qué construyes, siembras, cuidas y cosechas. Después cierras la semana. Se resuelven el riego, el crecimiento, las tormentas, las plagas y los vecinos. Un informe semanal te cuenta lo que ha pasado.
+
+El concurso otorga hasta 100 puntos en cuatro partes: cosecha (40), diseño (20), cuidado y salud de las plantas (20) y normas del club (20).
+
+## 2. Nueva partida: agua y caseta
+
+Primero eliges el suministro de agua. Con conexión a la red de agua pagas una cuota básica única de 45 € y 0,006 € por cada litro usado. No necesitas depósito. Con solo agua de lluvia no pagas cuota, pero la lluvia solo se recoge en el tejado de la caseta dentro de barriles y depósitos. Sin depósito no puedes almacenar agua de lluvia.
+
+Después eliges la caseta: pequeña (2 × 1 casillas, 8 m²), mediana (2 × 2 casillas, 16 m²) o grande (3 × 2 casillas, 24 m²). Puedes girarla. Toca luego una casilla para colocarla. La caseta ocupa las casillas a la derecha y debajo en el sentido de lectura. Permanece en su sitio toda la temporada.
+
+Según el artículo 3 de la Ley alemana de Jardines Familiares (BKleingG), una caseta puede tener como máximo 24 m² incluida una terraza cubierta y no debe ser apta para vivir de forma permanente. Los tres tipos de caseta respetan este límite.
+
+La caseta y cada árbol dan sombra hacia el nordeste. Coloca los cultivos amantes del sol lejos del lado norte y este de la caseta.
+
+También decides si respetas el descanso del mediodía. Si lo haces, los trabajos ruidosos se planifican por la mañana. Si no, los trabajos ruidosos cuestan un 20 % menos, pero cada acción ruidosa cuenta como infracción.
+
+## 3. El plano del jardín: casillas, sol y sombra
+
+La parcela es una cuadrícula de 12 × 8: 12 columnas y 8 filas. Cada casilla mide 4 m². Las columnas se llaman A a L y las filas 1 a 8, así que la casilla A1 está arriba a la izquierda. Una casilla puede ser hierba, un bancal, una estructura o parte de la caseta.
+
+En pantallas estrechas de menos de 720 px el plano se muestra en dos mitades: casillas A–F y casillas G–L. Usa los dos botones encima del plano para cambiar de mitad. En pantallas más anchas se ven las 12 columnas a la vez.
+
+El sol está en el sudoeste. La caseta y todos los árboles dan sombra hacia el norte y el este. Justo al norte de un obstáculo, una casilla tiene uno o dos niveles de sombra; una o dos casillas más al nordeste y al este tienen sombra ligera. El plano muestra la sombra con rayado. La sombra reduce la necesidad de agua de todos los cultivos.
+
+Los cultivos amantes del sol pierden rendimiento a la sombra: 15 % con sombra ligera y 35 % con sombra fuerte. Su crecimiento también se hace más lento. Los cultivos que toleran la semisombra no sufren con la sombra ligera. Un cultivo que necesitara sombra se beneficiaría, pero los cultivos de este juego prefieren el sol o la semisombra. Las casillas con sombra ligera o fuerte se describen en el texto de la casilla para los lectores de pantalla.
+
+Sobre hierba puedes construir un bancal plano (12 €) o elevado (70 €). Un bancal elevado crece un 8 % más rápido, necesita un 20 % más de agua y da un 12 % más de rendimiento. Sobre hierba también puedes construir estructuras:
+
+- Manzano: 45 €, fruta en las semanas 38–44, da sombra, diseño +4.
+- Peral: 45 €, fruta en las semanas 37–43, da sombra, diseño +4.
+- Árbol de sombra (tilo): 40 €, sin fruta, da sombra, diseño +4.
+- Seto bajo, 1,2 m: 25 €, diseño +2, permitido por el club.
+- Seto alto, 1,8 m: 38 €, diseño 0, cuenta como infracción. Puedes recortarlo a 1,2 m pagando una tarifa.
+- Banco: 30 €, diseño +2.
+- Parterre de flores: 18 €, diseño +3, da un 5 % más de rendimiento a todos los bancales vecinos.
+- Compostero: 40 €, diseño +2, da una unidad de compost por semana (máximo 10). Solo se permite un compostero.
+- Estanque: 70 €, diseño +5.
+- Barril de lluvia: 35 €, almacena 300 L, diseño +1. Solo con suministro de agua de lluvia.
+- Depósito de agua: 90 €, almacena 1000 L, diseño +2. Solo con suministro de agua de lluvia.
+
+Los vecinos son las ocho casillas de alrededor. El cultivo mixto y la bonificación del parterre de flores usan estos vecinos.
+
+## 4. Cultivo: plantas, épocas de siembra y métodos
+
+Cada cultivo tiene una época de siembra y un número de semanas de crecimiento. Un cultivo solo se puede plantar dentro de su época. Un cultivo maduro se puede cosechar más tarde, pero si se queda demasiado tiempo su salud baja lentamente. Estaciones: primavera semanas 10–21, verano semanas 22–35, otoño semanas 36–47 e invierno semanas 48–52.
+
+Cultivos y épocas:
+
+- Rábano: sembrar semanas 10–36, unas 4 semanas, 10 L por semana, semisombra, siembra directa o en hileras, 10 unidades, 2 puntos por unidad.
+- Lechuga: sembrar semanas 12–34, unas 6 semanas, 14 L por semana, semisombra, siembra directa o plantones, 8 unidades, 2 puntos por unidad.
+- Espinaca: sembrar semanas 10–18 o 34–40, unas 7 semanas, 13 L por semana, semisombra, siembra directa o en hileras, 8 unidades, 2 puntos por unidad.
+- Zanahoria: sembrar semanas 12–28, unas 14 semanas, 12 L por semana, sol, siembra directa o en hileras, 12 unidades, 2 puntos por unidad.
+- Patata: plantar semanas 12–20, unas 16 semanas, 16 L por semana, sol, siembra directa o en hileras, 16 unidades, 1 punto por unidad, gran consumidora.
+- Tomate: plantar semanas 16–23, unas 12 semanas, 22 L por semana, sol, plantones, 12 unidades, 3 puntos por unidad, gran consumidora.
+- Pepino: plantar semanas 18–24, unas 10 semanas, 22 L por semana, sol, plantones, 10 unidades, 3 puntos por unidad, gran consumidora.
+- Calabacín: plantar semanas 18–25, unas 9 semanas, 22 L por semana, sol, siembra directa o plantones, 12 unidades, 2 puntos por unidad, gran consumidora.
+- Judía arbustiva: sembrar semanas 19–27, unas 10 semanas, 16 L por semana, sol, siembra directa o en hileras, 10 unidades, 2 puntos por unidad. Deja +1 de fertilidad del suelo tras la cosecha.
+- Guisante: sembrar semanas 11–16, unas 12 semanas, 13 L por semana, semisombra, siembra directa o en hileras, 9 unidades, 2 puntos por unidad. Deja +1 de fertilidad del suelo tras la cosecha.
+- Cebolla: plantar semanas 12–16, unas 16 semanas, 10 L por semana, sol, plantones, 10 unidades, 2 puntos por unidad.
+- Colirrábano: plantar semanas 13–26, unas 9 semanas, 15 L por semana, sol, plantones, 8 unidades, 2 puntos por unidad, gran consumidora.
+- Calabaza: plantar semanas 19–24, unas 16 semanas, 26 L por semana, sol, plantones, 16 unidades, 3 puntos por unidad, gran consumidora.
+- Hierbas: plantar semanas 15–28, unas 6 semanas, 8 L por semana, semisombra, siembra directa o plantones, 6 unidades, 3 puntos por unidad.
+- Caléndula: sembrar semanas 15–28, unas 8 semanas, 10 L por semana, semisombra, siembra directa o plantones, 5 unidades, 2 puntos por unidad. Protege los dos bancales vecinos contra las babosas.
+
+Un punto aquí significa un punto de concurso antes de los multiplicadores.
+
+Métodos de cultivo:
+
+- Siembra directa: 3 €, solo para cultivos que la permiten. Sin bonificación.
+- Plantones: 9 €, solo para cultivos que los permiten. 15 % más de rendimiento y un 8 % de crecimiento más rápido.
+- Siembra en hileras: 4 €, solo para cultivos que permiten siembra directa. 8 % más de rendimiento y un 4 % de crecimiento más rápido.
+- Cultivo mixto: 5 €. Necesita un bancal vecino con otra familia de cultivos. 15 % más de rendimiento, 10 % menos de agua y protección contra las babosas.
+- Acolchado: 8 €. 35 % menos de agua y 5 % más de rendimiento.
+- Bancal de pie cuadrado: 10 €. 25 % más de rendimiento, 20 % más de agua y un 5 % de crecimiento más rápido.
+- Abono verde: 4 € en un bancal vacío. Crece durante 8 semanas y necesita poca agua. Al incorporarlo aumenta la fertilidad del suelo en 2.
+
+Ejemplos de cultivo mixto: zanahorias (raíces) junto a lechuga (hojas) o tomates junto a caléndulas (flores). Dos bancales de la misma familia no cuentan como cultivo mixto.
+
+La rotación de cultivos importa. Cada bancal recuerda la familia del último cultivo. Plantar otra vez la misma familia da un 15 % menos de rendimiento. Plantar una familia distinta da un 5 % más de rendimiento. Las legumbres y el abono verde mejoran el suelo; las grandes consumidoras gastan un punto de fertilidad del suelo.
+
+## 5. Agua, clima y suelo
+
+Hay seis tipos de tiempo: soleado, nublado, lluvia, ola de calor, tormenta y sequía. El tiempo cambia la velocidad de crecimiento y la necesidad de agua. Con lluvia y tormenta la necesidad de agua es baja; con una ola de calor es un 65 % mayor. Las tormentas pueden dañar las plantas.
+
+Con agua de la red, los cultivos se riegan automáticamente; el coste se añade cada semana a tu factura del agua. Con agua de lluvia, la necesidad de la semana se saca del depósito. Si el depósito no tiene suficiente, el cultivo deja de crecer esa semana y pierde 15 de salud. Una salud inferior al 100 % reduce el rendimiento; al 0 % el cultivo muere.
+
+Recogida de lluvia: superficie del tejado en m² × lluvia en mm × 0.8 = litros. La superficie del tejado es el número de casillas de la caseta × 4 m². Un barril contiene 300 L y un depósito 1000 L. Sin depósito, la lluvia se pierde sin usarse.
+
+La fertilidad del suelo está entre 1 y 5 y empieza en 3. El factor de rendimiento es 0,75 + 0,1 × fertilidad; así, una fertilidad de 5 da un 25 % más que el rendimiento base y una fertilidad de 1 da un 15 % menos. El compost añade 1, el abono verde 2, las legumbres 1 después de la cosecha y las grandes consumidoras quitan 1 después de la cosecha.
+
+Al final de muchas semanas ocurren eventos aleatorios. Los vecinos pueden ayudar con el riego, traer compost o compartir semillas. La junta inspecciona la parcela: una parcela limpia con al menos 6 casillas productivas gana puntos de favor; si no, la junta emite un aviso. Las babosas atacan un cultivo salvo que crezca en cultivo mixto o junto a una caléndula.
+
+## 6. Normas del club y BKleingG
+
+El juego aplica estas reglas legales de la Ley alemana de Jardines Familiares (Bundeskleingartengesetz):
+
+- § 1 BKleingG: un huerto familiar sirve para la jardinería no lucrativa, sobre todo para el consumo propio y el descanso, dentro de una colonia con instalaciones comunes. En el juego nunca vendes con ánimo de lucro.
+- § 3 BKleingG: una parcela debe medir como máximo 400 m². Una caseta puede tener como máximo 24 m² incluida una terraza cubierta y no debe ser apta para vivir de forma permanente. La parcela mide 384 m² y cada tipo de caseta se queda por debajo de 24 m².
+- § 5 BKleingG limita el alquiler a cuatro veces el alquiler agrícola local. El juego no calcula alquileres; el contrato lo fija el club. Para contratos reales, pregunta al club o a un abogado.
+
+El club añade sus propias normas, que son reglas de juego y no citas de la ley:
+
+- Al menos el 25 % de la parcela debe ser superficie productiva: bancales y árboles frutales. Son al menos 24 de las 96 casillas. La regla del tercio que se menciona a menudo no está escrita en el BKleingG; puede aparecer en un contrato o en estatutos locales.
+- Los setos pueden medir como máximo 1,2 m de alto. Un seto de 1,8 m cuesta 4 puntos de cumplimiento cada uno y no da puntos de diseño. Puedes recortarlo a 1,2 m; es un trabajo ruidoso.
+- Descanso del mediodía de 13 a 15 horas: los trabajos ruidosos son construir, despejar, mover y cortar setos. Si respetas las horas de descanso, estas acciones cuestan el precio normal. Si desactivas el modo de descanso, cuestan un 20 % menos, pero cada una añade 3 puntos de penalización y una infracción.
+- La falta de superficie productiva cuesta 8 puntos de cumplimiento en el concurso. Las buenas inspecciones añaden puntos de favor, hasta 6.
+
+La puntuación de cumplimiento empieza en 20 puntos. Se restan las penalizaciones y se suman los puntos de favor, con un máximo de 20 y un mínimo de 0.
+
+Esto es un juego. No sustituye el asesoramiento jurídico. Para un jardín real se aplican la ley, tu contrato de alquiler y los estatutos locales del club.
+
+## 7. Terminar una semana, concurso y resultado
+
+Pulsa «Terminar semana» cuando hayas acabado. El juego riega y alimenta entonces las plantas, comprueba tormentas y babosas, resuelve un posible evento de vecinos o de la junta, añade compost, pasa a la semana siguiente y calcula cuánta lluvia trae la nueva semana. Si el depósito de agua no basta, el informe semanal nombra las casillas y los cultivos se detienen. Si la red de agua está conectada, el informe muestra el coste del agua.
+
+El informe semanal enumera lo que ha pasado. Todos los resultados importantes se anuncian también a través de los lectores de pantalla. Tu partida se guarda automáticamente en el navegador después de cada acción.
+
+Tras la semana 52 termina la temporada y el resultado del concurso se abre automáticamente. Las partes son:
+
+- Cosecha: hasta 40 puntos. Un valor de cosecha de 280 da los 40 puntos completos.
+- Diseño: hasta 20 puntos por estructuras y bancales elevados.
+- Cuidado: hasta 20 puntos por la salud de las plantas (14) y la proporción de bancales plantados (6).
+- Normas del club: hasta 20 puntos como se describe en la sección 6.
+
+Participan otras tres parcelas: la familia Ahrens, el señor Petrov y la señora Yilmaz. Consiguen entre unos 43 y 72 puntos. Si alcanzas el primer puesto recibes 120 € de premio, el segundo 60 € y el tercero 30 €. Con al menos 55 puntos obtienes reconocimiento; si no, la junta todavía ve mucho trabajo por hacer.
+
+## 8. Guardado, idioma y control por teclado
+
+Tu partida actual se guarda automáticamente en el navegador (localStorage). El botón «Partidas guardadas» abre la lista. Puedes conservar hasta 5 partidas con nombre; un nombre tiene como máximo 40 caracteres. El mismo nombre sobrescribe la entrada existente, así que no hay duplicados. Cada partida muestra su semana y su fecha. «Exportar la partida actual como JSON» descarga un archivo; «Importar archivo JSON» comprueba la estructura y carga una partida válida. Un identificador o un nombre duplicado sustituye la entrada existente. Los archivos no válidos, los formatos desconocidos, los valores de campo incorrectos y los archivos de una versión más nueva se rechazan con un mensaje claro. Las partidas antiguas de la versión 0 se migran al cargarse. No se sube nada; no hay cuenta, ni seguimiento, ni publicidad.
+
+El juego está disponible en inglés, alemán, francés, español, italiano, polaco, turco, ruso, japonés y árabe. El inglés es el idioma base y el de reserva. Si falta un archivo de idioma, el juego continúa en inglés sin mensaje de error. El árabe se muestra de derecha a izquierda. Las traducciones a idiomas menos hablados son automáticas; los hablantes nativos deberían revisarlas. El manual también existe como archivo para cada idioma en la carpeta docs.
+
+Control por teclado:
+
+- Tabulador y Mayús+Tabulador se mueven entre botones, casillas, listas y campos de formulario. El foco siempre es visible.
+- En el plano del jardín, las flechas mueven a la casilla vecina. Inicio y Fin saltan a la columna A o L. Intro o Espacio seleccionan la casilla enfocada. En los idiomas de derecha a izquierda, las flechas izquierda y derecha siguen la dirección de escritura.
+- Todos los botones, listas desplegables, botones de opción y casillas de verificación funcionan con Intro o Espacio y las flechas como de costumbre.
+- Escape cierra una ventana abierta. El manual, la lista de partidas y el resultado son diálogos con un título y un botón de cierre.
+- En pantallas estrechas usa los dos botones de mitad para cambiar entre las casillas A–F y G–L. Cada botón mide al menos 44 × 44 píxeles.
+
+Cada casilla tiene una descripción de texto completa para lectores de pantalla: posición, cultivo o estructura, crecimiento, salud, falta de agua, estado de cosecha y sombra. Una región activa educada anuncia los resultados de las acciones, los informes semanales, los errores y el final de la temporada. El diseño nunca depende solo del color; los símbolos, el rayado y el texto dan la misma información. Cuando el sistema operativo pide menos movimiento, se desactivan las animaciones y el desplazamiento suave.
+
+El juego es una aplicación web progresiva. Después de la primera visita, el navegador puede instalarlo y ejecutarlo sin conexión. Las actualizaciones llegan cuando sube la versión en VERSION y el service worker carga la nueva caché. El pie de página muestra la versión y la licencia GPL-3.0-only.

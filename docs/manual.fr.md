@@ -1,0 +1,151 @@
+# Parzellen-Profi – Manuel
+
+Ce manuel explique les règles du jeu. Le jeu est une simulation. Il ne remplace pas un conseil juridique.
+
+## 1. But et déroulement du jeu
+
+Vous prenez en charge une parcelle de jardins familiaux en friche de 384 m² et vous la cultivez pendant une saison, de la semaine 10 à la semaine 52. Le printemps, l'été, l'automne et l'hiver modifient la météo, les besoins en eau et les cultures que vous pouvez semer. À la fin de la semaine 52, le comité évalue votre parcelle lors du concours annuel de jardins.
+
+Chaque semaine, vous choisissez ce que vous construisez, semez, entretenez et récoltez. Ensuite, vous terminez la semaine. L'arrosage, la croissance, les tempêtes, les ravageurs et les voisins sont traités. Un rapport hebdomadaire vous indique ce qui s'est passé.
+
+Le concours attribue jusqu'à 100 points en quatre parties : récolte (40), aménagement (20), entretien et santé des plantes (20) et règles du club (20).
+
+## 2. Nouvelle partie : eau et cabane
+
+Vous choisissez d'abord l'approvisionnement en eau. Avec un raccordement au réseau, vous payez une redevance de base unique de 45 € et 0,006 € par litre utilisé. Vous n'avez pas besoin de réservoir. Avec l'eau de pluie uniquement, vous ne payez pas de redevance, mais la pluie n'est collectée que sur le toit de la cabane dans des fûts et des cuves. Sans cuve, vous ne pouvez stocker aucune eau de pluie.
+
+Choisissez ensuite la cabane : petite (2 × 1 cases, 8 m²), moyenne (2 × 2 cases, 16 m²) ou grande (3 × 2 cases, 24 m²). Vous pouvez la faire pivoter. Touchez ensuite une case pour la placer. La cabane occupe les cases à droite et en dessous dans le sens de lecture. Elle reste en place toute la saison.
+
+Selon l'article 3 de la loi allemande sur les jardins familiaux (BKleingG), une cabane ne doit pas dépasser 24 m², terrasse couverte comprise, et ne doit pas convenir à une habitation permanente. Les trois types de cabane respectent cette limite.
+
+La cabane et chaque arbre font de l'ombre vers le nord-est. Placez les cultures aimant le soleil à l'écart du côté nord et est de la cabane.
+
+Vous décidez aussi de respecter ou non le repos de midi. Si oui, les travaux bruyants sont prévus le matin. Sinon, les travaux bruyants coûtent 20 % de moins, mais chaque action bruyante compte comme une infraction.
+
+## 3. Le plan du jardin : cases, soleil et ombre
+
+La parcelle est une grille de 12 × 8 : 12 colonnes et 8 rangées. Chaque case mesure 4 m². Les colonnes vont de A à L et les rangées de 1 à 8 ; la case A1 se trouve en haut à gauche. Une case peut être de l'herbe, une plate-bande, une structure ou une partie de la cabane.
+
+Sur les écrans étroits de moins de 720 px, le plan est affiché en deux moitiés : cases A–F et cases G–L. Utilisez les deux boutons au-dessus du plan pour changer de moitié. Sur les écrans plus larges, les 12 colonnes sont visibles en même temps.
+
+Le soleil se trouve au sud-ouest. La cabane et tous les arbres font de l'ombre vers le nord et l'est. Directement au nord d'un obstacle, une case a un ou deux niveaux d'ombre ; une ou deux cases plus au nord-est et à l'est ont une ombre légère. Le plan montre l'ombre par des hachures. L'ombre réduit le besoin en eau de toutes les cultures.
+
+Les cultures aimant le soleil perdent du rendement à l'ombre : 15 % avec une ombre légère et 35 % avec une ombre forte. Leur croissance ralentit aussi. Les cultures qui tolèrent la mi-ombre ne souffrent pas de l'ombre légère. Une culture qui a besoin d'ombre en profiterait, mais les cultures de ce jeu préfèrent le soleil ou la mi-ombre. Les cases à l'ombre légère ou forte sont décrites dans le texte de la case pour les lecteurs d'écran.
+
+Sur l'herbe, vous pouvez construire une plate-bande plate (12 €) ou surélevée (70 €). Une plate-bande surélevée pousse 8 % plus vite, demande 20 % d'eau en plus et donne 12 % de rendement en plus. Sur l'herbe, vous pouvez aussi construire des structures :
+
+- Pommier : 45 €, fruits aux semaines 38–44, fait de l'ombre, aménagement +4.
+- Poirier : 45 €, fruits aux semaines 37–43, fait de l'ombre, aménagement +4.
+- Arbre d'ombrage (tilleul) : 40 €, pas de fruits, fait de l'ombre, aménagement +4.
+- Haie basse, 1,2 m : 25 €, aménagement +2, autorisée par le club.
+- Haie haute, 1,8 m : 38 €, aménagement 0, compte comme une infraction. Vous pouvez la tailler à 1,2 m contre un frais.
+- Banc : 30 €, aménagement +2.
+- Parterre de fleurs : 18 €, aménagement +3, donne 5 % de rendement en plus à toutes les planches voisines.
+- Emplacement de compost : 40 €, aménagement +2, fournit une unité de compost par semaine (10 au maximum). Un seul emplacement de compost est autorisé.
+- Mare : 70 €, aménagement +5.
+- Fût à eau de pluie : 35 €, stocke 300 L, aménagement +1. Uniquement avec l'approvisionnement en eau de pluie.
+- Cuve d'eau : 90 €, stocke 1000 L, aménagement +2. Uniquement avec l'approvisionnement en eau de pluie.
+
+Les voisins sont les huit cases environnantes. La culture mixte et le bonus du parterre de fleurs utilisent ces voisins.
+
+## 4. Culture : plantes, périodes de semis et méthodes
+
+Chaque culture a une période de semis et un nombre de semaines de croissance. Une culture ne peut être plantée que dans sa période. Une culture mûre peut être récoltée plus tard, mais si elle reste trop longtemps, sa santé baisse lentement. Saisons : printemps semaines 10–21, été semaines 22–35, automne semaines 36–47 et hiver semaines 48–52.
+
+Cultures et périodes :
+
+- Radis : semer semaines 10–36, environ 4 semaines, 10 L par semaine, mi-ombre, semis direct ou en lignes, 10 unités, 2 points par unité.
+- Laitue : semer semaines 12–34, environ 6 semaines, 14 L par semaine, mi-ombre, semis direct ou plants, 8 unités, 2 points par unité.
+- Épinard : semer semaines 10–18 ou 34–40, environ 7 semaines, 13 L par semaine, mi-ombre, semis direct ou en lignes, 8 unités, 2 points par unité.
+- Carotte : semer semaines 12–28, environ 14 semaines, 12 L par semaine, soleil, semis direct ou en lignes, 12 unités, 2 points par unité.
+- Pomme de terre : planter semaines 12–20, environ 16 semaines, 16 L par semaine, soleil, semis direct ou en lignes, 16 unités, 1 point par unité, grande consommatrice.
+- Tomate : planter semaines 16–23, environ 12 semaines, 22 L par semaine, soleil, plants, 12 unités, 3 points par unité, grande consommatrice.
+- Concombre : planter semaines 18–24, environ 10 semaines, 22 L par semaine, soleil, plants, 10 unités, 3 points par unité, grande consommatrice.
+- Courgette : planter semaines 18–25, environ 9 semaines, 22 L par semaine, soleil, semis direct ou plants, 12 unités, 2 points par unité, grande consommatrice.
+- Haricot nain : semer semaines 19–27, environ 10 semaines, 16 L par semaine, soleil, semis direct ou en lignes, 10 unités, 2 points par unité. Laisse +1 de fertilité du sol après la récolte.
+- Pois : semer semaines 11–16, environ 12 semaines, 13 L par semaine, mi-ombre, semis direct ou en lignes, 9 unités, 2 points par unité. Laisse +1 de fertilité du sol après la récolte.
+- Oignon : planter semaines 12–16, environ 16 semaines, 10 L par semaine, soleil, plants, 10 unités, 2 points par unité.
+- Chou-rave : planter semaines 13–26, environ 9 semaines, 15 L par semaine, soleil, plants, 8 unités, 2 points par unité, grande consommatrice.
+- Citrouille : planter semaines 19–24, environ 16 semaines, 26 L par semaine, soleil, plants, 16 unités, 3 points par unité, grande consommatrice.
+- Herbes aromatiques : planter semaines 15–28, environ 6 semaines, 8 L par semaine, mi-ombre, semis direct ou plants, 6 unités, 3 points par unité.
+- Souci : semer semaines 15–28, environ 8 semaines, 10 L par semaine, mi-ombre, semis direct ou plants, 5 unités, 2 points par unité. Il protège les deux planches voisines contre les limaces.
+
+Un point désigne ici un point de concours avant les multiplicateurs.
+
+Méthodes de culture :
+
+- Semis direct : 3 €, uniquement pour les cultures qui l'autorisent. Aucun bonus.
+- Plants : 9 €, uniquement pour les cultures qui l'autorisent. 15 % de rendement en plus et une croissance 8 % plus rapide.
+- Semis en lignes : 4 €, uniquement pour les cultures qui autorisent le semis direct. 8 % de rendement en plus et une croissance 4 % plus rapide.
+- Culture mixte : 5 €. Nécessite une planche voisine d'une autre famille de cultures. 15 % de rendement en plus, 10 % d'eau en moins et une protection contre les limaces.
+- Paillage : 8 €. 35 % d'eau en moins et 5 % de rendement en plus.
+- Planche au pied carré : 10 €. 25 % de rendement en plus, 20 % d'eau en plus et une croissance 5 % plus rapide.
+- Engrais vert : 4 € sur une planche vide. Il pousse pendant 8 semaines et demande peu d'eau. Incorporé, il augmente la fertilité du sol de 2.
+
+Exemples de culture mixte : carottes (racines) à côté de laitue (légumes-feuilles) ou tomates à côté de soucis (fleurs). Deux planches de la même famille ne comptent pas comme culture mixte.
+
+La rotation des cultures compte. Chaque planche se souvient de la famille de la dernière culture. Planter à nouveau la même famille donne 15 % de rendement en moins. Planter une autre famille donne 5 % de rendement en plus. Les légumineuses et l'engrais vert améliorent le sol ; les grandes consommatrices utilisent un point de fertilité du sol.
+
+## 5. Eau, météo et sol
+
+Il existe six types de temps : ensoleillé, nuageux, pluie, canicule, tempête et période sèche. La météo modifie la vitesse de croissance et le besoin en eau. Par temps de pluie et de tempête, le besoin en eau est faible ; en canicule, il est supérieur de 65 %. Les tempêtes peuvent endommager les plantes.
+
+Avec l'eau du réseau, les cultures sont arrosées automatiquement ; le coût est ajouté chaque semaine à votre facture d'eau. Avec l'eau de pluie, le besoin de la semaine est prélevé sur le stock. Si le stock ne suffit pas, la culture arrête de pousser cette semaine-là et perd 15 points de santé. Une santé inférieure à 100 % réduit le rendement ; à 0 %, la culture meurt.
+
+Collecte de pluie : surface du toit en m² × pluie en mm × 0.8 = litres. La surface du toit est le nombre de cases de la cabane × 4 m². Un fût contient 300 L, une cuve 1000 L. Sans réservoir, la pluie s'écoule sans être utilisée.
+
+La fertilité du sol est comprise entre 1 et 5 et commence à 3. Le facteur de rendement est 0,75 + 0,1 × fertilité ; une fertilité de 5 donne donc 25 % de plus que le rendement de base et une fertilité de 1 donne 15 % de moins. Le compost ajoute 1, l'engrais vert 2, les légumineuses 1 après la récolte et les grandes consommatrices enlèvent 1 après la récolte.
+
+Des événements aléatoires surviennent à la fin de nombreuses semaines. Des voisins peuvent aider à arroser, apporter du compost ou partager des graines. Le comité inspecte la parcelle : une parcelle propre avec au moins 6 cases productives gagne des points de faveur ; sinon, le comité émet un avertissement. Les limaces attaquent une culture sauf si elle pousse en culture mixte ou à côté d'un souci.
+
+## 6. Règles du club et BKleingG
+
+Le jeu applique ces règles légales de la loi allemande sur les jardins familiaux (Bundeskleingartengesetz) :
+
+- § 1 BKleingG : un jardin familial sert à une utilisation jardinière non professionnelle, notamment pour les besoins personnels et la détente, au sein d'une colonie disposant d'installations communes. Dans le jeu, vous ne vendez jamais à but lucratif.
+- § 3 BKleingG : une parcelle devrait mesurer au maximum 400 m². Une cabane ne doit pas dépasser 24 m², terrasse couverte comprise, et ne doit pas convenir à une habitation permanente. La parcelle mesure 384 m² et chaque type de cabane reste sous 24 m².
+- § 5 BKleingG limite le loyer à quatre fois le loyer agricole local. Le jeu ne calcule pas de loyer ; le bail est fixé par le club. Pour un vrai contrat, demandez au club ou à un avocat.
+
+Le club ajoute ses propres règles, qui sont des règles de jeu et non des citations de la loi :
+
+- Au moins 25 % de la parcelle doit être une surface productive : planches et arbres fruitiers. Cela fait au moins 24 des 96 cases. La règle du tiers souvent évoquée n'est pas écrite dans le BKleingG ; elle peut figurer dans un bail ou des statuts locaux.
+- Les haies peuvent mesurer au maximum 1,2 m de haut. Une haie de 1,8 m coûte 4 points de conformité chacune et ne donne aucun point d'aménagement. Vous pouvez la tailler à 1,2 m ; c'est un travail bruyant.
+- Repos de midi de 13 à 15 heures : les travaux bruyants sont construire, dégager, déplacer et tailler les haies. Si vous respectez les heures de repos, ces actions coûtent le prix normal. Si vous désactivez le mode repos, elles coûtent 20 % de moins, mais chacune ajoute 3 points de pénalité et une infraction.
+- Un manque de surface productive coûte 8 points de conformité au concours. Les bonnes inspections ajoutent des points de faveur, jusqu'à 6.
+
+Le score de conformité commence à 20 points. Les pénalités sont soustraites et les points de faveur ajoutés, avec un maximum de 20 et un minimum de 0.
+
+Ceci est un jeu. Il ne remplace pas un conseil juridique. Pour un vrai jardin, la loi, votre bail et les statuts locaux du club s'appliquent.
+
+## 7. Terminer une semaine, concours et résultat
+
+Appuyez sur « Terminer la semaine » lorsque vous avez fini. Le jeu arrose et nourrit alors les plantes, vérifie les tempêtes et les limaces, résout un éventuel événement de voisinage ou du comité, ajoute du compost, passe à la semaine suivante et calcule la pluie que la nouvelle semaine apporte. Si le stock d'eau ne suffit pas, le rapport hebdomadaire nomme les cases et les cultures s'arrêtent. Si l'eau du réseau est raccordée, le rapport indique le coût de l'eau.
+
+Le rapport hebdomadaire liste ce qui s'est passé. Tous les résultats importants sont aussi annoncés par les lecteurs d'écran. Votre partie est enregistrée automatiquement dans le navigateur après chaque action.
+
+Après la semaine 52, la saison se termine et le résultat du concours s'ouvre automatiquement. Les parties sont :
+
+- Récolte : jusqu'à 40 points. Une valeur de récolte de 280 donne les 40 points complets.
+- Aménagement : jusqu'à 20 points grâce aux structures et aux plates-bandes surélevées.
+- Entretien : jusqu'à 20 points pour la santé des plantes (14) et la part de planches plantées (6).
+- Règles du club : jusqu'à 20 points comme décrit à la section 6.
+
+Trois autres parcelles participent : la famille Ahrens, M. Petrov et Mme Yilmaz. Elles obtiennent entre environ 43 et 72 points. Si vous atteignez la première place, vous recevez 120 € de prix, la deuxième 60 €, la troisième 30 €. Avec au moins 55 points, vous obtenez une reconnaissance ; sinon, le comité voit encore beaucoup de travail.
+
+## 8. Sauvegarde, langue et commande au clavier
+
+Votre partie en cours est enregistrée automatiquement dans le navigateur (localStorage). Le bouton « Sauvegardes » ouvre la liste. Vous pouvez conserver jusqu'à 5 sauvegardes nommées ; un nom compte au maximum 40 caractères. Un même nom écrase l'entrée existante, il n'y a donc pas de doublons. Chaque sauvegarde affiche sa semaine et sa date. « Exporter la partie actuelle en JSON » télécharge un fichier ; « Importer un fichier JSON » vérifie la structure et charge une sauvegarde valide. Un identifiant ou un nom en double remplace l'entrée existante. Les fichiers invalides, les formats inconnus, les valeurs de champs incorrectes et les fichiers d'une version plus récente sont refusés avec un message clair. Les anciennes sauvegardes de la version 0 sont migrées au chargement. Rien n'est envoyé ; il n'y a ni compte, ni suivi, ni publicité.
+
+Le jeu est disponible en anglais, allemand, français, espagnol, italien, polonais, turc, russe, japonais et arabe. L'anglais est la langue de base et la langue de repli. Si un fichier de langue manque, le jeu continue en anglais sans message d'erreur. L'arabe s'affiche de droite à gauche. Les traductions vers les langues moins répandues sont automatiques ; des locuteurs natifs devraient les relire. Le manuel est aussi disponible sous forme de fichier pour chaque langue dans le dossier docs.
+
+Commandes au clavier :
+
+- Tabulation et Maj+Tabulation passent entre les boutons, les cases, les listes et les champs de formulaire. Le focus est toujours visible.
+- Dans le plan du jardin, les flèches déplacent vers la case voisine. Début et Fin vont à la colonne A ou L. Entrée ou Espace sélectionne la case qui a le focus. Dans les langues de droite à gauche, les flèches gauche et droite suivent le sens d'écriture.
+- Tous les boutons, listes déroulantes, boutons radio et cases à cocher fonctionnent avec Entrée ou Espace et les flèches comme d'habitude.
+- Échap ferme une fenêtre ouverte. Le manuel, la liste des sauvegardes et le résultat sont des boîtes de dialogue avec un titre et un bouton de fermeture.
+- Sur les écrans étroits, utilisez les deux boutons de moitié pour passer des cases A–F aux cases G–L. Chaque bouton mesure au moins 44 × 44 pixels.
+
+Chaque case dispose d'une description textuelle complète pour les lecteurs d'écran : position, culture ou structure, croissance, santé, manque d'eau, état de récolte et ombre. Une zone de messages courtoise annonce les résultats des actions, les rapports hebdomadaires, les erreurs et la fin de la saison. Le design ne repose jamais sur la couleur seule ; des symboles, des hachures et du texte donnent la même information. Lorsque le système d'exploitation demande moins de mouvement, les animations et le défilement fluide sont désactivés.
+
+Le jeu est une application web progressive. Après la première visite, le navigateur peut l'installer et l'utiliser hors ligne. Les mises à jour arrivent lorsque la version dans VERSION augmente et que le service worker charge le nouveau cache. Le pied de page affiche la version et la licence GPL-3.0-only.

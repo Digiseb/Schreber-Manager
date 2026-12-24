@@ -1,0 +1,151 @@
+# Parzellen-Profi – Anleitung
+
+Diese Anleitung erklärt die Regeln des Spiels. Das Spiel ist eine Simulation. Es ersetzt keine Rechtsberatung.
+
+## 1. Ziel und Ablauf des Spiels
+
+Du übernimmst eine verwilderte Kleingarten-Parzelle mit 384 m² und bewirtschaftest sie eine Saison lang, von Woche 10 bis Woche 52. Frühling, Sommer, Herbst und Winter verändern Wetter, Wasserbedarf und die Kulturen, die du säen kannst. Am Ende von Woche 52 bewertet der Vorstand deine Parzelle beim jährlichen Gartenwettbewerb.
+
+Jede Woche entscheidest du, was du baust, säst, pflegst und erntest. Danach schließt du die Woche ab. Gießen, Wachstum, Stürme, Schädlinge und Nachbarn werden abgewickelt. Ein Wochenbericht sagt dir, was passiert ist.
+
+Der Wettbewerb vergibt bis zu 100 Punkte in vier Teilen: Ertrag (40), Gestaltung (20), Pflege und Pflanzengesundheit (20) sowie Vereinsregeln (20).
+
+## 2. Neue Parzelle: Wasser und Laube
+
+Zuerst wählst du die Wasserquelle. Mit Wasseranschluss zahlst du einmalig 45 € Grundgebühr und 0,006 € für jeden verbrauchten Liter. Du brauchst keinen Speicher. Mit reinem Regenwasser zahlst du keine Gebühr, aber Regen wird nur über das Laubendach in Tonnen und Tanks gesammelt. Ohne Tank kannst du kein Regenwasser speichern.
+
+Danach wählst du die Laube: klein (2 × 1 Felder, 8 m²), mittel (2 × 2 Felder, 16 m²) oder groß (3 × 2 Felder, 24 m²). Du kannst sie drehen. Tippe dann auf ein Feld, um sie zu setzen. Die Laube belegt die Felder rechts und darunter in Leserichtung. Sie bleibt die ganze Saison stehen.
+
+Nach § 3 des Bundeskleingartengesetzes (BKleingG) darf eine Laube höchstens 24 m² einschließlich überdachtem Freisitz haben und nicht zum dauernden Wohnen geeignet sein. Alle drei Laubentypen halten diese Grenze ein.
+
+Die Laube und jeder Baum werfen Schatten nach Nordosten. Plane sonnenliebende Kulturen nicht direkt nördlich oder östlich der Laube.
+
+Du entscheidest auch, ob du die Mittagsruhe einhältst. Wenn ja, planst du Lärmarbeiten für den Vormittag. Wenn nein, kosten Lärmarbeiten 20 % weniger, aber jede Lärmarbeit zählt als Verstoß.
+
+## 3. Gartenplan: Felder, Sonne und Schatten
+
+Die Parzelle ist ein Raster aus 12 × 8 Feldern: 12 Spalten und 8 Reihen. Jedes Feld hat 4 m². Die Spalten heißen A bis L, die Reihen 1 bis 8; Feld A1 liegt oben links. Ein Feld kann Gras, Beet, Struktur oder Teil der Laube sein.
+
+Auf schmalen Bildschirmen unter 720 px wird der Plan in zwei Hälften gezeigt: Felder A–F und Felder G–L. Mit den beiden Knöpfen über dem Plan wechselst du die Hälfte. Auf breiteren Bildschirmen sind alle 12 Spalten gleichzeitig sichtbar.
+
+Die Sonne steht im Südwesten. Laube und Bäume werfen Schatten nach Norden und Osten. Direkt nördlich eines Hindernisses hat ein Feld eine oder zwei Schattenstufen; ein oder zwei Felder weiter nordöstlich und östlich gibt es leichten Schatten. Der Plan zeigt Schatten mit Schraffur. Schatten senkt den Wasserbedarf aller Kulturen.
+
+Sonnenliebende Kulturen verlieren im Schatten Ertrag: 15 % bei leichtem Schatten und 35 % bei starkem Schatten. Auch ihr Wachstum wird langsamer. Kulturen, die Halbschatten vertragen, leiden nicht unter leichtem Schatten. Eine Kultur, die Schatten braucht, würde profitieren; die Kulturen in diesem Spiel mögen aber Sonne oder Halbschatten. Felder mit leichtem oder starkem Schatten werden im Feldtext für Screenreader beschrieben.
+
+Auf Gras kannst du ein Flachbeet (12 €) oder ein Hochbeet (70 €) bauen. Ein Hochbeet wächst 8 % schneller, braucht 20 % mehr Wasser und gibt 12 % mehr Ertrag. Auf Gras kannst du auch Strukturen bauen:
+
+- Apfelbaum: 45 €, Früchte in Woche 38–44, wirft Schatten, Gestaltung +4.
+- Birnbaum: 45 €, Früchte in Woche 37–43, wirft Schatten, Gestaltung +4.
+- Schattenbaum (Linde): 40 €, kein Obst, wirft Schatten, Gestaltung +4.
+- Niedrige Hecke, 1,2 m: 25 €, Gestaltung +2, vom Verein erlaubt.
+- Hohe Hecke, 1,8 m: 38 €, Gestaltung 0, gilt als Verstoß. Du kannst sie gegen Gebühr auf 1,2 m zurückschneiden.
+- Bank: 30 €, Gestaltung +2.
+- Blumenbeet: 18 €, Gestaltung +3, gibt allen angrenzenden Beeten 5 % mehr Ertrag.
+- Kompostplatz: 40 €, Gestaltung +2, liefert jede Woche eine Kompositeinheit (höchstens 10). Nur ein Kompostplatz ist erlaubt.
+- Teich: 70 €, Gestaltung +5.
+- Regentonne: 35 €, speichert 300 L, Gestaltung +1. Nur bei Regenwasser-Versorgung.
+- Wassertank: 90 €, speichert 1000 L, Gestaltung +2. Nur bei Regenwasser-Versorgung.
+
+Als Nachbarn gelten die acht umliegenden Felder. Mischkultur und der Bonus des Blumenbeets nutzen diese Nachbarn.
+
+## 4. Anbau: Kulturen, Anbauzeiten und Anbauweisen
+
+Jede Kultur hat ein Anbauzeitfenster und eine Anzahl von Wachstumswochen. Eine Kultur kann nur im Fenster angebaut werden. Eine reife Kultur kannst du später ernten; bleibt sie zu lange stehen, sinkt ihre Gesundheit langsam. Jahreszeiten: Frühling ist Woche 10–21, Sommer Woche 22–35, Herbst Woche 36–47 und Winter Woche 48–52.
+
+Kulturen und Zeitfenster:
+
+- Radieschen: säen Woche 10–36, etwa 4 Wochen, 10 L pro Woche, Halbschatten, Direktsaat oder Reihensaat, 10 Einheiten, 2 Punkte je Einheit.
+- Salat: säen Woche 12–34, etwa 6 Wochen, 14 L pro Woche, Halbschatten, Direktsaat oder Vorzucht, 8 Einheiten, 2 Punkte je Einheit.
+- Spinat: säen Woche 10–18 oder 34–40, etwa 7 Wochen, 13 L pro Woche, Halbschatten, Direktsaat oder Reihensaat, 8 Einheiten, 2 Punkte je Einheit.
+- Möhre: säen Woche 12–28, etwa 14 Wochen, 12 L pro Woche, Sonne, Direktsaat oder Reihensaat, 12 Einheiten, 2 Punkte je Einheit.
+- Kartoffel: legen Woche 12–20, etwa 16 Wochen, 16 L pro Woche, Sonne, Direktsaat oder Reihensaat, 16 Einheiten, 1 Punkt je Einheit, Starkzehrer.
+- Tomate: pflanzen Woche 16–23, etwa 12 Wochen, 22 L pro Woche, Sonne, Vorzucht, 12 Einheiten, 3 Punkte je Einheit, Starkzehrer.
+- Gurke: pflanzen Woche 18–24, etwa 10 Wochen, 22 L pro Woche, Sonne, Vorzucht, 10 Einheiten, 3 Punkte je Einheit, Starkzehrer.
+- Zucchini: pflanzen Woche 18–25, etwa 9 Wochen, 22 L pro Woche, Sonne, Direktsaat oder Vorzucht, 12 Einheiten, 2 Punkte je Einheit, Starkzehrer.
+- Buschbohne: säen Woche 19–27, etwa 10 Wochen, 16 L pro Woche, Sonne, Direktsaat oder Reihensaat, 10 Einheiten, 2 Punkte je Einheit. Sie hinterlässt +1 Bodenfruchtbarkeit nach der Ernte.
+- Erbse: säen Woche 11–16, etwa 12 Wochen, 13 L pro Woche, Halbschatten, Direktsaat oder Reihensaat, 9 Einheiten, 2 Punkte je Einheit. Sie hinterlässt +1 Bodenfruchtbarkeit nach der Ernte.
+- Zwiebel: pflanzen Woche 12–16, etwa 16 Wochen, 10 L pro Woche, Sonne, Vorzucht, 10 Einheiten, 2 Punkte je Einheit.
+- Kohlrabi: pflanzen Woche 13–26, etwa 9 Wochen, 15 L pro Woche, Sonne, Vorzucht, 8 Einheiten, 2 Punkte je Einheit, Starkzehrer.
+- Kürbis: pflanzen Woche 19–24, etwa 16 Wochen, 26 L pro Woche, Sonne, Vorzucht, 16 Einheiten, 3 Punkte je Einheit, Starkzehrer.
+- Kräuter: pflanzen Woche 15–28, etwa 6 Wochen, 8 L pro Woche, Halbschatten, Direktsaat oder Vorzucht, 6 Einheiten, 3 Punkte je Einheit.
+- Ringelblume: säen Woche 15–28, etwa 8 Wochen, 10 L pro Woche, Halbschatten, Direktsaat oder Vorzucht, 5 Einheiten, 2 Punkte je Einheit. Sie schützt beide Nachbarbeete vor Schnecken.
+
+Ein Punkt bedeutet hier einen Wettbewerbspunkt vor den Multiplikatoren.
+
+Anbauweisen:
+
+- Direktsaat: 3 €, nur für Kulturen, die sie erlauben. Kein Bonus.
+- Vorzucht: 9 €, nur für Kulturen, die sie erlauben. 15 % mehr Ertrag und 8 % schnelleres Wachstum.
+- Reihensaat: 4 €, nur für Kulturen mit Direktsaat. 8 % mehr Ertrag und 4 % schnelleres Wachstum.
+- Mischkultur: 5 €. Braucht ein Nachbarbeet mit einer anderen Kulturfamilie. 15 % mehr Ertrag, 10 % weniger Wasser und Schutz vor Schnecken.
+- Mulchen: 8 €. 35 % weniger Wasser und 5 % mehr Ertrag.
+- Quadratmeterbeet: 10 €. 25 % mehr Ertrag, 20 % mehr Wasser und 5 % schnelleres Wachstum.
+- Gründüngung: 4 € auf einem leeren Beet. Sie wächst 8 Wochen und braucht wenig Wasser. Eingearbeitet bringt sie +2 Bodenfruchtbarkeit.
+
+Beispiele für Mischkultur: Möhren (Wurzelgemüse) neben Salat (Blattgemüse) oder Tomaten neben Ringelblumen (Blumen). Zwei Beete derselben Familie gelten nicht als Mischkultur.
+
+Der Fruchtwechsel zählt. Jedes Beet merkt sich die Familie der letzten Kultur. Dieselbe Familie erneut anzubauen bringt 15 % weniger Ertrag. Eine andere Familie bringt 5 % mehr Ertrag. Hülsenfrüchte und Gründüngung verbessern den Boden; Starkzehrer verbrauchen einen Punkt Bodenfruchtbarkeit.
+
+## 5. Wasser, Wetter und Boden
+
+Es gibt sechs Wetterlagen: sonnig, bewölkt, Regen, Hitzewelle, Sturm und Trockenphase. Das Wetter verändert Wachstumstempo und Wasserbedarf. Bei Regen und Sturm ist der Wasserbedarf niedrig; bei einer Hitzewelle ist er 65 % höher. Stürme können Pflanzen schädigen.
+
+Mit Wasseranschluss werden die Kulturen automatisch gegossen; die Kosten kommen jede Woche auf die Wasserrechnung. Mit Regenwasser wird der Wochenbedarf aus dem Speicher genommen. Reicht der Speicher nicht, stellt die Kultur in dieser Woche das Wachstum ein und verliert 15 Gesundheit. Gesundheit unter 100 % senkt den Ertrag; bei 0 % stirbt die Kultur.
+
+Regensammlung: Dachfläche in m² × Regen in mm × 0.8 = Liter. Die Dachfläche ist die Anzahl der Laubenfelder × 4 m². Eine Regentonne fasst 300 L, ein Wassertank 1000 L. Ohne Speicher läuft Regen ungenutzt ab.
+
+Die Bodenfruchtbarkeit liegt zwischen 1 und 5 und startet bei 3. Der Ertragsfaktor ist 0,75 + 0,1 × Fruchtbarkeit; Fruchtbarkeit 5 bringt also 25 % mehr als der Basisertrag, Fruchtbarkeit 1 bringt 15 % weniger. Kompost gibt +1, Gründüngung +2, Hülsenfrüchte +1 nach der Ernte und Starkzehrer nehmen 1 nach der Ernte.
+
+Zufallsereignisse passieren am Ende vieler Wochen. Nachbarn helfen beim Gießen, bringen Kompost oder teilen Saatgut. Der Vorstand kontrolliert die Parzelle: Eine saubere Parzelle mit mindestens 6 Anbauflächen bekommt Gunstpunkte; sonst spricht der Vorstand eine Warnung aus. Schnecken fressen an einer Kultur, außer sie steht in Mischkultur oder neben einer Ringelblume.
+
+## 6. Vereinsregeln und BKleingG
+
+Das Spiel nutzt diese gesetzlichen Regeln aus dem Bundeskleingartengesetz:
+
+- § 1 BKleingG: Ein Kleingarten dient der nicht erwerbsmäßigen gärtnerischen Nutzung, besonders für den Eigenbedarf und die Erholung, in einer Anlage mit gemeinschaftlichen Einrichtungen. Im Spiel verkaufst du nie gewerblich.
+- § 3 BKleingG: Eine Parzelle soll höchstens 400 m² groß sein. Eine Laube darf höchstens 24 m² einschließlich überdachtem Freisitz haben und nicht zum dauernden Wohnen geeignet sein. Die Parzelle hat 384 m² und jeder Laubentyp bleibt unter 24 m².
+- § 5 BKleingG begrenzt die Pacht auf das Vierfache der ortsüblichen landwirtschaftlichen Pacht. Das Spiel berechnet keine Pacht; der Pachtvertrag kommt vom Verein. Frage bei echten Verträgen den Verein oder eine Anwältin.
+
+Der Verein ergänzt eigene Regeln; das sind Spielregeln und keine Zitate aus dem Gesetz:
+
+- Mindestens 25 % der Parzelle müssen Anbaufläche sein: Beete und Obstbäume. Das sind mindestens 24 der 96 Felder. Die oft genannte Drittel-Regel steht nicht im BKleingG; sie kann im Pachtvertrag oder in örtlichen Satzungen stehen.
+- Hecken dürfen höchstens 1,2 m hoch sein. Eine 1,8 m hohe Hecke kostet je 4 Regelpunkte und bringt keine Gestaltungspunkte. Du kannst sie auf 1,2 m zurückschneiden; das ist Lärmarbeit.
+- Mittagsruhe von 13 bis 15 Uhr: Lärmarbeiten sind Bauen, Räumen, Versetzen und Heckenschnitt. Wenn du die Ruhezeit einhältst, kosten diese Aktionen den normalen Preis. Wenn du den Ruhemodus ausschaltest, kosten sie 20 % weniger, aber jede zählt 3 Strafpunkte und einen Verstoß.
+- Fehlende Anbaufläche kostet beim Wettbewerb 8 Regelpunkte. Gute Kontrollen bringen Gunstpunkte, höchstens 6.
+
+Die Regelpunktzahl startet bei 20 Punkten. Strafpunkte werden abgezogen, Gunstpunkte addiert, höchstens 20 und mindestens 0.
+
+Das ist ein Spiel. Es ersetzt keine Rechtsberatung. Für einen echten Garten gelten Gesetz, Pachtvertrag und örtliche Vereinssatzung.
+
+## 7. Woche abschließen, Wettbewerb und Ergebnis
+
+Drücke „Woche abschließen“, wenn du fertig bist. Das Spiel gießt und versorgt dann die Pflanzen, prüft Stürme und Schnecken, löst ein mögliches Nachbar- oder Vorstandsereignis aus, legt Kompost dazu, wechselt zur nächsten Woche und berechnet, wie viel Regen die neue Woche bringt. Reicht der Wasserspeicher nicht, nennt der Wochenbericht die Felder und die Kulturen pausieren. Bei Wasseranschluss zeigt der Bericht die Wasserkosten.
+
+Der Wochenbericht listet auf, was passiert ist. Alle wichtigen Ergebnisse werden auch von Screenreadern angesagt. Dein Spiel wird nach jeder Aktion automatisch im Browser gespeichert.
+
+Nach Woche 52 endet die Saison und das Wettbewerbsergebnis öffnet sich automatisch. Die Teile sind:
+
+- Ertrag: bis zu 40 Punkte. 280 Ertragswert ergeben die vollen 40 Punkte.
+- Gestaltung: bis zu 20 Punkte aus Strukturen und Hochbeeten.
+- Pflege: bis zu 20 Punkte aus Pflanzengesundheit (14) und dem Anteil bepflanzter Beete (6).
+- Vereinsregeln: bis zu 20 Punkte wie in Abschnitt 6 beschrieben.
+
+Drei weitere Parzellen machen mit: Familie Ahrens, Herr Petrov und Frau Yilmaz. Sie erreichen etwa 43 bis 72 Punkte. Für Platz 1 gibt es 120 € Preisgeld, für Platz 2 60 €, für Platz 3 30 €. Ab 55 Punkten gibt es Anerkennung; darunter sieht der Vorstand noch viel Arbeit.
+
+## 8. Speichern, Sprache und Tastaturbedienung
+
+Dein aktuelles Spiel wird automatisch im Browser gespeichert (localStorage). Der Knopf „Spielstände“ öffnet die Liste. Du kannst bis zu 5 benannte Stände halten; ein Name hat höchstens 40 Zeichen. Ein gleicher Name überschreibt den vorhandenen Eintrag, damit es keine Doppelungen gibt. Jeder Stand zeigt Woche und Datum. „Aktuellen Stand als JSON exportieren“ lädt eine Datei herunter; „JSON-Datei importieren“ prüft die Struktur und lädt einen gültigen Stand. Gleiche Kennung oder gleicher Name ersetzt den vorhandenen Eintrag. Ungültige Dateien, unbekannte Formate, falsche Feldwerte und Dateien aus einer neueren Version werden mit klarer Meldung abgelehnt. Alte Stände aus Version 0 werden beim Laden umgestellt. Nichts wird hochgeladen; es gibt kein Konto, kein Tracking und keine Werbung.
+
+Das Spiel gibt es auf Englisch, Deutsch, Französisch, Spanisch, Italienisch, Polnisch, Türkisch, Russisch, Japanisch und Arabisch. Englisch ist Grundsprache und Rückfall. Fehlt eine Sprachdatei, läuft das Spiel ohne Fehlermeldung auf Englisch weiter. Arabisch wird von rechts nach links gezeigt. Übersetzungen in kleineren Sprachen sind maschinell; Muttersprachler sollten sie prüfen. Die Anleitung liegt für jede Sprache auch als Datei im Ordner docs.
+
+Tastaturbedienung:
+
+- Tab und Umschalt+Tab wechseln zwischen Knöpfen, Feldern, Listen und Formularfeldern. Der Fokus ist immer sichtbar.
+- Im Gartenplan bewegen die Pfeiltasten zum Nachbarfeld. Pos1 und Ende springen zu Spalte A oder L. Eingabe oder Leertaste wählt das fokussierte Feld. In Sprachen von rechts nach links folgen die Pfeile links und rechts der Schreibrichtung.
+- Alle Knöpfe, Auswahlfelder, Radiofelder und Kästchen funktionieren wie gewohnt mit Eingabe oder Leertaste und den Pfeiltasten.
+- Escape schließt ein offenes Fenster. Anleitung, Spielstände und Ergebnis sind Dialoge mit Überschrift und Schließen-Knopf.
+- Auf schmalen Bildschirmen wechselst du mit den beiden Hälften-Knöpfen zwischen Feld A–F und G–L. Jeder Knopf ist mindestens 44 × 44 Pixel groß.
+
+Jedes Feld hat eine vollständige Textbeschreibung für Screenreader: Lage, Kultur oder Struktur, Wachstum, Gesundheit, Wassermangel, Erntezeit und Schatten. Ein höflicher Live-Bereich sagt Aktionsergebnisse, Wochenberichte, Fehler und das Saisonende an. Das Design verlässt sich nie nur auf Farbe; Symbole, Schraffur und Text geben dieselbe Information. Wenn das Betriebssystem weniger Bewegung verlangt, werden Animationen und weiches Scrollen abgeschaltet.
+
+Das Spiel ist eine Progressive Web App. Nach dem ersten Besuch kann der Browser es installieren und offline ausführen. Aktualisierungen kommen, wenn die Version in VERSION steigt und der Service Worker den neuen Cache lädt. Die Fußzeile zeigt Version und Lizenz GPL-3.0-only.

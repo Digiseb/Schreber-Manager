@@ -1,0 +1,151 @@
+# Parzellen-Profi – Podręcznik
+
+Ten podręcznik wyjaśnia zasady gry. Gra jest symulacją. Nie zastępuje porady prawnej.
+
+## 1. Cel i przebieg gry
+
+Przejmujesz zaniedbaną działkę w ogrodzie działkowym o powierzchni 384 m² i prowadzisz ją przez jeden sezon, od tygodnia 10 do tygodnia 52. Wiosna, lato, jesień i zima zmieniają pogodę, zapotrzebowanie na wodę oraz rośliny, które możesz siać. Pod koniec tygodnia 52 zarząd ocenia twoją działkę w dorocznym konkursie ogrodniczym.
+
+Co tydzień decydujesz, co zbudujesz, zasiejesz, pielęgnujesz i zbierzesz. Potem kończysz tydzień. Rozpatrywane są podlewanie, wzrost, burze, szkodniki i sąsiedzi. Cotygodniowy raport mówi, co się stało.
+
+Konkurs przyznaje do 100 punktów w czterech częściach: zbiór (40), aranżacja (20), pielęgnacja i zdrowie roślin (20) oraz zasady klubu (20).
+
+## 2. Nowa gra: woda i altana
+
+Najpierw wybierasz źródło wody. Przy przyłączu wodociągowym płacisz jednorazową opłatę podstawową 45 € oraz 0,006 € za każdy zużyty litr. Nie potrzebujesz zbiornika. Przy samej wodzie deszczowej nie płacisz opłaty, ale deszcz jest zbierany tylko z dachu altany do beczek i zbiorników. Bez zbiornika nie możesz przechować wody deszczowej.
+
+Następnie wybierasz altanę: małą (2 × 1 pól, 8 m²), średnią (2 × 2 pola, 16 m²) lub dużą (3 × 2 pola, 24 m²). Możesz ją obrócić. Potem dotknij pola, aby ją ustawić. Altana zajmuje pola na prawo i poniżej w kierunku czytania. Zostaje na miejscu przez cały sezon.
+
+Zgodnie z artykułem 3 niemieckiej ustawy o ogrodach działkowych (BKleingG) altana może mieć najwyżej 24 m² łącznie z zadaszonym tarasem i nie może nadawać się do stałego zamieszkania. Wszystkie trzy typy altany mieszczą się w tym limicie.
+
+Altana i każde drzewo rzucają cień w kierunku północno-wschodnim. Rośliny lubiące słońce umieszczaj z dala od północnej i wschodniej strony altany.
+
+Decydujesz też, czy przestrzegasz ciszy południowej. Jeśli tak, hałaśliwe prace planujesz na przedpołudnie. Jeśli nie, hałaśliwe prace kosztują o 20 % mniej, ale każda hałaśliwa czynność liczy się jako naruszenie.
+
+## 3. Plan ogrodu: pola, słońce i cień
+
+Działka to siatka 12 × 8: 12 kolumn i 8 rzędów. Każde pole ma 4 m². Kolumny noszą nazwy od A do L, a rzędy od 1 do 8, więc pole A1 leży w lewym górnym rogu. Pole może być trawą, grządką, budowlą lub częścią altany.
+
+Na wąskich ekranach poniżej 720 px plan jest pokazany w dwóch połowach: pola A–F i pola G–L. Użyj dwóch przycisków nad planem, aby zmienić połowę. Na szerszych ekranach widoczne są wszystkie 12 kolumn naraz.
+
+Słońce stoi na południowym zachodzie. Altana i wszystkie drzewa rzucają cień w kierunku północy i wschodu. Bezpośrednio na północ od przeszkody pole ma jeden lub dwa poziomy cienia; jedno lub dwa pola dalej na północny wschód i wschód panuje lekki cień. Plan pokazuje cień kreskowaniem. Cień zmniejsza zapotrzebowanie na wodę wszystkich roślin.
+
+Rośliny lubiące słońce tracą plon w cieniu: 15 % przy lekkim cieniu i 35 % przy silnym cieniu. Ich wzrost też zwalnia. Rośliny tolerujące półcień nie cierpią z powodu lekkiego cienia. Roślina wymagająca cienia skorzystałaby, ale rośliny w tej grze wolą słońce lub półcień. Pola w lekkim lub silnym cieniu są opisane w tekście pola dla czytników ekranu.
+
+Na trawie możesz zbudować grządkę płaską (12 €) lub podwyższoną (70 €). Grządka podwyższona rośnie o 8 % szybciej, potrzebuje o 20 % więcej wody i daje o 12 % większy plon. Na trawie możesz też budować obiekty:
+
+- Jabłoń: 45 €, owoce w tygodniach 38–44, daje cień, aranżacja +4.
+- Grusza: 45 €, owoce w tygodniach 37–43, daje cień, aranżacja +4.
+- Drzewo cieniodajne (lipa): 40 €, bez owoców, daje cień, aranżacja +4.
+- Niski żywopłot, 1,2 m: 25 €, aranżacja +2, dozwolony przez klub.
+- Wysoki żywopłot, 1,8 m: 38 €, aranżacja 0, liczy się jako naruszenie. Możesz go przyciąć do 1,2 m za opłatą.
+- Ławka: 30 €, aranżacja +2.
+- Rabata kwiatowa: 18 €, aranżacja +3, daje o 5 % większy plon wszystkim sąsiednim grządkom.
+- Kompostownik: 40 €, aranżacja +2, daje jedną jednostkę kompostu tygodniowo (najwyżej 10). Dozwolony jest tylko jeden kompostownik.
+- Staw: 70 €, aranżacja +5.
+- Beczka na deszczówkę: 35 €, mieści 300 L, aranżacja +1. Tylko przy zaopatrzeniu w wodę deszczową.
+- Zbiornik na wodę: 90 €, mieści 1000 L, aranżacja +2. Tylko przy zaopatrzeniu w wodę deszczową.
+
+Sąsiadami jest osiem otaczających pól. Uprawa współrzędna i bonus rabaty kwiatowej korzystają z tych sąsiadów.
+
+## 4. Uprawa: rośliny, terminy siewu i metody
+
+Każda roślina ma okno siewu i liczbę tygodni wzrostu. Roślinę można posadzić tylko w jej oknie. Dojrzałą roślinę można zebrać później, ale jeśli stoi zbyt długo, jej zdrowie powoli spada. Pory roku: wiosna tygodnie 10–21, lato tygodnie 22–35, jesień tygodnie 36–47 i zima tygodnie 48–52.
+
+Rośliny i terminy:
+
+- Rzodkiewka: siać tygodnie 10–36, około 4 tygodni, 10 L tygodniowo, półcień, siew bezpośredni lub rzędowy, 10 jednostek, 2 punkty za jednostkę.
+- Sałata: siać tygodnie 12–34, około 6 tygodni, 14 L tygodniowo, półcień, siew bezpośredni lub rozsada, 8 jednostek, 2 punkty za jednostkę.
+- Szpinak: siać tygodnie 10–18 lub 34–40, około 7 tygodni, 13 L tygodniowo, półcień, siew bezpośredni lub rzędowy, 8 jednostek, 2 punkty za jednostkę.
+- Marchew: siać tygodnie 12–28, około 14 tygodni, 12 L tygodniowo, słońce, siew bezpośredni lub rzędowy, 12 jednostek, 2 punkty za jednostkę.
+- Ziemniak: sadzić tygodnie 12–20, około 16 tygodni, 16 L tygodniowo, słońce, siew bezpośredni lub rzędowy, 16 jednostek, 1 punkt za jednostkę, roślina żarłoczna.
+- Pomidor: sadzić tygodnie 16–23, około 12 tygodni, 22 L tygodniowo, słońce, rozsada, 12 jednostek, 3 punkty za jednostkę, roślina żarłoczna.
+- Ogórek: sadzić tygodnie 18–24, około 10 tygodni, 22 L tygodniowo, słońce, rozsada, 10 jednostek, 3 punkty za jednostkę, roślina żarłoczna.
+- Cukinia: sadzić tygodnie 18–25, około 9 tygodni, 22 L tygodniowo, słońce, siew bezpośredni lub rozsada, 12 jednostek, 2 punkty za jednostkę, roślina żarłoczna.
+- Fasola karłowata: siać tygodnie 19–27, około 10 tygodni, 16 L tygodniowo, słońce, siew bezpośredni lub rzędowy, 10 jednostek, 2 punkty za jednostkę. Zostawia +1 żyzności gleby po zbiorze.
+- Groszek: siać tygodnie 11–16, około 12 tygodni, 13 L tygodniowo, półcień, siew bezpośredni lub rzędowy, 9 jednostek, 2 punkty za jednostkę. Zostawia +1 żyzności gleby po zbiorze.
+- Cebula: sadzić tygodnie 12–16, około 16 tygodni, 10 L tygodniowo, słońce, rozsada, 10 jednostek, 2 punkty za jednostkę.
+- Kalarepa: sadzić tygodnie 13–26, około 9 tygodni, 15 L tygodniowo, słońce, rozsada, 8 jednostek, 2 punkty za jednostkę, roślina żarłoczna.
+- Dynia: sadzić tygodnie 19–24, około 16 tygodni, 26 L tygodniowo, słońce, rozsada, 16 jednostek, 3 punkty za jednostkę, roślina żarłoczna.
+- Zioła: sadzić tygodnie 15–28, około 6 tygodni, 8 L tygodniowo, półcień, siew bezpośredni lub rozsada, 6 jednostek, 3 punkty za jednostkę.
+- Nagietek: siać tygodnie 15–28, około 8 tygodni, 10 L tygodniowo, półcień, siew bezpośredni lub rozsada, 5 jednostek, 2 punkty za jednostkę. Chroni obie sąsiednie grządki przed ślimakami.
+
+Punkt oznacza tutaj punkt konkursowy przed mnożnikami.
+
+Metody uprawy:
+
+- Siew bezpośredni: 3 €, tylko dla roślin, które go dopuszczają. Bez bonusu.
+- Rozsada: 9 €, tylko dla roślin, które ją dopuszczają. O 15 % większy plon i o 8 % szybszy wzrost.
+- Siew rzędowy: 4 €, tylko dla roślin dopuszczających siew bezpośredni. O 8 % większy plon i o 4 % szybszy wzrost.
+- Uprawa współrzędna: 5 €. Wymaga sąsiedniej grządki z inną rodziną roślin. O 15 % większy plon, o 10 % mniej wody i ochrona przed ślimakami.
+- Ściółkowanie: 8 €. O 35 % mniej wody i o 5 % większy plon.
+- Grządka na metr kwadratowy: 10 €. O 25 % większy plon, o 20 % więcej wody i o 5 % szybszy wzrost.
+- Nawóz zielony: 4 € na pustej grządce. Rośnie 8 tygodni i potrzebuje mało wody. Przyorany podnosi żyzność gleby o 2.
+
+Przykłady uprawy współrzędnej: marchew (rośliny korzeniowe) obok sałaty (rośliny liściowe) albo pomidory obok nagietków (kwiaty). Dwie grządki tej samej rodziny nie liczą się jako uprawa współrzędna.
+
+Zmianowanie ma znaczenie. Każda grządka pamięta rodzinę ostatniej rośliny. Ponowne posadzenie tej samej rodziny daje o 15 % mniejszy plon. Inna rodzina daje o 5 % większy plon. Rośliny strączkowe i nawóz zielony poprawiają glebę; rośliny żarłoczne zużywają jeden punkt żyzności gleby.
+
+## 5. Woda, pogoda i gleba
+
+Istnieje sześć typów pogody: słonecznie, pochmurno, deszcz, fala upałów, burza i susza. Pogoda zmienia tempo wzrostu i zapotrzebowanie na wodę. W czasie deszczu i burzy zapotrzebowanie na wodę jest niskie; podczas fali upałów jest o 65 % wyższe. Burze mogą uszkadzać rośliny.
+
+Przy wodzie z sieci rośliny są podlewane automatycznie; koszt jest co tydzień dopisywany do rachunku za wodę. Przy wodzie deszczowej zapotrzebowanie tygodnia jest pobierane ze zbiornika. Jeśli w zbiorniku nie ma dość wody, roślina w tym tygodniu przestaje rosnąć i traci 15 punktów zdrowia. Zdrowie poniżej 100 % obniża plon; przy 0 % roślina ginie.
+
+Zbieranie deszczu: powierzchnia dachu w m² × deszcz w mm × 0.8 = litry. Powierzchnia dachu to liczba pól altany × 4 m². Beczka mieści 300 L, zbiornik 1000 L. Bez zbiornika deszcz spływa niezużyty.
+
+Żyzność gleby wynosi od 1 do 5 i na starcie wynosi 3. Współczynnik plonu to 0,75 + 0,1 × żyzność; żyzność 5 daje więc o 25 % więcej niż plon podstawowy, a żyzność 1 daje o 15 % mniej. Kompost dodaje 1, nawóz zielony 2, rośliny strączkowe 1 po zbiorze, a rośliny żarłoczne zabierają 1 po zbiorze.
+
+Pod koniec wielu tygodni zdarzają się zdarzenia losowe. Sąsiedzi mogą pomóc w podlewaniu, przynieść kompost lub podzielić się nasionami. Zarząd kontroluje działkę: czysta działka z co najmniej 6 polami uprawnymi zdobywa punkty przychylności; w przeciwnym razie zarząd wystawia ostrzeżenie. Ślimaki atakują roślinę, chyba że rośnie w uprawie współrzędnej lub obok nagietka.
+
+## 6. Zasady klubu i BKleingG
+
+Gra stosuje te przepisy prawne z niemieckiej ustawy o ogrodach działkowych (Bundeskleingartengesetz):
+
+- § 1 BKleingG: ogród działkowy służy niezarobkowej uprawie ogrodniczej, zwłaszcza na własne potrzeby i do wypoczynku, w ogrodzie z urządzeniami wspólnymi. W grze nigdy nie sprzedajesz dla zysku.
+- § 3 BKleingG: działka powinna mieć najwyżej 400 m². Altana może mieć najwyżej 24 m² łącznie z zadaszonym tarasem i nie może nadawać się do stałego zamieszkania. Działka ma 384 m², a każdy typ altany mieści się poniżej 24 m².
+- § 5 BKleingG ogranicza czynsz do czterokrotności lokalnego czynszu rolnego. Gra nie oblicza czynszu; umowę dzierżawy ustala klub. W sprawie prawdziwych umów zapytaj klub lub prawnika.
+
+Klub dodaje własne zasady, które są zasadami gry, a nie cytatami z ustawy:
+
+- Co najmniej 25 % działki musi stanowić powierzchnia uprawna: grządki i drzewa owocowe. To co najmniej 24 z 96 pól. Często wspominana zasada jednej trzeciej nie jest zapisana w BKleingG; może występować w umowie dzierżawy lub lokalnym statucie.
+- Żywopłoty mogą mieć najwyżej 1,2 m wysokości. Żywopłot o wysokości 1,8 m kosztuje 4 punkty zgodności każdy i nie daje punktów aranżacji. Możesz go przyciąć do 1,2 m; to hałaśliwa praca.
+- Cisza południowa od 13 do 15: hałaśliwe prace to budowanie, usuwanie, przenoszenie i cięcie żywopłotów. Jeśli przestrzegasz ciszy, te czynności kosztują normalną cenę. Jeśli wyłączysz tryb ciszy, kosztują o 20 % mniej, ale każda dodaje 3 punkty kary i jedno naruszenie.
+- Brak powierzchni uprawnej kosztuje 8 punktów zgodności w konkursie. Dobre kontrole dodają punkty przychylności, najwyżej 6.
+
+Wynik zgodności zaczyna się od 20 punktów. Kary są odejmowane, a punkty przychylności dodawane, z maksimum 20 i minimum 0.
+
+To jest gra. Nie zastępuje porady prawnej. W prawdziwym ogrodzie obowiązują ustawa, twoja umowa dzierżawy i lokalny statut klubu.
+
+## 7. Kończenie tygodnia, konkurs i wynik
+
+Kliknij «Zakończ tydzień», gdy skończysz. Gra podlewa i odżywia wtedy rośliny, sprawdza burze i ślimaki, rozpatruje możliwe zdarzenie z sąsiadem lub zarządem, dodaje kompost, przechodzi do następnego tygodnia i oblicza, ile deszczu przyniesie nowy tydzień. Jeśli w zbiorniku brakuje wody, raport tygodniowy wymienia pola, a rośliny wstrzymują wzrost. Przy przyłączu wody raport pokazuje koszt wody.
+
+Raport tygodniowy wymienia, co się stało. Wszystkie ważne wyniki są też ogłaszane przez czytniki ekranu. Gra jest automatycznie zapisywana w przeglądarce po każdej akcji.
+
+Po tygodniu 52 sezon się kończy i wynik konkursu otwiera się automatycznie. Części to:
+
+- Zbiór: do 40 punktów. Wartość zbioru 280 daje pełne 40 punktów.
+- Aranżacja: do 20 punktów za obiekty i grządki podwyższone.
+- Pielęgnacja: do 20 punktów za zdrowie roślin (14) i udział obsadzonych grządek (6).
+- Zasady klubu: do 20 punktów, jak opisano w części 6.
+
+Biorą udział trzy inne działki: rodzina Ahrens, pan Petrov i pani Yilmaz. Zdobywają one około 43 do 72 punktów. Za pierwsze miejsce otrzymujesz 120 € nagrody, za drugie 60 €, za trzecie 30 €. Przy co najmniej 55 punktach zdobywasz uznanie; poniżej zarząd wciąż widzi dużo pracy.
+
+## 8. Zapisywanie, język i obsługa klawiatury
+
+Twoja bieżąca gra jest automatycznie zapisywana w przeglądarce (localStorage). Przycisk «Zapisy» otwiera listę. Możesz przechowywać do 5 nazwanych zapisów; nazwa ma najwyżej 40 znaków. Ta sama nazwa nadpisuje istniejący wpis, więc nie ma duplikatów. Każdy zapis pokazuje tydzień i datę. «Eksportuj bieżącą grę jako JSON» pobiera plik; «Importuj plik JSON» sprawdza strukturę i wczytuje prawidłowy zapis. Powtórzony identyfikator lub nazwa zastępuje istniejący wpis. Nieprawidłowe pliki, nieznane formaty, błędne wartości pól i pliki z nowszej wersji są odrzucane z czytelnym komunikatem. Stare zapisy z wersji 0 są konwertowane przy wczytywaniu. Nic nie jest wysyłane; nie ma konta, śledzenia ani reklam.
+
+Gra jest dostępna po angielsku, niemiecku, francusku, hiszpańsku, włosku, polsku, turecku, rosyjsku, japońsku i arabsku. Angielski jest językiem podstawowym i zapasowym. Jeśli brakuje pliku języka, gra działa dalej po angielsku bez komunikatu o błędzie. Arabski jest wyświetlany od prawej do lewej. Tłumaczenia na mniejsze języki są maszynowe; native speakerzy powinni je sprawdzić. Podręcznik jest też dostępny jako plik w każdym języku w folderze docs.
+
+Obsługa klawiatury:
+
+- Tab i Shift+Tab przechodzą między przyciskami, polami, listami i polami formularza. Fokus jest zawsze widoczny.
+- Na planie ogrodu strzałki przenoszą na sąsiednie pole. Home i End przeskakują do kolumny A lub L. Enter lub Spacja wybierają pole z fokusem. W językach pisanych od prawej do lewej strzałki w lewo i w prawo podążają za kierunkiem pisma.
+- Wszystkie przyciski, listy rozwijane, przyciski opcji i pola wyboru działają jak zwykle z Enter lub Spacją i strzałkami.
+- Escape zamyka otwarte okno. Podręcznik, lista zapisów i wynik to okna dialogowe z nagłówkiem i przyciskiem zamykania.
+- Na wąskich ekranach użyj dwóch przycisków połówek, aby przełączać między polami A–F i G–L. Każdy przycisk ma co najmniej 44 × 44 pikseli.
+
+Każde pole ma pełny opis tekstowy dla czytników ekranu: położenie, roślina lub obiekt, wzrost, zdrowie, brak wody, stan zbioru i cień. Uprzejmy obszar na żywo ogłasza wyniki akcji, raporty tygodniowe, błędy i koniec sezonu. Projekt nigdy nie opiera się tylko na kolorze; symbole, kreskowanie i tekst podają tę samą informację. Gdy system operacyjny prosi o mniej ruchu, animacje i płynne przewijanie są wyłączone.
+
+Gra jest aplikacją internetową Progressive Web App. Po pierwszej wizycie przeglądarka może ją zainstalować i uruchomić offline. Aktualizacje przychodzą, gdy wersja w VERSION wzrośnie, a service worker wczyta nowy cache. Stopka pokazuje wersję i licencję GPL-3.0-only.

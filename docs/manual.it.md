@@ -1,0 +1,151 @@
+# Parzellen-Profi – Manuale
+
+Questo manuale spiega le regole del gioco. Il gioco è una simulazione. Non sostituisce una consulenza legale.
+
+## 1. Scopo e svolgimento del gioco
+
+Ricevi in gestione una parcella di giardini familiari abbandonata di 384 m² e la coltivi per una stagione, dalla settimana 10 alla settimana 52. Primavera, estate, autunno e inverno cambiano il meteo, il fabbisogno d'acqua e le colture che puoi seminare. Alla fine della settimana 52 il comitato valuta la tua parcella al concorso annuale dei giardini.
+
+Ogni settimana decidi cosa costruire, seminare, curare e raccogliere. Poi chiudi la settimana. Vengono risolti annaffiatura, crescita, temporali, parassiti e vicini. Un resoconto settimanale ti dice cosa è successo.
+
+Il concorso assegna fino a 100 punti in quattro parti: raccolto (40), allestimento (20), cura e salute delle piante (20) e regole del club (20).
+
+## 2. Nuova partita: acqua e casetta
+
+Per prima cosa scegli la fornitura d'acqua. Con l'allaccio all'acquedotto paghi una quota base una tantum di 45 € e 0,006 € per ogni litro usato. Non ti serve un deposito. Con la sola acqua piovana non paghi quote, ma la pioggia viene raccolta solo dal tetto della casetta in botti e serbatoi. Senza un serbatoio non puoi immagazzinare acqua piovana.
+
+Poi scegli la casetta: piccola (2 × 1 caselle, 8 m²), media (2 × 2 caselle, 16 m²) o grande (3 × 2 caselle, 24 m²). Puoi ruotarla. Tocca quindi una casella per posizionarla. La casetta occupa le caselle a destra e sotto nel senso di lettura. Resta al suo posto per tutta la stagione.
+
+Secondo l'articolo 3 della legge tedesca sui giardini familiari (BKleingG), una casetta può misurare al massimo 24 m² compresa una terrazza coperta e non deve essere adatta all'abitazione permanente. Tutti e tre i tipi di casetta rispettano questo limite.
+
+La casetta e ogni albero fanno ombra verso nord-est. Metti le colture amanti del sole lontano dal lato nord ed est della casetta.
+
+Decidi anche se rispettare il riposo di mezzogiorno. Se lo rispetti, i lavori rumorosi vengono pianificati al mattino. Se non lo rispetti, i lavori rumorosi costano il 20 % in meno, ma ogni azione rumorosa conta come infrazione.
+
+## 3. La pianta del giardino: caselle, sole e ombra
+
+La parcella è una griglia di 12 × 8: 12 colonne e 8 righe. Ogni casella misura 4 m². Le colonne si chiamano da A a L e le righe da 1 a 8, quindi la casella A1 è in alto a sinistra. Una casella può essere erba, un'aiuola, una struttura o parte della casetta.
+
+Su schermi stretti sotto i 720 px la pianta è mostrata in due metà: caselle A–F e caselle G–L. Usa i due pulsanti sopra la pianta per cambiare metà. Su schermi più larghi sono visibili tutte le 12 colonne insieme.
+
+Il sole sta a sud-ovest. La casetta e tutti gli alberi fanno ombra verso nord ed est. Direttamente a nord di un ostacolo una casella ha uno o due livelli d'ombra; una o due caselle più a nord-est e a est hanno ombra leggera. La pianta mostra l'ombra con tratteggio. L'ombra riduce il fabbisogno d'acqua di tutte le colture.
+
+Le colture amanti del sole perdono resa all'ombra: 15 % con ombra leggera e 35 % con ombra forte. Anche la loro crescita rallenta. Le colture che tollerano la mezz'ombra non soffrono con l'ombra leggera. Una coltura che avesse bisogno d'ombra ne trarrebbe vantaggio, ma le colture di questo gioco preferiscono il sole o la mezz'ombra. Le caselle con ombra leggera o forte sono descritte nel testo della casella per i lettori di schermo.
+
+Sull'erba puoi costruire un'aiuola piatta (12 €) o rialzata (70 €). Un'aiuola rialzata cresce l'8 % più in fretta, richiede il 20 % d'acqua in più e dà il 12 % di resa in più. Sull'erba puoi costruire anche strutture:
+
+- Melo: 45 €, frutti nelle settimane 38–44, fa ombra, allestimento +4.
+- Pero: 45 €, frutti nelle settimane 37–43, fa ombra, allestimento +4.
+- Albero da ombra (tiglio): 40 €, nessun frutto, fa ombra, allestimento +4.
+- Siepe bassa, 1,2 m: 25 €, allestimento +2, consentita dal club.
+- Siepe alta, 1,8 m: 38 €, allestimento 0, conta come infrazione. Puoi potarla a 1,2 m pagando una tariffa.
+- Panchina: 30 €, allestimento +2.
+- Aiuola di fiori: 18 €, allestimento +3, dà il 5 % di resa in più a tutte le aiuole vicine.
+- Compostiera: 40 €, allestimento +2, fornisce un'unità di compost a settimana (massimo 10). È consentita una sola compostiera.
+- Stagno: 70 €, allestimento +5.
+- Botta per acqua piovana: 35 €, accumula 300 L, allestimento +1. Solo con fornitura d'acqua piovana.
+- Serbatoio d'acqua: 90 €, accumula 1000 L, allestimento +2. Solo con fornitura d'acqua piovana.
+
+I vicini sono le otto caselle circostanti. La coltura mista e il bonus dell'aiuola di fiori usano questi vicini.
+
+## 4. Coltivazione: ortaggi, periodi di semina e metodi
+
+Ogni coltura ha un periodo di semina e un numero di settimane di crescita. Una coltura si può piantare solo nel suo periodo. Una coltura matura si può raccogliere più tardi, ma se resta troppo a lungo la sua salute cala lentamente. Stagioni: primavera settimane 10–21, estate settimane 22–35, autunno settimane 36–47 e inverno settimane 48–52.
+
+Colture e periodi:
+
+- Ravanello: seminare settimane 10–36, circa 4 settimane, 10 L a settimana, mezz'ombra, semina diretta o a file, 10 unità, 2 punti per unità.
+- Lattuga: seminare settimane 12–34, circa 6 settimane, 14 L a settimana, mezz'ombra, semina diretta o piantine, 8 unità, 2 punti per unità.
+- Spinacio: seminare settimane 10–18 o 34–40, circa 7 settimane, 13 L a settimana, mezz'ombra, semina diretta o a file, 8 unità, 2 punti per unità.
+- Carota: seminare settimane 12–28, circa 14 settimane, 12 L a settimana, sole, semina diretta o a file, 12 unità, 2 punti per unità.
+- Patata: interrare settimane 12–20, circa 16 settimane, 16 L a settimana, sole, semina diretta o a file, 16 unità, 1 punto per unità, forte consumatrice.
+- Pomodoro: piantare settimane 16–23, circa 12 settimane, 22 L a settimana, sole, piantine, 12 unità, 3 punti per unità, forte consumatrice.
+- Cetriolo: piantare settimane 18–24, circa 10 settimane, 22 L a settimana, sole, piantine, 10 unità, 3 punti per unità, forte consumatrice.
+- Zucchina: piantare settimane 18–25, circa 9 settimane, 22 L a settimana, sole, semina diretta o piantine, 12 unità, 2 punti per unità, forte consumatrice.
+- Fagiolino: seminare settimane 19–27, circa 10 settimane, 16 L a settimana, sole, semina diretta o a file, 10 unità, 2 punti per unità. Lascia +1 di fertilità del suolo dopo il raccolto.
+- Pisello: seminare settimane 11–16, circa 12 settimane, 13 L a settimana, mezz'ombra, semina diretta o a file, 9 unità, 2 punti per unità. Lascia +1 di fertilità del suolo dopo il raccolto.
+- Cipolla: piantare settimane 12–16, circa 16 settimane, 10 L a settimana, sole, piantine, 10 unità, 2 punti per unità.
+- Cavolo rapa: piantare settimane 13–26, circa 9 settimane, 15 L a settimana, sole, piantine, 8 unità, 2 punti per unità, forte consumatrice.
+- Zucca: piantare settimane 19–24, circa 16 settimane, 26 L a settimana, sole, piantine, 16 unità, 3 punti per unità, forte consumatrice.
+- Erbe aromatiche: piantare settimane 15–28, circa 6 settimane, 8 L a settimana, mezz'ombra, semina diretta o piantine, 6 unità, 3 punti per unità.
+- Calendula: seminare settimane 15–28, circa 8 settimane, 10 L a settimana, mezz'ombra, semina diretta o piantine, 5 unità, 2 punti per unità. Protegge entrambe le aiuole vicine dalle lumache.
+
+Un punto qui indica un punto di concorso prima dei moltiplicatori.
+
+Metodi di coltivazione:
+
+- Semina diretta: 3 €, solo per le colture che la consentono. Nessun bonus.
+- Piantine: 9 €, solo per le colture che le consentono. 15 % di resa in più e crescita dell'8 % più rapida.
+- Semina a file: 4 €, solo per le colture che consentono la semina diretta. 8 % di resa in più e crescita del 4 % più rapida.
+- Coltura mista: 5 €. Richiede un'aiuola vicina con un'altra famiglia di colture. 15 % di resa in più, 10 % d'acqua in meno e protezione dalle lumache.
+- Pacciamatura: 8 €. 35 % d'acqua in meno e 5 % di resa in più.
+- Aiuola a metro quadro: 10 €. 25 % di resa in più, 20 % d'acqua in più e crescita del 5 % più rapida.
+- Sovescio: 4 € su un'aiuola vuota. Cresce per 8 settimane e richiede poca acqua. Interrato aumenta la fertilità del suolo di 2.
+
+Esempi di coltura mista: carote (radici) accanto a lattuga (foglie) oppure pomodori accanto a calendule (fiori). Due aiuole della stessa famiglia non contano come coltura mista.
+
+La rotazione delle colture conta. Ogni aiuola ricorda la famiglia dell'ultima coltura. Piantare di nuovo la stessa famiglia dà il 15 % di resa in meno. Piantare una famiglia diversa dà il 5 % di resa in più. Le leguminose e il sovescio migliorano il suolo; le forti consumatrici usano un punto di fertilità del suolo.
+
+## 5. Acqua, meteo e suolo
+
+Ci sono sei tipi di tempo: soleggiato, nuvoloso, pioggia, ondata di calore, temporale e siccità. Il meteo cambia la velocità di crescita e il fabbisogno d'acqua. Con pioggia e temporale il fabbisogno è basso; con un'ondata di calore è più alto del 65 %. I temporali possono danneggiare le piante.
+
+Con l'acqua dell'acquedotto le colture vengono annaffiate automaticamente; il costo viene aggiunto ogni settimana alla bolletta dell'acqua. Con l'acqua piovana il fabbisogno della settimana viene preso dal deposito. Se il deposito non basta, la coltura smette di crescere quella settimana e perde 15 di salute. Una salute sotto il 100 % riduce la resa; allo 0 % la coltura muore.
+
+Raccolta della pioggia: superficie del tetto in m² × pioggia in mm × 0.8 = litri. La superficie del tetto è il numero di caselle della casetta × 4 m². Una botte contiene 300 L, un serbatoio 1000 L. Senza deposito la pioggia scorre via inutilizzata.
+
+La fertilità del suolo è tra 1 e 5 e parte da 3. Il fattore di resa è 0,75 + 0,1 × fertilità; quindi fertilità 5 dà il 25 % in più della resa base e fertilità 1 dà il 15 % in meno. Il compost aggiunge 1, il sovescio 2, le leguminose 1 dopo il raccolto e le forti consumatrici tolgono 1 dopo il raccolto.
+
+Alla fine di molte settimane capitano eventi casuali. I vicini possono aiutare con l'acqua, portare compost o condividere semi. Il comitato ispeziona la parcella: una parcella ordinata con almeno 6 caselle produttive guadagna punti di favore; altrimenti il comitato emette un avviso. Le lumache attaccano una coltura se non cresce in coltura mista o accanto a una calendula.
+
+## 6. Regole del club e BKleingG
+
+Il gioco applica queste regole di legge della legge tedesca sui giardini familiari (Bundeskleingartengesetz):
+
+- § 1 BKleingG: un giardino familiare serve a un uso orticolo non professionale, soprattutto per il fabbisogno personale e il riposo, all'interno di una colonia con strutture comuni. Nel gioco non vendi mai a scopo di lucro.
+- § 3 BKleingG: una parcella dovrebbe misurare al massimo 400 m². Una casetta può misurare al massimo 24 m² compresa una terrazza coperta e non deve essere adatta all'abitazione permanente. La parcella misura 384 m² e ogni tipo di casetta resta sotto i 24 m².
+- § 5 BKleingG limita l'affitto a quattro volte l'affitto agricolo locale. Il gioco non calcola affitti; il contratto è fissato dal club. Per contratti reali chiedi al club o a un avvocato.
+
+Il club aggiunge proprie regole, che sono regole di gioco e non citazioni della legge:
+
+- Almeno il 25 % della parcella deve essere superficie produttiva: aiuole e alberi da frutto. Sono almeno 24 delle 96 caselle. La regola del terzo spesso citata non è scritta nel BKleingG; può comparire in un contratto o in statuti locali.
+- Le siepi possono essere alte al massimo 1,2 m. Una siepe di 1,8 m costa 4 punti di conformità ciascuna e non dà punti di allestimento. Puoi potarla a 1,2 m; è un lavoro rumoroso.
+- Riposo di mezzogiorno dalle 13 alle 15: i lavori rumorosi sono costruire, sgomberare, spostare e potare le siepi. Se rispetti le ore di riposo, queste azioni costano il prezzo normale. Se disattivi la modalità riposo, costano il 20 % in meno, ma ognuna aggiunge 3 punti di penalità e un'infrazione.
+- La mancanza di superficie produttiva costa 8 punti di conformità al concorso. Le buone ispezioni aggiungono punti di favore, fino a 6.
+
+Il punteggio di conformità parte da 20 punti. Le penalità vengono sottratte e i punti di favore aggiunti, con un massimo di 20 e un minimo di 0.
+
+Questo è un gioco. Non sostituisce una consulenza legale. Per un giardino reale valgono la legge, il contratto di affitto e gli statuti locali del club.
+
+## 7. Chiudere una settimana, concorso e risultato
+
+Premi «Chiudi settimana» quando hai finito. Il gioco annaffia e nutre allora le piante, controlla temporali e lumache, risolve un possibile evento di vicini o del comitato, aggiunge compost, passa alla settimana successiva e calcola quanta pioggia porta la nuova settimana. Se il deposito d'acqua non basta, il resoconto settimanale nomina le caselle e le colture si fermano. Se l'acquedotto è allacciato, il resoconto mostra il costo dell'acqua.
+
+Il resoconto settimanale elenca cosa è successo. Tutti i risultati importanti vengono annunciati anche dai lettori di schermo. La partita viene salvata automaticamente nel browser dopo ogni azione.
+
+Dopo la settimana 52 la stagione finisce e il risultato del concorso si apre automaticamente. Le parti sono:
+
+- Raccolto: fino a 40 punti. Un valore di raccolto di 280 dà i 40 punti pieni.
+- Allestimento: fino a 20 punti da strutture e aiuole rialzate.
+- Cura: fino a 20 punti dalla salute delle piante (14) e dalla quota di aiuole piantate (6).
+- Regole del club: fino a 20 punti come descritto nella sezione 6.
+
+Partecipano altre tre parcelle: la famiglia Ahrens, il signor Petrov e la signora Yilmaz. Ottengono tra circa 43 e 72 punti. Se arrivi primo ricevi 120 € di premio, secondo 60 €, terzo 30 €. Con almeno 55 punti ottieni un riconoscimento; altrimenti il comitato vede ancora molto lavoro da fare.
+
+## 8. Salvataggio, lingua e controllo da tastiera
+
+La partita attuale viene salvata automaticamente nel browser (localStorage). Il pulsante «Salvataggi» apre la lista. Puoi tenere fino a 5 salvataggi con nome; un nome ha al massimo 40 caratteri. Lo stesso nome sovrascrive la voce esistente, quindi non ci sono duplicati. Ogni salvataggio mostra settimana e data. «Esporta la partita attuale come JSON» scarica un file; «Importa file JSON» controlla la struttura e carica un salvataggio valido. Un identificativo o un nome duplicato sostituisce la voce esistente. File non validi, formati sconosciuti, valori di campo errati e file di una versione più recente vengono rifiutati con un messaggio chiaro. I vecchi salvataggi della versione 0 vengono migrati al caricamento. Nulla viene caricato online; non ci sono account, tracciamento né pubblicità.
+
+Il gioco è disponibile in inglese, tedesco, francese, spagnolo, italiano, polacco, turco, russo, giapponese e arabo. L'inglese è la lingua base e di riserva. Se manca un file di lingua, il gioco continua in inglese senza messaggio di errore. L'arabo è mostrato da destra a sinistra. Le traduzioni nelle lingue meno diffuse sono automatiche; i madrelingua dovrebbero controllarle. Il manuale esiste come file per ogni lingua nella cartella docs.
+
+Controllo da tastiera:
+
+- Tab e Maiusc+Tab si spostano tra pulsanti, caselle, elenchi e campi del modulo. Il focus è sempre visibile.
+- Nella pianta del giardino le frecce spostano alla casella vicina. Inizio e Fine saltano alla colonna A o L. Invio o Spazio selezionano la casella con il focus. Nelle lingue da destra a sinistra le frecce sinistra e destra seguono la direzione di scrittura.
+- Tutti i pulsanti, i menu a discesa, i pulsanti di opzione e le caselle di controllo funzionano con Invio o Spazio e le frecce come al solito.
+- Esc chiude una finestra aperta. Il manuale, la lista dei salvataggi e il risultato sono finestre di dialogo con un titolo e un pulsante di chiusura.
+- Sugli schermi stretti usa i due pulsanti di metà per passare dalle caselle A–F alle caselle G–L. Ogni pulsante misura almeno 44 × 44 pixel.
+
+Ogni casella ha una descrizione testuale completa per i lettori di schermo: posizione, coltura o struttura, crescita, salute, mancanza d'acqua, stato del raccolto e ombra. Una regione attiva educata annuncia i risultati delle azioni, i resoconti settimanali, gli errori e la fine della stagione. Il design non si basa mai solo sul colore; simboli, tratteggio e testo danno la stessa informazione. Quando il sistema operativo chiede meno movimento, animazioni e scorrimento morbido vengono disattivati.
+
+Il gioco è una Progressive Web App. Dopo la prima visita il browser può installarlo ed eseguirlo offline. Gli aggiornamenti arrivano quando la versione in VERSION sale e il service worker carica la nuova cache. Il piè di pagina mostra versione e licenza GPL-3.0-only.
