@@ -18,7 +18,7 @@ const { execFileSync } = require('node:child_process');
 const ROOT = path.join(__dirname, '..');
 const LANGS = ['en', 'de', 'fr', 'es', 'it', 'pl', 'tr', 'ru', 'ja', 'ar'];
 const RTL_LANGS = ['ar'];
-const REQUIRED_DOC_TOKENS = ['BKleingG', '§ 1', '§ 3', '§ 5', '12 × 8', '400 m²', '24 m²', 'GPL-3.0-only', 'JSON', '44 × 44', '0.8'];
+const REQUIRED_DOC_TOKENS = ['BKleingG', '§ 1', '§ 3', '§ 5', '24 × 16', '400 m²', '24 m²', 'GPL-3.0-only', 'JSON', '44 × 44', '0.8'];
 const SRC_KEY_FILES = ['src/app.js', 'src/render.js', 'src/core.js', 'src/storage.js'];
 const PLACEHOLDER = /\{([A-Za-z0-9_]+)\}/g;
 
@@ -268,7 +268,7 @@ function dynamicKeys(Core) {
   add('season.', Core.SEASONS);
   add('weather.', Object.keys(Core.WEATHER));
   add('sun.phase.', Core.SUN_PHASES);
-  add('error.', ['notGrass', 'noMoney', 'notBed', 'bedOccupied', 'noCrop', 'outOfSeason', 'methodNotAllowed', 'methodNeedsNeighbor', 'notMature', 'noStructure', 'rainOnly', 'oneCompostOnly', 'noCompost', 'fertilityMax', 'notTallHedge', 'notHarvestable', 'finished', 'invalidLodge', 'saveFull', 'storage', 'importInvalid', 'importVersion', 'importRead', 'loadFailed', 'roundClosed', 'roundRunning', 'unknown']);
+  add('error.', ['notGrass', 'noMoney', 'noSpace', 'notBed', 'bedOccupied', 'noCrop', 'outOfSeason', 'methodNotAllowed', 'methodNeedsNeighbor', 'notMature', 'noStructure', 'rainOnly', 'oneCompostOnly', 'noCompost', 'fertilityMax', 'notTallHedge', 'notHarvestable', 'finished', 'invalidLodge', 'saveFull', 'storage', 'importInvalid', 'importVersion', 'importRead', 'loadFailed', 'roundClosed', 'roundRunning', 'unknown']);
   add('event.', ['neighbor_water', 'neighbor_seed_gift', 'neighbor_compost', 'board_praise', 'board_warning', 'snail_mitigated', 'snail_damage', 'storm_damage', 'crop_died']);
   add('result.breakdown.', ['harvest', 'design', 'care', 'rules']);
   add('result.verdict.', ['win', 'good', 'weak']);

@@ -34,14 +34,14 @@ test('Parzelle, Budget und Laube starten wie beschrieben', () => {
   const tap = newGame();
   assert.equal(tap.grid.length, C.CELL_COUNT);
   assert.equal(C.PARCEL_AREA, 384);
-  assert.equal(C.CELL_AREA, 4);
+  assert.equal(C.CELL_AREA, 1);
   assert.equal(C.START_WEEK, 10);
   assert.equal(C.END_WEEK, 52);
   assert.equal(tap.budget, 655);
   assert.equal(tap.week, 10);
   assert.equal(tap.grid[C.idxOf(4, 2)].kind, 'lodge');
-  assert.equal(tap.grid[C.idxOf(5, 3)].kind, 'lodge');
-  assert.equal(tap.grid[C.idxOf(6, 2)].kind, 'grass');
+  assert.equal(tap.grid[C.idxOf(7, 5)].kind, 'lodge');
+  assert.equal(tap.grid[C.idxOf(8, 2)].kind, 'grass');
   assert.ok(tap.lodge.area <= C.MAX_LODGE_AREA);
 
   const rain = newGame({ supply: 'rain' });
@@ -55,24 +55,30 @@ test('Laubentypen halten 24 m² ein und Platzierung wird geprüft', () => {
     assert.ok(dims.w * dims.h * C.CELL_AREA <= 24);
     assert.equal(C.LODGES[kind].area, dims.w * dims.h * C.CELL_AREA);
   }
-  assert.equal(C.canPlaceLodge('large', 9, 6, false), true);
-  assert.equal(C.canPlaceLodge('large', 10, 6, false), false);
-  assert.equal(C.canPlaceLodge('large', 10, 5, true), true);
-  assert.equal(C.canPlaceLodge('large', 11, 5, true), false);
+  assert.deepEqual(C.lodgeDims('small', false), { w: 4, h: 2 });
+  assert.deepEqual(C.lodgeDims('medium', false), { w: 4, h: 4 });
+  assert.deepEqual(C.lodgeDims('large', false), { w: 6, h: 4 });
+  assert.equal(C.canPlaceLodge('large', 18, 12, false), true);
+  assert.equal(C.canPlaceLodge('large', 19, 12, false), false);
+  assert.equal(C.canPlaceLodge('large', 12, 10, true), true);
+  assert.equal(C.canPlaceLodge('large', 12, 11, true), false);
   assert.equal(C.canPlaceLodge('small', -1, 0, false), false);
-  const game = newGame({ lodgeKind: 'large', lodgeX: 9, lodgeY: 6, rotated: false });
+  const game = newGame({ lodgeKind: 'large', lodgeX: 18, lodgeY: 12, rotated: false });
   assert.equal(game.lodge.area, 24);
-  assert.equal(game.grid[C.idxOf(11, 7)].kind, 'lodge');
+  assert.equal(game.grid[C.idxOf(23, 15)].kind, 'lodge');
 });
 
 test('Laube wirft Schatten nach Norden und Osten, nicht nach Süden', () => {
   const state = newGame();
   const shade = C.computeShade(state);
   assert.equal(shade[C.idxOf(4, 1)], 2);
-  assert.equal(shade[C.idxOf(4, 0)], 1);
-  assert.equal(shade[C.idxOf(6, 2)], 2);
-  assert.equal(shade[C.idxOf(8, 2)], 0);
-  assert.equal(shade[C.idxOf(4, 4)], 0);
+  assert.equal(shade[C.idxOf(4, 0)], 2);
+  assert.equal(shade[C.idxOf(8, 2)], 2);
+  assert.equal(shade[C.idxOf(10, 2)], 1);
+  assert.equal(shade[C.idxOf(12, 2)], 0);
+  assert.equal(shade[C.idxOf(9, 4)], 2);
+  assert.equal(shade[C.idxOf(14, 4)], 0);
+  assert.equal(shade[C.idxOf(4, 6)], 0);
   assert.equal(shade[C.idxOf(0, 0)], 0);
 });
 
@@ -81,7 +87,7 @@ test('Beet bauen, Radieschen anbauen, wachsen lassen und ernten', () => {
   const idx = C.idxOf(0, 4);
   let res = C.buildBed(state, idx, false);
   assert.equal(res.ok, true);
-  assert.equal(state.budget, 643);
+  assert.equal(state.budget, 652);
   assert.equal(state.grid[idx].kind, 'bed');
   assert.equal(state.grid[idx].raised, false);
 
@@ -98,8 +104,8 @@ test('Beet bauen, Radieschen anbauen, wachsen lassen und ernten', () => {
   res = C.harvest(state, idx);
   assert.equal(res.ok, true);
   assert.equal(res.crop, 'radish');
-  assert.ok(res.units >= 1);
-  assert.equal(res.points, res.units * 2);
+  assert.ok(res.units >= 0.25);
+  assert.ok(Math.abs(res.points - res.units * 2) < 1e-9);
   assert.equal(state.stats.harvestValue, res.points);
   assert.equal(state.stats.harvests, 1);
   assert.equal(state.grid[idx].crop, null);
@@ -184,7 +190,7 @@ test('Hochbeet, Kompost, Gründüngung und Obstbaum', () => {
   const compostAt = C.idxOf(8, 4);
   res = C.buildStructure(state, compostAt, 'compost');
   assert.equal(res.ok, true);
-  assert.equal(C.buildStructure(state, C.idxOf(9, 4), 'compost').error, 'oneCompostOnly');
+  assert.equal(C.buildStructure(state, C.idxOf(14, 4), 'compost').error, 'oneCompostOnly');
   state.compost = 2;
   res = C.applyCompost(state, raised);
   assert.equal(res.ok, true);
@@ -208,7 +214,7 @@ test('Hochbeet, Kompost, Gründüngung und Obstbaum', () => {
   assert.equal(state.grid[green].fertility, 5);
   assert.equal(state.grid[green].lastFamily, 'green_manure');
 
-  const tree = C.idxOf(8, 5);
+  const tree = C.idxOf(12, 4);
   res = C.buildStructure(state, tree, 'tree_apple');
   assert.equal(res.ok, true);
   state.week = 40;
@@ -269,8 +275,8 @@ test('Vereinsregeln: Anbaufläche, Heckenhöhe und Mittagsruhe', () => {
   assert.ok(rules.issues.some((i) => i.code === 'hedge' && i.count === 1));
   assert.equal(rules.compliance, 8);
 
-  const cells = grassCells(state).filter((i) => i !== hedge);
-  for (let i = 0; i < 24; i += 1) {
+  const cells = grassCells(state);
+  for (let i = 0; i < 96; i += 1) {
     assert.equal(C.buildBed(state, cells[i], false).ok, true);
   }
   rules = C.inspectRules(state);
@@ -284,7 +290,7 @@ test('Vereinsregeln: Anbaufläche, Heckenhöhe und Mittagsruhe', () => {
   assert.ok(!rules.issues.some((i) => i.code === 'hedge'));
   assert.equal(rules.compliance, 20);
 
-  const other = grassCells(state).find((i) => i !== hedge && cells.slice(0, 24).indexOf(i) < 0);
+  const other = grassCells(state).find((i) => C.canPlaceStructure(state, i));
   assert.ok(other !== undefined);
   assert.equal(C.buildStructure(state, other, 'hedge_tall').ok, true);
   C.setQuietMode(state, false);
@@ -304,13 +310,13 @@ test('Mittagsruhe-Rabatt und Fehlerfälle bei Aktionen', () => {
   const state = newGame();
   C.setQuietMode(state, false);
   const idx = C.idxOf(0, 0);
-  assert.equal(C.noisyCost(state, 12), 10);
+  assert.equal(C.noisyCost(state, 3), 2.4);
   const res = C.buildBed(state, idx, false);
   assert.equal(res.ok, true);
-  assert.equal(res.cost, 10);
+  assert.equal(res.cost, 2.4);
   assert.equal(res.violation, true);
   assert.equal(state.stats.quietViolations, 1);
-  assert.equal(state.budget, 655 - 10);
+  assert.equal(state.budget, 652.6);
   assert.equal(C.buildBed(state, idx, false).error, 'notGrass');
   assert.equal(C.buildStructure(state, C.idxOf(0, 4), 'unknown').error, 'noStructure');
   assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
@@ -341,8 +347,8 @@ test('Wochenablauf, Bericht und Zufallsereignisse sind stabil', () => {
 
 test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', () => {
   const state = newGame();
-  const picked = grassCells(state).filter((i) => C.rowOf(i) >= 4).slice(0, 24);
-  assert.equal(picked.length, 24);
+  const picked = grassCells(state).filter((i) => C.rowOf(i) >= 4).slice(0, 92);
+  assert.equal(picked.length, 92);
   for (const idx of picked) {
     assert.equal(C.buildBed(state, idx, false).ok, true);
   }
@@ -485,15 +491,15 @@ test('Sonnenstand, Lichtphasen und Schatten folgen der Tageszeit', () => {
 
   const morningShade = C.computeShade(state, 8);
   assert.ok(morningShade[C.idxOf(3, 2)] > 0, 'Morgen: Schatten fällt nach Westen');
-  assert.equal(morningShade[C.idxOf(6, 2)], 0, 'Morgen: östlich der Laube ist frei');
+  assert.equal(morningShade[C.idxOf(9, 2)], 0, 'Morgen: östlich der Laube ist frei');
   const noonShade = C.computeShade(state, 13);
   assert.equal(noonShade[C.idxOf(4, 1)], 2, 'Mittag: Schatten fällt nach Norden');
-  assert.equal(noonShade[C.idxOf(4, 0)], 1, 'Mittag: Schatten reicht zwei Felder nach Norden');
-  assert.equal(noonShade[C.idxOf(8, 2)], 0);
+  assert.equal(noonShade[C.idxOf(4, 0)], 2, 'Mittag: Schatten reicht zwei Kacheln nach Norden');
+  assert.equal(noonShade[C.idxOf(10, 2)], 0);
   assert.equal(noonShade[C.idxOf(1, 2)], 0);
-  assert.ok(noonShade[C.idxOf(3, 2)] <= 1 && noonShade[C.idxOf(6, 2)] <= 1, 'Mittag: nur leichte Eckschatten an den Seiten');
+  assert.ok(noonShade[C.idxOf(3, 2)] <= 1 && noonShade[C.idxOf(9, 2)] <= 1, 'Mittag: nur leichte Eckschatten an den Seiten');
   const eveningShade = C.computeShade(state, 19);
-  assert.ok(eveningShade[C.idxOf(6, 2)] > 0, 'Abend: Schatten fällt nach Osten');
+  assert.ok(eveningShade[C.idxOf(8, 2)] > 0, 'Abend: Schatten fällt nach Osten');
   assert.equal(eveningShade[C.idxOf(3, 2)], 0, 'Abend: westlich der Laube ist frei');
   const nightShade = C.computeShade(state, 23);
   assert.equal(nightShade.every((value) => value === 0), true, 'Nachts gibt es keinen Sonnenschatten');
@@ -544,5 +550,68 @@ test('Normalisieren stellt gültige Stände wieder her und lehnt Unsinn ab', () 
   assert.equal(C.normalizeState(Object.assign({}, raw, { grid: raw.grid.slice(0, 3) })), null);
   assert.equal(C.normalizeState(Object.assign({}, raw, { version: 2 })), null);
   assert.equal(C.normalizeState(Object.assign({}, raw, { supply: 'spring' })), null);
-  assert.equal(C.normalizeState(Object.assign({}, raw, { lodge: { kind: 'large', x: 11, y: 7, rotated: false } })), null);
+  assert.equal(C.normalizeState(Object.assign({}, raw, { lodge: { kind: 'large', x: 20, y: 14, rotated: false } })), null);
+});
+
+test('Feinkacheln: Strukturen belegen 2 × 2 Kacheln und alte 12 × 8-Stände werden umgestellt', () => {
+  const state = newGame({ supply: 'rain' });
+  const anchor = C.idxOf(0, 0);
+  assert.equal(C.buildStructure(state, anchor, 'rain_barrel').ok, true);
+  for (const idx of [C.idxOf(0, 0), C.idxOf(1, 0), C.idxOf(0, 1), C.idxOf(1, 1)]) {
+    assert.equal(state.grid[idx].kind, 'structure');
+    assert.equal(state.grid[idx].structureAnchor, anchor);
+  }
+  assert.equal(C.buildStructure(state, C.idxOf(3, 0), 'compost').ok, true);
+  const blocked = C.idxOf(2, 0);
+  assert.equal(C.buildStructure(state, blocked, 'hedge_tall').error, 'noSpace');
+  assert.equal(C.canPlaceStructure(state, blocked), false);
+  assert.equal(C.clearCell(state, C.idxOf(1, 1)).ok, true);
+  assert.equal(state.grid[anchor].kind, 'grass');
+  assert.equal(state.grid[C.idxOf(1, 1)].kind, 'grass');
+
+  const full = newGame();
+  const oldGrid = [];
+  for (let i = 0; i < C.LEGACY_CELL_COUNT; i += 1) {
+    oldGrid.push({ kind: 'grass', raised: false, crop: null, method: null, growth: 0, health: 100, stress: 0, lastFamily: null, fertility: 3, structure: null, harvested: false });
+  }
+  oldGrid[0].kind = 'bed';
+  oldGrid[0].crop = 'radish';
+  oldGrid[0].method = 'direct';
+  oldGrid[0].growth = 3;
+  oldGrid[2].kind = 'structure';
+  oldGrid[2].structure = 'water_tank';
+  for (let r = 0; r < 8; r += 1) {
+    for (let c = 0; c < 12; c += 1) {
+      if (c >= 4 && c < 6 && r >= 2 && r < 4) {
+        oldGrid[r * 12 + c] = { kind: 'lodge' };
+      }
+    }
+  }
+  const raw = {
+    version: 1,
+    seed: 42,
+    week: 15,
+    budget: 500,
+    supply: 'rain',
+    lodge: { kind: 'medium', x: 4, y: 2, rotated: false },
+    grid: oldGrid,
+    water: { stored: 0, capacity: 0, used: 0, cost: 0 },
+    stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0 }
+  };
+  const migrated = C.normalizeState(raw);
+  assert.ok(migrated);
+  assert.equal(migrated.grid.length, C.CELL_COUNT);
+  for (let r = 4; r < 8; r += 1) {
+    for (let c = 8; c < 12; c += 1) {
+      assert.equal(migrated.grid[C.idxOf(c, r)].kind, 'lodge');
+    }
+  }
+  assert.equal(migrated.grid[C.idxOf(0, 0)].kind, 'bed');
+  assert.equal(migrated.grid[C.idxOf(0, 0)].crop, 'radish');
+  assert.equal(migrated.grid[C.idxOf(1, 1)].kind, 'bed');
+  assert.equal(migrated.grid[C.idxOf(1, 1)].crop, 'radish');
+  const tankAnchor = C.idxOf(4, 0);
+  assert.equal(migrated.grid[tankAnchor].kind, 'structure');
+  assert.equal(migrated.grid[C.idxOf(5, 1)].structureAnchor, tankAnchor);
+  assert.equal(migrated.water.capacity, 1000);
 });

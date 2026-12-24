@@ -16,7 +16,7 @@ Cada semana de juego tiene siete rondas de un día. Una ronda dura 24 horas y av
 
 Primero eliges el suministro de agua. Con conexión a la red de agua pagas una cuota básica única de 45 € y 0,006 € por cada litro usado. No necesitas depósito. Con solo agua de lluvia no pagas cuota, pero la lluvia solo se recoge en el tejado de la caseta dentro de barriles y depósitos. Sin depósito no puedes almacenar agua de lluvia.
 
-Después eliges la caseta: pequeña (2 × 1 casillas, 8 m²), mediana (2 × 2 casillas, 16 m²) o grande (3 × 2 casillas, 24 m²). Puedes girarla. Toca luego una casilla para colocarla. La caseta ocupa las casillas a la derecha y debajo en el sentido de lectura. Permanece en su sitio toda la temporada.
+Después eliges la caseta: pequeña (4 × 2 casillas, 8 m²), mediana (4 × 4 casillas, 16 m²) o grande (6 × 4 casillas, 24 m²). Puedes girarla. Toca luego una casilla para colocarla. La caseta ocupa las casillas a la derecha y debajo en el sentido de lectura. Permanece en su sitio toda la temporada.
 
 Según el artículo 3 de la Ley alemana de Jardines Familiares (BKleingG), una caseta puede tener como máximo 24 m² incluida una terraza cubierta y no debe ser apta para vivir de forma permanente. Los tres tipos de caseta respetan este límite.
 
@@ -26,15 +26,15 @@ También decides si respetas el descanso del mediodía. Si lo haces, los trabajo
 
 ## 3. El plano del jardín: casillas, sol y sombra
 
-La parcela es una cuadrícula de 12 × 8: 12 columnas y 8 filas. Cada casilla mide 4 m². Las columnas se llaman A a L y las filas 1 a 8, así que la casilla A1 está arriba a la izquierda. Una casilla puede ser hierba, un bancal, una estructura o parte de la caseta.
+La parcela es una cuadrícula de 24 × 16 casillas: 24 columnas y 16 filas. Cada casilla mide 1 m². Las columnas se llaman A a X y las filas 1 a 16, así que la casilla A1 está arriba a la izquierda. Una casilla puede ser hierba, un bancal, una estructura o parte de la caseta.
 
-En pantallas estrechas de menos de 720 px el plano se muestra en dos mitades: casillas A–F y casillas G–L. Usa los dos botones encima del plano para cambiar de mitad. En pantallas más anchas se ven las 12 columnas a la vez.
+En pantallas estrechas de menos de 720 px el plano se muestra en cuatro partes: A–F, G–L, M–R y S–X. Usa los cuatro botones encima del plano para cambiar de parte. En pantallas más anchas se ven las 24 columnas a la vez. En pantallas estrechas cada casilla mide al menos 44 × 44 píxeles; en pantallas anchas las casillas son más pequeñas y están pensadas para ratón o dedo.
 
-El sol está en el sudoeste. La caseta y todos los árboles dan sombra hacia el norte y el este. Justo al norte de un obstáculo, una casilla tiene uno o dos niveles de sombra; una o dos casillas más al nordeste y al este tienen sombra ligera. El plano muestra la sombra con rayado. La sombra reduce la necesidad de agua de todos los cultivos.
+El sol está en el sudoeste. La caseta y todos los árboles dan sombra hacia el norte y el este. Justo al norte de un obstáculo, una casilla tiene uno o dos niveles de sombra; dos o cuatro casillas más al nordeste y al este tienen sombra ligera. El plano muestra la sombra con rayado. La sombra reduce la necesidad de agua de todos los cultivos.
 
 Los cultivos amantes del sol pierden rendimiento a la sombra: 15 % con sombra ligera y 35 % con sombra fuerte. Su crecimiento también se hace más lento. Los cultivos que toleran la semisombra no sufren con la sombra ligera. Un cultivo que necesitara sombra se beneficiaría, pero los cultivos de este juego prefieren el sol o la semisombra. Las casillas con sombra ligera o fuerte se describen en el texto de la casilla para los lectores de pantalla.
 
-Sobre hierba puedes construir un bancal plano (12 €) o elevado (70 €). Un bancal elevado crece un 8 % más rápido, necesita un 20 % más de agua y da un 12 % más de rendimiento. Sobre hierba también puedes construir estructuras:
+Sobre hierba puedes construir un bancal plano (3 €) o elevado (17,5 €). Un bancal elevado crece un 8 % más rápido, necesita un 20 % más de agua y da un 12 % más de rendimiento. Los precios son por casilla (1 m²). Sobre hierba también puedes construir estructuras; cada una necesita un cuadrado libre de 2 × 2 casillas:
 
 - Manzano: 45 €, fruta en las semanas 38–44, da sombra, diseño +4.
 - Peral: 45 €, fruta en las semanas 37–43, da sombra, diseño +4.
@@ -76,13 +76,13 @@ Un punto aquí significa un punto de concurso antes de los multiplicadores.
 
 Métodos de cultivo:
 
-- Siembra directa: 3 €, solo para cultivos que la permiten. Sin bonificación.
-- Plantones: 9 €, solo para cultivos que los permiten. 15 % más de rendimiento y un 8 % de crecimiento más rápido.
-- Siembra en hileras: 4 €, solo para cultivos que permiten siembra directa. 8 % más de rendimiento y un 4 % de crecimiento más rápido.
-- Cultivo mixto: 5 €. Necesita un bancal vecino con otra familia de cultivos. 15 % más de rendimiento, 10 % menos de agua y protección contra las babosas.
-- Acolchado: 8 €. 35 % menos de agua y 5 % más de rendimiento.
-- Bancal de pie cuadrado: 10 €. 25 % más de rendimiento, 20 % más de agua y un 5 % de crecimiento más rápido.
-- Abono verde: 4 € en un bancal vacío. Crece durante 8 semanas y necesita poca agua. Al incorporarlo aumenta la fertilidad del suelo en 2.
+- Siembra directa: 0,75 €, solo para cultivos que la permiten. Sin bonificación. Todos los precios son por casilla (1 m²).
+- Plantones: 2,25 €, solo para cultivos que los permiten. 15 % más de rendimiento y un 8 % de crecimiento más rápido.
+- Siembra en hileras: 1 €, solo para cultivos que permiten siembra directa. 8 % más de rendimiento y un 4 % de crecimiento más rápido.
+- Cultivo mixto: 1,25 €. Necesita un bancal vecino con otra familia de cultivos. 15 % más de rendimiento, 10 % menos de agua y protección contra las babosas.
+- Acolchado: 2 €. 35 % menos de agua y 5 % más de rendimiento.
+- Bancal de pie cuadrado: 2,5 €. 25 % más de rendimiento, 20 % más de agua y un 5 % de crecimiento más rápido.
+- Abono verde: 1 € en un bancal vacío. Crece durante 8 semanas y necesita poca agua. Al incorporarlo aumenta la fertilidad del suelo en 2.
 
 Ejemplos de cultivo mixto: zanahorias (raíces) junto a lechuga (hojas) o tomates junto a caléndulas (flores). Dos bancales de la misma familia no cuentan como cultivo mixto.
 
@@ -94,11 +94,11 @@ Hay seis tipos de tiempo: soleado, nublado, lluvia, ola de calor, tormenta y seq
 
 Con agua de la red, los cultivos se riegan automáticamente; el coste se añade cada semana a tu factura del agua. Con agua de lluvia, la necesidad de la semana se saca del depósito. Si el depósito no tiene suficiente, el cultivo deja de crecer esa semana y pierde 15 de salud. Una salud inferior al 100 % reduce el rendimiento; al 0 % el cultivo muere.
 
-Recogida de lluvia: superficie del tejado en m² × lluvia en mm × 0.8 = litros. La superficie del tejado es el número de casillas de la caseta × 4 m². Un barril contiene 300 L y un depósito 1000 L. Sin depósito, la lluvia se pierde sin usarse.
+Recogida de lluvia: superficie del tejado en m² × lluvia en mm × 0.8 = litros. La superficie del tejado es el número de casillas de la caseta × 1 m². Un barril contiene 300 L y un depósito 1000 L. Sin depósito, la lluvia se pierde sin usarse.
 
 La fertilidad del suelo está entre 1 y 5 y empieza en 3. El factor de rendimiento es 0,75 + 0,1 × fertilidad; así, una fertilidad de 5 da un 25 % más que el rendimiento base y una fertilidad de 1 da un 15 % menos. El compost añade 1, el abono verde 2, las legumbres 1 después de la cosecha y las grandes consumidoras quitan 1 después de la cosecha.
 
-Al final de muchas semanas ocurren eventos aleatorios. Los vecinos pueden ayudar con el riego, traer compost o compartir semillas. La junta inspecciona la parcela: una parcela limpia con al menos 6 casillas productivas gana puntos de favor; si no, la junta emite un aviso. Las babosas atacan un cultivo salvo que crezca en cultivo mixto o junto a una caléndula.
+Al final de muchas semanas ocurren eventos aleatorios. Los vecinos pueden ayudar con el riego, traer compost o compartir semillas. La junta inspecciona la parcela: una parcela limpia con al menos 24 casillas productivas gana puntos de favor; si no, la junta emite un aviso. Las babosas atacan un cultivo salvo que crezca en cultivo mixto o junto a una caléndula.
 
 ## 6. Normas del club y BKleingG
 
@@ -110,7 +110,7 @@ El juego aplica estas reglas legales de la Ley alemana de Jardines Familiares (B
 
 El club añade sus propias normas, que son reglas de juego y no citas de la ley:
 
-- Al menos el 25 % de la parcela debe ser superficie productiva: bancales y árboles frutales. Son al menos 24 de las 96 casillas. La regla del tercio que se menciona a menudo no está escrita en el BKleingG; puede aparecer en un contrato o en estatutos locales.
+- Al menos el 25 % de la parcela debe ser superficie productiva: bancales y árboles frutales. Son al menos 96 de las 384 casillas. La regla del tercio que se menciona a menudo no está escrita en el BKleingG; puede aparecer en un contrato o en estatutos locales.
 - Los setos pueden medir como máximo 1,2 m de alto. Un seto de 1,8 m cuesta 4 puntos de cumplimiento cada uno y no da puntos de diseño. Puedes recortarlo a 1,2 m; es un trabajo ruidoso.
 - Descanso del mediodía de 13 a 15 horas: los trabajos ruidosos son construir, despejar, mover y cortar setos. Si respetas las horas de descanso, estas acciones cuestan el precio normal. Si desactivas el modo de descanso, cuestan un 20 % menos, pero cada una añade 3 puntos de penalización y una infracción.
 - La falta de superficie productiva cuesta 8 puntos de cumplimiento en el concurso. Las buenas inspecciones añaden puntos de favor, hasta 6.
@@ -145,10 +145,10 @@ El juego está disponible en inglés, alemán, francés, español, italiano, pol
 Control por teclado:
 
 - Tabulador y Mayús+Tabulador se mueven entre botones, casillas, listas y campos de formulario. El foco siempre es visible.
-- En el plano del jardín, las flechas mueven a la casilla vecina. Inicio y Fin saltan a la columna A o L. Intro o Espacio seleccionan la casilla enfocada. En los idiomas de derecha a izquierda, las flechas izquierda y derecha siguen la dirección de escritura.
+- En el plano del jardín, las flechas mueven a la casilla vecina. Inicio y Fin saltan a la columna A o X. Intro o Espacio seleccionan la casilla enfocada. En los idiomas de derecha a izquierda, las flechas izquierda y derecha siguen la dirección de escritura.
 - Todos los botones, listas desplegables, botones de opción y casillas de verificación funcionan con Intro o Espacio y las flechas como de costumbre.
 - Escape cierra una ventana abierta. El manual, la lista de partidas y el resultado son diálogos con un título y un botón de cierre.
-- En pantallas estrechas usa los dos botones de mitad para cambiar entre las casillas A–F y G–L. Cada botón mide al menos 44 × 44 píxeles.
+- En pantallas estrechas usa los cuatro botones de parte para cambiar entre las casillas A–F, G–L, M–R y S–X. Cada botón mide al menos 44 × 44 píxeles.
 
 Cada casilla tiene una descripción de texto completa para lectores de pantalla: posición, cultivo o estructura, crecimiento, salud, falta de agua, estado de cosecha y sombra. Una región activa educada anuncia los resultados de las acciones, los informes semanales, los errores y el final de la temporada. El diseño nunca depende solo del color; los símbolos, el rayado y el texto dan la misma información. Cuando el sistema operativo pide menos movimiento, se desactivan las animaciones y el desplazamiento suave.
 

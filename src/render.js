@@ -92,11 +92,17 @@
     return t('cell.emptyGrass', { cell: cellId, sun: sun });
   }
 
-  function cellIcon(cell) {
+  function cellIcon(cell, idx, state) {
     if (cell.kind === 'lodge') {
-      return '🏡';
+      if (state && state.lodge && idx === Core.idxOf(state.lodge.x, state.lodge.y)) {
+        return '🏡';
+      }
+      return '';
     }
     if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure]) {
+      if (cell.structureAnchor !== null && cell.structureAnchor !== undefined && cell.structureAnchor !== idx) {
+        return '';
+      }
       return Core.STRUCTURES[cell.structure].icon;
     }
     if (cell.kind === 'bed') {
@@ -129,8 +135,17 @@
     }
   }
 
-  function halfClass(col) {
-    return col < 6 ? 'is-half-left' : 'is-half-right';
+  function viewClass(col) {
+    if (col < 6) {
+      return 'view-0';
+    }
+    if (col < 12) {
+      return 'view-1';
+    }
+    if (col < 18) {
+      return 'view-2';
+    }
+    return 'view-3';
   }
 
   function setCellTab(btn, focusable) {
@@ -140,7 +155,7 @@
   function refreshGameGrid(container, state, ui) {
     var hour = state.clock ? state.clock.hour : undefined;
     var shade = Core.computeShade(state, hour);
-    container.dataset.half = ui.half;
+    container.dataset.view = String(ui.view);
     if (state.clock) {
       container.dataset.phase = Core.sunInfo(state, hour).phase;
     }
@@ -153,7 +168,13 @@
       var ready = cell.kind === 'bed' && Core.isHarvestable(state, idx, shade);
       var treeReady = cell.kind === 'structure' && (cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx, shade);
       var thirsty = cell.kind === 'bed' && (cell.crop || cell.method === 'green_manure') && (cell.stress > 0 || cell.health <= 50);
-      var classes = ['cell', 'cell-kind-' + cell.kind, halfClass(col), 'shade-' + shade[idx]];
+      var classes = ['cell', 'cell-kind-' + cell.kind, viewClass(col), 'shade-' + shade[idx]];
+      if (cell.kind === 'structure' && cell.structureAnchor !== null && cell.structureAnchor !== undefined && cell.structureAnchor !== idx) {
+        classes.push('cell-structure-part');
+      }
+      if (cell.kind === 'lodge') {
+        classes.push('cell-lodge-part');
+      }
       if (cell.kind === 'bed' && cell.raised) {
         classes.push('cell-raised');
       }
@@ -184,7 +205,7 @@
       setCellTab(btn, selected === idx || (selected === null && idx === 0));
       var icon = btn.querySelector('.cell-icon');
       var badge = btn.querySelector('.cell-badge');
-      icon.textContent = cellIcon(cell);
+      icon.textContent = cellIcon(cell, idx, state);
       if (ready || treeReady) {
         badge.textContent = '✓';
       } else if (thirsty) {
@@ -195,10 +216,10 @@
     }
   }
 
-  function refreshSetupGrid(container, preview, half) {
+  function refreshSetupGrid(container, preview, view) {
     var state = preview.state;
     var shade = state ? Core.computeShade(state) : new Array(Core.CELL_COUNT).fill(0);
-    container.dataset.half = half;
+    container.dataset.view = String(view);
     var buttons = container.querySelectorAll('.cell');
     for (var idx = 0; idx < buttons.length; idx += 1) {
       var btn = buttons[idx];
@@ -206,7 +227,7 @@
       var col = Core.colOf(idx);
       var isLodge = Boolean(cell && cell.kind === 'lodge');
       var isAnchor = preview.anchorIdx === idx;
-      var classes = ['cell', halfClass(col), 'shade-' + shade[idx]];
+      var classes = ['cell', viewClass(col), 'shade-' + shade[idx]];
       if (isLodge) {
         classes.push('cell-kind-lodge', 'is-footprint');
       } else {
@@ -230,17 +251,20 @@
       btn.setAttribute('aria-label', label);
       btn.setAttribute('aria-pressed', isAnchor ? 'true' : 'false');
       setCellTab(btn, isAnchor || (preview.anchorIdx === null && idx === 0));
-      btn.querySelector('.cell-icon').textContent = isLodge ? '🏡' : '';
+      var lodgeOrigin = state && state.lodge && idx === Core.idxOf(state.lodge.x, state.lodge.y);
+      btn.querySelector('.cell-icon').textContent = isLodge && lodgeOrigin ? '🏡' : '';
       btn.querySelector('.cell-badge').textContent = isAnchor && !preview.valid ? '!' : '';
     }
   }
 
-  function setHalfButtons(leftBtn, rightBtn, half) {
-    if (leftBtn) {
-      leftBtn.setAttribute('aria-pressed', half === 'left' ? 'true' : 'false');
+  function setViewButtons(buttons, view) {
+    if (!buttons) {
+      return;
     }
-    if (rightBtn) {
-      rightBtn.setAttribute('aria-pressed', half === 'right' ? 'true' : 'false');
+    for (var i = 0; i < buttons.length; i += 1) {
+      var btn = buttons[i];
+      var on = i === view;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
   }
 
@@ -265,7 +289,7 @@
           planted += 1;
         }
       }
-      if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure] && Core.STRUCTURES[cell.structure].tree) {
+      if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure] && Core.STRUCTURES[cell.structure].tree && (cell.structureAnchor === null || cell.structureAnchor === undefined || cell.structureAnchor === i)) {
         trees += 1;
       }
       if (Core.isHarvestable(state, i, shade)) {
@@ -462,8 +486,8 @@
     var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
     actions.setAttribute('aria-label', t('field.actions'));
     if (cell.kind === 'grass') {
-      actions.appendChild(makeButton('btn-build-flat', 'build-flat', t('action.buildFlat', { cost: I18n.formatMoney(Core.noisyCost(state, 12)) })));
-      actions.appendChild(makeButton('btn-build-raised', 'build-raised', t('action.buildRaised', { cost: I18n.formatMoney(Core.noisyCost(state, 70)) })));
+      actions.appendChild(makeButton('btn-build-flat', 'build-flat', t('action.buildFlat', { cost: I18n.formatMoney(Core.noisyCost(state, Core.BED_FLAT_COST)) })));
+      actions.appendChild(makeButton('btn-build-raised', 'build-raised', t('action.buildRaised', { cost: I18n.formatMoney(Core.noisyCost(state, Core.BED_RAISED_COST)) })));
       return;
     }
     if (cell.kind === 'bed') {
@@ -629,7 +653,7 @@
           crop: t('crop.' + cid),
           family: t('family.' + crop.family),
           weeks: crop.growWeeks,
-          water: I18n.formatNumber(crop.water)
+          water: I18n.formatNumber(crop.water / Core.TILE_DIVISOR)
         });
         if (!inSeason) {
           cropText += t('build.notInSeason');
@@ -874,7 +898,7 @@
     buildGardenGrid: buildGardenGrid,
     refreshGameGrid: refreshGameGrid,
     refreshSetupGrid: refreshSetupGrid,
-    setHalfButtons: setHalfButtons,
+    setViewButtons: setViewButtons,
     gardenSummary: gardenSummary,
     renderHud: renderHud,
     renderRules: renderRules,

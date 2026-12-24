@@ -16,7 +16,7 @@ Ogni settimana di gioco ha sette turni di un giorno. Un turno dura 24 ore e avan
 
 Per prima cosa scegli la fornitura d'acqua. Con l'allaccio all'acquedotto paghi una quota base una tantum di 45 € e 0,006 € per ogni litro usato. Non ti serve un deposito. Con la sola acqua piovana non paghi quote, ma la pioggia viene raccolta solo dal tetto della casetta in botti e serbatoi. Senza un serbatoio non puoi immagazzinare acqua piovana.
 
-Poi scegli la casetta: piccola (2 × 1 caselle, 8 m²), media (2 × 2 caselle, 16 m²) o grande (3 × 2 caselle, 24 m²). Puoi ruotarla. Tocca quindi una casella per posizionarla. La casetta occupa le caselle a destra e sotto nel senso di lettura. Resta al suo posto per tutta la stagione.
+Poi scegli la casetta: piccola (4 × 2 caselle, 8 m²), media (4 × 4 caselle, 16 m²) o grande (6 × 4 caselle, 24 m²). Puoi ruotarla. Tocca quindi una casella per posizionarla. La casetta occupa le caselle a destra e sotto nel senso di lettura. Resta al suo posto per tutta la stagione.
 
 Secondo l'articolo 3 della legge tedesca sui giardini familiari (BKleingG), una casetta può misurare al massimo 24 m² compresa una terrazza coperta e non deve essere adatta all'abitazione permanente. Tutti e tre i tipi di casetta rispettano questo limite.
 
@@ -26,15 +26,15 @@ Decidi anche se rispettare il riposo di mezzogiorno. Se lo rispetti, i lavori ru
 
 ## 3. La pianta del giardino: caselle, sole e ombra
 
-La parcella è una griglia di 12 × 8: 12 colonne e 8 righe. Ogni casella misura 4 m². Le colonne si chiamano da A a L e le righe da 1 a 8, quindi la casella A1 è in alto a sinistra. Una casella può essere erba, un'aiuola, una struttura o parte della casetta.
+La parcella è una griglia di 24 × 16 caselle: 24 colonne e 16 righe. Ogni casella misura 1 m². Le colonne si chiamano da A a X e le righe da 1 a 16, quindi la casella A1 è in alto a sinistra. Una casella può essere erba, un'aiuola, una struttura o parte della casetta.
 
-Su schermi stretti sotto i 720 px la pianta è mostrata in due metà: caselle A–F e caselle G–L. Usa i due pulsanti sopra la pianta per cambiare metà. Su schermi più larghi sono visibili tutte le 12 colonne insieme.
+Su schermi stretti sotto i 720 px la pianta è mostrata in quattro parti: A–F, G–L, M–R e S–X. Usa i quattro pulsanti sopra la pianta per cambiare parte. Su schermi più larghi sono visibili tutte le 24 colonne insieme. Sugli schermi stretti ogni casella misura almeno 44 × 44 pixel; sugli schermi larghi le caselle sono più piccole e pensate per mouse o dito.
 
-Il sole sta a sud-ovest. La casetta e tutti gli alberi fanno ombra verso nord ed est. Direttamente a nord di un ostacolo una casella ha uno o due livelli d'ombra; una o due caselle più a nord-est e a est hanno ombra leggera. La pianta mostra l'ombra con tratteggio. L'ombra riduce il fabbisogno d'acqua di tutte le colture.
+Il sole sta a sud-ovest. La casetta e tutti gli alberi fanno ombra verso nord ed est. Direttamente a nord di un ostacolo una casella ha uno o due livelli d'ombra; due o quattro caselle più a nord-est e a est hanno ombra leggera. La pianta mostra l'ombra con tratteggio. L'ombra riduce il fabbisogno d'acqua di tutte le colture.
 
 Le colture amanti del sole perdono resa all'ombra: 15 % con ombra leggera e 35 % con ombra forte. Anche la loro crescita rallenta. Le colture che tollerano la mezz'ombra non soffrono con l'ombra leggera. Una coltura che avesse bisogno d'ombra ne trarrebbe vantaggio, ma le colture di questo gioco preferiscono il sole o la mezz'ombra. Le caselle con ombra leggera o forte sono descritte nel testo della casella per i lettori di schermo.
 
-Sull'erba puoi costruire un'aiuola piatta (12 €) o rialzata (70 €). Un'aiuola rialzata cresce l'8 % più in fretta, richiede il 20 % d'acqua in più e dà il 12 % di resa in più. Sull'erba puoi costruire anche strutture:
+Sull'erba puoi costruire un'aiuola piatta (3 €) o rialzata (17,5 €). Un'aiuola rialzata cresce l'8 % più in fretta, richiede il 20 % d'acqua in più e dà il 12 % di resa in più. I prezzi sono per casella (1 m²). Sull'erba puoi costruire anche strutture; ognuna richiede un quadrato libero di 2 × 2 caselle:
 
 - Melo: 45 €, frutti nelle settimane 38–44, fa ombra, allestimento +4.
 - Pero: 45 €, frutti nelle settimane 37–43, fa ombra, allestimento +4.
@@ -76,13 +76,13 @@ Un punto qui indica un punto di concorso prima dei moltiplicatori.
 
 Metodi di coltivazione:
 
-- Semina diretta: 3 €, solo per le colture che la consentono. Nessun bonus.
-- Piantine: 9 €, solo per le colture che le consentono. 15 % di resa in più e crescita dell'8 % più rapida.
-- Semina a file: 4 €, solo per le colture che consentono la semina diretta. 8 % di resa in più e crescita del 4 % più rapida.
-- Coltura mista: 5 €. Richiede un'aiuola vicina con un'altra famiglia di colture. 15 % di resa in più, 10 % d'acqua in meno e protezione dalle lumache.
-- Pacciamatura: 8 €. 35 % d'acqua in meno e 5 % di resa in più.
-- Aiuola a metro quadro: 10 €. 25 % di resa in più, 20 % d'acqua in più e crescita del 5 % più rapida.
-- Sovescio: 4 € su un'aiuola vuota. Cresce per 8 settimane e richiede poca acqua. Interrato aumenta la fertilità del suolo di 2.
+- Semina diretta: 0,75 €, solo per le colture che la consentono. Nessun bonus. Tutti i prezzi sono per casella (1 m²).
+- Piantine: 2,25 €, solo per le colture che le consentono. 15 % di resa in più e crescita dell'8 % più rapida.
+- Semina a file: 1 €, solo per le colture che consentono la semina diretta. 8 % di resa in più e crescita del 4 % più rapida.
+- Coltura mista: 1,25 €. Richiede un'aiuola vicina con un'altra famiglia di colture. 15 % di resa in più, 10 % d'acqua in meno e protezione dalle lumache.
+- Pacciamatura: 2 €. 35 % d'acqua in meno e 5 % di resa in più.
+- Aiuola a metro quadro: 2,5 €. 25 % di resa in più, 20 % d'acqua in più e crescita del 5 % più rapida.
+- Sovescio: 1 € su un'aiuola vuota. Cresce per 8 settimane e richiede poca acqua. Interrato aumenta la fertilità del suolo di 2.
 
 Esempi di coltura mista: carote (radici) accanto a lattuga (foglie) oppure pomodori accanto a calendule (fiori). Due aiuole della stessa famiglia non contano come coltura mista.
 
@@ -94,11 +94,11 @@ Ci sono sei tipi di tempo: soleggiato, nuvoloso, pioggia, ondata di calore, temp
 
 Con l'acqua dell'acquedotto le colture vengono annaffiate automaticamente; il costo viene aggiunto ogni settimana alla bolletta dell'acqua. Con l'acqua piovana il fabbisogno della settimana viene preso dal deposito. Se il deposito non basta, la coltura smette di crescere quella settimana e perde 15 di salute. Una salute sotto il 100 % riduce la resa; allo 0 % la coltura muore.
 
-Raccolta della pioggia: superficie del tetto in m² × pioggia in mm × 0.8 = litri. La superficie del tetto è il numero di caselle della casetta × 4 m². Una botte contiene 300 L, un serbatoio 1000 L. Senza deposito la pioggia scorre via inutilizzata.
+Raccolta della pioggia: superficie del tetto in m² × pioggia in mm × 0.8 = litri. La superficie del tetto è il numero di caselle della casetta × 1 m². Una botte contiene 300 L, un serbatoio 1000 L. Senza deposito la pioggia scorre via inutilizzata.
 
 La fertilità del suolo è tra 1 e 5 e parte da 3. Il fattore di resa è 0,75 + 0,1 × fertilità; quindi fertilità 5 dà il 25 % in più della resa base e fertilità 1 dà il 15 % in meno. Il compost aggiunge 1, il sovescio 2, le leguminose 1 dopo il raccolto e le forti consumatrici tolgono 1 dopo il raccolto.
 
-Alla fine di molte settimane capitano eventi casuali. I vicini possono aiutare con l'acqua, portare compost o condividere semi. Il comitato ispeziona la parcella: una parcella ordinata con almeno 6 caselle produttive guadagna punti di favore; altrimenti il comitato emette un avviso. Le lumache attaccano una coltura se non cresce in coltura mista o accanto a una calendula.
+Alla fine di molte settimane capitano eventi casuali. I vicini possono aiutare con l'acqua, portare compost o condividere semi. Il comitato ispeziona la parcella: una parcella ordinata con almeno 24 caselle produttive guadagna punti di favore; altrimenti il comitato emette un avviso. Le lumache attaccano una coltura se non cresce in coltura mista o accanto a una calendula.
 
 ## 6. Regole del club e BKleingG
 
@@ -110,7 +110,7 @@ Il gioco applica queste regole di legge della legge tedesca sui giardini familia
 
 Il club aggiunge proprie regole, che sono regole di gioco e non citazioni della legge:
 
-- Almeno il 25 % della parcella deve essere superficie produttiva: aiuole e alberi da frutto. Sono almeno 24 delle 96 caselle. La regola del terzo spesso citata non è scritta nel BKleingG; può comparire in un contratto o in statuti locali.
+- Almeno il 25 % della parcella deve essere superficie produttiva: aiuole e alberi da frutto. Sono almeno 96 delle 384 caselle. La regola del terzo spesso citata non è scritta nel BKleingG; può comparire in un contratto o in statuti locali.
 - Le siepi possono essere alte al massimo 1,2 m. Una siepe di 1,8 m costa 4 punti di conformità ciascuna e non dà punti di allestimento. Puoi potarla a 1,2 m; è un lavoro rumoroso.
 - Riposo di mezzogiorno dalle 13 alle 15: i lavori rumorosi sono costruire, sgomberare, spostare e potare le siepi. Se rispetti le ore di riposo, queste azioni costano il prezzo normale. Se disattivi la modalità riposo, costano il 20 % in meno, ma ognuna aggiunge 3 punti di penalità e un'infrazione.
 - La mancanza di superficie produttiva costa 8 punti di conformità al concorso. Le buone ispezioni aggiungono punti di favore, fino a 6.
@@ -145,10 +145,10 @@ Il gioco è disponibile in inglese, tedesco, francese, spagnolo, italiano, polac
 Controllo da tastiera:
 
 - Tab e Maiusc+Tab si spostano tra pulsanti, caselle, elenchi e campi del modulo. Il focus è sempre visibile.
-- Nella pianta del giardino le frecce spostano alla casella vicina. Inizio e Fine saltano alla colonna A o L. Invio o Spazio selezionano la casella con il focus. Nelle lingue da destra a sinistra le frecce sinistra e destra seguono la direzione di scrittura.
+- Nella pianta del giardino le frecce spostano alla casella vicina. Inizio e Fine saltano alla colonna A o X. Invio o Spazio selezionano la casella con il focus. Nelle lingue da destra a sinistra le frecce sinistra e destra seguono la direzione di scrittura.
 - Tutti i pulsanti, i menu a discesa, i pulsanti di opzione e le caselle di controllo funzionano con Invio o Spazio e le frecce come al solito.
 - Esc chiude una finestra aperta. Il manuale, la lista dei salvataggi e il risultato sono finestre di dialogo con un titolo e un pulsante di chiusura.
-- Sugli schermi stretti usa i due pulsanti di metà per passare dalle caselle A–F alle caselle G–L. Ogni pulsante misura almeno 44 × 44 pixel.
+- Sugli schermi stretti usa i quattro pulsanti di parte per passare tra le caselle A–F, G–L, M–R e S–X. Ogni pulsante misura almeno 44 × 44 pixel.
 
 Ogni casella ha una descrizione testuale completa per i lettori di schermo: posizione, coltura o struttura, crescita, salute, mancanza d'acqua, stato del raccolto e ombra. Una regione attiva educata annuncia i risultati delle azioni, i resoconti settimanali, gli errori e la fine della stagione. Il design non si basa mai solo sul colore; simboli, tratteggio e testo danno la stessa informazione. Quando il sistema operativo chiede meno movimento, animazioni e scorrimento morbido vengono disattivati.
 

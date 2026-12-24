@@ -21,8 +21,8 @@
   var tickTimer = null;
   var ui = {
     selected: null,
-    half: 'left',
-    setupHalf: 'left',
+    view: 0,
+    setupView: 0,
     buildCrop: '',
     buildMethod: '',
     buildStructure: '',
@@ -392,7 +392,7 @@
 
   function resetSetupForm() {
     ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', quiet: true };
-    ui.setupHalf = 'left';
+    ui.setupView = 0;
     var form = byId('setup-form');
     if (form) {
       var tap = form.querySelector('input[name="supply"][value="tap"]');
@@ -480,8 +480,8 @@
     }
     var preview = previewStateForSetup(setup);
     var anchorIdx = Core.idxOf(setup.x, setup.y);
-    Render.refreshSetupGrid(byId('setup-grid'), { state: preview.state, anchorIdx: anchorIdx, valid: preview.valid }, ui.setupHalf);
-    Render.setHalfButtons(byId('setup-half-left'), byId('setup-half-right'), ui.setupHalf);
+    Render.refreshSetupGrid(byId('setup-grid'), { state: preview.state, anchorIdx: anchorIdx, valid: preview.valid }, ui.setupView);
+    Render.setViewButtons(byId('setup-view-toggle').querySelectorAll('button[data-view]'), ui.setupView);
     var status = byId('setup-place-status');
     if (status) {
       status.textContent = preview.valid
@@ -506,12 +506,13 @@
     }
   }
 
-  function switchSetupHalf(half) {
-    ui.setupHalf = half;
+  function switchSetupView(view) {
+    ui.setupView = view;
     var col = Core.colOf(Core.idxOf(ui.setup.x, ui.setup.y));
-    var inHalf = (half === 'left' && col < 6) || (half === 'right' && col >= 6);
-    if (!inHalf) {
-      ui.setup.x = half === 'left' ? 0 : 6;
+    var inView = col >= view * 6 && col < view * 6 + 6;
+    if (!inView) {
+      var dims = Core.lodgeDims(ui.setup.lodgeKind, ui.setup.rotated);
+      ui.setup.x = Math.max(0, Math.min(view * 6, Core.COLS - dims.w));
       ui.setup.y = 0;
     }
     hideSetupError();
@@ -546,7 +547,7 @@
       return;
     }
     Render.refreshGameGrid(byId('garden-grid'), state, ui);
-    Render.setHalfButtons(byId('half-left'), byId('half-right'), ui.half);
+    Render.setViewButtons(byId('view-toggle').querySelectorAll('button[data-view]'), ui.view);
     Render.renderHud(state);
     Render.renderSidePanel(state, ui);
     var summary = byId('garden-summary');
@@ -586,7 +587,7 @@
     state = normalized;
     state.clock.running = Boolean(autoStart) && !state.finished && state.clock.hour < Core.DAY_HOURS;
     ui.selected = null;
-    ui.half = 'left';
+    ui.view = 0;
     ui.lastReport = null;
     resetBuild();
     showScreen('game', false);
@@ -614,18 +615,18 @@
     Render.renderSidePanel(state, ui);
   }
 
-  function switchGameHalf(half) {
+  function switchGameView(view) {
     if (!state) {
       return;
     }
-    ui.half = half;
-    var selectedHalf = ui.selected === null ? null : (Core.colOf(ui.selected) < 6 ? 'left' : 'right');
-    if (selectedHalf !== half) {
-      ui.selected = Core.idxOf(half === 'left' ? 0 : 6, 0);
+    ui.view = view;
+    var selectedView = ui.selected === null ? null : Math.floor(Core.colOf(ui.selected) / 6);
+    if (selectedView !== view) {
+      ui.selected = Core.idxOf(view * 6, 0);
       resetBuild();
     }
     Render.refreshGameGrid(byId('garden-grid'), state, ui);
-    Render.setHalfButtons(byId('half-left'), byId('half-right'), ui.half);
+    Render.setViewButtons(byId('view-toggle').querySelectorAll('button[data-view]'), ui.view);
     Render.renderSidePanel(state, ui);
   }
 
@@ -665,22 +666,22 @@
     }
     event.preventDefault();
     var target = Core.idxOf(nextCol, nextRow);
-    var half = nextCol < 6 ? 'left' : 'right';
+    var view = Math.floor(nextCol / 6);
     if (mode === 'setup') {
-      ui.setupHalf = half;
+      ui.setupView = view;
       ui.setup.x = nextCol;
       ui.setup.y = nextRow;
       hideSetupError();
       renderSetup();
       focusCellIn(byId('setup-grid'), target);
     } else if (state) {
-      ui.half = half;
+      ui.view = view;
       if (ui.selected !== target) {
         resetBuild();
       }
       ui.selected = target;
       Render.refreshGameGrid(byId('garden-grid'), state, ui);
-      Render.setHalfButtons(byId('half-left'), byId('half-right'), ui.half);
+      Render.setViewButtons(byId('view-toggle').querySelectorAll('button[data-view]'), ui.view);
       Render.renderSidePanel(state, ui);
       focusCellIn(byId('garden-grid'), target);
     }
@@ -1165,16 +1166,22 @@
         return;
       }
       var idx = Number(btn.dataset.idx);
-      ui.setup.x = Core.colOf(idx);
+      var clickedCol = Core.colOf(idx);
+      ui.setup.x = clickedCol;
       ui.setup.y = Core.rowOf(idx);
+      ui.setupView = Math.floor(clickedCol / 6);
       hideSetupError();
       renderSetup();
     });
     setupGrid.addEventListener('keydown', function (event) {
       moveGridFocus(event, setupGrid, 'setup');
     });
-    byId('setup-half-left').addEventListener('click', function () { switchSetupHalf('left'); });
-    byId('setup-half-right').addEventListener('click', function () { switchSetupHalf('right'); });
+    var setupViews = byId('setup-view-toggle').querySelectorAll('button[data-view]');
+    for (var sv = 0; sv < setupViews.length; sv += 1) {
+      setupViews[sv].addEventListener('click', function (event) {
+        switchSetupView(Number(event.currentTarget.dataset.view));
+      });
+    }
 
     var gardenGrid = byId('garden-grid');
     gardenGrid.addEventListener('click', function (event) {
@@ -1183,15 +1190,23 @@
         return;
       }
       var idx = Number(btn.dataset.idx);
+      var cell = state.grid[idx];
+      if (cell && cell.kind === 'structure') {
+        idx = Core.structureAnchorOf(state, idx);
+      }
       var col = Core.colOf(idx);
-      ui.half = col < 6 ? 'left' : 'right';
+      ui.view = Math.floor(col / 6);
       selectCell(idx);
     });
     gardenGrid.addEventListener('keydown', function (event) {
       moveGridFocus(event, gardenGrid, 'game');
     });
-    byId('half-left').addEventListener('click', function () { switchGameHalf('left'); });
-    byId('half-right').addEventListener('click', function () { switchGameHalf('right'); });
+    var gameViews = byId('view-toggle').querySelectorAll('button[data-view]');
+    for (var gv = 0; gv < gameViews.length; gv += 1) {
+      gameViews[gv].addEventListener('click', function (event) {
+        switchGameView(Number(event.currentTarget.dataset.view));
+      });
+    }
 
     var sidePanel = document.querySelector('.side-panel');
     sidePanel.addEventListener('click', function (event) {

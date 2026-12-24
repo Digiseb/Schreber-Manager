@@ -16,7 +16,7 @@ Her oyun haftasında yedi günlük tur vardır. Bir tur 24 saat sürer ve adıml
 
 Önce su kaynağını seç. Musluk suyu bağlantısında bir defaya mahsus 45 € temel ücret ve kullanılan her litre için 0.006 € ödersin. Depoya ihtiyacın yoktur. Yalnız yağmur suyunda ücret ödemezsin, ancak yağmur sadece kulübenin çatısından varillere ve tanklara toplanır. Tankın yoksa yağmur suyunu depolayamazsın.
 
-Sonra bahçe kulübesini seç: küçük (2 × 1 alan, 8 m²), orta (2 × 2 alan, 16 m²) veya büyük (3 × 2 alan, 24 m²). Kulübeyi döndürebilirsin. Ardından yerleştirmek için bir alana dokun. Kulübe, okuma yönünde sağdaki ve alttaki alanları kaplar. Bütün sezon boyunca aynı yerde kalır.
+Sonra bahçe kulübesini seç: küçük (4 × 2 alan, 8 m²), orta (4 × 4 alan, 16 m²) veya büyük (6 × 4 alan, 24 m²). Kulübeyi döndürebilirsin. Ardından yerleştirmek için bir alana dokun. Kulübe, okuma yönünde sağdaki ve alttaki alanları kaplar. Bütün sezon boyunca aynı yerde kalır.
 
 Alman Hobi Bahçeleri Kanunu'nun (BKleingG) 3. maddesine göre bir kulübe, üstü kapalı oturma alanı dâhil en fazla 24 m² olabilir ve sürekli oturmaya uygun olmamalıdır. Üç kulübe türü de bu sınırı korur.
 
@@ -26,15 +26,15 @@ Kulübe ve her ağaç kuzeydoğuya gölge düşürür. Güneş seven bitkileri k
 
 ## 3. Bahçe planı: alanlar, güneş ve gölge
 
-Parsel, 12 sütun ve 8 satırdan oluşan bir ızgaradır; yani 12 × 8 alanlık bir plandır. Her alan 4 m²'dir. Sütunlar A'dan L'ye, satırlar 1'den 8'e kadar adlandırılır; A1 alanı sol üsttedir. Bir alan çim, tarh, yapı veya kulübenin bir parçası olabilir.
+Parsel, 24 sütun ve 16 satırdan oluşan bir ızgaradır; yani 24 × 16 karelik bir plandır. Her karenin alanı 1 m²'dir. Sütunlar A'dan X'e, satırlar 1'den 16'ya kadar adlandırılır; A1 karesi sol üsttedir. Bir kare çim, tarh, yapı veya kulübenin bir parçası olabilir.
 
-720 px'ten dar ekranlarda plan iki yarıda gösterilir: A–F alanları ve G–L alanları. Yarıyı değiştirmek için planın üstündeki iki düğmeyi kullan. Daha geniş ekranlarda 12 sütunun tamamı aynı anda görünür.
+720 px'ten dar ekranlarda plan dört parçada gösterilir: A–F, G–L, M–R ve S–X. Parçayı değiştirmek için planın üstündeki dört düğmeyi kullan. Daha geniş ekranlarda 24 sütunun tamamı aynı anda görünür. Dar ekranlarda her kare en az 44 × 44 pikseldir; geniş ekranlarda kareler daha küçüktür ve fare ya da parmak için tasarlanmıştır.
 
-Güneş güneybatıdadır. Kulübe ve bütün ağaçlar kuzeye ve doğuya gölge düşürür. Bir engelin tam kuzeyindeki alan bir veya iki gölge basamağına sahiptir; bir ya da iki alan daha kuzeydoğuda ve doğuda hafif gölge vardır. Plan gölgeyi tarama ile gösterir. Gölge, bütün bitkilerin su ihtiyacını azaltır.
+Güneş güneybatıdadır. Kulübe ve bütün ağaçlar kuzeye ve doğuya gölge düşürür. Bir engelin tam kuzeyindeki karenin bir veya iki gölge basamağı vardır; kuzeydoğuda ve doğuda iki ya da dört kare daha ileride hafif gölge vardır. Plan gölgeyi tarama ile gösterir. Gölge, bütün bitkilerin su ihtiyacını azaltır.
 
 Güneş seven bitkiler gölgede ürün kaybeder: hafif gölgede %15, yoğun gölgede %35. Büyümeleri de yavaşlar. Yarı gölgeye dayanan bitkiler hafif gölgeden zarar görmez. Gölgeye ihtiyaç duyan bir bitki bundan yararlanırdı, ancak bu oyundaki bitkiler güneşi veya yarı gölgeyi sever. Hafif veya yoğun gölgeli alanlar, ekran okuyucular için alan metninde anlatılır.
 
-Çim üzerine düz tarh (12 €) veya yüksek tarh (70 €) kurabilirsin. Yüksek tarh %8 daha hızlı büyür, %20 daha fazla su ister ve %12 daha fazla ürün verir. Çim üzerine şu yapıları da kurabilirsin:
+Çim üzerine düz tarh (3 €) veya yüksek tarh (17,5 €) kurabilirsin. Yüksek tarh %8 daha hızlı büyür, %20 daha fazla su ister ve %12 daha fazla ürün verir. Fiyatlar kare (1 m²) başınadır. Çim üzerine yapılar da kurabilirsin; her yapı 2 × 2 karelik boş bir alan ister:
 
 - Elma ağacı: 45 €, 38–44. haftalarda meyve, gölge düşürür, tasarım +4.
 - Armut ağacı: 45 €, 37–43. haftalarda meyve, gölge düşürür, tasarım +4.
@@ -76,12 +76,12 @@ Buradaki bir puan, çarpanlardan önceki bir yarışma puanıdır.
 
 Yetiştirme yöntemleri:
 
-- Doğrudan ekim: 3 €, yalnız izin veren bitkiler için. Bonus yok.
-- Fide yetiştirme: 9 €, yalnız izin veren bitkiler için. %15 daha fazla ürün ve %8 daha hızlı büyüme.
-- Sıra ekimi: 4 €, yalnız doğrudan ekime izin veren bitkiler için. %8 daha fazla ürün ve %4 daha hızlı büyüme.
-- Karışık ekim: 5 €. Farklı bir bitki familyasından komşu bir tarh ister. %15 daha fazla ürün, %10 daha az su ve sümüklü böceklere karşı koruma.
-- Malçlama: 8 €. %35 daha az su ve %5 daha fazla ürün.
-- Metrekare tarhı: 10 €. %25 daha fazla ürün, %20 daha fazla su ve %5 daha hızlı büyüme.
+- Doğrudan ekim: 0,75 €, yalnız izin veren bitkiler için. Bonus yok. Bütün fiyatlar kare (1 m²) başınadır.
+- Fide yetiştirme: 2,25 €, yalnız izin veren bitkiler için. %15 daha fazla ürün ve %8 daha hızlı büyüme.
+- Sıra ekimi: 1 €, yalnız doğrudan ekime izin veren bitkiler için. %8 daha fazla ürün ve %4 daha hızlı büyüme.
+- Karışık ekim: 1,25 €. Farklı bir bitki familyasından komşu bir tarh ister. %15 daha fazla ürün, %10 daha az su ve sümüklü böceklere karşı koruma.
+- Malçlama: 2 €. %35 daha az su ve %5 daha fazla ürün.
+- Metrekare tarhı: 2,5 €. %25 daha fazla ürün, %20 daha fazla su ve %5 daha hızlı büyüme.
 - Yeşil gübreleme: boş bir tarha 4 €. 8 hafta büyür ve az su ister. Toprağa karıştırılınca toprak verimliliğini 2 artırır.
 
 Karışık ekim örnekleri: havuç (kök bitkileri) yanında marul (yapraklı sebzeler) veya domates yanında kadife çiçeği (çiçekler). Aynı familyadan iki tarh karışık ekim sayılmaz.
@@ -94,11 +94,11 @@ Altı hava türü vardır: güneşli, bulutlu, yağmur, sıcak hava dalgası, f�
 
 Musluk suyunda bitkiler otomatik sulanır; masraf her hafta su faturasına eklenir. Yağmur suyunda haftanın ihtiyacı depodan alınır. Depo yeterli değilse bitki o hafta büyümeyi durdurur ve 15 sağlık kaybeder. %100'ün altındaki sağlık ürünü azaltır; %0'da bitki ölür.
 
-Yağmur toplama: çatı alanı (m²) × yağış (mm) × 0.8 = litre. Çatı alanı, kulübe alanlarının sayısı × 4 m²'dir. Bir yağmur varili 300 L, bir su tankı 1000 L tutar. Depo yoksa yağmur kullanılmadan akıp gider.
+Yağmur toplama: çatı alanı (m²) × yağış (mm) × 0.8 = litre. Çatı alanı, kulübe alanlarının sayısı × 1 m²'dir. Bir yağmur varili 300 L, bir su tankı 1000 L tutar. Depo yoksa yağmur kullanılmadan akıp gider.
 
 Toprak verimliliği 1 ile 5 arasındadır ve 3 ile başlar. Ürün çarpanı 0.75 + 0.1 × verimliliktir; bu yüzden verimlilik 5 temel ürünün %25 fazlasını, verimlilik 1 ise %15 azını verir. Kompost +1, yeşil gübre +2, baklagiller hasattan sonra +1 ekler; ağır besin tüketicileri hasattan sonra 1 eksiltir.
 
-Rastgele olaylar birçok haftanın sonunda gerçekleşir. Komşular sulamaya yardım edebilir, kompost getirebilir veya tohum paylaşabilir. Yönetim kurulu parseli denetler: en az 6 üretken alanı olan temiz bir parsel beğeni puanı kazanır; aksi hâlde yönetim kurulu bir uyarı verir. Sümüklü böcekler, karışık ekimde olmayan veya kadife çiçeğinin yanında bulunmayan bir bitkiye saldırır.
+Rastgele olaylar birçok haftanın sonunda gerçekleşir. Komşular sulamaya yardım edebilir, kompost getirebilir veya tohum paylaşabilir. Yönetim kurulu parseli denetler: en az 24 üretken alanı olan temiz bir parsel beğeni puanı kazanır; aksi hâlde yönetim kurulu bir uyarı verir. Sümüklü böcekler, karışık ekimde olmayan veya kadife çiçeğinin yanında bulunmayan bir bitkiye saldırır.
 
 ## 6. Dernek kuralları ve BKleingG
 
@@ -110,7 +110,7 @@ Oyun, Alman Hobi Bahçeleri Kanunu'ndaki (Bundeskleingartengesetz, BKleingG) şu
 
 Dernek kendi kurallarını ekler; bunlar oyun kurallarıdır ve kanundan alıntı değildir:
 
-- Parselin en az %25'i üretken bahçe alanı olmalıdır: tarhlar ve meyve ağaçları. Bu, 96 alanın en az 24'ü demektir. Sık anılan üçte bir kuralı BKleingG'de yazılı değildir; kira sözleşmesinde veya yerel tüzükte yer alabilir.
+- Parselin en az %25'i üretken bahçe alanı olmalıdır: tarhlar ve meyve ağaçları. Bu, 384 alanın en az 96'ü demektir. Sık anılan üçte bir kuralı BKleingG'de yazılı değildir; kira sözleşmesinde veya yerel tüzükte yer alabilir.
 - Çitler en fazla 1,2 m yüksekliğinde olabilir. 1,8 m yüksekliğindeki bir çit, her biri için 4 kural puanına mal olur ve tasarım puanı vermez. Onu 1,2 m'ye kısaltabilirsin; bu gürültülü bir iştir.
 - 13 ile 15 arası öğle sessizliği: gürültülü işler inşa etmek, alanı boşaltmak, yerini değiştirmek ve çit kesmektir. Sessiz saatlere uyarsan bu işler normal fiyata gelir. Sessiz modu kapatırsan %20 daha ucuza gelir, ancak her biri 3 ceza puanı ve bir ihlal ekler.
 - Üretken alanın az olması yarışmada 8 kural puanına mal olur. İyi denetimler beğeni puanı ekler, en fazla 6.
@@ -145,10 +145,10 @@ Oyun İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Lehçe, Türkçe,
 Klavye kullanımı:
 
 - Tab ve Shift+Tab düğmeler, alanlar, listeler ve form denetimleri arasında geçer. Odak her zaman görünürdür.
-- Bahçe planında ok tuşları komşu alana gider. Home ve End A veya L sütununa atlar. Enter veya Boşluk odaklanan alanı seçer. Sağdan sola yazılan dillerde sol ve sağ oklar yazı yönünü izler.
+- Bahçe planında ok tuşları komşu alana gider. Home ve End A veya X sütununa atlar. Enter veya Boşluk odaklanan alanı seçer. Sağdan sola yazılan dillerde sol ve sağ oklar yazı yönünü izler.
 - Bütün düğmeler, seçim kutuları, radyo düğmeleri ve onay kutuları her zamanki gibi Enter veya Boşluk ve ok tuşlarıyla çalışır.
 - Escape açık bir pencereyi kapatır. Kılavuz, kayıt listesi ve sonuç; başlığı ve kapatma düğmesi olan iletişim pencereleridir.
-- Dar ekranlarda A–F ve G–L alanları arasında geçmek için iki yarı düğmesini kullan. Her düğme en az 44 × 44 pikseldir.
+- Dar ekranlarda dört parça düğmesiyle A–F, G–L, M–R ve S–X kareleri arasında geçiş yap. Her düğme en az 44 × 44 pikseldir.
 
 Her alanın ekran okuyucular için tam bir metin açıklaması vardır: konum, bitki veya yapı, büyüme, sağlık, su sıkıntısı, hasat durumu ve gölge. Nazik bir canlı bölge işlem sonuçlarını, haftalık raporları, hataları ve sezon sonunu duyurur. Tasarım asla yalnız renge dayanmaz; simgeler, tarama ve metin aynı bilgiyi verir. İşletim sistemi daha az hareket istediğinde animasyonlar ve yumuşak kaydırma kapatılır.
 

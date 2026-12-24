@@ -11,6 +11,7 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 - Sonnenverlauf: Sonnenaufgang und Sonnenuntergang richten sich nach der Jahreszeit (Frühling 6–20, Sommer 5–21, Herbst 7–19, Winter 8–17 Uhr). Die Oberfläche zeigt Tageszeit, Lichtphase und den Sonnenbogen.
 - Schatten im Tagesverlauf: Laube und Bäume werfen morgens Schatten nach Westen, mittags nach Norden und abends nach Osten. Nachts werden keine Schatten gezeichnet. Der Schattenwurf für den Wochenertrag bleibt als Referenz erhalten.
 - Tagesuhr im Spielstand: Alte Spielstände ohne Uhr werden beim Laden ergänzt (Tag 1, 0:00, pausiert, Tempo 2×).
+- Feinkacheln: Das 384-m²-Raster besteht jetzt aus 24 × 16 Kacheln mit je 1 m². Laube (4 × 2, 4 × 4, 6 × 4 Kacheln), Strukturen (2 × 2 Kacheln) und Schattenweiten sind angepasst. Beetkosten, Anbauweisen, Wasserbedarf und Erträge werden je Kachel skaliert; alte 12 × 8-Stände werden beim Laden automatisch auf das feinere Raster erweitert.
 - Texte für Tagesrunde, Lichtphasen, Tempo und „Nächste Runde“ in allen zehn Sprachen; Anleitungen, Tests und Prüfskript erweitert.
 
 ### Behoben

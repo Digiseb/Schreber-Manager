@@ -16,7 +16,7 @@ Każdy tydzień gry ma siedem rund dziennych. Runda trwa 24 godziny i biegnie w 
 
 Najpierw wybierasz źródło wody. Przy przyłączu wodociągowym płacisz jednorazową opłatę podstawową 45 € oraz 0,006 € za każdy zużyty litr. Nie potrzebujesz zbiornika. Przy samej wodzie deszczowej nie płacisz opłaty, ale deszcz jest zbierany tylko z dachu altany do beczek i zbiorników. Bez zbiornika nie możesz przechować wody deszczowej.
 
-Następnie wybierasz altanę: małą (2 × 1 pól, 8 m²), średnią (2 × 2 pola, 16 m²) lub dużą (3 × 2 pola, 24 m²). Możesz ją obrócić. Potem dotknij pola, aby ją ustawić. Altana zajmuje pola na prawo i poniżej w kierunku czytania. Zostaje na miejscu przez cały sezon.
+Następnie wybierasz altanę: małą (4 × 2 pól, 8 m²), średnią (4 × 4 pola, 16 m²) lub dużą (6 × 4 pola, 24 m²). Możesz ją obrócić. Potem dotknij pola, aby ją ustawić. Altana zajmuje pola na prawo i poniżej w kierunku czytania. Zostaje na miejscu przez cały sezon.
 
 Zgodnie z artykułem 3 niemieckiej ustawy o ogrodach działkowych (BKleingG) altana może mieć najwyżej 24 m² łącznie z zadaszonym tarasem i nie może nadawać się do stałego zamieszkania. Wszystkie trzy typy altany mieszczą się w tym limicie.
 
@@ -26,15 +26,15 @@ Decydujesz też, czy przestrzegasz ciszy południowej. Jeśli tak, hałaśliwe p
 
 ## 3. Plan ogrodu: pola, słońce i cień
 
-Działka to siatka 12 × 8: 12 kolumn i 8 rzędów. Każde pole ma 4 m². Kolumny noszą nazwy od A do L, a rzędy od 1 do 8, więc pole A1 leży w lewym górnym rogu. Pole może być trawą, grządką, budowlą lub częścią altany.
+Działka to siatka 24 × 16 kafelków: 24 kolumny i 16 rzędów. Każdy kafelek ma 1 m². Kolumny noszą nazwy od A do X, a rzędy od 1 do 16, więc kafelek A1 leży w lewym górnym rogu. Kafelek może być trawą, grządką, budowlą lub częścią altany.
 
-Na wąskich ekranach poniżej 720 px plan jest pokazany w dwóch połowach: pola A–F i pola G–L. Użyj dwóch przycisków nad planem, aby zmienić połowę. Na szerszych ekranach widoczne są wszystkie 12 kolumn naraz.
+Na wąskich ekranach poniżej 720 px plan jest pokazany w czterech częściach: A–F, G–L, M–R i S–X. Użyj czterech przycisków nad planem, aby zmienić część. Na szerszych ekranach widoczne są wszystkie 24 kolumny naraz. Na wąskich ekranach każdy kafelek ma co najmniej 44 × 44 piksele; na szerokich ekranach kafelki są mniejsze i przeznaczone dla myszy lub palca.
 
-Słońce stoi na południowym zachodzie. Altana i wszystkie drzewa rzucają cień w kierunku północy i wschodu. Bezpośrednio na północ od przeszkody pole ma jeden lub dwa poziomy cienia; jedno lub dwa pola dalej na północny wschód i wschód panuje lekki cień. Plan pokazuje cień kreskowaniem. Cień zmniejsza zapotrzebowanie na wodę wszystkich roślin.
+Słońce stoi na południowym zachodzie. Altana i wszystkie drzewa rzucają cień w kierunku północy i wschodu. Bezpośrednio na północ od przeszkody kafelek ma jeden lub dwa poziomy cienia; dwa lub cztery kafelki dalej na północny wschód i wschód panuje lekki cień. Plan pokazuje cień kreskowaniem. Cień zmniejsza zapotrzebowanie na wodę wszystkich roślin.
 
 Rośliny lubiące słońce tracą plon w cieniu: 15 % przy lekkim cieniu i 35 % przy silnym cieniu. Ich wzrost też zwalnia. Rośliny tolerujące półcień nie cierpią z powodu lekkiego cienia. Roślina wymagająca cienia skorzystałaby, ale rośliny w tej grze wolą słońce lub półcień. Pola w lekkim lub silnym cieniu są opisane w tekście pola dla czytników ekranu.
 
-Na trawie możesz zbudować grządkę płaską (12 €) lub podwyższoną (70 €). Grządka podwyższona rośnie o 8 % szybciej, potrzebuje o 20 % więcej wody i daje o 12 % większy plon. Na trawie możesz też budować obiekty:
+Na trawie możesz zbudować grządkę płaską (3 €) lub podwyższoną (17,5 €). Grządka podwyższona rośnie o 8 % szybciej, potrzebuje o 20 % więcej wody i daje o 12 % większy plon. Ceny dotyczą jednego kafelka (1 m²). Na trawie możesz też budować obiekty; każdy potrzebuje wolnego kwadratu 2 × 2 kafelki:
 
 - Jabłoń: 45 €, owoce w tygodniach 38–44, daje cień, aranżacja +4.
 - Grusza: 45 €, owoce w tygodniach 37–43, daje cień, aranżacja +4.
@@ -76,13 +76,13 @@ Punkt oznacza tutaj punkt konkursowy przed mnożnikami.
 
 Metody uprawy:
 
-- Siew bezpośredni: 3 €, tylko dla roślin, które go dopuszczają. Bez bonusu.
-- Rozsada: 9 €, tylko dla roślin, które ją dopuszczają. O 15 % większy plon i o 8 % szybszy wzrost.
-- Siew rzędowy: 4 €, tylko dla roślin dopuszczających siew bezpośredni. O 8 % większy plon i o 4 % szybszy wzrost.
-- Uprawa współrzędna: 5 €. Wymaga sąsiedniej grządki z inną rodziną roślin. O 15 % większy plon, o 10 % mniej wody i ochrona przed ślimakami.
-- Ściółkowanie: 8 €. O 35 % mniej wody i o 5 % większy plon.
-- Grządka na metr kwadratowy: 10 €. O 25 % większy plon, o 20 % więcej wody i o 5 % szybszy wzrost.
-- Nawóz zielony: 4 € na pustej grządce. Rośnie 8 tygodni i potrzebuje mało wody. Przyorany podnosi żyzność gleby o 2.
+- Siew bezpośredni: 0,75 €, tylko dla roślin, które go dopuszczają. Bez bonusu. Wszystkie ceny dotyczą jednego kafelka (1 m²).
+- Rozsada: 2,25 €, tylko dla roślin, które ją dopuszczają. O 15 % większy plon i o 8 % szybszy wzrost.
+- Siew rzędowy: 1 €, tylko dla roślin dopuszczających siew bezpośredni. O 8 % większy plon i o 4 % szybszy wzrost.
+- Uprawa współrzędna: 1,25 €. Wymaga sąsiedniej grządki z inną rodziną roślin. O 15 % większy plon, o 10 % mniej wody i ochrona przed ślimakami.
+- Ściółkowanie: 2 €. O 35 % mniej wody i o 5 % większy plon.
+- Grządka na metr kwadratowy: 2,5 €. O 25 % większy plon, o 20 % więcej wody i o 5 % szybszy wzrost.
+- Nawóz zielony: 1 € na pustej grządce. Rośnie 8 tygodni i potrzebuje mało wody. Przyorany podnosi żyzność gleby o 2.
 
 Przykłady uprawy współrzędnej: marchew (rośliny korzeniowe) obok sałaty (rośliny liściowe) albo pomidory obok nagietków (kwiaty). Dwie grządki tej samej rodziny nie liczą się jako uprawa współrzędna.
 
@@ -94,11 +94,11 @@ Istnieje sześć typów pogody: słonecznie, pochmurno, deszcz, fala upałów, b
 
 Przy wodzie z sieci rośliny są podlewane automatycznie; koszt jest co tydzień dopisywany do rachunku za wodę. Przy wodzie deszczowej zapotrzebowanie tygodnia jest pobierane ze zbiornika. Jeśli w zbiorniku nie ma dość wody, roślina w tym tygodniu przestaje rosnąć i traci 15 punktów zdrowia. Zdrowie poniżej 100 % obniża plon; przy 0 % roślina ginie.
 
-Zbieranie deszczu: powierzchnia dachu w m² × deszcz w mm × 0.8 = litry. Powierzchnia dachu to liczba pól altany × 4 m². Beczka mieści 300 L, zbiornik 1000 L. Bez zbiornika deszcz spływa niezużyty.
+Zbieranie deszczu: powierzchnia dachu w m² × deszcz w mm × 0.8 = litry. Powierzchnia dachu to liczba pól altany × 1 m². Beczka mieści 300 L, zbiornik 1000 L. Bez zbiornika deszcz spływa niezużyty.
 
 Żyzność gleby wynosi od 1 do 5 i na starcie wynosi 3. Współczynnik plonu to 0,75 + 0,1 × żyzność; żyzność 5 daje więc o 25 % więcej niż plon podstawowy, a żyzność 1 daje o 15 % mniej. Kompost dodaje 1, nawóz zielony 2, rośliny strączkowe 1 po zbiorze, a rośliny żarłoczne zabierają 1 po zbiorze.
 
-Pod koniec wielu tygodni zdarzają się zdarzenia losowe. Sąsiedzi mogą pomóc w podlewaniu, przynieść kompost lub podzielić się nasionami. Zarząd kontroluje działkę: czysta działka z co najmniej 6 polami uprawnymi zdobywa punkty przychylności; w przeciwnym razie zarząd wystawia ostrzeżenie. Ślimaki atakują roślinę, chyba że rośnie w uprawie współrzędnej lub obok nagietka.
+Pod koniec wielu tygodni zdarzają się zdarzenia losowe. Sąsiedzi mogą pomóc w podlewaniu, przynieść kompost lub podzielić się nasionami. Zarząd kontroluje działkę: czysta działka z co najmniej 24 polami uprawnymi zdobywa punkty przychylności; w przeciwnym razie zarząd wystawia ostrzeżenie. Ślimaki atakują roślinę, chyba że rośnie w uprawie współrzędnej lub obok nagietka.
 
 ## 6. Zasady klubu i BKleingG
 
@@ -110,7 +110,7 @@ Gra stosuje te przepisy prawne z niemieckiej ustawy o ogrodach działkowych (Bun
 
 Klub dodaje własne zasady, które są zasadami gry, a nie cytatami z ustawy:
 
-- Co najmniej 25 % działki musi stanowić powierzchnia uprawna: grządki i drzewa owocowe. To co najmniej 24 z 96 pól. Często wspominana zasada jednej trzeciej nie jest zapisana w BKleingG; może występować w umowie dzierżawy lub lokalnym statucie.
+- Co najmniej 25 % działki musi stanowić powierzchnia uprawna: grządki i drzewa owocowe. To co najmniej 96 z 384 pól. Często wspominana zasada jednej trzeciej nie jest zapisana w BKleingG; może występować w umowie dzierżawy lub lokalnym statucie.
 - Żywopłoty mogą mieć najwyżej 1,2 m wysokości. Żywopłot o wysokości 1,8 m kosztuje 4 punkty zgodności każdy i nie daje punktów aranżacji. Możesz go przyciąć do 1,2 m; to hałaśliwa praca.
 - Cisza południowa od 13 do 15: hałaśliwe prace to budowanie, usuwanie, przenoszenie i cięcie żywopłotów. Jeśli przestrzegasz ciszy, te czynności kosztują normalną cenę. Jeśli wyłączysz tryb ciszy, kosztują o 20 % mniej, ale każda dodaje 3 punkty kary i jedno naruszenie.
 - Brak powierzchni uprawnej kosztuje 8 punktów zgodności w konkursie. Dobre kontrole dodają punkty przychylności, najwyżej 6.
@@ -145,10 +145,10 @@ Gra jest dostępna po angielsku, niemiecku, francusku, hiszpańsku, włosku, pol
 Obsługa klawiatury:
 
 - Tab i Shift+Tab przechodzą między przyciskami, polami, listami i polami formularza. Fokus jest zawsze widoczny.
-- Na planie ogrodu strzałki przenoszą na sąsiednie pole. Home i End przeskakują do kolumny A lub L. Enter lub Spacja wybierają pole z fokusem. W językach pisanych od prawej do lewej strzałki w lewo i w prawo podążają za kierunkiem pisma.
+- Na planie ogrodu strzałki przenoszą na sąsiednie pole. Home i End przeskakują do kolumny A lub X. Enter lub Spacja wybierają pole z fokusem. W językach pisanych od prawej do lewej strzałki w lewo i w prawo podążają za kierunkiem pisma.
 - Wszystkie przyciski, listy rozwijane, przyciski opcji i pola wyboru działają jak zwykle z Enter lub Spacją i strzałkami.
 - Escape zamyka otwarte okno. Podręcznik, lista zapisów i wynik to okna dialogowe z nagłówkiem i przyciskiem zamykania.
-- Na wąskich ekranach użyj dwóch przycisków połówek, aby przełączać między polami A–F i G–L. Każdy przycisk ma co najmniej 44 × 44 pikseli.
+- Na wąskich ekranach użyj czterech przycisków części, aby przełączać między kafelkami A–F, G–L, M–R i S–X. Każdy przycisk ma co najmniej 44 × 44 pikseli.
 
 Każde pole ma pełny opis tekstowy dla czytników ekranu: położenie, roślina lub obiekt, wzrost, zdrowie, brak wody, stan zbioru i cień. Uprzejmy obszar na żywo ogłasza wyniki akcji, raporty tygodniowe, błędy i koniec sezonu. Projekt nigdy nie opiera się tylko na kolorze; symbole, kreskowanie i tekst podają tę samą informację. Gdy system operacyjny prosi o mniej ruchu, animacje i płynne przewijanie są wyłączone.
 

@@ -16,7 +16,7 @@ Jede Spielwoche hat sieben Tagesrunden. Eine Runde dauert 24 Stunden und läuft 
 
 Zuerst wählst du die Wasserquelle. Mit Wasseranschluss zahlst du einmalig 45 € Grundgebühr und 0,006 € für jeden verbrauchten Liter. Du brauchst keinen Speicher. Mit reinem Regenwasser zahlst du keine Gebühr, aber Regen wird nur über das Laubendach in Tonnen und Tanks gesammelt. Ohne Tank kannst du kein Regenwasser speichern.
 
-Danach wählst du die Laube: klein (2 × 1 Felder, 8 m²), mittel (2 × 2 Felder, 16 m²) oder groß (3 × 2 Felder, 24 m²). Du kannst sie drehen. Tippe dann auf ein Feld, um sie zu setzen. Die Laube belegt die Felder rechts und darunter in Leserichtung. Sie bleibt die ganze Saison stehen.
+Danach wählst du die Laube: klein (4 × 2 Felder, 8 m²), mittel (4 × 4 Felder, 16 m²) oder groß (6 × 4 Felder, 24 m²). Du kannst sie drehen. Tippe dann auf ein Feld, um sie zu setzen. Die Laube belegt die Felder rechts und darunter in Leserichtung. Sie bleibt die ganze Saison stehen.
 
 Nach § 3 des Bundeskleingartengesetzes (BKleingG) darf eine Laube höchstens 24 m² einschließlich überdachtem Freisitz haben und nicht zum dauernden Wohnen geeignet sein. Alle drei Laubentypen halten diese Grenze ein.
 
@@ -26,15 +26,15 @@ Du entscheidest auch, ob du die Mittagsruhe einhältst. Wenn ja, planst du Lärm
 
 ## 3. Gartenplan: Felder, Sonne und Schatten
 
-Die Parzelle ist ein Raster aus 12 × 8 Feldern: 12 Spalten und 8 Reihen. Jedes Feld hat 4 m². Die Spalten heißen A bis L, die Reihen 1 bis 8; Feld A1 liegt oben links. Ein Feld kann Gras, Beet, Struktur oder Teil der Laube sein.
+Die Parzelle ist ein Raster aus 24 × 16 Kacheln: 24 Spalten und 16 Reihen. Jede Kachel hat 1 m². Die Spalten heißen A bis X, die Reihen 1 bis 16; Kachel A1 liegt oben links. Eine Kachel kann Gras, Beet, Struktur oder Teil der Laube sein.
 
-Auf schmalen Bildschirmen unter 720 px wird der Plan in zwei Hälften gezeigt: Felder A–F und Felder G–L. Mit den beiden Knöpfen über dem Plan wechselst du die Hälfte. Auf breiteren Bildschirmen sind alle 12 Spalten gleichzeitig sichtbar.
+Auf schmalen Bildschirmen unter 720 px wird der Plan in vier Teilen gezeigt: A–F, G–L, M–R und S–X. Mit den vier Knöpfen über dem Plan wechselst du den Teil. Auf breiteren Bildschirmen sind alle 24 Spalten gleichzeitig sichtbar. Auf schmalen Bildschirmen ist jede Kachel mindestens 44 × 44 Pixel groß; auf breiten Bildschirmen sind die Kacheln kleiner und für Maus oder Finger gedacht.
 
-Die Sonne steht im Südwesten. Laube und Bäume werfen Schatten nach Norden und Osten. Direkt nördlich eines Hindernisses hat ein Feld eine oder zwei Schattenstufen; ein oder zwei Felder weiter nordöstlich und östlich gibt es leichten Schatten. Der Plan zeigt Schatten mit Schraffur. Schatten senkt den Wasserbedarf aller Kulturen.
+Die Sonne steht im Südwesten. Laube und Bäume werfen Schatten nach Norden und Osten. Direkt nördlich eines Hindernisses hat eine Kachel eine oder zwei Schattenstufen; zwei bis vier Kacheln weiter nordöstlich und östlich gibt es leichten Schatten. Der Plan zeigt Schatten mit Schraffur. Schatten senkt den Wasserbedarf aller Kulturen.
 
 Sonnenliebende Kulturen verlieren im Schatten Ertrag: 15 % bei leichtem Schatten und 35 % bei starkem Schatten. Auch ihr Wachstum wird langsamer. Kulturen, die Halbschatten vertragen, leiden nicht unter leichtem Schatten. Eine Kultur, die Schatten braucht, würde profitieren; die Kulturen in diesem Spiel mögen aber Sonne oder Halbschatten. Felder mit leichtem oder starkem Schatten werden im Feldtext für Screenreader beschrieben.
 
-Auf Gras kannst du ein Flachbeet (12 €) oder ein Hochbeet (70 €) bauen. Ein Hochbeet wächst 8 % schneller, braucht 20 % mehr Wasser und gibt 12 % mehr Ertrag. Auf Gras kannst du auch Strukturen bauen:
+Auf Gras kannst du ein Flachbeet (3 €) oder ein Hochbeet (17,5 €) bauen. Ein Hochbeet wächst 8 % schneller, braucht 20 % mehr Wasser und gibt 12 % mehr Ertrag. Die Preise gelten je Kachel (1 m²). Auf Gras kannst du auch Strukturen bauen; jede Struktur braucht ein freies Quadrat von 2 × 2 Kacheln:
 
 - Apfelbaum: 45 €, Früchte in Woche 38–44, wirft Schatten, Gestaltung +4.
 - Birnbaum: 45 €, Früchte in Woche 37–43, wirft Schatten, Gestaltung +4.
@@ -76,13 +76,13 @@ Ein Punkt bedeutet hier einen Wettbewerbspunkt vor den Multiplikatoren.
 
 Anbauweisen:
 
-- Direktsaat: 3 €, nur für Kulturen, die sie erlauben. Kein Bonus.
-- Vorzucht: 9 €, nur für Kulturen, die sie erlauben. 15 % mehr Ertrag und 8 % schnelleres Wachstum.
-- Reihensaat: 4 €, nur für Kulturen mit Direktsaat. 8 % mehr Ertrag und 4 % schnelleres Wachstum.
-- Mischkultur: 5 €. Braucht ein Nachbarbeet mit einer anderen Kulturfamilie. 15 % mehr Ertrag, 10 % weniger Wasser und Schutz vor Schnecken.
-- Mulchen: 8 €. 35 % weniger Wasser und 5 % mehr Ertrag.
-- Quadratmeterbeet: 10 €. 25 % mehr Ertrag, 20 % mehr Wasser und 5 % schnelleres Wachstum.
-- Gründüngung: 4 € auf einem leeren Beet. Sie wächst 8 Wochen und braucht wenig Wasser. Eingearbeitet bringt sie +2 Bodenfruchtbarkeit.
+- Direktsaat: 0,75 €, nur für Kulturen, die sie erlauben. Kein Bonus. Alle Preise gelten je Kachel (1 m²).
+- Vorzucht: 2,25 €, nur für Kulturen, die sie erlauben. 15 % mehr Ertrag und 8 % schnelleres Wachstum.
+- Reihensaat: 1 €, nur für Kulturen mit Direktsaat. 8 % mehr Ertrag und 4 % schnelleres Wachstum.
+- Mischkultur: 1,25 €. Braucht ein Nachbarbeet mit einer anderen Kulturfamilie. 15 % mehr Ertrag, 10 % weniger Wasser und Schutz vor Schnecken.
+- Mulchen: 2 €. 35 % weniger Wasser und 5 % mehr Ertrag.
+- Quadratmeterbeet: 2,5 €. 25 % mehr Ertrag, 20 % mehr Wasser und 5 % schnelleres Wachstum.
+- Gründüngung: 1 € auf einem leeren Beet. Sie wächst 8 Wochen und braucht wenig Wasser. Eingearbeitet bringt sie +2 Bodenfruchtbarkeit.
 
 Beispiele für Mischkultur: Möhren (Wurzelgemüse) neben Salat (Blattgemüse) oder Tomaten neben Ringelblumen (Blumen). Zwei Beete derselben Familie gelten nicht als Mischkultur.
 
@@ -94,11 +94,11 @@ Es gibt sechs Wetterlagen: sonnig, bewölkt, Regen, Hitzewelle, Sturm und Trocke
 
 Mit Wasseranschluss werden die Kulturen automatisch gegossen; die Kosten kommen jede Woche auf die Wasserrechnung. Mit Regenwasser wird der Wochenbedarf aus dem Speicher genommen. Reicht der Speicher nicht, stellt die Kultur in dieser Woche das Wachstum ein und verliert 15 Gesundheit. Gesundheit unter 100 % senkt den Ertrag; bei 0 % stirbt die Kultur.
 
-Regensammlung: Dachfläche in m² × Regen in mm × 0.8 = Liter. Die Dachfläche ist die Anzahl der Laubenfelder × 4 m². Eine Regentonne fasst 300 L, ein Wassertank 1000 L. Ohne Speicher läuft Regen ungenutzt ab.
+Regensammlung: Dachfläche in m² × Regen in mm × 0.8 = Liter. Die Dachfläche ist die Anzahl der Laubenfelder × 1 m². Eine Regentonne fasst 300 L, ein Wassertank 1000 L. Ohne Speicher läuft Regen ungenutzt ab.
 
 Die Bodenfruchtbarkeit liegt zwischen 1 und 5 und startet bei 3. Der Ertragsfaktor ist 0,75 + 0,1 × Fruchtbarkeit; Fruchtbarkeit 5 bringt also 25 % mehr als der Basisertrag, Fruchtbarkeit 1 bringt 15 % weniger. Kompost gibt +1, Gründüngung +2, Hülsenfrüchte +1 nach der Ernte und Starkzehrer nehmen 1 nach der Ernte.
 
-Zufallsereignisse passieren am Ende vieler Wochen. Nachbarn helfen beim Gießen, bringen Kompost oder teilen Saatgut. Der Vorstand kontrolliert die Parzelle: Eine saubere Parzelle mit mindestens 6 Anbauflächen bekommt Gunstpunkte; sonst spricht der Vorstand eine Warnung aus. Schnecken fressen an einer Kultur, außer sie steht in Mischkultur oder neben einer Ringelblume.
+Zufallsereignisse passieren am Ende vieler Wochen. Nachbarn helfen beim Gießen, bringen Kompost oder teilen Saatgut. Der Vorstand kontrolliert die Parzelle: Eine saubere Parzelle mit mindestens 24 Anbauflächen bekommt Gunstpunkte; sonst spricht der Vorstand eine Warnung aus. Schnecken fressen an einer Kultur, außer sie steht in Mischkultur oder neben einer Ringelblume.
 
 ## 6. Vereinsregeln und BKleingG
 
@@ -110,7 +110,7 @@ Das Spiel nutzt diese gesetzlichen Regeln aus dem Bundeskleingartengesetz:
 
 Der Verein ergänzt eigene Regeln; das sind Spielregeln und keine Zitate aus dem Gesetz:
 
-- Mindestens 25 % der Parzelle müssen Anbaufläche sein: Beete und Obstbäume. Das sind mindestens 24 der 96 Felder. Die oft genannte Drittel-Regel steht nicht im BKleingG; sie kann im Pachtvertrag oder in örtlichen Satzungen stehen.
+- Mindestens 25 % der Parzelle müssen Anbaufläche sein: Beete und Obstbäume. Das sind mindestens 96 der 384 Felder. Die oft genannte Drittel-Regel steht nicht im BKleingG; sie kann im Pachtvertrag oder in örtlichen Satzungen stehen.
 - Hecken dürfen höchstens 1,2 m hoch sein. Eine 1,8 m hohe Hecke kostet je 4 Regelpunkte und bringt keine Gestaltungspunkte. Du kannst sie auf 1,2 m zurückschneiden; das ist Lärmarbeit.
 - Mittagsruhe von 13 bis 15 Uhr: Lärmarbeiten sind Bauen, Räumen, Versetzen und Heckenschnitt. Wenn du die Ruhezeit einhältst, kosten diese Aktionen den normalen Preis. Wenn du den Ruhemodus ausschaltest, kosten sie 20 % weniger, aber jede zählt 3 Strafpunkte und einen Verstoß.
 - Fehlende Anbaufläche kostet beim Wettbewerb 8 Regelpunkte. Gute Kontrollen bringen Gunstpunkte, höchstens 6.
@@ -145,10 +145,10 @@ Das Spiel gibt es auf Englisch, Deutsch, Französisch, Spanisch, Italienisch, Po
 Tastaturbedienung:
 
 - Tab und Umschalt+Tab wechseln zwischen Knöpfen, Feldern, Listen und Formularfeldern. Der Fokus ist immer sichtbar.
-- Im Gartenplan bewegen die Pfeiltasten zum Nachbarfeld. Pos1 und Ende springen zu Spalte A oder L. Eingabe oder Leertaste wählt das fokussierte Feld. In Sprachen von rechts nach links folgen die Pfeile links und rechts der Schreibrichtung.
+- Im Gartenplan bewegen die Pfeiltasten zum Nachbarfeld. Pos1 und Ende springen zu Spalte A oder X. Eingabe oder Leertaste wählt das fokussierte Feld. In Sprachen von rechts nach links folgen die Pfeile links und rechts der Schreibrichtung.
 - Alle Knöpfe, Auswahlfelder, Radiofelder und Kästchen funktionieren wie gewohnt mit Eingabe oder Leertaste und den Pfeiltasten.
 - Escape schließt ein offenes Fenster. Anleitung, Spielstände und Ergebnis sind Dialoge mit Überschrift und Schließen-Knopf.
-- Auf schmalen Bildschirmen wechselst du mit den beiden Hälften-Knöpfen zwischen Feld A–F und G–L. Jeder Knopf ist mindestens 44 × 44 Pixel groß.
+- Auf schmalen Bildschirmen wechselst du mit den vier Teil-Knöpfen zwischen den Kacheln A–F, G–L, M–R und S–X. Jeder Knopf ist mindestens 44 × 44 Pixel groß.
 
 Jedes Feld hat eine vollständige Textbeschreibung für Screenreader: Lage, Kultur oder Struktur, Wachstum, Gesundheit, Wassermangel, Erntezeit und Schatten. Ein höflicher Live-Bereich sagt Aktionsergebnisse, Wochenberichte, Fehler und das Saisonende an. Das Design verlässt sich nie nur auf Farbe; Symbole, Schraffur und Text geben dieselbe Information. Wenn das Betriebssystem weniger Bewegung verlangt, werden Animationen und weiches Scrollen abgeschaltet.
 

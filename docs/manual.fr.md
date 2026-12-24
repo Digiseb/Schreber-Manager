@@ -16,7 +16,7 @@ Chaque semaine de jeu compte sept manches d'une journée. Une manche dure 24 heu
 
 Vous choisissez d'abord l'approvisionnement en eau. Avec un raccordement au réseau, vous payez une redevance de base unique de 45 € et 0,006 € par litre utilisé. Vous n'avez pas besoin de réservoir. Avec l'eau de pluie uniquement, vous ne payez pas de redevance, mais la pluie n'est collectée que sur le toit de la cabane dans des fûts et des cuves. Sans cuve, vous ne pouvez stocker aucune eau de pluie.
 
-Choisissez ensuite la cabane : petite (2 × 1 cases, 8 m²), moyenne (2 × 2 cases, 16 m²) ou grande (3 × 2 cases, 24 m²). Vous pouvez la faire pivoter. Touchez ensuite une case pour la placer. La cabane occupe les cases à droite et en dessous dans le sens de lecture. Elle reste en place toute la saison.
+Choisissez ensuite la cabane : petite (4 × 2 cases, 8 m²), moyenne (4 × 4 cases, 16 m²) ou grande (6 × 4 cases, 24 m²). Vous pouvez la faire pivoter. Touchez ensuite une case pour la placer. La cabane occupe les cases à droite et en dessous dans le sens de lecture. Elle reste en place toute la saison.
 
 Selon l'article 3 de la loi allemande sur les jardins familiaux (BKleingG), une cabane ne doit pas dépasser 24 m², terrasse couverte comprise, et ne doit pas convenir à une habitation permanente. Les trois types de cabane respectent cette limite.
 
@@ -26,15 +26,15 @@ Vous décidez aussi de respecter ou non le repos de midi. Si oui, les travaux br
 
 ## 3. Le plan du jardin : cases, soleil et ombre
 
-La parcelle est une grille de 12 × 8 : 12 colonnes et 8 rangées. Chaque case mesure 4 m². Les colonnes vont de A à L et les rangées de 1 à 8 ; la case A1 se trouve en haut à gauche. Une case peut être de l'herbe, une plate-bande, une structure ou une partie de la cabane.
+La parcelle est une grille de 24 × 16 cases : 24 colonnes et 16 rangées. Chaque case mesure 1 m². Les colonnes vont de A à X et les rangées de 1 à 16 ; la case A1 se trouve en haut à gauche. Une case peut être de l'herbe, une plate-bande, une structure ou une partie de la cabane.
 
-Sur les écrans étroits de moins de 720 px, le plan est affiché en deux moitiés : cases A–F et cases G–L. Utilisez les deux boutons au-dessus du plan pour changer de moitié. Sur les écrans plus larges, les 12 colonnes sont visibles en même temps.
+Sur les écrans étroits de moins de 720 px, le plan est affiché en quatre parties : A–F, G–L, M–R et S–X. Utilisez les quatre boutons au-dessus du plan pour changer de partie. Sur les écrans plus larges, les 24 colonnes sont visibles en même temps. Sur les écrans étroits, chaque case mesure au moins 44 × 44 pixels ; sur les grands écrans, les cases sont plus petites et conçues pour la souris ou le doigt.
 
-Le soleil se trouve au sud-ouest. La cabane et tous les arbres font de l'ombre vers le nord et l'est. Directement au nord d'un obstacle, une case a un ou deux niveaux d'ombre ; une ou deux cases plus au nord-est et à l'est ont une ombre légère. Le plan montre l'ombre par des hachures. L'ombre réduit le besoin en eau de toutes les cultures.
+Le soleil se trouve au sud-ouest. La cabane et tous les arbres font de l'ombre vers le nord et l'est. Directement au nord d'un obstacle, une case a un ou deux niveaux d'ombre ; deux à quatre cases plus au nord-est et à l'est ont une ombre légère. Le plan montre l'ombre par des hachures. L'ombre réduit le besoin en eau de toutes les cultures.
 
 Les cultures aimant le soleil perdent du rendement à l'ombre : 15 % avec une ombre légère et 35 % avec une ombre forte. Leur croissance ralentit aussi. Les cultures qui tolèrent la mi-ombre ne souffrent pas de l'ombre légère. Une culture qui a besoin d'ombre en profiterait, mais les cultures de ce jeu préfèrent le soleil ou la mi-ombre. Les cases à l'ombre légère ou forte sont décrites dans le texte de la case pour les lecteurs d'écran.
 
-Sur l'herbe, vous pouvez construire une plate-bande plate (12 €) ou surélevée (70 €). Une plate-bande surélevée pousse 8 % plus vite, demande 20 % d'eau en plus et donne 12 % de rendement en plus. Sur l'herbe, vous pouvez aussi construire des structures :
+Sur l'herbe, vous pouvez construire une plate-bande plate (3 €) ou surélevée (17,5 €). Une plate-bande surélevée pousse 8 % plus vite, demande 20 % d'eau en plus et donne 12 % de rendement en plus. Les prix s'entendent par case (1 m²). Sur l'herbe, vous pouvez aussi construire des structures ; chacune a besoin d'un carré libre de 2 × 2 cases :
 
 - Pommier : 45 €, fruits aux semaines 38–44, fait de l'ombre, aménagement +4.
 - Poirier : 45 €, fruits aux semaines 37–43, fait de l'ombre, aménagement +4.
@@ -76,13 +76,13 @@ Un point désigne ici un point de concours avant les multiplicateurs.
 
 Méthodes de culture :
 
-- Semis direct : 3 €, uniquement pour les cultures qui l'autorisent. Aucun bonus.
-- Plants : 9 €, uniquement pour les cultures qui l'autorisent. 15 % de rendement en plus et une croissance 8 % plus rapide.
-- Semis en lignes : 4 €, uniquement pour les cultures qui autorisent le semis direct. 8 % de rendement en plus et une croissance 4 % plus rapide.
-- Culture mixte : 5 €. Nécessite une planche voisine d'une autre famille de cultures. 15 % de rendement en plus, 10 % d'eau en moins et une protection contre les limaces.
-- Paillage : 8 €. 35 % d'eau en moins et 5 % de rendement en plus.
-- Planche au pied carré : 10 €. 25 % de rendement en plus, 20 % d'eau en plus et une croissance 5 % plus rapide.
-- Engrais vert : 4 € sur une planche vide. Il pousse pendant 8 semaines et demande peu d'eau. Incorporé, il augmente la fertilité du sol de 2.
+- Semis direct : 0,75 €, uniquement pour les cultures qui l'autorisent. Aucun bonus. Tous les prix s'entendent par case (1 m²).
+- Plants : 2,25 €, uniquement pour les cultures qui l'autorisent. 15 % de rendement en plus et une croissance 8 % plus rapide.
+- Semis en lignes : 1 €, uniquement pour les cultures qui autorisent le semis direct. 8 % de rendement en plus et une croissance 4 % plus rapide.
+- Culture mixte : 1,25 €. Nécessite une planche voisine d'une autre famille de cultures. 15 % de rendement en plus, 10 % d'eau en moins et une protection contre les limaces.
+- Paillage : 2 €. 35 % d'eau en moins et 5 % de rendement en plus.
+- Planche au pied carré : 2,5 €. 25 % de rendement en plus, 20 % d'eau en plus et une croissance 5 % plus rapide.
+- Engrais vert : 1 € sur une planche vide. Il pousse pendant 8 semaines et demande peu d'eau. Incorporé, il augmente la fertilité du sol de 2.
 
 Exemples de culture mixte : carottes (racines) à côté de laitue (légumes-feuilles) ou tomates à côté de soucis (fleurs). Deux planches de la même famille ne comptent pas comme culture mixte.
 
@@ -94,11 +94,11 @@ Il existe six types de temps : ensoleillé, nuageux, pluie, canicule, tempête e
 
 Avec l'eau du réseau, les cultures sont arrosées automatiquement ; le coût est ajouté chaque semaine à votre facture d'eau. Avec l'eau de pluie, le besoin de la semaine est prélevé sur le stock. Si le stock ne suffit pas, la culture arrête de pousser cette semaine-là et perd 15 points de santé. Une santé inférieure à 100 % réduit le rendement ; à 0 %, la culture meurt.
 
-Collecte de pluie : surface du toit en m² × pluie en mm × 0.8 = litres. La surface du toit est le nombre de cases de la cabane × 4 m². Un fût contient 300 L, une cuve 1000 L. Sans réservoir, la pluie s'écoule sans être utilisée.
+Collecte de pluie : surface du toit en m² × pluie en mm × 0.8 = litres. La surface du toit est le nombre de cases de la cabane × 1 m². Un fût contient 300 L, une cuve 1000 L. Sans réservoir, la pluie s'écoule sans être utilisée.
 
 La fertilité du sol est comprise entre 1 et 5 et commence à 3. Le facteur de rendement est 0,75 + 0,1 × fertilité ; une fertilité de 5 donne donc 25 % de plus que le rendement de base et une fertilité de 1 donne 15 % de moins. Le compost ajoute 1, l'engrais vert 2, les légumineuses 1 après la récolte et les grandes consommatrices enlèvent 1 après la récolte.
 
-Des événements aléatoires surviennent à la fin de nombreuses semaines. Des voisins peuvent aider à arroser, apporter du compost ou partager des graines. Le comité inspecte la parcelle : une parcelle propre avec au moins 6 cases productives gagne des points de faveur ; sinon, le comité émet un avertissement. Les limaces attaquent une culture sauf si elle pousse en culture mixte ou à côté d'un souci.
+Des événements aléatoires surviennent à la fin de nombreuses semaines. Des voisins peuvent aider à arroser, apporter du compost ou partager des graines. Le comité inspecte la parcelle : une parcelle propre avec au moins 24 cases productives gagne des points de faveur ; sinon, le comité émet un avertissement. Les limaces attaquent une culture sauf si elle pousse en culture mixte ou à côté d'un souci.
 
 ## 6. Règles du club et BKleingG
 
@@ -110,7 +110,7 @@ Le jeu applique ces règles légales de la loi allemande sur les jardins familia
 
 Le club ajoute ses propres règles, qui sont des règles de jeu et non des citations de la loi :
 
-- Au moins 25 % de la parcelle doit être une surface productive : planches et arbres fruitiers. Cela fait au moins 24 des 96 cases. La règle du tiers souvent évoquée n'est pas écrite dans le BKleingG ; elle peut figurer dans un bail ou des statuts locaux.
+- Au moins 25 % de la parcelle doit être une surface productive : planches et arbres fruitiers. Cela fait au moins 96 des 384 cases. La règle du tiers souvent évoquée n'est pas écrite dans le BKleingG ; elle peut figurer dans un bail ou des statuts locaux.
 - Les haies peuvent mesurer au maximum 1,2 m de haut. Une haie de 1,8 m coûte 4 points de conformité chacune et ne donne aucun point d'aménagement. Vous pouvez la tailler à 1,2 m ; c'est un travail bruyant.
 - Repos de midi de 13 à 15 heures : les travaux bruyants sont construire, dégager, déplacer et tailler les haies. Si vous respectez les heures de repos, ces actions coûtent le prix normal. Si vous désactivez le mode repos, elles coûtent 20 % de moins, mais chacune ajoute 3 points de pénalité et une infraction.
 - Un manque de surface productive coûte 8 points de conformité au concours. Les bonnes inspections ajoutent des points de faveur, jusqu'à 6.
@@ -145,10 +145,10 @@ Le jeu est disponible en anglais, allemand, français, espagnol, italien, polona
 Commandes au clavier :
 
 - Tabulation et Maj+Tabulation passent entre les boutons, les cases, les listes et les champs de formulaire. Le focus est toujours visible.
-- Dans le plan du jardin, les flèches déplacent vers la case voisine. Début et Fin vont à la colonne A ou L. Entrée ou Espace sélectionne la case qui a le focus. Dans les langues de droite à gauche, les flèches gauche et droite suivent le sens d'écriture.
+- Dans le plan du jardin, les flèches déplacent vers la case voisine. Début et Fin vont à la colonne A ou X. Entrée ou Espace sélectionne la case qui a le focus. Dans les langues de droite à gauche, les flèches gauche et droite suivent le sens d'écriture.
 - Tous les boutons, listes déroulantes, boutons radio et cases à cocher fonctionnent avec Entrée ou Espace et les flèches comme d'habitude.
 - Échap ferme une fenêtre ouverte. Le manuel, la liste des sauvegardes et le résultat sont des boîtes de dialogue avec un titre et un bouton de fermeture.
-- Sur les écrans étroits, utilisez les deux boutons de moitié pour passer des cases A–F aux cases G–L. Chaque bouton mesure au moins 44 × 44 pixels.
+- Sur les écrans étroits, utilisez les quatre boutons de partie pour passer entre les cases A–F, G–L, M–R et S–X. Chaque bouton mesure au moins 44 × 44 pixels.
 
 Chaque case dispose d'une description textuelle complète pour les lecteurs d'écran : position, culture ou structure, croissance, santé, manque d'eau, état de récolte et ombre. Une zone de messages courtoise annonce les résultats des actions, les rapports hebdomadaires, les erreurs et la fin de la saison. Le design ne repose jamais sur la couleur seule ; des symboles, des hachures et du texte donnent la même information. Lorsque le système d'exploitation demande moins de mouvement, les animations et le défilement fluide sont désactivés.
 

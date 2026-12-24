@@ -843,8 +843,8 @@ main:focus {
 
 .garden-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-1);
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 1px;
   width: 100%;
   min-width: 0;
 }
@@ -856,8 +856,8 @@ main:focus {
   justify-content: center;
   aspect-ratio: 1 / 1;
   width: 100%;
-  min-width: var(--tap);
-  min-height: var(--tap);
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border: var(--border) solid var(--cell-grass-line);
   border-radius: var(--radius-sm);
@@ -922,7 +922,7 @@ main:focus {
 .cell-icon {
   position: relative;
   z-index: 1;
-  font-size: clamp(1.1rem, 3.4vw, 1.8rem);
+  font-size: clamp(0.7rem, 1.7vw, 1.1rem);
   line-height: 1;
 }
 
@@ -934,13 +934,13 @@ main:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.15rem;
-  height: 1.15rem;
-  padding: 0 0.15rem;
+  min-width: 0.85rem;
+  height: 0.85rem;
+  padding: 0 0.1rem;
   border-radius: var(--radius-pill);
   background: var(--badge-ok);
   color: var(--on-primary);
-  font-size: var(--text-xs);
+  font-size: 0.55rem;
   font-weight: var(--weight-bold);
   line-height: 1;
 }
@@ -1471,7 +1471,7 @@ main:focus {
   font-weight: var(--weight-bold);
 }
 
-/* Small screens: split the 12 × 8 grid into two 6-column halves with 44 px targets */
+/* Small screens: show the 24 × 16 grid in four 6-column views with 44 px targets */
 
 @media (max-width: 719px) {
   .screen-start {
@@ -1480,15 +1480,23 @@ main:focus {
 
   .half-toggle {
     display: flex;
+    flex-wrap: wrap;
   }
 
   .garden-grid {
     grid-template-columns: repeat(6, minmax(44px, 1fr));
-    gap: var(--space-0-5);
+    gap: 1px;
   }
 
-  .garden-grid[data-half="left"] .cell.is-half-right,
-  .garden-grid[data-half="right"] .cell.is-half-left {
+  .cell {
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+
+  .garden-grid[data-view="0"] .cell:not(.view-0),
+  .garden-grid[data-view="1"] .cell:not(.view-1),
+  .garden-grid[data-view="2"] .cell:not(.view-2),
+  .garden-grid[data-view="3"] .cell:not(.view-3) {
     display: none;
   }
 

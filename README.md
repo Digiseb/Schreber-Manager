@@ -19,7 +19,8 @@ Der Spieler übernimmt eine verwilderte Kleingarten-Parzelle, baut Obst und Gem�
 
 ### Funktionen
 
-- **Parzelle und Laube:** 12 × 8 Felder mit je 4 m² (384 m²). Die Laube ist klein (2 × 1 Felder, 8 m²), mittel (2 × 2, 16 m²) oder groß (3 × 2, 24 m²), drehbar und wird am Anfang gesetzt. Sie bleibt in der Saison stehen.
+- **Parzelle und Laube:** 24 × 16 Kacheln mit je 1 m² (384 m²). Jede frühere 4-m²-Fläche ist in vier Kacheln geteilt, die Größenverhältnisse bleiben. Die Laube ist klein (4 × 2 Kacheln, 8 m²), mittel (4 × 4, 16 m²) oder groß (6 × 4, 24 m²), drehbar und wird am Anfang gesetzt. Sie bleibt in der Saison stehen.
+- **Feinkacheln:** Strukturen belegen 2 × 2 Kacheln. Beetkosten, Anbauweisen, Wasserbedarf und Erträge rechnen je Kachel (1 m²); die Rasteransicht zeigt auf schmalen Bildschirmen vier Teile A–F, G–L, M–R und S–X, auf breiten alle 24 Spalten. Alte Spielstände mit 12 × 8-Feldern werden beim Laden auf das feine Raster erweitert.
 - **Jahreszeiten und Wochen:** Saison von Woche 10 bis 52; Frühling 10–21, Sommer 22–35, Herbst 36–47, Winter 48–52 (43 Spielwochen). Jede Woche hat sieben Tagesrunden.
 - **Tagesrunde:** Eine Runde läuft in 24 Takten von 0:00 bis 24:00 Uhr. Tempo 1× bis 8× und Pause sind einstellbar. Um 24:00 stoppt die Runde; „Nächste Runde“ startet den nächsten Tag, nach Tag 7 die nächste Woche. Sonnenaufgang, Lichtphasen und der wandernde Schatten von Laube und Bäumen werden auf dem Gartenplan dargestellt.
 - **15 Kulturen** mit eigenen Anbauzeitfenstern, Wachstumsdauern, Wasserbedarf, Lichtanspruch, Ertrag und Fruchtfolge-Effekten.
@@ -159,7 +160,7 @@ Das Spiel orientiert sich an WCAG 2.2 Stufe AA, soweit das für ein Spiel mögli
 - Der Gartenplan ist ein Raster aus echten Knöpfen, keine Zeichenfläche. Pfeiltasten bewegen den Fokus, Pos1/Ende springen an den Spaltenrand, Eingabe oder Leertaste wählt das Feld. In RTL-Sprachen folgen die Pfeile der Schreibrichtung.
 - Jedes Feld hat eine vollständige Textbeschreibung für Screenreader. Ergebnisse, Fehler, Wochenberichte und das Saisonende werden über einen höflichen Live-Bereich angesagt.
 - Informationen hängen nicht nur an Farbe: Symbole, Schraffur und Text beschreiben Schatten, Zustände und Ereignisse.
-- Touch-Ziele sind mindestens 44 × 44 px. Unter 720 px wird der Plan in zwei Hälften (A–F und G–L) geteilt.
+- Touch-Ziele sind mindestens 44 × 44 px. Unter 720 px wird der Plan in vier Teile (A–F, G–L, M–R und S–X) mit Kacheln von mindestens 44 × 44 px geteilt. Auf breiten Bildschirmen sind die Kacheln kleiner und für Maus oder Finger gedacht.
 - Das Layout funktioniert ab 320 px Breite ohne waagerechtes Scrollen und ist auf 200 % Zoom ausgelegt.
 - `prefers-reduced-motion` schaltet Animationen und weiches Scrollen ab; `forced-colors` wird berücksichtigt.
 - Die Sprache der Seite (`lang`) und die Schreibrichtung (`dir`) werden bei jedem Sprachwechsel gesetzt; Arabisch wird von rechts nach links gespiegelt.
@@ -207,7 +208,8 @@ The player takes over a neglected allotment plot, grows fruit and vegetables, fo
 
 ### Features
 
-- **Plot and lodge:** A 12 × 8 grid of 4 m² fields (384 m²). The lodge is small (2 × 1 fields, 8 m²), medium (2 × 2, 16 m²) or large (3 × 2, 24 m²), can be rotated and is placed at the start. It stays for the season.
+- **Plot and lodge:** A 24 × 16 grid of 1 m² tiles (384 m²). Each former 4 m² field is split into four tiles and the size relations stay the same. The lodge is small (4 × 2 tiles, 8 m²), medium (4 × 4, 16 m²) or large (6 × 4, 24 m²), can be rotated and is placed at the start. It stays for the season.
+- **Fine tiles:** Structures take 2 × 2 tiles. Bed costs, growing methods, water need and yields are calculated per tile (1 m²). On narrow screens the plan shows four parts A–F, G–L, M–R and S–X; on wide screens all 24 columns are visible. Old saves with 12 × 8 fields are expanded to the fine grid when loaded.
 - **Seasons and weeks:** The season runs from week 10 to week 52; spring 10–21, summer 22–35, autumn 36–47, winter 48–52 (43 game weeks). Each week has seven day rounds.
 - **Day round:** A round runs in 24 ticks from 0:00 to 24:00. You can choose a speed from 1× to 8× or pause it. At 24:00 the round stops; "Next round" starts the next day, and after day 7 the next week. Sunrise, light phases and the moving shadows of the lodge and trees are shown on the garden plan.
 - **15 crops** with their own sowing windows, growth times, water needs, light needs, yields and crop-rotation effects.
@@ -347,7 +349,7 @@ The game aims at WCAG 2.2 level AA as far as possible for a game:
 - The garden plan is a grid of real buttons, not a canvas. Arrow keys move focus, Home/End jump to the column edge, Enter or Space selects the field. In RTL languages the arrows follow the writing direction.
 - Every field has a full text description for screen readers. Results, errors, weekly reports and the end of the season are announced through a polite live region.
 - Information never relies on colour alone: symbols, hatching and text describe shade, states and events.
-- Touch targets are at least 44 × 44 px. Below 720 px the plan is split into two halves (A–F and G–L).
+- Touch targets are at least 44 × 44 px. Below 720 px the plan is split into four parts (A–F, G–L, M–R and S–X) with tiles of at least 44 × 44 px. On wide screens the tiles are smaller and made for mouse or touch.
 - The layout works from 320 px width without horizontal scrolling and is designed for 200 % zoom.
 - `prefers-reduced-motion` disables animations and smooth scrolling; `forced-colors` is supported.
 - The page language (`lang`) and direction (`dir`) are set on every language change; Arabic is mirrored right to left.
