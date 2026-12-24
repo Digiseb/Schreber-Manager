@@ -1,0 +1,778 @@
+/*!
+ * Parzellen-Profi – Zeichnen und Oberflächenbausteine (nur DOM, keine Spiellogik)
+ * Copyright (c) 2026 Parzellen-Profi Contributors
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+(function (root) {
+  'use strict';
+
+  var Core = root.SM.Core;
+  var I18n = root.SM.I18n;
+
+  function t(key, params) {
+    return I18n.t(key, params);
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined && text !== null) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function clear(node) {
+    while (node.firstChild) {
+      node.removeChild(node.firstChild);
+    }
+  }
+
+  function setText(id, text) {
+    var node = document.getElementById(id);
+    if (node) {
+      node.textContent = text;
+    }
+  }
+
+  function shadeKey(shade) {
+    return shade >= 2 ? 'heavy' : (shade === 1 ? 'some' : 'none');
+  }
+
+  function sunLabel(shade) {
+    return t('garden.sun.' + shadeKey(shade));
+  }
+
+  function describeField(state, idx, shadeArr) {
+    var cell = state.grid[idx];
+    var shade = shadeArr[idx];
+    var sun = sunLabel(shade);
+    var cellId = Core.cellName(idx);
+    if (cell.kind === 'lodge') {
+      return t('cell.lodge', { cell: cellId, area: I18n.formatNumber(state.lodge.area), sun: sun });
+    }
+    if (cell.kind === 'structure') {
+      var sdef = Core.STRUCTURES[cell.structure];
+      if (!sdef) {
+        return t('cell.emptyGrass', { cell: cellId, sun: sun });
+      }
+      var sname = t('structure.' + cell.structure);
+      if (Core.isHarvestable(state, idx, shadeArr)) {
+        return t('cell.treeReady', { cell: cellId, structure: sname, sun: sun });
+      }
+      if (sdef.tree) {
+        return t('cell.tree', { cell: cellId, structure: sname, sun: sun });
+      }
+      return t('cell.structure', { cell: cellId, structure: sname, sun: sun });
+    }
+    if (cell.kind === 'bed') {
+      if (cell.method === 'green_manure') {
+        var gmProgress = Math.min(100, Math.round(cell.growth / 8 * 100));
+        return t(cell.growth >= 8 ? 'cell.greenManureReady' : 'cell.greenManure', { cell: cellId, progress: gmProgress, sun: sun });
+      }
+      if (cell.crop) {
+        var crop = Core.CROPS[cell.crop];
+        var progress = Math.min(100, Math.round(cell.growth / crop.growWeeks * 100));
+        if (Core.isHarvestable(state, idx, shadeArr)) {
+          return t('cell.ready', { cell: cellId, crop: t('crop.' + cell.crop), health: Math.round(cell.health), sun: sun });
+        }
+        return t('cell.growing', { cell: cellId, crop: t('crop.' + cell.crop), method: t('method.' + cell.method), progress: progress, health: Math.round(cell.health), sun: sun });
+      }
+      return t('cell.emptyBed', { cell: cellId, bedType: t(cell.raised ? 'bed.raised' : 'bed.flat'), sun: sun, fertility: cell.fertility });
+    }
+    return t('cell.emptyGrass', { cell: cellId, sun: sun });
+  }
+
+  function cellIcon(cell) {
+    if (cell.kind === 'lodge') {
+      return '🏡';
+    }
+    if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure]) {
+      return Core.STRUCTURES[cell.structure].icon;
+    }
+    if (cell.kind === 'bed') {
+      if (cell.method === 'green_manure') {
+        return '🌱';
+      }
+      if (cell.crop && Core.CROPS[cell.crop]) {
+        return Core.CROPS[cell.crop].icon;
+      }
+    }
+    return '';
+  }
+
+  function buildGardenGrid(container) {
+    clear(container);
+    for (var idx = 0; idx < Core.CELL_COUNT; idx += 1) {
+      var col = Core.colOf(idx);
+      var row = Core.rowOf(idx);
+      var btn = el('button', 'cell');
+      btn.type = 'button';
+      btn.dataset.idx = String(idx);
+      btn.dataset.col = String(col);
+      btn.dataset.row = String(row);
+      btn.tabIndex = -1;
+      btn.appendChild(el('span', 'cell-icon'));
+      btn.lastChild.setAttribute('aria-hidden', 'true');
+      btn.appendChild(el('span', 'cell-badge'));
+      btn.lastChild.setAttribute('aria-hidden', 'true');
+      container.appendChild(btn);
+    }
+  }
+
+  function halfClass(col) {
+    return col < 6 ? 'is-half-left' : 'is-half-right';
+  }
+
+  function setCellTab(btn, focusable) {
+    btn.tabIndex = focusable ? 0 : -1;
+  }
+
+  function refreshGameGrid(container, state, ui) {
+    var shade = Core.computeShade(state);
+    container.dataset.half = ui.half;
+    var selected = ui.selected;
+    var buttons = container.querySelectorAll('.cell');
+    for (var idx = 0; idx < buttons.length; idx += 1) {
+      var btn = buttons[idx];
+      var cell = state.grid[idx];
+      var col = Core.colOf(idx);
+      var ready = cell.kind === 'bed' && Core.isHarvestable(state, idx, shade);
+      var treeReady = cell.kind === 'structure' && (cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx, shade);
+      var thirsty = cell.kind === 'bed' && (cell.crop || cell.method === 'green_manure') && (cell.stress > 0 || cell.health <= 50);
+      var classes = ['cell', 'cell-kind-' + cell.kind, halfClass(col), 'shade-' + shade[idx]];
+      if (cell.kind === 'bed' && cell.raised) {
+        classes.push('cell-raised');
+      }
+      if (cell.kind === 'bed' && cell.crop) {
+        classes.push('cell-crop', 'crop-' + cell.crop);
+      }
+      if (cell.kind === 'bed' && cell.method === 'green_manure') {
+        classes.push('cell-green-manure');
+      }
+      if (cell.kind === 'bed' && !cell.crop && !cell.method) {
+        classes.push('cell-bed-empty');
+      }
+      if (ready || treeReady) {
+        classes.push('is-ready');
+      }
+      if (thirsty) {
+        classes.push('is-thirsty');
+      }
+      if (selected === idx) {
+        classes.push('is-selected');
+      }
+      if (selected === null && idx === 0) {
+        classes.push('is-tab-start');
+      }
+      btn.className = classes.join(' ');
+      btn.setAttribute('aria-label', describeField(state, idx, shade));
+      btn.setAttribute('aria-pressed', selected === idx ? 'true' : 'false');
+      setCellTab(btn, selected === idx || (selected === null && idx === 0));
+      var icon = btn.querySelector('.cell-icon');
+      var badge = btn.querySelector('.cell-badge');
+      icon.textContent = cellIcon(cell);
+      if (ready || treeReady) {
+        badge.textContent = '✓';
+      } else if (thirsty) {
+        badge.textContent = '!';
+      } else {
+        badge.textContent = '';
+      }
+    }
+  }
+
+  function refreshSetupGrid(container, preview, half) {
+    var state = preview.state;
+    var shade = state ? Core.computeShade(state) : new Array(Core.CELL_COUNT).fill(0);
+    container.dataset.half = half;
+    var buttons = container.querySelectorAll('.cell');
+    for (var idx = 0; idx < buttons.length; idx += 1) {
+      var btn = buttons[idx];
+      var cell = state ? state.grid[idx] : null;
+      var col = Core.colOf(idx);
+      var isLodge = Boolean(cell && cell.kind === 'lodge');
+      var isAnchor = preview.anchorIdx === idx;
+      var classes = ['cell', halfClass(col), 'shade-' + shade[idx]];
+      if (isLodge) {
+        classes.push('cell-kind-lodge', 'is-footprint');
+      } else {
+        classes.push('cell-kind-grass');
+      }
+      if (isAnchor) {
+        classes.push('is-anchor');
+        if (!preview.valid) {
+          classes.push('is-invalid');
+        }
+      }
+      btn.className = classes.join(' ');
+      var label;
+      if (isLodge) {
+        label = describeField(state, idx, shade);
+      } else if (isAnchor && !preview.valid) {
+        label = t('setup.invalidPlace');
+      } else {
+        label = t('cell.emptyGrass', { cell: Core.cellName(idx), sun: sunLabel(shade[idx]) });
+      }
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-pressed', isAnchor ? 'true' : 'false');
+      setCellTab(btn, isAnchor || (preview.anchorIdx === null && idx === 0));
+      btn.querySelector('.cell-icon').textContent = isLodge ? '🏡' : '';
+      btn.querySelector('.cell-badge').textContent = isAnchor && !preview.valid ? '!' : '';
+    }
+  }
+
+  function setHalfButtons(leftBtn, rightBtn, half) {
+    if (leftBtn) {
+      leftBtn.setAttribute('aria-pressed', half === 'left' ? 'true' : 'false');
+    }
+    if (rightBtn) {
+      rightBtn.setAttribute('aria-pressed', half === 'right' ? 'true' : 'false');
+    }
+  }
+
+  function gardenSummary(state) {
+    var shade = Core.computeShade(state);
+    var beds = 0;
+    var planted = 0;
+    var trees = 0;
+    var shaded = 0;
+    var ready = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell.kind === 'lodge') {
+        continue;
+      }
+      if (shade[i] > 0) {
+        shaded += 1;
+      }
+      if (cell.kind === 'bed') {
+        beds += 1;
+        if (cell.crop || cell.method === 'green_manure') {
+          planted += 1;
+        }
+      }
+      if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure] && Core.STRUCTURES[cell.structure].tree) {
+        trees += 1;
+      }
+      if (Core.isHarvestable(state, i, shade)) {
+        ready += 1;
+      }
+    }
+    return t('garden.summary', { beds: beds, planted: planted, trees: trees, shaded: shaded, ready: ready });
+  }
+
+  function renderHud(state) {
+    var score = Core.scoreState(state);
+    var rules = score.rules;
+    setText('hud-season', t('season.' + Core.seasonForWeek(state.week)));
+    setText('hud-week', t('hud.week', { week: state.week, max: Core.END_WEEK }));
+    setText('hud-weather', t('weather.' + state.weather.type));
+    setText('hud-weather-detail', t('hud.tempRain', { temp: I18n.formatNumber(state.weather.temp), rain: I18n.formatNumber(state.weather.rain) }));
+    setText('hud-budget', I18n.formatMoney(state.budget));
+    if (state.supply === 'tap') {
+      setText('hud-water', t('setup.supplyTap'));
+      setText('hud-water-detail', t('hud.tapDetail', { liters: I18n.formatNumber(state.water.used) }));
+    } else {
+      setText('hud-water', t('hud.rainDetail', { stored: I18n.formatNumber(state.water.stored), capacity: I18n.formatNumber(state.water.capacity) }));
+      setText('hud-water-detail', t('setup.supplyRain'));
+    }
+    setText('hud-score', I18n.formatNumber(score.total) + ' / 100');
+    setText('hud-score-detail', t('hud.scoreDetail', { score: I18n.formatNumber(score.total) }));
+    if (rules.issues.length > 0) {
+      setText('hud-rules', t('hud.rulesIssues', { count: rules.issues.length }));
+    } else {
+      setText('hud-rules', t('hud.rulesOk'));
+    }
+    setText('hud-rules-detail', t('rules.productive', { percent: rules.productivePercent, need: Core.MIN_PRODUCTIVE_PERCENT }));
+    renderRules(state);
+  }
+
+  function renderRules(state) {
+    var rules = Core.inspectRules(state);
+    var summary = document.getElementById('rules-summary');
+    var issuesList = document.getElementById('rules-issues');
+    if (!summary || !issuesList) {
+      return;
+    }
+    clear(summary);
+    summary.appendChild(el('p', 'info-line', t('rules.parcel', { area: I18n.formatNumber(Core.PARCEL_AREA) })));
+    summary.appendChild(el('p', 'info-line', t('rules.lodge', { area: I18n.formatNumber(state.lodge.area) })));
+    summary.appendChild(el('p', 'info-line', t('rules.productive', { percent: rules.productivePercent, need: Core.MIN_PRODUCTIVE_PERCENT })));
+    if (state.stats.quietViolations > 0) {
+      summary.appendChild(el('p', 'info-line info-warn', t('rules.quiet', { count: state.stats.quietViolations })));
+    }
+    if (rules.tallHedges > 0) {
+      summary.appendChild(el('p', 'info-line info-warn', t('rules.hedge', { count: rules.tallHedges })));
+    }
+    clear(issuesList);
+    if (rules.issues.length === 0) {
+      issuesList.appendChild(el('li', 'rule-ok', t('rules.ok')));
+    } else {
+      for (var i = 0; i < rules.issues.length; i += 1) {
+        var issue = rules.issues[i];
+        var text;
+        if (issue.code === 'hedge' || issue.code === 'quiet') {
+          text = t('rules.issue.' + issue.code, { count: issue.count });
+        } else {
+          text = t('rules.issue.' + issue.code, { percent: issue.percent, need: Core.MIN_PRODUCTIVE_PERCENT });
+        }
+        issuesList.appendChild(el('li', 'rule-warn', text));
+      }
+    }
+  }
+
+  function addInfoLine(container, text, extraClass) {
+    container.appendChild(el('p', 'info-line' + (extraClass ? ' ' + extraClass : ''), text));
+  }
+
+  function renderInfo(state, idx, shade) {
+    var info = document.getElementById('cell-info');
+    clear(info);
+    if (idx === null) {
+      info.appendChild(el('p', 'info-empty', t('info.empty')));
+      return;
+    }
+    var cell = state.grid[idx];
+    var sun = sunLabel(shade[idx]);
+    info.appendChild(el('p', 'info-main', describeField(state, idx, shade)));
+    if (cell.kind === 'grass') {
+      addInfoLine(info, t('info.grass'));
+      return;
+    }
+    if (cell.kind === 'lodge') {
+      addInfoLine(info, t('info.area', { area: I18n.formatNumber(state.lodge.area) }));
+      addInfoLine(info, t('info.lodge', { kind: t('info.lodgeKind.' + state.lodge.kind), area: I18n.formatNumber(state.lodge.area) }));
+      if (state.supply === 'rain') {
+        addInfoLine(info, t('info.waterStore', { stored: I18n.formatNumber(state.water.stored), capacity: I18n.formatNumber(state.water.capacity) }));
+      }
+      return;
+    }
+    if (cell.kind === 'bed') {
+      if (!cell.crop && cell.method !== 'green_manure') {
+        addInfoLine(info, t('info.fertility', { fertility: cell.fertility }));
+        addInfoLine(info, t('info.sun', { sun: sun }));
+        if (cell.raised) {
+          addInfoLine(info, t('info.raised'));
+        }
+        if (cell.lastFamily) {
+          addInfoLine(info, t('info.rotationWarning', { family: t('family.' + cell.lastFamily) }), 'info-warn');
+        }
+        return;
+      }
+      if (cell.method === 'green_manure') {
+        addInfoLine(info, t('info.progress', { progress: Math.min(100, Math.round(cell.growth / 8 * 100)) }));
+        if (cell.growth >= 8) {
+          addInfoLine(info, t('info.ready'), 'info-ok');
+        }
+        addInfoLine(info, t('info.greenManure'));
+        addInfoLine(info, t('info.waterNeed', { liters: I18n.formatNumber(Core.waterNeedFor(state, idx, state.weather, shade)) }));
+        return;
+      }
+      var crop = Core.CROPS[cell.crop];
+      addInfoLine(info, t('info.progress', { progress: Math.min(100, Math.round(cell.growth / crop.growWeeks * 100)) }));
+      if (cell.growth >= crop.growWeeks) {
+        addInfoLine(info, t('info.ready'), 'info-ok');
+      }
+      addInfoLine(info, t('info.health', { health: Math.round(cell.health) }));
+      addInfoLine(info, t('info.method', { method: t('method.' + cell.method), description: t('method.desc.' + cell.method) }));
+      if (cell.raised) {
+        addInfoLine(info, t('info.raised'));
+      }
+      addInfoLine(info, t('info.waterNeed', { liters: I18n.formatNumber(Core.waterNeedFor(state, idx, state.weather, shade)) }));
+      addInfoLine(info, t('info.fertility', { fertility: cell.fertility }));
+      if (cell.lastFamily === crop.family) {
+        addInfoLine(info, t('info.rotationWarning', { family: t('family.' + crop.family) }), 'info-warn');
+      }
+      return;
+    }
+    if (cell.kind === 'structure') {
+      var id = cell.structure;
+      var sdef = Core.STRUCTURES[id];
+      if (!sdef) {
+        return;
+      }
+      addInfoLine(info, t('structure.desc.' + id));
+      if (!sdef.tree) {
+        addInfoLine(info, t('info.beauty', { points: I18n.formatNumber(sdef.beauty) }));
+      }
+      if (id === 'hedge_tall') {
+        addInfoLine(info, t('info.hedgeTall'), 'info-warn');
+      } else if (id === 'hedge_low') {
+        addInfoLine(info, t('info.hedgeLow'), 'info-ok');
+      }
+      if (sdef.tree) {
+        if (sdef.harvest) {
+          addInfoLine(info, cell.harvested ? t('info.treeHarvested') : t('info.treeHarvest', { from: sdef.harvest[0], to: sdef.harvest[1] }));
+        }
+        addInfoLine(info, t('info.treeShade'), 'info-warn');
+      }
+      if (id === 'compost') {
+        addInfoLine(info, t('info.compostBin', { amount: state.compost }));
+      }
+      if (sdef.capacity) {
+        addInfoLine(info, t('info.structureRain', { capacity: I18n.formatNumber(sdef.capacity) }));
+        if (state.supply === 'rain') {
+          addInfoLine(info, t('info.waterStore', { stored: I18n.formatNumber(state.water.stored), capacity: I18n.formatNumber(state.water.capacity) }));
+        }
+      }
+    }
+  }
+
+  function makeButton(id, action, label, className) {
+    var btn = el('button', 'btn ' + (className || 'btn-secondary'), label);
+    btn.type = 'button';
+    if (id) {
+      btn.id = id;
+    }
+    if (action) {
+      btn.dataset.action = action;
+    }
+    return btn;
+  }
+
+  function renderActions(state, idx) {
+    var actions = document.getElementById('cell-actions');
+    clear(actions);
+    if (idx === null) {
+      return;
+    }
+    if (state.finished) {
+      actions.appendChild(el('p', 'hint', t('error.finished')));
+      return;
+    }
+    var cell = state.grid[idx];
+    var shade = Core.computeShade(state);
+    actions.setAttribute('aria-label', t('field.actions'));
+    if (cell.kind === 'grass') {
+      actions.appendChild(makeButton('btn-build-flat', 'build-flat', t('action.buildFlat', { cost: I18n.formatMoney(Core.noisyCost(state, 12)) })));
+      actions.appendChild(makeButton('btn-build-raised', 'build-raised', t('action.buildRaised', { cost: I18n.formatMoney(Core.noisyCost(state, 70)) })));
+      return;
+    }
+    if (cell.kind === 'bed') {
+      if (cell.method === 'green_manure' && cell.growth >= 8) {
+        actions.appendChild(makeButton('btn-dig-in', 'dig-in', t('action.digIn'), 'btn-primary'));
+      } else if (cell.crop && Core.isHarvestable(state, idx, shade)) {
+        actions.appendChild(makeButton('btn-harvest', 'harvest', t('action.harvest'), 'btn-primary'));
+      }
+      if (state.compost > 0 && cell.fertility < 5) {
+        actions.appendChild(makeButton('btn-compost', 'compost', t('action.compost')));
+      }
+      actions.appendChild(makeButton('btn-remove', 'remove', t('action.remove', { cost: I18n.formatMoney(Core.clearCost(state, idx)) }), 'btn-quiet'));
+      return;
+    }
+    if (cell.kind === 'structure') {
+      if (cell.structure === 'hedge_tall') {
+        actions.appendChild(makeButton('btn-trim', 'trim', t('action.trimHedge', { cost: I18n.formatMoney(Core.noisyCost(state, 15)) }), 'btn-primary'));
+      }
+      if ((cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx, shade)) {
+        actions.appendChild(makeButton('btn-harvest-tree', 'harvest-tree', t('action.harvestTree'), 'btn-primary'));
+      }
+      actions.appendChild(makeButton('btn-remove', 'remove', t('action.remove', { cost: I18n.formatMoney(Core.clearCost(state, idx)) }), 'btn-quiet'));
+    }
+  }
+
+  function selectOption(value, label, disabled) {
+    var opt = el('option', null, label);
+    opt.value = value;
+    if (disabled) {
+      opt.disabled = true;
+    }
+    return opt;
+  }
+
+  function syncBuildControls(state, ui) {
+    var cropSelect = document.getElementById('crop-select');
+    var methodSelect = document.getElementById('method-select');
+    var methodDesc = document.getElementById('method-desc');
+    var plantBtn = document.getElementById('btn-plant');
+    var greenBtn = document.getElementById('btn-sow-green');
+    if (cropSelect && methodSelect) {
+      if (ui.buildCrop && (!Core.CROPS[ui.buildCrop] || !Core.isInWindow(ui.buildCrop, state.week))) {
+        ui.buildCrop = '';
+        ui.buildMethod = '';
+      }
+      cropSelect.value = ui.buildCrop || '';
+      clear(methodSelect);
+      if (!ui.buildCrop) {
+        methodSelect.appendChild(selectOption('', t('build.chooseMethod'), true));
+        methodSelect.disabled = true;
+        ui.buildMethod = '';
+        if (methodDesc) {
+          methodDesc.textContent = '';
+        }
+        if (plantBtn) {
+          plantBtn.disabled = true;
+          plantBtn.textContent = t('action.plant', { cost: I18n.formatMoney(0) });
+        }
+      } else {
+        var methods = Core.availableMethods(state, ui.selected, ui.buildCrop);
+        if (methods.indexOf(ui.buildMethod) < 0) {
+          ui.buildMethod = methods.length > 0 ? methods[0] : '';
+        }
+        methodSelect.disabled = methods.length === 0;
+        methodSelect.appendChild(selectOption('', t('build.chooseMethod'), true));
+        for (var m = 0; m < methods.length; m += 1) {
+          methodSelect.appendChild(selectOption(methods[m], t('method.' + methods[m])));
+        }
+        methodSelect.value = ui.buildMethod;
+        if (methodDesc) {
+          methodDesc.textContent = ui.buildMethod ? t('method.desc.' + ui.buildMethod) : t('error.methodNotAllowed');
+        }
+        if (plantBtn) {
+          plantBtn.disabled = !ui.buildMethod;
+          var cost = ui.buildMethod ? Core.METHODS[ui.buildMethod].cost : 0;
+          plantBtn.textContent = t('action.plant', { cost: I18n.formatMoney(cost) });
+        }
+      }
+      if (greenBtn) {
+        greenBtn.textContent = t('build.greenBtn', { cost: I18n.formatMoney(Core.METHODS.green_manure.cost) });
+      }
+    }
+    var structureSelect = document.getElementById('structure-select');
+    var structureDesc = document.getElementById('structure-desc');
+    var structureBtn = document.getElementById('btn-build-structure');
+    if (structureSelect) {
+      var structureOk = Boolean(ui.buildStructure && Core.STRUCTURES[ui.buildStructure]);
+      if (structureOk && Core.STRUCTURES[ui.buildStructure].rainOnly && state.supply !== 'rain') {
+        structureOk = false;
+        ui.buildStructure = '';
+      }
+      structureSelect.value = structureOk ? ui.buildStructure : '';
+      if (structureDesc) {
+        structureDesc.textContent = structureOk ? t('structure.desc.' + ui.buildStructure) : '';
+      }
+      if (structureBtn) {
+        structureBtn.disabled = !structureOk;
+        structureBtn.textContent = t('build.structureBtn', { cost: I18n.formatMoney(structureOk ? Core.noisyCost(state, Core.STRUCTURES[ui.buildStructure].cost) : 0) });
+      }
+    }
+  }
+
+  function renderBuildArea(state, ui) {
+    var area = document.getElementById('build-area');
+    clear(area);
+    if (ui.selected === null || state.finished) {
+      return;
+    }
+    var cell = state.grid[ui.selected];
+    if (cell.kind === 'grass') {
+      var block = el('div', 'build-block');
+      block.appendChild(el('h3', 'build-title', t('build.structureLegend')));
+      var structLabel = el('label', 'field-label', t('build.structure'));
+      structLabel.htmlFor = 'structure-select';
+      block.appendChild(structLabel);
+      var structSelect = el('select', 'input');
+      structSelect.id = 'structure-select';
+      structSelect.autocomplete = 'off';
+      structSelect.appendChild(selectOption('', t('build.chooseStructure'), true));
+      var ids = Object.keys(Core.STRUCTURES);
+      for (var i = 0; i < ids.length; i += 1) {
+        var sdef = Core.STRUCTURES[ids[i]];
+        if (sdef.rainOnly && state.supply !== 'rain') {
+          continue;
+        }
+        structSelect.appendChild(selectOption(ids[i], t('structure.' + ids[i])));
+      }
+      if (ui.buildStructure && !Core.STRUCTURES[ui.buildStructure]) {
+        ui.buildStructure = '';
+      }
+      if (ui.buildStructure && Core.STRUCTURES[ui.buildStructure].rainOnly && state.supply !== 'rain') {
+        ui.buildStructure = '';
+      }
+      structSelect.value = ui.buildStructure || '';
+      block.appendChild(structSelect);
+      var sdesc = el('p', 'hint');
+      sdesc.id = 'structure-desc';
+      block.appendChild(sdesc);
+      block.appendChild(makeButton('btn-build-structure', 'build-structure', t('build.structureBtn', { cost: I18n.formatMoney(0) })));
+      area.appendChild(block);
+      syncBuildControls(state, ui);
+      return;
+    }
+    if (cell.kind === 'bed' && !cell.crop && !cell.method) {
+      var cropBlock = el('div', 'build-block');
+      cropBlock.appendChild(el('h3', 'build-title', t('field.actions')));
+      var cropLabel = el('label', 'field-label', t('build.crop'));
+      cropLabel.htmlFor = 'crop-select';
+      cropBlock.appendChild(cropLabel);
+      var cropSelect = el('select', 'input');
+      cropSelect.id = 'crop-select';
+      cropSelect.autocomplete = 'off';
+      cropSelect.appendChild(selectOption('', t('build.chooseCrop'), true));
+      var cropIds = Object.keys(Core.CROPS);
+      for (var c = 0; c < cropIds.length; c += 1) {
+        var cid = cropIds[c];
+        var crop = Core.CROPS[cid];
+        var inSeason = Core.isInWindow(cid, state.week);
+        var cropText = t('crop.option', {
+          crop: t('crop.' + cid),
+          family: t('family.' + crop.family),
+          weeks: crop.growWeeks,
+          water: I18n.formatNumber(crop.water)
+        });
+        if (!inSeason) {
+          cropText += t('build.notInSeason');
+        }
+        cropSelect.appendChild(selectOption(cid, cropText, !inSeason));
+      }
+      cropSelect.value = ui.buildCrop || '';
+      cropBlock.appendChild(cropSelect);
+      var methodLabel = el('label', 'field-label', t('build.method'));
+      methodLabel.htmlFor = 'method-select';
+      cropBlock.appendChild(methodLabel);
+      var methodSelect = el('select', 'input');
+      methodSelect.id = 'method-select';
+      methodSelect.autocomplete = 'off';
+      cropBlock.appendChild(methodSelect);
+      var mdesc = el('p', 'hint');
+      mdesc.id = 'method-desc';
+      cropBlock.appendChild(mdesc);
+      var plantBtn = makeButton('btn-plant', 'plant', t('build.plantBtn', { cost: I18n.formatMoney(0) }), 'btn-primary');
+      cropBlock.appendChild(plantBtn);
+      cropBlock.appendChild(makeButton('btn-sow-green', 'sow-green', t('build.greenBtn', { cost: I18n.formatMoney(Core.METHODS.green_manure.cost) })));
+      area.appendChild(cropBlock);
+      syncBuildControls(state, ui);
+    }
+  }
+
+  function renderSidePanel(state, ui) {
+    var shade = Core.computeShade(state);
+    renderInfo(state, ui.selected, shade);
+    renderActions(state, ui.selected);
+    renderBuildArea(state, ui);
+  }
+
+  function eventText(ev) {
+    if (!ev || !ev.code) {
+      return null;
+    }
+    switch (ev.code) {
+      case 'neighbor_water':
+      case 'neighbor_compost':
+      case 'board_praise':
+        return t('event.' + ev.code, { amount: I18n.formatNumber(ev.amount) });
+      case 'neighbor_seed_gift':
+        return t('event.neighbor_seed_gift', { amount: I18n.formatMoney(ev.amount) });
+      case 'board_warning':
+        return t('event.board_warning');
+      case 'snail_mitigated':
+      case 'snail_damage':
+      case 'storm_damage':
+        return t('event.' + ev.code, { crop: t('crop.' + ev.crop), cell: ev.cell, amount: I18n.formatNumber(ev.amount) });
+      case 'crop_died':
+        return t('event.crop_died', { crop: t('crop.' + ev.crop), cell: ev.cell });
+      default:
+        return null;
+    }
+  }
+
+  function reportItems(report) {
+    if (!report) {
+      return [];
+    }
+    var items = [];
+    if (report.finished) {
+      items.push(t('error.finished'));
+    } else {
+      items.push(t('turn.reportSummary', {
+        week: report.resolvedWeek,
+        next: report.newWeek,
+        weather: t('weather.' + report.newWeather.type)
+      }));
+    }
+    if (report.shortageCells && report.shortageCells.length > 0) {
+      var cells = [];
+      for (var s = 0; s < report.shortageCells.length; s += 1) {
+        cells.push(Core.cellName(report.shortageCells[s]));
+      }
+      items.push(t('report.shortage', { count: report.shortageCells.length, cells: cells.join(', ') }));
+    }
+    if (report.waterCost > 0) {
+      items.push(t('report.waterBill', { amount: I18n.formatMoney(report.waterCost) }));
+    }
+    var hadEvent = false;
+    if (report.events) {
+      for (var e = 0; e < report.events.length; e += 1) {
+        var line = eventText(report.events[e]);
+        if (line) {
+          items.push(line);
+          hadEvent = true;
+        }
+      }
+    }
+    if (report.rainCollected > 0) {
+      items.push(t('report.rain', { amount: I18n.formatNumber(report.rainCollected) }));
+    }
+    if (!report.finished && !hadEvent && !(report.shortageCells && report.shortageCells.length) && !(report.waterCost > 0) && !(report.rainCollected > 0)) {
+      items.push(t('report.noEvents'));
+    }
+    return items;
+  }
+
+  function renderReport(reportEl, report) {
+    clear(reportEl);
+    var items = reportItems(report);
+    if (items.length === 0) {
+      reportEl.appendChild(el('li', 'hint', t('turn.reportEmpty')));
+      return [];
+    }
+    for (var i = 0; i < items.length; i += 1) {
+      reportEl.appendChild(el('li', null, items[i]));
+    }
+    return items;
+  }
+
+  function renderResultBody(result) {
+    var fragment = document.createDocumentFragment();
+    fragment.appendChild(el('p', 'lead', t('result.subtitle')));
+    fragment.appendChild(el('p', 'result-score', t('result.score', { score: I18n.formatNumber(result.total) })));
+    fragment.appendChild(el('p', 'result-rank', t('result.rank', { rank: I18n.formatNumber(result.rank), count: 4 })));
+    var verdict = el('p', 'result-verdict verdict-' + result.verdict, t('result.verdict.' + result.verdict));
+    fragment.appendChild(verdict);
+    var list = el('ul', 'result-breakdown');
+    var parts = ['harvest', 'design', 'care', 'rules'];
+    for (var i = 0; i < parts.length; i += 1) {
+      list.appendChild(el('li', null, t('result.breakdown.' + parts[i], { points: I18n.formatNumber(result[parts[i]]) })));
+    }
+    fragment.appendChild(list);
+    fragment.appendChild(el('h3', 'result-subtitle', t('result.rivalsTitle')));
+    var rivals = el('ol', 'result-rivals');
+    rivals.appendChild(el('li', 'result-you', t('result.youLine', { score: I18n.formatNumber(result.total), rank: I18n.formatNumber(result.rank) })));
+    for (var r = 0; r < result.rivals.length; r += 1) {
+      rivals.appendChild(el('li', null, t('result.rivalLine', {
+        name: t('result.rival.' + result.rivals[r].id),
+        score: I18n.formatNumber(result.rivals[r].score)
+      })));
+    }
+    fragment.appendChild(rivals);
+    fragment.appendChild(el('p', 'result-prize', t('result.prize', { amount: I18n.formatMoney(result.prize) })));
+    var closeBtn = makeButton('result-close', null, t('result.close'), 'btn-primary btn-large');
+    closeBtn.dataset.modalClose = 'true';
+    fragment.appendChild(closeBtn);
+    return fragment;
+  }
+
+  var api = {
+    el: el,
+    clear: clear,
+    describeField: describeField,
+    buildGardenGrid: buildGardenGrid,
+    refreshGameGrid: refreshGameGrid,
+    refreshSetupGrid: refreshSetupGrid,
+    setHalfButtons: setHalfButtons,
+    gardenSummary: gardenSummary,
+    renderHud: renderHud,
+    renderRules: renderRules,
+    renderSidePanel: renderSidePanel,
+    syncBuildControls: syncBuildControls,
+    reportItems: reportItems,
+    renderReport: renderReport,
+    renderResultBody: renderResultBody
+  };
+
+  root.SM = root.SM || {};
+  root.SM.Render = api;
+})(window);

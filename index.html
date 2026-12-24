@@ -1,0 +1,261 @@
+<!doctype html>
+<!--
+  Parzellen-Profi – Startseite (alle sichtbaren Texte kommen aus den Sprachpaketen)
+  Copyright (c) 2026 Parzellen-Profi Contributors
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2e5d43">
+  <meta name="description" content="Parzellen-Profi – allotment garden simulation">
+  <meta name="app-version" content="1.0.0">
+  <title>Parzellen-Profi</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="dist/game.min.js"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main-content" data-i18n="a11y.skip"></a>
+
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" focusable="false">
+        <rect x="2" y="2" width="36" height="36" rx="9" fill="currentColor"></rect>
+        <path d="M9 27h22M9 21h22M9 15h22M15 9v22M25 9v22" stroke="#fffdf7" stroke-width="1.6" fill="none" opacity="0.55"></path>
+        <path d="M13 25c4-1 7-5 8-10 4 3 5 8 1 11-3 2-7 1-9-1z" fill="#fffdf7"></path>
+      </svg>
+      <p class="brand-name" data-i18n="app.title"></p>
+    </div>
+    <div class="header-tools">
+      <button type="button" class="btn btn-quiet header-btn" id="btn-saves-top" hidden>
+        <span aria-hidden="true">💾</span>
+        <span data-i18n="nav.saves"></span>
+      </button>
+      <button type="button" class="btn btn-quiet header-btn" id="btn-manual-top">
+        <span aria-hidden="true">📖</span>
+        <span data-i18n="nav.help"></span>
+      </button>
+      <label class="sr-only" for="lang-select-top" data-i18n="nav.language"></label>
+      <select id="lang-select-top" class="lang-select" autocomplete="off"></select>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section id="screen-start" class="screen screen-start" aria-labelledby="start-title">
+      <div class="hero">
+        <p class="eyebrow" data-i18n="app.kicker"></p>
+        <h1 id="start-title" data-i18n="app.title"></h1>
+        <p class="lead" data-i18n="start.lead"></p>
+        <p class="goal" data-i18n="start.goal"></p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-large" id="btn-start" data-i18n="start.start"></button>
+          <button type="button" class="btn btn-secondary btn-large" id="btn-continue" data-i18n="start.continue" hidden></button>
+          <button type="button" class="btn btn-quiet btn-large" id="btn-manual-start" data-i18n="start.manual"></button>
+        </div>
+        <div class="lang-row">
+          <label for="lang-select-start" data-i18n="start.language"></label>
+          <select id="lang-select-start" class="lang-select" autocomplete="off"></select>
+        </div>
+        <p class="meta-line">
+          <span id="version-start"></span>
+          <span aria-hidden="true">·</span>
+          <span data-i18n="app.license"></span>
+        </p>
+      </div>
+      <aside class="facts-card" aria-labelledby="facts-title">
+        <h2 id="facts-title" data-i18n="start.factsTitle"></h2>
+        <ul class="facts-list">
+          <li><span class="fact-icon" aria-hidden="true">📐</span><span data-i18n="start.fact1"></span></li>
+          <li><span class="fact-icon" aria-hidden="true">🌦️</span><span data-i18n="start.fact2"></span></li>
+          <li><span class="fact-icon" aria-hidden="true">🌱</span><span data-i18n="start.fact3"></span></li>
+          <li><span class="fact-icon" aria-hidden="true">💧</span><span data-i18n="start.fact4"></span></li>
+        </ul>
+      </aside>
+    </section>
+
+    <section id="screen-setup" class="screen screen-setup" aria-labelledby="setup-title" hidden>
+      <h1 id="setup-title" data-i18n="setup.title"></h1>
+      <p class="lead" data-i18n="setup.lead"></p>
+      <form id="setup-form" class="setup-form" novalidate>
+        <div class="setup-fields">
+          <fieldset class="field-group">
+            <legend data-i18n="setup.supplyLegend"></legend>
+            <label class="choice">
+              <input type="radio" name="supply" value="tap" checked>
+              <span class="choice-body">
+                <strong data-i18n="setup.supplyTap"></strong>
+                <span class="hint" id="setup-tap-hint"></span>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="supply" value="rain">
+              <span class="choice-body">
+                <strong data-i18n="setup.supplyRain"></strong>
+                <span class="hint" id="setup-rain-hint"></span>
+              </span>
+            </label>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend data-i18n="setup.lodgeLegend"></legend>
+            <label class="field-label" for="setup-lodge-kind" data-i18n="setup.lodgeSelect"></label>
+            <select id="setup-lodge-kind" name="lodgeKind" class="input" autocomplete="off">
+              <option value="small" data-i18n="setup.lodge.small"></option>
+              <option value="medium" selected data-i18n="setup.lodge.medium"></option>
+              <option value="large" data-i18n="setup.lodge.large"></option>
+            </select>
+            <p id="setup-orientation" class="hint"></p>
+            <button type="button" class="btn btn-secondary" id="btn-rotate-lodge" data-i18n="setup.rotate"></button>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend data-i18n="setup.quietLegend"></legend>
+            <label class="choice choice-check">
+              <input type="checkbox" id="setup-quiet" name="quiet" checked>
+              <span class="choice-body">
+                <strong data-i18n="setup.quietLabel"></strong>
+                <span class="hint" data-i18n="setup.quietHint"></span>
+              </span>
+            </label>
+          </fieldset>
+        </div>
+
+        <fieldset class="field-group setup-place">
+          <legend data-i18n="setup.placeLegend"></legend>
+          <p class="hint" data-i18n="setup.placeHint"></p>
+          <div class="half-toggle" id="setup-half-toggle" role="group" data-i18n-aria="garden.legendHalf">
+            <button type="button" class="btn btn-chip" id="setup-half-left" data-half="left" aria-pressed="true" data-i18n="garden.halfLeft"></button>
+            <button type="button" class="btn btn-chip" id="setup-half-right" data-half="right" aria-pressed="false" data-i18n="garden.halfRight"></button>
+          </div>
+          <div id="setup-grid" class="garden-grid setup-grid" role="group" data-i18n-aria="garden.aria"></div>
+          <p id="setup-place-status" class="place-status" aria-live="polite"></p>
+          <p id="setup-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-large" id="btn-setup-start" data-i18n="setup.start"></button>
+            <button type="button" class="btn btn-quiet btn-large" id="btn-setup-back" data-i18n="setup.back"></button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section id="screen-game" class="screen screen-game" aria-labelledby="game-title" hidden>
+      <h1 id="game-title" data-i18n="game.title"></h1>
+
+      <div class="hud" id="hud" role="group" data-i18n-aria="hud.label">
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="hud.season"></p>
+          <p class="stat-value" id="hud-season"></p>
+          <p class="stat-sub" id="hud-week"></p>
+        </article>
+        <article class="stat-card stat-weather">
+          <p class="stat-label" data-i18n="hud.weather"></p>
+          <p class="stat-value" id="hud-weather"></p>
+          <p class="stat-sub" id="hud-weather-detail"></p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="hud.budget"></p>
+          <p class="stat-value" id="hud-budget"></p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="hud.water"></p>
+          <p class="stat-value" id="hud-water"></p>
+          <p class="stat-sub" id="hud-water-detail"></p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="hud.score"></p>
+          <p class="stat-value" id="hud-score"></p>
+          <p class="stat-sub" id="hud-score-detail"></p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label" data-i18n="hud.rules"></p>
+          <p class="stat-value" id="hud-rules"></p>
+          <p class="stat-sub" id="hud-rules-detail"></p>
+        </article>
+      </div>
+
+      <div class="game-layout">
+        <section class="garden-panel" aria-labelledby="garden-title">
+          <div class="panel-head">
+            <h2 id="garden-title" data-i18n="garden.heading"></h2>
+          </div>
+          <div class="half-toggle" id="half-toggle" role="group" data-i18n-aria="garden.legendHalf">
+            <button type="button" class="btn btn-chip" id="half-left" data-half="left" aria-pressed="true" data-i18n="garden.halfLeft"></button>
+            <button type="button" class="btn btn-chip" id="half-right" data-half="right" aria-pressed="false" data-i18n="garden.halfRight"></button>
+          </div>
+          <div id="garden-grid" class="garden-grid" role="group" data-i18n-aria="garden.aria"></div>
+          <p id="garden-summary" class="garden-summary"></p>
+          <details class="legend">
+            <summary data-i18n="garden.legendTitle"></summary>
+            <ul class="legend-list">
+              <li><span class="legend-swatch legend-swatch-shade" aria-hidden="true"></span><span data-i18n="garden.legendShade"></span></li>
+              <li><span class="legend-symbol" aria-hidden="true">✓</span><span data-i18n="garden.legendReady"></span></li>
+              <li><span class="legend-symbol" aria-hidden="true">!</span><span data-i18n="garden.legendThirsty"></span></li>
+            </ul>
+          </details>
+        </section>
+
+        <aside class="side-panel" aria-labelledby="cell-title">
+          <h2 id="cell-title" data-i18n="field.heading"></h2>
+          <div id="cell-info" class="cell-info"></div>
+          <div id="cell-actions" class="cell-actions"></div>
+          <div id="build-area" class="build-area"></div>
+
+          <details class="rules" id="rules-details">
+            <summary data-i18n="rules.heading"></summary>
+            <div id="rules-summary" class="rules-summary"></div>
+            <ul id="rules-issues" class="rules-issues"></ul>
+            <details class="legal">
+              <summary data-i18n="rules.legalTitle"></summary>
+              <p data-i18n="rules.bk1"></p>
+              <p data-i18n="rules.bk3"></p>
+              <p class="hint" data-i18n="rules.complianceHint"></p>
+            </details>
+          </details>
+        </aside>
+      </div>
+
+      <div class="report-panel" aria-labelledby="report-title">
+        <h3 id="report-title" data-i18n="turn.reportTitle"></h3>
+        <ul id="week-report" class="report-list"></ul>
+      </div>
+
+      <div class="turn-bar" role="group" data-i18n-aria="turn.label">
+        <button type="button" class="btn btn-quiet quiet-toggle" id="btn-quiet" aria-pressed="true">
+          <span class="quiet-dot" aria-hidden="true"></span>
+          <span class="quiet-text">
+            <strong data-i18n="turn.quietLabel"></strong>
+            <span id="quiet-state"></span>
+          </span>
+        </button>
+        <button type="button" class="btn btn-primary btn-large btn-end-week" id="btn-end-week" data-i18n="turn.end"></button>
+        <button type="button" class="btn btn-secondary btn-large" id="btn-result" data-i18n="turn.showResult" hidden></button>
+      </div>
+      <p id="status-message" class="status-message"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span data-i18n="app.copyright"></span>
+    <span aria-hidden="true">·</span>
+    <span data-i18n="app.license"></span>
+    <span aria-hidden="true">·</span>
+    <span id="footer-version"></span>
+  </footer>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button type="button" class="btn btn-quiet modal-close" id="modal-close"></button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </dialog>
+
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+
+  <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
