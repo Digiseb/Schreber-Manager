@@ -1,0 +1,1387 @@
+/*!
+ * Parzellen-Profi – Spiellogik (ohne DOM, ohne Zeichnen)
+ * Copyright (c) 2026 Parzellen-Profi Contributors
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+(function (root) {
+  'use strict';
+
+  var COLS = 12;
+  var ROWS = 8;
+  var CELL_COUNT = COLS * ROWS;
+  var CELL_AREA = 4;
+  var PARCEL_AREA = CELL_COUNT * CELL_AREA;
+  var START_WEEK = 10;
+  var END_WEEK = 52;
+  var START_BUDGET = 700;
+  var TAP_FEE = 45;
+  var TAP_PRICE = 0.006;
+  var MAX_LODGE_AREA = 24;
+  var MAX_COMPOST = 10;
+  var MAX_PRODUCTIVE_PERCENT = 25;
+  var HARVEST_TARGET = 280;
+  var NOISY_DISCOUNT = 0.8;
+  var HEDGE_PENALTY = 4;
+  var QUIET_PENALTY = 3;
+  var UNDERUSE_PENALTY = 8;
+
+  var LODGES = {
+    small: { area: 8, baseW: 2, baseH: 1 },
+    medium: { area: 16, baseW: 2, baseH: 2 },
+    large: { area: 24, baseW: 3, baseH: 2 }
+  };
+
+  var SUPPLIES = ['tap', 'rain'];
+
+  var SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+
+  var WEATHER = {
+    sunny: { growth: 1.05, waterMul: 1.0, storm: 0, minRain: 0, maxRain: 0, baseTemp: 22 },
+    cloudy: { growth: 0.9, waterMul: 0.75, storm: 0, minRain: 0, maxRain: 0, baseTemp: 17 },
+    rain: { growth: 1.0, waterMul: 0.35, storm: 0, minRain: 8, maxRain: 24, baseTemp: 15 },
+    heat: { growth: 1.12, waterMul: 1.65, storm: 0, minRain: 0, maxRain: 0, baseTemp: 31 },
+    storm: { growth: 0.85, waterMul: 0.4, storm: 0.12, minRain: 15, maxRain: 35, baseTemp: 16 },
+    dry: { growth: 0.95, waterMul: 1.3, storm: 0, minRain: 0, maxRain: 0, baseTemp: 24 }
+  };
+
+  var WEATHER_WEIGHTS = {
+    spring: { sunny: 0.28, cloudy: 0.22, rain: 0.3, heat: 0.03, storm: 0.05, dry: 0.12 },
+    summer: { sunny: 0.36, cloudy: 0.1, rain: 0.16, heat: 0.16, storm: 0.07, dry: 0.15 },
+    autumn: { sunny: 0.2, cloudy: 0.28, rain: 0.3, heat: 0, storm: 0.08, dry: 0.14 },
+    winter: { sunny: 0.15, cloudy: 0.45, rain: 0.25, heat: 0, storm: 0.08, dry: 0.07 }
+  };
+
+  var CROP_FAMILIES = ['root', 'leafy', 'brassica', 'fruiting', 'legume', 'herb', 'flower'];
+
+  var CROPS = {
+    radish: { family: 'root', growWeeks: 4, windows: [[10, 36]], baseYield: 10, points: 2, water: 10, light: 'partial', direct: true, seedling: false, heavyFeeder: false, icon: '🔴' },
+    lettuce: { family: 'leafy', growWeeks: 6, windows: [[12, 34]], baseYield: 8, points: 2, water: 14, light: 'partial', direct: true, seedling: true, heavyFeeder: false, icon: '🥬' },
+    spinach: { family: 'leafy', growWeeks: 7, windows: [[10, 18], [34, 40]], baseYield: 8, points: 2, water: 13, light: 'partial', direct: true, seedling: false, heavyFeeder: false, icon: '🍃' },
+    carrot: { family: 'root', growWeeks: 14, windows: [[12, 28]], baseYield: 12, points: 2, water: 12, light: 'sun', direct: true, seedling: false, heavyFeeder: false, icon: '🥕' },
+    potato: { family: 'root', growWeeks: 16, windows: [[12, 20]], baseYield: 16, points: 1, water: 16, light: 'sun', direct: true, seedling: false, heavyFeeder: true, icon: '🥔' },
+    tomato: { family: 'fruiting', growWeeks: 12, windows: [[16, 23]], baseYield: 12, points: 3, water: 22, light: 'sun', direct: false, seedling: true, heavyFeeder: true, icon: '🍅' },
+    cucumber: { family: 'fruiting', growWeeks: 10, windows: [[18, 24]], baseYield: 10, points: 3, water: 22, light: 'sun', direct: false, seedling: true, heavyFeeder: true, icon: '🥒' },
+    zucchini: { family: 'fruiting', growWeeks: 9, windows: [[18, 25]], baseYield: 12, points: 2, water: 22, light: 'sun', direct: true, seedling: true, heavyFeeder: true, icon: '🥒' },
+    bush_bean: { family: 'legume', growWeeks: 10, windows: [[19, 27]], baseYield: 10, points: 2, water: 16, light: 'sun', direct: true, seedling: false, heavyFeeder: false, icon: '🫛' },
+    pea: { family: 'legume', growWeeks: 12, windows: [[11, 16]], baseYield: 9, points: 2, water: 13, light: 'partial', direct: true, seedling: false, heavyFeeder: false, icon: '🟢' },
+    onion: { family: 'root', growWeeks: 16, windows: [[12, 16]], baseYield: 10, points: 2, water: 10, light: 'sun', direct: false, seedling: true, heavyFeeder: false, icon: '🧅' },
+    kohlrabi: { family: 'brassica', growWeeks: 9, windows: [[13, 26]], baseYield: 8, points: 2, water: 15, light: 'sun', direct: false, seedling: true, heavyFeeder: true, icon: '🥦' },
+    pumpkin: { family: 'fruiting', growWeeks: 16, windows: [[19, 24]], baseYield: 16, points: 3, water: 26, light: 'sun', direct: false, seedling: true, heavyFeeder: true, icon: '🎃' },
+    herbs: { family: 'herb', growWeeks: 6, windows: [[15, 28]], baseYield: 6, points: 3, water: 8, light: 'partial', direct: true, seedling: true, heavyFeeder: false, icon: '🌿' },
+    marigold: { family: 'flower', growWeeks: 8, windows: [[15, 28]], baseYield: 5, points: 2, water: 10, light: 'partial', direct: true, seedling: true, heavyFeeder: false, icon: '🌼' }
+  };
+
+  var GREEN_MANURE_WEEKS = 8;
+
+  var METHODS = {
+    direct: { cost: 3, yieldMul: 1.0, growMul: 1.0, waterMul: 1.0 },
+    seedling: { cost: 9, yieldMul: 1.15, growMul: 1.08, waterMul: 1.0 },
+    rows: { cost: 4, yieldMul: 1.08, growMul: 1.04, waterMul: 1.0 },
+    mixed: { cost: 5, yieldMul: 1.15, growMul: 1.0, waterMul: 0.9 },
+    mulch: { cost: 8, yieldMul: 1.05, growMul: 1.0, waterMul: 0.65 },
+    squarefoot: { cost: 10, yieldMul: 1.25, growMul: 1.05, waterMul: 1.2 },
+    green_manure: { cost: 4, yieldMul: 0, growMul: 1.0, waterMul: 1.0 }
+  };
+
+  var STRUCTURES = {
+    tree_apple: { cost: 45, removeCost: 20, beauty: 4, icon: '🍎', tree: true, harvest: [38, 44], yield: 14, points: 2 },
+    tree_pear: { cost: 45, removeCost: 20, beauty: 4, icon: '🍐', tree: true, harvest: [37, 43], yield: 14, points: 2 },
+    tree_shade: { cost: 40, removeCost: 20, beauty: 4, icon: '🌳', tree: true },
+    hedge_low: { cost: 25, removeCost: 10, beauty: 2, icon: '🌿' },
+    hedge_tall: { cost: 38, removeCost: 10, beauty: 0, icon: '🌲' },
+    bench: { cost: 30, removeCost: 10, beauty: 2, icon: '🪑' },
+    flowerbed: { cost: 18, removeCost: 8, beauty: 3, icon: '🌻' },
+    compost: { cost: 40, removeCost: 12, beauty: 2, icon: '♻️' },
+    pond: { cost: 70, removeCost: 25, beauty: 5, icon: '🪷' },
+    rain_barrel: { cost: 35, removeCost: 10, beauty: 1, icon: '🛢️', capacity: 300, rainOnly: true },
+    water_tank: { cost: 90, removeCost: 20, beauty: 2, icon: '💧', capacity: 1000, rainOnly: true }
+  };
+
+  var RIVAL_IDS = ['r1', 'r2', 'r3'];
+  var RIVAL_BASE = [43, 55, 67];
+  var PRIZES = [120, 60, 30, 0];
+
+  function round2(value) {
+    return Math.round(value * 100) / 100;
+  }
+
+  function clamp(value, low, high) {
+    return Math.max(low, Math.min(high, value));
+  }
+
+  function isInt(value) {
+    return typeof value === 'number' && isFinite(value) && Math.floor(value) === value;
+  }
+
+  function isFiniteNumber(value) {
+    return typeof value === 'number' && isFinite(value);
+  }
+
+  function hash32(a, b, c) {
+    var h = (a >>> 0) ^ Math.imul((b >>> 0) + 0x9e3779b9, 0x85ebca6b) ^ Math.imul((c >>> 0) + 0x7f4a7c15, 0xc2b2ae35);
+    h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+    h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+
+  function rand(seed, a, b) {
+    return hash32(seed, a, b) / 4294967296;
+  }
+
+  function idxOf(col, row) {
+    return row * COLS + col;
+  }
+
+  function colOf(idx) {
+    return idx % COLS;
+  }
+
+  function rowOf(idx) {
+    return Math.floor(idx / COLS);
+  }
+
+  function cellName(idx) {
+    return String.fromCharCode(65 + colOf(idx)) + String(rowOf(idx) + 1);
+  }
+
+  function inBounds(col, row) {
+    return col >= 0 && col < COLS && row >= 0 && row < ROWS;
+  }
+
+  function neighborsOf(idx) {
+    var c = colOf(idx);
+    var r = rowOf(idx);
+    var result = [];
+    for (var dr = -1; dr <= 1; dr += 1) {
+      for (var dc = -1; dc <= 1; dc += 1) {
+        if (dc === 0 && dr === 0) {
+          continue;
+        }
+        if (inBounds(c + dc, r + dr)) {
+          result.push(idxOf(c + dc, r + dr));
+        }
+      }
+    }
+    return result;
+  }
+
+  function seasonForWeek(week) {
+    if (week >= 10 && week <= 21) {
+      return 'spring';
+    }
+    if (week >= 22 && week <= 35) {
+      return 'summer';
+    }
+    if (week >= 36 && week <= 47) {
+      return 'autumn';
+    }
+    return 'winter';
+  }
+
+  function weatherFor(seed, week) {
+    var season = seasonForWeek(week);
+    var weights = WEATHER_WEIGHTS[season];
+    var roll = rand(seed, week, 11);
+    var cumulative = 0;
+    var type = 'cloudy';
+    var names = Object.keys(WEATHER);
+    for (var n = 0; n < names.length; n += 1) {
+      var name = names[n];
+      var weight = weights[name] || 0;
+      cumulative += weight;
+      if (roll < cumulative) {
+        type = name;
+        break;
+      }
+    }
+    var def = WEATHER[type];
+    var rain = 0;
+    if (def.maxRain > 0) {
+      rain = Math.round(def.minRain + rand(seed, week, 12) * (def.maxRain - def.minRain));
+    }
+    var temp = Math.round(def.baseTemp + (rand(seed, week, 13) - 0.5) * 5);
+    return { type: type, rain: rain, temp: temp };
+  }
+
+  function lodgeDims(kind, rotated) {
+    var def = LODGES[kind];
+    if (!def) {
+      return null;
+    }
+    return rotated ? { w: def.baseH, h: def.baseW } : { w: def.baseW, h: def.baseH };
+  }
+
+  function canPlaceLodge(kind, x, y, rotated) {
+    var dims = lodgeDims(kind, rotated);
+    if (!dims || !isInt(x) || !isInt(y)) {
+      return false;
+    }
+    return x >= 0 && y >= 0 && x + dims.w <= COLS && y + dims.h <= ROWS;
+  }
+
+  function emptyCell() {
+    return {
+      kind: 'grass',
+      crop: null,
+      method: null,
+      raised: false,
+      growth: 0,
+      health: 100,
+      stress: 0,
+      lastFamily: null,
+      fertility: 3,
+      structure: null,
+      harvested: false
+    };
+  }
+
+  function createGame(options) {
+    var opts = options || {};
+    var kind = LODGES[opts.lodgeKind] ? opts.lodgeKind : 'medium';
+    var supply = opts.supply === 'rain' ? 'rain' : 'tap';
+    var rotated = Boolean(opts.rotated);
+    var x = isInt(opts.lodgeX) ? opts.lodgeX : 4;
+    var y = isInt(opts.lodgeY) ? opts.lodgeY : 2;
+    if (!canPlaceLodge(kind, x, y, rotated)) {
+      x = 4;
+      y = 2;
+      rotated = false;
+    }
+    var seed = isInt(opts.seed) ? opts.seed : (Date.now() % 2147483647);
+    var grid = [];
+    for (var i = 0; i < CELL_COUNT; i += 1) {
+      grid.push(emptyCell());
+    }
+    var dims = lodgeDims(kind, rotated);
+    for (var r = y; r < y + dims.h; r += 1) {
+      for (var c = x; c < x + dims.w; c += 1) {
+        grid[idxOf(c, r)].kind = 'lodge';
+      }
+    }
+    var state = {
+      version: 1,
+      seed: seed,
+      week: START_WEEK,
+      year: 1,
+      budget: START_BUDGET,
+      supply: supply,
+      lodge: { kind: kind, x: x, y: y, w: dims.w, h: dims.h, rotated: rotated, area: LODGES[kind].area },
+      grid: grid,
+      weather: weatherFor(seed, START_WEEK),
+      water: { stored: 0, capacity: 0, used: 0, cost: 0 },
+      compost: 0,
+      weekRain: 0,
+      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0 },
+      respectQuietHours: opts.respectQuietHours !== false,
+      history: [],
+      finished: false,
+      result: null
+    };
+    if (supply === 'tap') {
+      state.budget = round2(state.budget - TAP_FEE);
+    }
+    state.weekRain = collectRain(state);
+    return state;
+  }
+
+  function totalCapacity(state) {
+    var total = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell.kind === 'structure' && STRUCTURES[cell.structure] && STRUCTURES[cell.structure].capacity) {
+        total += STRUCTURES[cell.structure].capacity;
+      }
+    }
+    return total;
+  }
+
+  function lodgeRoofArea(state) {
+    if (!state.lodge) {
+      return 0;
+    }
+    return state.lodge.w * state.lodge.h * CELL_AREA;
+  }
+
+  function collectRain(state) {
+    state.water.capacity = totalCapacity(state);
+    if (state.supply !== 'rain' || state.weather.rain <= 0) {
+      state.water.stored = Math.min(state.water.stored, state.water.capacity);
+      return 0;
+    }
+    var liters = Math.round(lodgeRoofArea(state) * state.weather.rain * 0.8);
+    var before = state.water.stored;
+    state.water.stored = Math.min(state.water.capacity, state.water.stored + liters);
+    return Math.round(state.water.stored - before);
+  }
+
+  function computeShade(state) {
+    var shade = new Array(CELL_COUNT);
+    for (var i = 0; i < CELL_COUNT; i += 1) {
+      shade[i] = 0;
+    }
+    // Sun from the south-west; shadows fall to the north and east.
+    var offsets = [[0, -1, 2], [0, -2, 1], [1, -1, 1], [1, 0, 1], [2, 0, 1]];
+    function castFrom(col, row, factor) {
+      for (var o = 0; o < offsets.length; o += 1) {
+        var tc = col + offsets[o][0];
+        var tr = row + offsets[o][1];
+        if (!inBounds(tc, tr)) {
+          continue;
+        }
+        var target = idxOf(tc, tr);
+        if (state.grid[target].kind === 'lodge') {
+          continue;
+        }
+        shade[target] = Math.min(2, shade[target] + offsets[o][2] * factor);
+      }
+    }
+    for (var r = 0; r < ROWS; r += 1) {
+      for (var c = 0; c < COLS; c += 1) {
+        var cell = state.grid[idxOf(c, r)];
+        if (cell.kind === 'lodge') {
+          castFrom(c, r, 1);
+        } else if (cell.kind === 'structure' && STRUCTURES[cell.structure] && STRUCTURES[cell.structure].tree) {
+          castFrom(c, r, 0.5);
+        }
+      }
+    }
+    for (var s = 0; s < CELL_COUNT; s += 1) {
+      shade[s] = clamp(Math.round(shade[s]), 0, 2);
+    }
+    return shade;
+  }
+
+  function lightYield(light, shade) {
+    if (light === 'sun') {
+      if (shade >= 2) {
+        return 0.65;
+      }
+      return shade === 1 ? 0.85 : 1.0;
+    }
+    if (light === 'shade') {
+      if (shade >= 2) {
+        return 1.15;
+      }
+      return shade === 1 ? 1.08 : 1.0;
+    }
+    if (shade >= 2) {
+      return 0.92;
+    }
+    return shade === 1 ? 1.0 : 1.0;
+  }
+
+  function lightGrowth(light, shade) {
+    if (light === 'sun') {
+      if (shade >= 2) {
+        return 0.82;
+      }
+      return shade === 1 ? 0.92 : 1.0;
+    }
+    if (light === 'shade') {
+      return shade >= 1 ? 1.05 : 1.0;
+    }
+    return shade >= 2 ? 0.95 : 1.0;
+  }
+
+  function shadeWater(shade) {
+    if (shade >= 2) {
+      return 0.7;
+    }
+    return shade === 1 ? 0.85 : 1.0;
+  }
+
+  function cropDef(cell) {
+    if (cell.method === 'green_manure') {
+      return { growWeeks: GREEN_MANURE_WEEKS, water: 5, light: 'partial', family: 'green_manure', points: 0, heavyFeeder: false, icon: '🌱', windows: [[10, 44]], baseYield: 0 };
+    }
+    return cell.crop ? CROPS[cell.crop] : null;
+  }
+
+  function isHarvestable(state, idx, shadeArr) {
+    var cell = state.grid[idx];
+    if (!cell) {
+      return false;
+    }
+    if (cell.kind === 'bed') {
+      if (cell.method === 'green_manure') {
+        return cell.growth >= GREEN_MANURE_WEEKS;
+      }
+      return Boolean(cell.crop) && cell.growth >= CROPS[cell.crop].growWeeks;
+    }
+    if (cell.kind === 'structure' && (cell.structure === 'tree_apple' || cell.structure === 'tree_pear')) {
+      var def = STRUCTURES[cell.structure];
+      return !cell.harvested && state.week >= def.harvest[0] && state.week <= def.harvest[1];
+    }
+    return false;
+  }
+
+  function waterNeedFor(state, idx, weather, shadeArr) {
+    var cell = state.grid[idx];
+    var def = cropDef(cell);
+    if (!def) {
+      return 0;
+    }
+    var method = METHODS[cell.method] || METHODS.direct;
+    var w = weather || state.weather;
+    var wdef = WEATHER[w.type] || WEATHER.cloudy;
+    var sh = shadeArr ? shadeArr[idx] : 0;
+    var need = def.water * method.waterMul * wdef.waterMul * shadeWater(sh);
+    if (cell.raised) {
+      need *= 1.2;
+    }
+    return Math.max(1, Math.round(need));
+  }
+
+  function isInWindow(cropId, week) {
+    var crop = CROPS[cropId];
+    if (!crop) {
+      return false;
+    }
+    for (var i = 0; i < crop.windows.length; i += 1) {
+      if (week >= crop.windows[i][0] && week <= crop.windows[i][1]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function neighborHasDifferentFamily(state, idx, family) {
+    var ns = neighborsOf(idx);
+    for (var i = 0; i < ns.length; i += 1) {
+      var cell = state.grid[ns[i]];
+      if (cell.kind === 'bed' && cell.crop && CROPS[cell.crop] && CROPS[cell.crop].family !== family) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function methodAllowed(state, idx, cropId, methodId) {
+    var crop = CROPS[cropId];
+    if (!crop || !METHODS[methodId]) {
+      return false;
+    }
+    if (methodId === 'direct' || methodId === 'rows') {
+      return Boolean(crop.direct);
+    }
+    if (methodId === 'seedling') {
+      return Boolean(crop.seedling);
+    }
+    if (methodId === 'mixed') {
+      return neighborHasDifferentFamily(state, idx, crop.family);
+    }
+    if (methodId === 'mulch' || methodId === 'squarefoot') {
+      return true;
+    }
+    return false;
+  }
+
+  function availableMethods(state, idx, cropId) {
+    var ids = ['direct', 'seedling', 'rows', 'mixed', 'mulch', 'squarefoot'];
+    var result = [];
+    for (var i = 0; i < ids.length; i += 1) {
+      if (methodAllowed(state, idx, cropId, ids[i])) {
+        result.push(ids[i]);
+      }
+    }
+    return result;
+  }
+
+  function hasNeighbor(state, idx, predicate) {
+    var ns = neighborsOf(idx);
+    for (var i = 0; i < ns.length; i += 1) {
+      if (predicate(state.grid[ns[i]])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function companionBonus(state, idx) {
+    return hasNeighbor(state, idx, function (cell) {
+      if (cell.kind === 'structure' && cell.structure === 'flowerbed') {
+        return true;
+      }
+      return cell.kind === 'bed' && cell.crop === 'marigold';
+    }) ? 1.05 : 1.0;
+  }
+
+  function rotationFactor(cell, crop) {
+    if (!cell.lastFamily) {
+      return 1.0;
+    }
+    return cell.lastFamily === crop.family ? 0.85 : 1.05;
+  }
+
+  function computeYield(state, idx, shadeArr) {
+    var cell = state.grid[idx];
+    var crop = CROPS[cell.crop];
+    var method = METHODS[cell.method] || METHODS.direct;
+    var sh = shadeArr ? shadeArr[idx] : 0;
+    var fertilityFactor = 0.75 + clamp(cell.fertility, 1, 5) * 0.1;
+    var factor = method.yieldMul * fertilityFactor * rotationFactor(cell, crop) * lightYield(crop.light, sh) * companionBonus(state, idx);
+    if (cell.raised) {
+      factor *= 1.12;
+    }
+    factor *= 0.4 + 0.6 * clamp(cell.health, 0, 100) / 100;
+    return Math.max(1, Math.round(crop.baseYield * factor));
+  }
+
+  function chargeNoisy(state, baseCost) {
+    if (!state.respectQuietHours) {
+      return { cost: Math.ceil(baseCost * NOISY_DISCOUNT), violation: true };
+    }
+    return { cost: baseCost, violation: false };
+  }
+
+  function noisyCost(state, baseCost) {
+    return chargeNoisy(state, baseCost).cost;
+  }
+
+  function fail(error) {
+    return { ok: false, error: error };
+  }
+
+  function canAfford(state, cost) {
+    return state.budget + 0.0001 >= cost;
+  }
+
+  function spend(state, cost, noisy) {
+    state.budget = round2(state.budget - cost);
+    if (noisy && !state.respectQuietHours) {
+      state.stats.quietViolations += 1;
+    }
+  }
+
+  function buildBed(state, idx, raised) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'grass') {
+      return fail('notGrass');
+    }
+    var base = raised ? 70 : 12;
+    var charge = chargeNoisy(state, base);
+    if (!canAfford(state, charge.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, charge.cost, true);
+    cell.kind = 'bed';
+    cell.raised = Boolean(raised);
+    cell.crop = null;
+    cell.method = null;
+    cell.growth = 0;
+    cell.health = 100;
+    cell.stress = 0;
+    cell.lastFamily = null;
+    cell.fertility = 3;
+    cell.structure = null;
+    cell.harvested = false;
+    return { ok: true, kind: 'bed', raised: Boolean(raised), cost: charge.cost, violation: charge.violation };
+  }
+
+  function countStructures(state, id) {
+    var count = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      if (state.grid[i].kind === 'structure' && state.grid[i].structure === id) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  function buildStructure(state, idx, id) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var def = STRUCTURES[id];
+    var cell = state.grid[idx];
+    if (!def) {
+      return fail('noStructure');
+    }
+    if (!cell || cell.kind !== 'grass') {
+      return fail('notGrass');
+    }
+    if (def.rainOnly && state.supply !== 'rain') {
+      return fail('rainOnly');
+    }
+    if (id === 'compost' && countStructures(state, 'compost') > 0) {
+      return fail('oneCompostOnly');
+    }
+    var charge = chargeNoisy(state, def.cost);
+    if (!canAfford(state, charge.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, charge.cost, true);
+    cell.kind = 'structure';
+    cell.structure = id;
+    cell.harvested = false;
+    cell.crop = null;
+    cell.method = null;
+    if (def.capacity) {
+      state.water.capacity = totalCapacity(state);
+    }
+    return { ok: true, kind: 'structure', structure: id, cost: charge.cost, violation: charge.violation };
+  }
+
+  function clearBaseCost(idx, cell) {
+    if (!cell) {
+      return 0;
+    }
+    if (cell.kind === 'bed') {
+      return 8;
+    }
+    if (cell.kind === 'structure' && STRUCTURES[cell.structure]) {
+      return STRUCTURES[cell.structure].removeCost;
+    }
+    return 0;
+  }
+
+  function clearCost(state, idx) {
+    return noisyCost(state, clearBaseCost(idx, state.grid[idx]));
+  }
+
+  function clearCell(state, idx) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind === 'lodge') {
+      return fail('notGrass');
+    }
+    if (cell.kind === 'grass') {
+      return fail('notGrass');
+    }
+    var charge = chargeNoisy(state, clearBaseCost(idx, cell));
+    if (!canAfford(state, charge.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, charge.cost, true);
+    var removed = cell.kind === 'bed' ? 'bed' : cell.structure;
+    state.grid[idx] = emptyCell();
+    state.water.capacity = totalCapacity(state);
+    state.water.stored = Math.min(state.water.stored, state.water.capacity);
+    return { ok: true, kind: 'removed', removed: removed, cost: charge.cost, violation: charge.violation };
+  }
+
+  function plantCrop(state, idx, cropId, methodId) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var cell = state.grid[idx];
+    var crop = CROPS[cropId];
+    if (!cell || cell.kind !== 'bed') {
+      return fail('notBed');
+    }
+    if (cell.crop || cell.method) {
+      return fail('bedOccupied');
+    }
+    if (!crop) {
+      return fail('noCrop');
+    }
+    if (!isInWindow(cropId, state.week)) {
+      return fail('outOfSeason');
+    }
+    if (!methodAllowed(state, idx, cropId, methodId)) {
+      return fail(methodId === 'mixed' ? 'methodNeedsNeighbor' : 'methodNotAllowed');
+    }
+    var method = METHODS[methodId];
+    if (!canAfford(state, method.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, method.cost, false);
+    cell.crop = cropId;
+    cell.method = methodId;
+    cell.growth = 0;
+    cell.health = 100;
+    cell.stress = 0;
+    var warning = cell.lastFamily === crop.family ? 'rotation' : null;
+    return { ok: true, kind: 'planted', crop: cropId, method: methodId, cost: method.cost, warning: warning };
+  }
+
+  function sowGreenManure(state, idx) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'bed') {
+      return fail('notBed');
+    }
+    if (cell.crop || cell.method) {
+      return fail('bedOccupied');
+    }
+    if (state.week < 10 || state.week > 44) {
+      return fail('outOfSeason');
+    }
+    var cost = METHODS.green_manure.cost;
+    if (!canAfford(state, cost)) {
+      return fail('noMoney');
+    }
+    spend(state, cost, false);
+    cell.crop = null;
+    cell.method = 'green_manure';
+    cell.growth = 0;
+    cell.health = 100;
+    cell.stress = 0;
+    return { ok: true, kind: 'greenManure', cost: cost };
+  }
+
+  function harvest(state, idx) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var cell = state.grid[idx];
+    if (!cell) {
+      return fail('noCrop');
+    }
+    if (cell.kind === 'bed' && cell.method === 'green_manure') {
+      if (cell.growth < GREEN_MANURE_WEEKS) {
+        return fail('notMature');
+      }
+      cell.fertility = clamp(cell.fertility + 2, 1, 5);
+      cell.lastFamily = 'green_manure';
+      cell.method = null;
+      cell.crop = null;
+      cell.growth = 0;
+      cell.health = 100;
+      cell.stress = 0;
+      return { ok: true, kind: 'dugIn', fertility: cell.fertility };
+    }
+    if (cell.kind === 'bed' && cell.crop) {
+      var crop = CROPS[cell.crop];
+      if (cell.growth < crop.growWeeks) {
+        return fail('notMature');
+      }
+      var shadeArr = computeShade(state);
+      var units = computeYield(state, idx, shadeArr);
+      var points = units * crop.points;
+      state.stats.harvestUnits += units;
+      state.stats.harvestValue += points;
+      state.stats.harvests += 1;
+      var harvestedCropId = cell.crop;
+      cell.lastFamily = crop.family;
+      if (crop.heavyFeeder) {
+        cell.fertility = clamp(cell.fertility - 1, 1, 5);
+      } else if (crop.family === 'legume') {
+        cell.fertility = clamp(cell.fertility + 1, 1, 5);
+      }
+      cell.crop = null;
+      cell.method = null;
+      cell.growth = 0;
+      cell.health = 100;
+      cell.stress = 0;
+      return { ok: true, kind: 'harvest', crop: harvestedCropId, units: units, points: points, fertility: cell.fertility };
+    }
+    if (cell.kind === 'structure' && STRUCTURES[cell.structure] && STRUCTURES[cell.structure].harvest) {
+      var sdef = STRUCTURES[cell.structure];
+      if (cell.harvested) {
+        return fail('notHarvestable');
+      }
+      if (state.week < sdef.harvest[0] || state.week > sdef.harvest[1]) {
+        return fail('outOfSeason');
+      }
+      var treeUnits = sdef.yield;
+      var treePoints = sdef.yield * sdef.points;
+      cell.harvested = true;
+      state.stats.harvestUnits += treeUnits;
+      state.stats.harvestValue += treePoints;
+      state.stats.harvests += 1;
+      return { ok: true, kind: 'treeHarvest', structure: cell.structure, units: treeUnits, points: treePoints };
+    }
+    return fail('notMature');
+  }
+
+  function applyCompost(state, idx) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'bed') {
+      return fail('notBed');
+    }
+    if (state.compost < 1) {
+      return fail('noCompost');
+    }
+    if (cell.fertility >= 5) {
+      return fail('fertilityMax');
+    }
+    state.compost -= 1;
+    cell.fertility += 1;
+    return { ok: true, kind: 'compost', fertility: cell.fertility };
+  }
+
+  function trimHedge(state, idx) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'structure' || cell.structure !== 'hedge_tall') {
+      return fail('notTallHedge');
+    }
+    var charge = chargeNoisy(state, 15);
+    if (!canAfford(state, charge.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, charge.cost, true);
+    cell.structure = 'hedge_low';
+    return { ok: true, kind: 'trimmed', cost: charge.cost, violation: charge.violation };
+  }
+
+  function setQuietMode(state, respect) {
+    state.respectQuietHours = Boolean(respect);
+    return { ok: true, respectQuietHours: state.respectQuietHours };
+  }
+
+  function inspectRules(state) {
+    var issues = [];
+    var tallHedges = countStructures(state, 'hedge_tall');
+    if (tallHedges > 0) {
+      issues.push({ code: 'hedge', count: tallHedges });
+    }
+    if (state.stats.quietViolations > 0) {
+      issues.push({ code: 'quiet', count: state.stats.quietViolations });
+    }
+    var productive = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell.kind === 'bed') {
+        productive += 1;
+      } else if (cell.kind === 'structure' && (cell.structure === 'tree_apple' || cell.structure === 'tree_pear')) {
+        productive += 1;
+      }
+    }
+    var share = productive / CELL_COUNT;
+    if (share * 100 < MAX_PRODUCTIVE_PERCENT - 0.0001) {
+      issues.push({ code: 'productive', percent: Math.round(share * 100), need: MAX_PRODUCTIVE_PERCENT });
+    }
+    var penalty = tallHedges * HEDGE_PENALTY + state.stats.quietViolations * QUIET_PENALTY;
+    if (share * 100 < MAX_PRODUCTIVE_PERCENT - 0.0001) {
+      penalty += UNDERUSE_PENALTY;
+    }
+    var compliance = clamp(20 - penalty + Math.min(6, state.stats.praise * 2), 0, 20);
+    return { issues: issues, penalty: penalty, compliance: compliance, productive: productive, productivePercent: Math.round(share * 100), tallHedges: tallHedges };
+  }
+
+  function designRaw(state) {
+    var raw = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell.kind === 'bed' && cell.raised) {
+        raw += 1;
+      } else if (cell.kind === 'structure' && STRUCTURES[cell.structure]) {
+        raw += STRUCTURES[cell.structure].beauty;
+      }
+    }
+    return raw;
+  }
+
+  function scoreState(state) {
+    var harvest = Math.round(40 * Math.min(1, state.stats.harvestValue / HARVEST_TARGET));
+    var design = Math.min(20, Math.round(designRaw(state)));
+    // Care is measured over the whole season, not only at the final moment.
+    var stats = state.stats || {};
+    var avgHealth = stats.healthSamples > 0 ? stats.healthSum / stats.healthSamples : 0;
+    var coverage = stats.bedWeeks > 0 ? stats.plantedWeeks / stats.bedWeeks : 0;
+    var care = Math.round(avgHealth / 100 * 14 + coverage * 6);
+    var rules = inspectRules(state);
+    var total = clamp(harvest + design + care + rules.compliance, 0, 100);
+    return {
+      harvest: harvest,
+      design: design,
+      care: care,
+      compliance: rules.compliance,
+      total: total,
+      harvestValue: state.stats.harvestValue,
+      designRaw: designRaw(state),
+      rules: rules
+    };
+  }
+
+  function rivalScores(seed) {
+    var list = [];
+    for (var i = 0; i < RIVAL_IDS.length; i += 1) {
+      var score = Math.round(RIVAL_BASE[i] + rand(seed, i + 1, 901) * 5);
+      list.push({ id: RIVAL_IDS[i], score: score });
+    }
+    return list.sort(function (a, b) { return b.score - a.score; });
+  }
+
+  function finishSeason(state) {
+    var parts = scoreState(state);
+    var rivals = rivalScores(state.seed);
+    var rank = 1;
+    for (var i = 0; i < rivals.length; i += 1) {
+      if (rivals[i].score > parts.total) {
+        rank += 1;
+      }
+    }
+    var prize = PRIZES[rank - 1] || 0;
+    state.budget = round2(state.budget + prize);
+    var verdict = rank === 1 ? 'win' : (parts.total >= 55 ? 'good' : 'weak');
+    state.result = {
+      total: parts.total,
+      harvest: parts.harvest,
+      design: parts.design,
+      care: parts.care,
+      compliance: parts.compliance,
+      harvestValue: state.stats.harvestValue,
+      harvestUnits: state.stats.harvestUnits,
+      rank: rank,
+      rivals: rivals,
+      prize: prize,
+      verdict: verdict,
+      issues: parts.rules.issues,
+      productivePercent: parts.rules.productivePercent
+    };
+    state.finished = true;
+    return state.result;
+  }
+
+  function randomEvent(state, shade) {
+    var week = state.week;
+    var candidates = [];
+    if (state.supply === 'rain' && state.water.capacity > state.water.stored) {
+      candidates.push('neighbor_water');
+    }
+    candidates.push('neighbor_seed_gift');
+    if (countStructures(state, 'compost') > 0 && state.compost < MAX_COMPOST) {
+      candidates.push('neighbor_compost');
+    }
+    candidates.push('board_inspection');
+    var cropCells = [];
+    for (var i = 0; i < state.grid.length; i += 1) {
+      if (state.grid[i].kind === 'bed' && state.grid[i].crop) {
+        cropCells.push(i);
+      }
+    }
+    if (cropCells.length > 0) {
+      candidates.push('snail');
+    }
+    var pick = Math.floor(rand(state.seed, week, 501) * candidates.length);
+    var chosen = candidates[clamp(pick, 0, candidates.length - 1)];
+    if (chosen === 'neighbor_water') {
+      var add = Math.min(40, state.water.capacity - state.water.stored, Math.max(0, Math.round(30 + rand(state.seed, week, 502) * 20)));
+      state.water.stored += add;
+      return { code: 'neighbor_water', amount: add };
+    }
+    if (chosen === 'neighbor_seed_gift') {
+      state.budget = round2(state.budget + 8);
+      return { code: 'neighbor_seed_gift', amount: 8 };
+    }
+    if (chosen === 'neighbor_compost') {
+      var before = state.compost;
+      state.compost = Math.min(MAX_COMPOST, state.compost + 2);
+      return { code: 'neighbor_compost', amount: state.compost - before };
+    }
+    if (chosen === 'board_inspection') {
+      var rules = inspectRules(state);
+      if (rules.issues.length === 0 && rules.productive >= 6 && state.stats.praise < 3) {
+        state.stats.praise += 1;
+        return { code: 'board_praise', amount: 2 };
+      }
+      return { code: 'board_warning' };
+    }
+    if (chosen === 'snail') {
+      var target = cropCells[Math.floor(rand(state.seed, week, 503) * cropCells.length)];
+      var cell = state.grid[target];
+      var protectedByMix = cell.method === 'mixed';
+      var protectedByFlower = hasNeighbor(state, target, function (n) {
+        return n.kind === 'bed' && n.crop === 'marigold';
+      });
+      if (protectedByMix || protectedByFlower) {
+        return { code: 'snail_mitigated', crop: cell.crop, cell: cellName(target), amount: 0 };
+      }
+      cell.health = Math.max(10, cell.health - 15);
+      return { code: 'snail_damage', crop: cell.crop, cell: cellName(target), amount: 15 };
+    }
+    return null;
+  }
+
+  function resolveCrops(state) {
+    var weather = state.weather;
+    var wdef = WEATHER[weather.type] || WEATHER.cloudy;
+    var shade = computeShade(state);
+    var shortageCells = [];
+    var events = [];
+    var waterCost = 0;
+    var week = state.week;
+
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell.kind !== 'bed') {
+        continue;
+      }
+      state.stats.bedWeeks += 1;
+      var def = cropDef(cell);
+      if (!def) {
+        continue;
+      }
+      state.stats.plantedWeeks += 1;
+      var wasMature = cell.growth >= def.growWeeks;
+      var need = waterNeedFor(state, i, weather, shade);
+      var shortage = false;
+      if (state.supply === 'rain') {
+        var take = Math.min(need, state.water.stored);
+        state.water.stored = round2(state.water.stored - take);
+        if (take + 0.001 < need) {
+          shortage = true;
+        }
+      } else {
+        state.water.used += need;
+        waterCost += need * TAP_PRICE;
+      }
+      var sh = shade[i];
+      var method = METHODS[cell.method] || METHODS.direct;
+      if (shortage) {
+        cell.stress += 1;
+        cell.health = Math.max(0, cell.health - 15);
+        shortageCells.push(i);
+      } else {
+        var rate = wdef.growth * method.growMul * lightGrowth(def.light, sh);
+        if (cell.raised) {
+          rate *= 1.08;
+        }
+        if (cell.health < 40) {
+          rate *= 0.8;
+        }
+        cell.growth = Math.round((cell.growth + rate) * 100) / 100;
+        cell.stress = 0;
+        cell.health = Math.min(100, cell.health + 2);
+        if (wasMature) {
+          cell.health = Math.max(35, cell.health - 3);
+        }
+      }
+      if (wdef.storm > 0 && rand(state.seed, week, 2000 + i) < wdef.storm) {
+        var damage = cell.method === 'mixed' ? 6 : 12;
+        cell.health = Math.max(0, cell.health - damage);
+        events.push({ code: 'storm_damage', crop: cell.crop, cell: cellName(i), amount: damage });
+      }
+      if (cell.crop) {
+        state.stats.healthSum += cell.health;
+        state.stats.healthSamples += 1;
+      }
+      if (cell.health <= 0) {
+        events.push({ code: 'crop_died', crop: cell.crop, cell: cellName(i) });
+        cell.lastFamily = def.family === 'green_manure' ? 'green_manure' : def.family;
+        cell.crop = null;
+        cell.method = null;
+        cell.growth = 0;
+        cell.health = 100;
+        cell.stress = 0;
+      }
+    }
+
+    if (shortageCells.length > 0) {
+      state.stats.waterShortageWeeks += 1;
+    }
+    if (waterCost > 0) {
+      waterCost = round2(waterCost);
+      state.water.cost = round2(state.water.cost + waterCost);
+      state.budget = round2(state.budget - waterCost);
+      if (state.budget < 0) {
+        state.budget = 0;
+      }
+    }
+    return { shortageCells: shortageCells, events: events, waterCost: waterCost };
+  }
+
+  function advanceWeek(state) {
+    if (state.finished) {
+      return fail('finished');
+    }
+    var resolvedWeek = state.week;
+    var resolvedWeather = { type: state.weather.type, rain: state.weather.rain, temp: state.weather.temp };
+    var cropResult = resolveCrops(state);
+    var event = randomEvent(state, computeShade(state));
+    var events = cropResult.events.slice();
+    if (event) {
+      events.push(event);
+    }
+    if (countStructures(state, 'compost') > 0) {
+      state.compost = Math.min(MAX_COMPOST, state.compost + 1);
+    }
+    var historyEntry = {
+      week: resolvedWeek,
+      weather: resolvedWeather.type,
+      events: events.map(function (e) { return e.code; }),
+      shortageCount: cropResult.shortageCells.length,
+      harvestValue: state.stats.harvestValue
+    };
+    state.history.push(historyEntry);
+    if (state.history.length > 60) {
+      state.history.shift();
+    }
+    if (resolvedWeek >= END_WEEK) {
+      var result = finishSeason(state);
+      state.weekRain = 0;
+      return {
+        ok: true,
+        finished: true,
+        resolvedWeek: resolvedWeek,
+        resolvedWeather: resolvedWeather,
+        events: events,
+        shortageCells: cropResult.shortageCells,
+        waterCost: cropResult.waterCost,
+        rainCollected: 0,
+        newWeek: resolvedWeek,
+        newWeather: resolvedWeather,
+        result: result
+      };
+    }
+    state.week += 1;
+    state.weather = weatherFor(state.seed, state.week);
+    var rainCollected = collectRain(state);
+    state.weekRain = rainCollected;
+    return {
+      ok: true,
+      finished: false,
+      resolvedWeek: resolvedWeek,
+      resolvedWeather: resolvedWeather,
+      events: events,
+      shortageCells: cropResult.shortageCells,
+      waterCost: cropResult.waterCost,
+      rainCollected: rainCollected,
+      newWeek: state.week,
+      newWeather: { type: state.weather.type, rain: state.weather.rain, temp: state.weather.temp }
+    };
+  }
+
+  function normalizeState(raw) {
+    if (!raw || typeof raw !== 'object') {
+      return null;
+    }
+    if (raw.version !== 1) {
+      return null;
+    }
+    if (!isFiniteNumber(raw.seed) || !isInt(raw.week) || raw.week < START_WEEK || raw.week > END_WEEK) {
+      return null;
+    }
+    if (!SUPPLIES.includes(raw.supply) || !isFiniteNumber(raw.budget) || !Array.isArray(raw.grid) || raw.grid.length !== CELL_COUNT) {
+      return null;
+    }
+    var lodge = raw.lodge;
+    if (!lodge || !LODGES[lodge.kind] || !isInt(lodge.x) || !isInt(lodge.y)) {
+      return null;
+    }
+    var rotated = Boolean(lodge.rotated);
+    var dims = lodgeDims(lodge.kind, rotated);
+    if (!canPlaceLodge(lodge.kind, lodge.x, lodge.y, rotated)) {
+      return null;
+    }
+    var base = {
+      version: 1,
+      seed: Math.floor(raw.seed),
+      week: raw.week,
+      year: isInt(raw.year) && raw.year >= 1 ? raw.year : 1,
+      budget: round2(raw.budget),
+      supply: raw.supply,
+      lodge: { kind: lodge.kind, x: lodge.x, y: lodge.y, w: dims.w, h: dims.h, rotated: rotated, area: LODGES[lodge.kind].area },
+      grid: [],
+      weather: weatherFor(Math.floor(raw.seed), raw.week),
+      water: { stored: 0, capacity: 0, used: 0, cost: 0 },
+      compost: clamp(isFiniteNumber(raw.compost) ? Math.floor(raw.compost) : 0, 0, MAX_COMPOST),
+      weekRain: 0,
+      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0 },
+      respectQuietHours: raw.respectQuietHours !== false,
+      history: [],
+      finished: Boolean(raw.finished),
+      result: null
+    };
+    var w = raw.weather;
+    if (w && WEATHER[w.type] && isFiniteNumber(w.rain) && isFiniteNumber(w.temp)) {
+      base.weather = { type: w.type, rain: clamp(Math.round(w.rain), 0, 100), temp: clamp(Math.round(w.temp), -30, 50) };
+    }
+    if (raw.water && typeof raw.water === 'object') {
+      base.water.stored = isFiniteNumber(raw.water.stored) ? Math.max(0, Math.round(raw.water.stored)) : 0;
+      base.water.capacity = isFiniteNumber(raw.water.capacity) ? Math.max(0, Math.round(raw.water.capacity)) : 0;
+      base.water.used = isFiniteNumber(raw.water.used) ? Math.max(0, Math.round(raw.water.used)) : 0;
+      base.water.cost = isFiniteNumber(raw.water.cost) ? round2(Math.max(0, raw.water.cost)) : 0;
+    }
+    if (raw.stats && typeof raw.stats === 'object') {
+      var stats = raw.stats;
+      base.stats.harvestValue = isFiniteNumber(stats.harvestValue) ? Math.max(0, Math.round(stats.harvestValue)) : 0;
+      base.stats.harvestUnits = isFiniteNumber(stats.harvestUnits) ? Math.max(0, Math.round(stats.harvestUnits)) : 0;
+      base.stats.harvests = isFiniteNumber(stats.harvests) ? Math.max(0, Math.round(stats.harvests)) : 0;
+      base.stats.waterShortageWeeks = isFiniteNumber(stats.waterShortageWeeks) ? Math.max(0, Math.round(stats.waterShortageWeeks)) : 0;
+      base.stats.quietViolations = isFiniteNumber(stats.quietViolations) ? Math.max(0, Math.round(stats.quietViolations)) : 0;
+      base.stats.praise = clamp(isFiniteNumber(stats.praise) ? Math.floor(stats.praise) : 0, 0, 3);
+      base.stats.healthSum = isFiniteNumber(stats.healthSum) ? Math.max(0, stats.healthSum) : 0;
+      base.stats.healthSamples = isFiniteNumber(stats.healthSamples) ? Math.max(0, Math.round(stats.healthSamples)) : 0;
+      base.stats.plantedWeeks = isFiniteNumber(stats.plantedWeeks) ? Math.max(0, Math.round(stats.plantedWeeks)) : 0;
+      base.stats.bedWeeks = isFiniteNumber(stats.bedWeeks) ? Math.max(0, Math.round(stats.bedWeeks)) : 0;
+    }
+    var validCropIds = Object.keys(CROPS);
+    for (var i = 0; i < CELL_COUNT; i += 1) {
+      var source = raw.grid[i];
+      var cell = emptyCell();
+      if (source && typeof source === 'object') {
+        if (source.kind === 'lodge' || source.kind === 'bed' || source.kind === 'structure') {
+          cell.kind = source.kind;
+        }
+        if (cell.kind === 'bed') {
+          cell.raised = Boolean(source.raised);
+          cell.fertility = clamp(isFiniteNumber(source.fertility) ? Math.round(source.fertility) : 3, 1, 5);
+          if (typeof source.lastFamily === 'string' && (CROP_FAMILIES.includes(source.lastFamily) || source.lastFamily === 'green_manure')) {
+            cell.lastFamily = source.lastFamily;
+          }
+          if (validCropIds.includes(source.crop) && METHODS[source.method] && source.method !== 'green_manure') {
+            cell.crop = source.crop;
+            cell.method = source.method;
+          } else if (source.method === 'green_manure') {
+            cell.method = 'green_manure';
+          }
+          cell.growth = isFiniteNumber(source.growth) ? clamp(source.growth, 0, 200) : 0;
+          cell.health = isFiniteNumber(source.health) ? clamp(Math.round(source.health), 0, 100) : 100;
+          cell.stress = isFiniteNumber(source.stress) ? Math.max(0, Math.round(source.stress)) : 0;
+        } else if (cell.kind === 'structure') {
+          if (STRUCTURES[source.structure]) {
+            cell.structure = source.structure;
+          } else {
+            cell.kind = 'grass';
+          }
+          cell.harvested = Boolean(source.harvested);
+        }
+      }
+      base.grid.push(cell);
+    }
+    var expectedLodge = [];
+    for (var lr = base.lodge.y; lr < base.lodge.y + base.lodge.h; lr += 1) {
+      for (var lc = base.lodge.x; lc < base.lodge.x + base.lodge.w; lc += 1) {
+        expectedLodge.push(idxOf(lc, lr));
+      }
+    }
+    for (var g = 0; g < base.grid.length; g += 1) {
+      base.grid[g].kind = expectedLodge.includes(g) ? 'lodge' : (base.grid[g].kind === 'lodge' ? 'grass' : base.grid[g].kind);
+    }
+    base.water.capacity = totalCapacity(base);
+    base.water.stored = Math.min(base.water.stored, base.water.capacity);
+    if (base.supply === 'tap') {
+      base.water.stored = 0;
+    }
+    if (raw.result && typeof raw.result === 'object' && base.finished) {
+      var r = raw.result;
+      var total = isFiniteNumber(r.total) ? clamp(Math.round(r.total), 0, 100) : 0;
+      var rank = clamp(isFiniteNumber(r.rank) ? Math.round(r.rank) : 4, 1, 4);
+      var rivals = [];
+      if (Array.isArray(r.rivals)) {
+        for (var q = 0; q < r.rivals.length && q < RIVAL_IDS.length; q += 1) {
+          var rv = r.rivals[q];
+          if (rv && typeof rv.id === 'string' && isFiniteNumber(rv.score)) {
+            rivals.push({ id: RIVAL_IDS.includes(rv.id) ? rv.id : RIVAL_IDS[q], score: clamp(Math.round(rv.score), 0, 100) });
+          }
+        }
+      }
+      base.result = {
+        total: total,
+        harvest: isFiniteNumber(r.harvest) ? clamp(Math.round(r.harvest), 0, 40) : 0,
+        design: isFiniteNumber(r.design) ? clamp(Math.round(r.design), 0, 20) : 0,
+        care: isFiniteNumber(r.care) ? clamp(Math.round(r.care), 0, 20) : 0,
+        compliance: isFiniteNumber(r.compliance) ? clamp(Math.round(r.compliance), 0, 20) : 0,
+        harvestValue: isFiniteNumber(r.harvestValue) ? Math.max(0, Math.round(r.harvestValue)) : 0,
+        harvestUnits: isFiniteNumber(r.harvestUnits) ? Math.max(0, Math.round(r.harvestUnits)) : 0,
+        rank: rank,
+        rivals: rivals,
+        prize: isFiniteNumber(r.prize) ? Math.max(0, Math.round(r.prize)) : 0,
+        verdict: r.verdict === 'win' || r.verdict === 'good' || r.verdict === 'weak' ? r.verdict : (rank === 1 ? 'win' : 'good'),
+        issues: Array.isArray(r.issues) ? r.issues.filter(function (it) { return it && typeof it.code === 'string'; }).map(function (it) {
+          return { code: it.code, count: isFiniteNumber(it.count) ? Math.round(it.count) : 0, percent: isFiniteNumber(it.percent) ? Math.round(it.percent) : 0 };
+        }) : [],
+        productivePercent: isFiniteNumber(r.productivePercent) ? Math.round(r.productivePercent) : 0
+      };
+    }
+    if (base.finished && !base.result) {
+      base.finished = false;
+    }
+    if (Array.isArray(raw.history)) {
+      for (var h = 0; h < raw.history.length && h < 60; h += 1) {
+        var item = raw.history[h];
+        if (item && isInt(item.week) && typeof item.weather === 'string') {
+          base.history.push({
+            week: item.week,
+            weather: WEATHER[item.weather] ? item.weather : 'cloudy',
+            events: Array.isArray(item.events) ? item.events.filter(function (e) { return typeof e === 'string'; }).slice(0, 12) : [],
+            shortageCount: isFiniteNumber(item.shortageCount) ? Math.max(0, Math.round(item.shortageCount)) : 0,
+            harvestValue: isFiniteNumber(item.harvestValue) ? Math.max(0, Math.round(item.harvestValue)) : 0
+          });
+        }
+      }
+    }
+    if (base.week >= END_WEEK && !base.finished) {
+      base.finished = false;
+    }
+    return base;
+  }
+
+  var api = {
+    COLS: COLS,
+    ROWS: ROWS,
+    CELL_COUNT: CELL_COUNT,
+    CELL_AREA: CELL_AREA,
+    PARCEL_AREA: PARCEL_AREA,
+    START_WEEK: START_WEEK,
+    END_WEEK: END_WEEK,
+    START_BUDGET: START_BUDGET,
+    TAP_FEE: TAP_FEE,
+    TAP_PRICE: TAP_PRICE,
+    MAX_LODGE_AREA: MAX_LODGE_AREA,
+    MAX_COMPOST: MAX_COMPOST,
+    MIN_PRODUCTIVE_PERCENT: MAX_PRODUCTIVE_PERCENT,
+    HARVEST_TARGET: HARVEST_TARGET,
+    HEDGE_PENALTY: HEDGE_PENALTY,
+    QUIET_PENALTY: QUIET_PENALTY,
+    UNDERUSE_PENALTY: UNDERUSE_PENALTY,
+    LODGES: LODGES,
+    SUPPLIES: SUPPLIES,
+    SEASONS: SEASONS,
+    WEATHER: WEATHER,
+    CROPS: CROPS,
+    CROP_FAMILIES: CROP_FAMILIES,
+    METHODS: METHODS,
+    STRUCTURES: STRUCTURES,
+    RIVAL_IDS: RIVAL_IDS,
+    PRIZES: PRIZES,
+    idxOf: idxOf,
+    colOf: colOf,
+    rowOf: rowOf,
+    cellName: cellName,
+    inBounds: inBounds,
+    neighborsOf: neighborsOf,
+    seasonForWeek: seasonForWeek,
+    weatherFor: weatherFor,
+    lodgeDims: lodgeDims,
+    canPlaceLodge: canPlaceLodge,
+    createGame: createGame,
+    totalCapacity: totalCapacity,
+    computeShade: computeShade,
+    isInWindow: isInWindow,
+    availableMethods: availableMethods,
+    methodAllowed: methodAllowed,
+    waterNeedFor: waterNeedFor,
+    computeYield: computeYield,
+    noisyCost: noisyCost,
+    clearCost: clearCost,
+    buildBed: buildBed,
+    buildStructure: buildStructure,
+    clearCell: clearCell,
+    plantCrop: plantCrop,
+    sowGreenManure: sowGreenManure,
+    harvest: harvest,
+    applyCompost: applyCompost,
+    trimHedge: trimHedge,
+    setQuietMode: setQuietMode,
+    inspectRules: inspectRules,
+    designRaw: designRaw,
+    scoreState: scoreState,
+    rivalScores: rivalScores,
+    advanceWeek: advanceWeek,
+    isHarvestable: isHarvestable,
+    normalizeState: normalizeState
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.SM = root.SM || {};
+  root.SM.Core = api;
+})(typeof window !== 'undefined' ? window : globalThis);
