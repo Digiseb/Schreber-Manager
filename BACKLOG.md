@@ -1,0 +1,120 @@
+# Backlog – Parzellen-Profi
+
+Arbeitsliste für die Entwicklung. Die Tabelle zeigt den Stand; darunter stehen je Punkt die Regeln, die Umsetzung und die Prüfung. Ein Punkt gilt erst als erledigt, wenn Build, Prüfskript und die passende Prüfung durchgelaufen sind. Was nicht geprüft wurde, steht ausdrücklich als offen dabei.
+
+Legende Größe: S = klein, M = mittel, L = groß. Status: **Erledigt**, **Offen**, **Blockiert** (braucht Zugang oder Entscheidung), **Nur auf Ansage** (z. B. Release).
+
+| Nr. | Punkt | Status | Größe |
+| --- | --- | --- | --- |
+| 01 | Grundgerüst und Kernmechanik | Erledigt | L |
+| 02 | Kulturen, Anbauweisen, Boden und Fruchtfolge | Erledigt | L |
+| 03 | Wasser, Wetter, Schatten, Strukturen, Regeln, Wettbewerb | Erledigt | L |
+| 04 | Oberfläche, Responsive Design und PWA-Oberfläche | Erledigt | L |
+| 05 | Barrierefreiheit (Tastatur, Fokus, Live-Bereich, RTL, Bewegung) | Erledigt | M |
+| 06 | Mehrsprachigkeit und Anleitungen in 10 Sprachen | Erledigt | L |
+| 07 | Spielstände, JSON-Export/Import, Migration | Erledigt | M |
+| 08 | PWA: Manifest, Service Worker, Icons, Offline-Modus | Erledigt | M |
+| 09 | Build, Prüfskript, Node-Tests und GitHub-Action | Erledigt | M |
+| 10 | Recht und Transparenz: Lizenz, README, Changelog, Backlog | Erledigt | M |
+| 11 | Git-Push auf `dev`, Vorschau und GitHub-Metadaten | Blockiert | S |
+| 12 | Release 1.0.0 (main, Tag, GitHub-Release, öffentliche Adresse) | Nur auf Ansage | M |
+| 13 | Muttersprachler-Prüfung der maschinellen Übersetzungen | Offen | M |
+| 14 | Manuelle Prüfung mit Screenreader und echten Geräten | Offen | M |
+| 15 | Offline-Modus und JSON-Export/Import im echten Browser bestätigen | Erledigt | S |
+| 16 | Rechtliche Fachprüfung der BKleingG-Hinweise | Offen | S |
+
+## 01 – Grundgerüst und Kernmechanik
+
+- **Regeln:** Reines HTML5/CSS/JS ohne Framework, Bibliotheken, Fremdquellen oder Backend. Parzelle 12 × 8 Felder zu je 4 m² (384 m²). Saison Woche 10–52, 43 Spielwochen. Laube klein 2 × 1 (8 m²), mittel 2 × 2 (16 m²), groß 3 × 2 (24 m²), drehbar, am Anfang platzierbar, später nicht versetzbar. Startbudget 700 €. Rundenbasiert mit Wochenabschluss. Spielstände nur lokal.
+- **Umsetzung:** `src/core.js` (reine Logik ohne DOM), `src/app.js`, `src/render.js`, `index.html`, `styles.css`, `server.js`, `manifest.webmanifest`. Statische Dateien, keine Abhängigkeiten.
+- **Prüfung:** Build, `node scripts/check.js` (bestanden) und `node --test tests/*.test.js` (bestanden). Im Browser: Start, Setup mit Laube, Parzellenübernahme, Beet anlegen, Radieschen pflanzen, vier Wochen abschließen, ernten (Woche 14, 10 Einheiten, 20 Punkte, HUD 31 → 34). Build und Tests bestanden.
+
+## 02 – Kulturen, Anbauweisen, Boden und Fruchtfolge
+
+- **Regeln:** 15 Kulturen mit Anbauzeitfenstern, Wachstumsdauern, Wasserbedarf, Lichtanspruch, Ertrag und Fruchtfolge-Effekten. Sieben Anbauweisen (Direktsaat, Vorzucht, Reihensaat, Mischkultur, Mulchen, Quadratmeterbeet, Gründüngung) mit Kosten und Boni. Flachbeet und Hochbeet, Kompost, Bodenfruchtbarkeit 1–5.
+- **Umsetzung:** Daten und Funktionen in `src/core.js` (`CROPS`, `METHODS`, `availableMethods`, `plantCrop`, `advanceWeek`, `applyCompost`, `sowGreenManure`, `harvest`). Anzeige und Auswahl in `src/render.js` und `src/app.js`.
+- **Prüfung:** Node-Tests in `tests/logic.test.js` (Anbau, Wassermangel, Ernte, Fruchtfolge, Kompost, Anbauweisen) bestanden. Im Browser: Kulturwahl zeigt nur passende Kulturen und Anbauweisen, „Plant“ legt die Kultur an und zeigt Kosten, Label, Symbol und Statusmeldung. Nach dem Fix in Punkt 04 im Browser nachgeprüft.
+
+## 03 – Wasser, Wetter, Schatten, Strukturen, Regeln, Wettbewerb
+
+- **Regeln:** Wasseranschluss 45 € Grundgebühr + 0,006 €/L; Regenwasser nur mit Speicher, Regensammlung aus Laubendachfläche × Regen mm × 0.8; Tonne 300 L, Tank 1000 L. Sechs Wetterlagen. Schatten nach Norden und Osten, 15 %/35 % Ertragsverlust für sonnenliebende Kulturen. Vereinsregeln: mindestens 25 % Anbaufläche (24 von 96 Feldern), Heckenhöhe 1,2 m, Mittagsruhe, Vorstandskontrollen. BKleingG § 1, § 3, § 5 als Grundlage; Drittel-Regel ausdrücklich als Vereinsregel. Wettbewerb 40/20/20/20, drei KI-Mitbewerber, Preisgelder 120/60/30 €.
+- **Umsetzung:** `src/core.js` (Wetter, Schatten, Strukturen, Regeln, Ereignisse, `scoreState`), `src/i18n.js` und `locales/*.js` für alle Regeln und Ereignistexte, Anleitung in `docs/manual.*.md`.
+- **Prüfung:** `tests/logic.test.js` prüft unter anderem Wasser, Schatten, Vereinsregeln, Wochenablauf und Wettbewerb; eine komplette Saison mit 43 Wochen endet mit Platz 1. Im Browser: Regenwasser-Start ohne Speicher kapazität 0 L; Blumenbeet gebaut (18 €, Gestaltung +3). Regeln und Wochenbericht erscheinen als Text.
+
+## 04 – Oberfläche, Responsive Design und PWA-Oberfläche
+
+- **Regeln:** Ruhiges eigenes Design mit zentralen CSS-Variablen. Kein waagerechtes Scrollen ab 320 px, geprüfte Breiten 360, 390, 768, 1024, 1440 px. Touch-Ziele mindestens 44 × 44 px. Unter 720 px Raster in zwei Hälften A–F und G–L. Startbildschirm mit Ziel, „Spiel starten“, Anleitung und Sprachwahl. Keine sichtbaren festen Texte im HTML.
+- **Umsetzung:** `index.html`, `styles.css`, `src/render.js`, `src/app.js`. Raster aus DOM-Knöpfen statt Canvas; Hälftenumschaltung; Dialoge für Anleitung, Spielstände und Ergebnis.
+- **Prüfung:** Im Browser (Chromium) bei 320, 360, 390, 768, 1024 und 1440 px geprüft: kein waagerechtes Scrollen auf Start, Setup und Spiel; alle sichtbaren Knöpfe, Auswahlfelder und Links mindestens 44 × 44 px; Zellen bei 320 px 44 × 44 px, bei 360 px 47,5 px, bei 1440 px 73,6 px; Hälftenumschaltung zeigt 48 statt 96 Felder; feste Aktionsleiste auf Mobil bleibt im Fenster (640 px Höhe). Bei der Browserprüfung wurde ein Fehler gefunden: `syncBuildControls` brach ab, wenn kein Struktur-Auswahlfeld vorhanden war, dadurch blieben Anbauweise und Pflanzen-Knopf falsch. Behoben in `src/render.js` (Anbau- und Strukturteil getrennt), danach Build und Browserprüfung erneut bestanden. Screenshots in `test-artifacts/` (nicht Teil der Website).
+
+## 05 – Barrierefreiheit
+
+- **Regeln:** WCAG 2.2 AA soweit möglich: Tastaturbedienung, logische Fokusreihenfolge, sichtbarer Fokus, Sprunglink, Überschriften und Landmarken, Textbeschreibungen, höflicher Live-Bereich ohne Ansagenflut, Informationen nicht nur über Farbe, Fehler als Text, 44 × 44 px, 200 % Zoom, reduzierte Bewegung, `lang`/`dir` bei Sprachwechsel, RTL-Spiegelung, Anleitung ohne Spiel bedienbar.
+- **Umsetzung:** Semantisches HTML in `index.html`, Fokus- und Kontrastregeln in `styles.css`, Tastaturnavigation und Roving-Fokus in `src/app.js`, Feldbeschreibungen in `src/render.js` und `src/i18n.js`, Live-Bereich `#live-region` mit `role="status"`, `aria-live="polite"`, `aria-atomic="true"`.
+- **Prüfung:** Im Browser geprüft: Tab vom Seitenanfang fokussiert den Sprunglink sichtbar (8, 8 px, 189 × 49 px, Umriss 3 px); Eingabe springt zu `#main-content`; nächster Tab zu „Start game“. Im Raster: Pfeil rechts/rechts/runter bewegt den Fokus (A1 → B1 → B2), Eingabe wählt das Feld und aktualisiert das Seitenpanel; Fokusumriss 3 px sichtbar. Bei `prefers-reduced-motion: reduce`: Übergangs- und Animationsdauer 0,00001 s, Scroll-Verhalten `auto`. Live-Bereich hat die erwarteten Attribute; Sprachwechsel setzt `lang` und `dir`. RTL bei Arabisch: `dir="rtl"` am Dokument und Raster, kein Überlauf bei 390 px. Offen bleibt der Handtest mit echten Screenreadern und Geräten (Punkt 14). 200 % Zoom wurde nicht als echter Browser-Zoom geprüft; die Layoutprüfung ab 320 px deckt die entsprechende Umbruchbreite ab.
+
+## 06 – Mehrsprachigkeit und Anleitungen in 10 Sprachen
+
+- **Regeln:** Englisch als Grundsprache und Schlüssel; weitere Sprachen als eigene Dateien, nur bei Bedarf geladen; gleiche Schlüssel und Platzhalter; keine leeren Texte; Pluralformen per `Intl.PluralRules`; Rückfall auf Englisch ohne Fehlermeldung; RTL für Arabisch; Sprachwahl auf Start und im Spiel; zentrale Sprachliste; Anleitung je Sprache in `docs/` mit gleicher Struktur; Hinweis auf maschinelle Übersetzungen.
+- **Umsetzung:** `src/i18n.js` (englische Basistexte, Sprachliste, Laden, Rückfall, Plural, Formatierung), `locales/de.js`, `locales/fr.js`, `locales/es.js`, `locales/it.js`, `locales/pl.js`, `locales/tr.js`, `locales/ru.js`, `locales/ja.js`, `locales/ar.js`, `docs/manual.<code>.md`, `scripts/build.js` (Sprachliste und Precache).
+- **Prüfung:** `node scripts/check.js` prüft Schlüsselgleichheit, Platzhalter, leere Texte, sichtbare Texte, Anleitungsstruktur und das Sprachmodul im nachgebauten Browser (nur gewählte Sprache, nur neue beim Wechsel, Rückfall auf Englisch). Bestanden. Im Browser: Sprachwechsel Deutsch und Arabisch (Wartezeit auf das Laden der Sprachdatei) setzt Texte, `lang`, `dir`; Rückwechsel auf Englisch funktioniert; keine Fehler. Maschinelle Übersetzungen sind noch nicht von Muttersprachlern geprüft (Punkt 13).
+
+## 07 – Spielstände, JSON-Export/Import, Migration
+
+- **Regeln:** Bis zu 5 lokale Stände, Name höchstens 40 Zeichen, gleicher Name ersetzt Eintrag (keine Duplikate), Autosave, JSON-Export/Import mit Strukturprüfung, klare Fehlermeldungen, keine Duplikate, defensive Behandlung kaputter Daten, Migration alter Stände (Version 0), Fehlerbehandlung bei vollem oder gesperrtem Speicher, keine Konten.
+- **Umsetzung:** `src/storage.js` (`createStore`, `migrateEnvelope`, Schlüssel `pp.saves.v1`/`pp.current.v1`, `MAX_SAVES = 5`), Dialog und Datei-Handling in `src/app.js`.
+- **Prüfung:** `tests/storage.test.js` (6 Tests) prüft Speichern/Laden, Namensersetzung, Limit, Export/Import, ungültige Dateien und Migration; bestanden. Im Browser: Speichern-Dialog geöffnet, leerer Name mit Textfehler abgelehnt, Stand „Testgarten“ gespeichert, Liste zeigt Woche/Datum und Buttons. Browser-Export/Import vollständig geprüft (siehe Punkt 15): Datei `parzellen-profi-woche-11.json` (28.478 Bytes) heruntergeladen, Struktur `format`, `version`, `id`, `name`, `savedAt`, `state`; ungültige Datei mit Textfehler abgelehnt; gültige Datei importiert und geladen (Live-Ansage); erneuter Import ersetzte den Eintrag ohne Duplikat.
+
+## 08 – PWA: Manifest, Service Worker, Icons, Offline-Modus
+
+- **Regeln:** Manifest, Service Worker, per Skript erzeugte Icons, Installierbarkeit, Offline-Modus für die wichtigsten Dateien, Cache-Version aus `VERSION`, `sw.js` mit `no-cache`, offline im Browser geprüft.
+- **Umsetzung:** `manifest.webmanifest`, `src/sw.template.js` → `sw.js` (Precache-Liste mit 28 Dateien, Version 1.0.0), `scripts/gen-icons.js`, Icons in `icons/`, Registrierung in `src/app.js`, `server.js` liefert `sw.js` mit `Cache-Control: no-cache`.
+- **Prüfung:** `node scripts/check.js` prüft Service Worker und Build-Ausgabestand (bestanden). `tests/server.test.js` prüft die Kopfzeilen des lokalen Servers. Im Cloud-Browser (Chromium): Service Worker `activated`, Seite unter seiner Kontrolle, Cache `parzellen-profi-1.0.0` mit 28 Einträgen. Mit abgeschaltetem Netz (`context.setOffline(true)`): externe Anfrage schlägt fehl, Neuladen liefert die Startseite aus dem Cache, „Continue“ lädt den gespeicherten Stand (Woche 11, 96 Felder), Anleitung lädt 8 Abschnitte aus dem Cache, Sprachwechsel auf Deutsch funktioniert offline; eine nicht gecachte Anfrage bekommt die Offline-Antwort 503 des Service Workers. Hinweis: Die Vorschau-Umgebung meldet für das automatische Manifest-Laden HTTP 403 und bindet ein fremdes Analyse-Skript ein; das betrifft den lokalen Server nicht (dort Manifest HTTP 200). Der Offline-Test auf einer normalen HTTPS-Adresse bleibt vor einem Release sinnvoll.
+
+## 09 – Build, Prüfskript, Node-Tests und GitHub-Action
+
+- **Regeln:** Build-Skript ohne Zusatzpakete, bündelt Browser-JS nach `dist/game.min.js`, entfernt Kommentare und Leerzeichen, schreibt Cache-Version in `sw.js`; Sprachdateien bleiben einzeln. Prüfskript `node scripts/check.js` ohne Zusatzpakete mit allen geforderten Prüfungen und nachgebautem Browser für das Sprachmodul; klare Zusammenfassung und Fehlercode. GitHub-Action bei jedem Push. Neue Logik mit Node-Tests prüfen.
+- **Umsetzung:** `scripts/build.js`, `scripts/check.js`, `tests/logic.test.js`, `tests/storage.test.js`, `tests/server.test.js`, `.github/workflows/check.yml` (Node 22, `node scripts/check.js`, `node --test tests/*.test.js`).
+- **Prüfung:** `node scripts/build.js` → „Build fertig: Version 1.0.0, dist/game.min.js 153014 Bytes, 28 Dateien im Cache.“ `node scripts/check.js` → zuletzt 64 bestanden, 0 fehlgeschlagen. `node --test tests/*.test.js` → 23 Tests, 23 bestanden. Die GitHub-Action ist eingerichtet, konnte aber ohne Push noch nicht auf GitHub laufen.
+
+## 10 – Recht und Transparenz: Lizenz, README, Changelog, Backlog
+
+- **Regeln:** `LICENSE` mit vollständigem GPL-v3-Text, Kennung GPL-3.0-only, Lizenzkopf in jeder Quelldatei, kurzer Hinweis auf Urheberrecht und Lizenz in der Oberfläche. README auf Deutsch und Englisch mit Spielidee, Funktionen, Schnellstart, Aufbau, Entwicklung, Prüfung, Veröffentlichung, Versionierung, Datenschutz und Transparenz (KI-Agent, Modell, Dank an Rechenleistungs-Anbieter). `VERSION`, `CHANGELOG.md` mit Unreleased und Datum, `BACKLOG.md`. Hinweis auf maschinelle Übersetzungen und Muttersprachler-Prüfung. Keine fremden Inhalte ohne Lizenz.
+- **Umsetzung:** `LICENSE` (vollständiger Text), `README.md` (zweisprachig), `CHANGELOG.md`, `BACKLOG.md`, `VERSION`, Lizenzköpfe in HTML/CSS/JS/Workflow/Tests, Fußzeile und Startseite mit Urheberrecht, Lizenz und Version.
+- **Prüfung:** `node scripts/check.js` prüft Lizenzköpfe und Versionsnummern. README, CHANGELOG und BACKLOG wurden gelesen und mit Version, Befehlen und Datenschutzangaben abgeglichen. Die GitHub-Metadaten (Beschreibung, Homepage, Topics) sind in der README dokumentiert, konnten aber ohne Zugang nicht im Repository gesetzt werden (Punkt 11).
+
+## 11 – Git-Push auf `dev`, Vorschau und GitHub-Metadaten
+
+- **Regeln:** Nach jedem erledigten Punkt auf den Entwicklungs-Branch `dev` pushen, Vorschau veröffentlichen, kurz prüfen, berichten. GitHub-Repository `Digiseb/Schreber-Manager`: Beschreibung, Homepage-Adresse und Topics setzen; bestehende Releases und Tags nicht löschen. Hauptzweig `main` und öffentliche Adresse nur bei Release.
+- **Umsetzung:** Lokaler Arbeitsstand auf Branch `freebuff/d7406c50143147dd7b57e8c3`; noch keine Commits. Die Vorschau des Cloud-Servers wurde im Chat-Panel gezeigt (Port 3000). Metadaten-Vorschlag steht in `README.md`.
+- **Prüfung:** **Blockiert.** Der Push auf `https://github.com/Digiseb/Schreber-Manager.git` scheitert ohne Zugangsdaten („could not read Username“); `gh` ist nicht installiert. Die verbundene GitHub-App liefert ebenfalls „Bad credentials“ (HTTP 401), daher konnten Beschreibung, Homepage und Topics nicht gesetzt werden. Es gibt keinen Branch `dev` auf dem Remote und keine öffentliche Vorschau-Adresse. Nötig: Zugang bereitstellen, GitHub-Verbindung erneuern oder selbst pushen. Die lokale Vorschau unter Port 3000 wurde im Browser geprüft (siehe Punkte 04, 05 und 08).
+
+## 12 – Release 1.0.0 (main, Tag, GitHub-Release, öffentliche Adresse)
+
+- **Regeln:** Release nur auf ausdrückliche Ansage: Version erhöhen, Changelog-Eintrag mit Datum, Tag, Push, Veröffentlichung, Pakete, GitHub-Release. Vorher Build, Prüfskript und passende Tests. Bestehende Releases und Tags nicht löschen.
+- **Umsetzung:** Vorbereitet; `VERSION` steht auf 1.0.0, Changelog-Abschnitt mit Datum 2026-12-24 vorhanden, Build und Prüfungen laufen.
+- **Prüfung:** **Nur auf Ansage.** Kein Release, kein Tag, kein Push auf `main` durchgeführt. Offene Voraussetzungen: Punkt 11 (Zugang), Punkt 15 (Offline- und Export/Import-Browserprüfung), idealerweise Punkt 13 (Übersetzungen) und 14 (Screenreader).
+
+## 13 – Muttersprachler-Prüfung der maschinellen Übersetzungen
+
+- **Regeln:** Übersetzungen in kleineren Sprachen sind maschinell; Muttersprachler sollen sie prüfen. Platzhalter, Pluralformen und Fachbegriffe (BKleingG, Anbauweisen) müssen stimmen.
+- **Umsetzung:** Hinweis in README und Anleitung; alle Schlüssel und Platzhalter sind technisch geprüft.
+- **Prüfung:** **Offen.** Keine muttersprachliche Prüfung durchgeführt. Betroffen: Französisch, Spanisch, Italienisch, Polnisch, Türkisch, Russisch, Japanisch, Arabisch. Danach `node scripts/check.js` und `node scripts/build.js` erneut ausführen.
+
+## 14 – Manuelle Prüfung mit Screenreader und echten Geräten
+
+- **Regeln:** Tastatur, sichtbarer Fokus, Sprunglink und Ansagen für Screenreader von Hand prüfen. Browser-Unterstützung für aktuelle Versionen von Chrome, Firefox, Safari und Edge. Echte Mobilgeräte mit Touch prüfen.
+- **Umsetzung:** Semantische Struktur, Live-Bereich, Feldtexte und Tastatursteuerung sind eingebaut und teilweise automatisiert geprüft.
+- **Prüfung:** **Offen.** Geprüft wurde nur Chromium im Cloud-Browserautomaten (Tastatur, Fokus, Sprunglink, Live-Attribute, reduzierte Bewegung, Breiten). Nicht geprüft: echte Screenreader (NVDA, JAWS, VoiceOver, TalkBack), Firefox, Safari, Edge, echte Touch-Geräte, echter 200-%-Browser-Zoom. Diese Prüfung muss ein Mensch auf den Zielgeräten machen.
+
+## 15 – Offline-Modus und JSON-Export/Import im echten Browser bestätigen
+
+- **Regeln:** PWA offline im Browser prüfen; JSON-Export und -Import über die Oberfläche testen, ungültige Dateien müssen mit klarer Meldung abgelehnt werden.
+- **Umsetzung:** Service Worker, Manifest, Icons, Export/Import-Code und Speichertests sind vorhanden.
+- **Prüfung:** **Erledigt** im Cloud-Browser (Chromium) und mit Node-Tests. Offline: Service Worker aktiv, Cache 28 Einträge, Neuladen ohne Netz, gespeicherter Stand, Anleitung und Sprachwechsel funktionieren aus dem Cache (Details in Punkt 08). JSON-Export/Import: Export-Knopf lud `parzellen-profi-woche-11.json` (28.478 Bytes) herunter; die Datei enthält `format: parzellen-profi-save`, `version: 1`, `id`, `name`, `savedAt` und `state`. Import der ungültigen Datei `bad.json` wurde mit „The file is not a valid Parzellen-Profi save.“ abgelehnt und änderte die Liste nicht. Import der Exportdatei lud den Stand und meldete „Save “Parzellen-Profi” imported and loaded.“; ein zweiter Import derselben Datei erzeugte keinen doppelten Eintrag. Offen bleibt nur der Gegencheck auf einer normalen HTTPS-Adresse bzw. auf echten Mobilgeräten (Punkt 14).
+
+## 16 – Rechtliche Fachprüfung der BKleingG-Hinweise
+
+- **Regeln:** Das Spiel nennt § 1, § 3 und § 5 BKleingG als Grundlage und kennzeichnet die Drittel-Regel als Vereinsregel. Es ist eine Simulation und ersetzt keine Rechtsberatung.
+- **Umsetzung:** Hinweise in der Anleitung (Abschnitt 6), Disclaimer in allen zehn Anleitungen und in der README.
+- **Prüfung:** **Offen.** Die Gesetzeszitate wurden anhand öffentlicher Quellen erstellt, aber nicht von einer Rechtsfachperson geprüft. Vor einer breiten Veröffentlichung prüfen lassen.
