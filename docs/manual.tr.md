@@ -10,6 +10,8 @@ Her hafta ne inşa edeceğine, ne ekeceğine, neye bakım yapacağına ve neyi h
 
 Yarışma dört bölümde toplam 100 puana kadar verir: hasat (40), tasarım (20), bakım ve bitki sağlığı (20) ile dernek kuralları (20).
 
+Her oyun haftasında yedi günlük tur vardır. Bir tur 24 saat sürer ve adımlarla ilerler; hızı sen seçersin veya duraklatırsın. Güneş doğar, gökyüzünde ilerler ve batar; kulübenin ve ağaçların gölgesi plan üzerinde hareket eder. Saat 24:00'te tur durur ve tüm inşa, ekim ve bahçe işlemlerini kilitler. Sonraki günü başlatmak için "Sonraki tur" düğmesine bas. 7. günden sonra "Sonraki tur" haftayı kapatır ve izleyen haftanın 1. gününü başlatır.
+
 ## 2. Yeni oyuna başlama: su ve bahçe kulübesi
 
 Önce su kaynağını seç. Musluk suyu bağlantısında bir defaya mahsus 45 € temel ücret ve kullanılan her litre için 0.006 € ödersin. Depoya ihtiyacın yoktur. Yalnız yağmur suyunda ücret ödemezsin, ancak yağmur sadece kulübenin çatısından varillere ve tanklara toplanır. Tankın yoksa yağmur suyunu depolayamazsın.
@@ -131,6 +133,8 @@ Haftalık rapor neler olduğunu listeler. Bütün önemli sonuçlar ekran okuyuc
 - Dernek kuralları: 6. bölümde anlatıldığı gibi en fazla 20 puan.
 
 Üç başka parsel katılır: Ahrens ailesi, Bay Petrov ve Bayan Yilmaz. Yaklaşık 43 ile 72 puan arasında sonuç alırlar. Birinci olursan 120 €, ikinci olursan 60 €, üçüncü olursan 30 € ödül alırsın. En az 55 puanla takdir kazanırsın; altında yönetim kurulu hâlâ çok iş görür.
+
+Bir hafta ancak 7. günden sonra sonraki turu başlattığında kapanır. Haftalık rapor o zaman görünür. 52. haftadan sonra sezon açıklandığı gibi biter.
 
 ## 8. Kayıt, dil ve klavye kullanımı
 

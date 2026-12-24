@@ -10,6 +10,8 @@ Chaque semaine, vous choisissez ce que vous construisez, semez, entretenez et r�
 
 Le concours attribue jusqu'à 100 points en quatre parties : récolte (40), aménagement (20), entretien et santé des plantes (20) et règles du club (20).
 
+Chaque semaine de jeu compte sept manches d'une journée. Une manche dure 24 heures et avance par tranches ; vous choisissez la vitesse ou la mettez en pause. Le soleil se lève, traverse le ciel et se couche ; l'ombre de la cabane et des arbres se déplace sur le plan. À 24:00, la manche s'arrête et bloque toutes les actions de construction, de plantation et de jardinage. Cliquez sur « Manche suivante » pour lancer le jour suivant. Après le jour 7, « Manche suivante » clôt la semaine et démarre le jour 1 de la semaine suivante.
+
 ## 2. Nouvelle partie : eau et cabane
 
 Vous choisissez d'abord l'approvisionnement en eau. Avec un raccordement au réseau, vous payez une redevance de base unique de 45 € et 0,006 € par litre utilisé. Vous n'avez pas besoin de réservoir. Avec l'eau de pluie uniquement, vous ne payez pas de redevance, mais la pluie n'est collectée que sur le toit de la cabane dans des fûts et des cuves. Sans cuve, vous ne pouvez stocker aucune eau de pluie.
@@ -131,6 +133,8 @@ Après la semaine 52, la saison se termine et le résultat du concours s'ouvre a
 - Règles du club : jusqu'à 20 points comme décrit à la section 6.
 
 Trois autres parcelles participent : la famille Ahrens, M. Petrov et Mme Yilmaz. Elles obtiennent entre environ 43 et 72 points. Si vous atteignez la première place, vous recevez 120 € de prix, la deuxième 60 €, la troisième 30 €. Avec au moins 55 points, vous obtenez une reconnaissance ; sinon, le comité voit encore beaucoup de travail.
+
+Une semaine n'est clôturée que lorsque vous lancez la manche suivante après le jour 7. Le rapport hebdomadaire apparaît alors. Après la semaine 52, la saison se termine comme décrit.
 
 ## 8. Sauvegarde, langue et commande au clavier
 

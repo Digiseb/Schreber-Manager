@@ -10,6 +10,8 @@ Each week you choose what to build, sow, care for and harvest. Then you finish t
 
 The competition awards up to 100 points in four parts: harvest (40), design (20), care and plant health (20) and club rules (20).
 
+Each game week has seven day rounds. A round lasts 24 hours and runs in ticks; you choose the speed or pause it. The sun rises, crosses the sky and sets, and the shadows of the lodge and trees move across the plan. At 24:00 the round stops and locks all building, planting and garden actions. Click "Next round" to start the next day. After day 7, "Next round" resolves the week and starts day 1 of the following week.
+
 ## 2. Starting a new game: water and lodge
 
 First choose the water supply. With a tap water connection you pay a one-off basic fee of 45 € and 0.006 € for each litre used. You do not need a store. With rainwater only you pay no fee, but rain is collected only on the lodge roof into barrels and tanks. Without a tank you cannot store any rain.
@@ -131,6 +133,8 @@ After week 52 the season ends and the competition result opens automatically. Th
 - Club rules: up to 20 points as described in section 6.
 
 Three other plots take part: the Ahrens family, Mr Petrov and Mrs Yilmaz. They score between about 43 and 72 points. If you reach first place you receive 120 € prize money, second place 60 €, third place 30 €. With at least 55 points you earn recognition; otherwise the board still sees a lot of work.
+
+A week is resolved only when you start the next round after day 7. The weekly report then appears. After week 52 the season ends as described.
 
 ## 8. Saving, language and keyboard control
 

@@ -20,7 +20,8 @@ Der Spieler übernimmt eine verwilderte Kleingarten-Parzelle, baut Obst und Gem�
 ### Funktionen
 
 - **Parzelle und Laube:** 12 × 8 Felder mit je 4 m² (384 m²). Die Laube ist klein (2 × 1 Felder, 8 m²), mittel (2 × 2, 16 m²) oder groß (3 × 2, 24 m²), drehbar und wird am Anfang gesetzt. Sie bleibt in der Saison stehen.
-- **Jahreszeiten und Wochen:** Saison von Woche 10 bis 52; Frühling 10–21, Sommer 22–35, Herbst 36–47, Winter 48–52 (43 Spielwochen).
+- **Jahreszeiten und Wochen:** Saison von Woche 10 bis 52; Frühling 10–21, Sommer 22–35, Herbst 36–47, Winter 48–52 (43 Spielwochen). Jede Woche hat sieben Tagesrunden.
+- **Tagesrunde:** Eine Runde läuft in 24 Takten von 0:00 bis 24:00 Uhr. Tempo 1× bis 8× und Pause sind einstellbar. Um 24:00 stoppt die Runde; „Nächste Runde“ startet den nächsten Tag, nach Tag 7 die nächste Woche. Sonnenaufgang, Lichtphasen und der wandernde Schatten von Laube und Bäumen werden auf dem Gartenplan dargestellt.
 - **15 Kulturen** mit eigenen Anbauzeitfenstern, Wachstumsdauern, Wasserbedarf, Lichtanspruch, Ertrag und Fruchtfolge-Effekten.
 - **7 Anbauweisen:** Direktsaat, Vorzucht, Reihensaat, Mischkultur, Mulchen, Quadratmeterbeet und Gründüngung. Dazu Flach- und Hochbeet, Kompost, Fruchtfolge und Bodenfruchtbarkeit.
 - **Schatten:** Die Sonne steht im Südwesten. Laube und Bäume werfen Schatten nach Norden und Osten. Sonnenliebende Kulturen verlieren 15 % (leichter Schatten) oder 35 % (starker Schatten) Ertrag.
@@ -207,7 +208,8 @@ The player takes over a neglected allotment plot, grows fruit and vegetables, fo
 ### Features
 
 - **Plot and lodge:** A 12 × 8 grid of 4 m² fields (384 m²). The lodge is small (2 × 1 fields, 8 m²), medium (2 × 2, 16 m²) or large (3 × 2, 24 m²), can be rotated and is placed at the start. It stays for the season.
-- **Seasons and weeks:** The season runs from week 10 to week 52; spring 10–21, summer 22–35, autumn 36–47, winter 48–52 (43 game weeks).
+- **Seasons and weeks:** The season runs from week 10 to week 52; spring 10–21, summer 22–35, autumn 36–47, winter 48–52 (43 game weeks). Each week has seven day rounds.
+- **Day round:** A round runs in 24 ticks from 0:00 to 24:00. You can choose a speed from 1× to 8× or pause it. At 24:00 the round stops; "Next round" starts the next day, and after day 7 the next week. Sunrise, light phases and the moving shadows of the lodge and trees are shown on the garden plan.
 - **15 crops** with their own sowing windows, growth times, water needs, light needs, yields and crop-rotation effects.
 - **7 growing methods:** direct sowing, seedlings, row sowing, mixed culture, mulching, square-foot bed and green manure. Plus flat and raised beds, compost, crop rotation and soil fertility.
 - **Shade:** The sun is in the south-west. Lodge and trees cast shade to the north and east. Sun-loving crops lose 15 % (light shade) or 35 % (deep shade) of their yield.

@@ -10,6 +10,8 @@ Ogni settimana decidi cosa costruire, seminare, curare e raccogliere. Poi chiudi
 
 Il concorso assegna fino a 100 punti in quattro parti: raccolto (40), allestimento (20), cura e salute delle piante (20) e regole del club (20).
 
+Ogni settimana di gioco ha sette turni di un giorno. Un turno dura 24 ore e avanza a scatti; scegli la velocità o lo metti in pausa. Il sole sorge, attraversa il cielo e tramonta; le ombre della casetta e degli alberi si spostano sulla mappa. Alle 24:00 il turno si ferma e blocca tutte le azioni di costruzione, semina e giardinaggio. Premi «Turno successivo» per iniziare il giorno dopo. Dopo il giorno 7, «Turno successivo» chiude la settimana e avvia il giorno 1 della settimana seguente.
+
 ## 2. Nuova partita: acqua e casetta
 
 Per prima cosa scegli la fornitura d'acqua. Con l'allaccio all'acquedotto paghi una quota base una tantum di 45 € e 0,006 € per ogni litro usato. Non ti serve un deposito. Con la sola acqua piovana non paghi quote, ma la pioggia viene raccolta solo dal tetto della casetta in botti e serbatoi. Senza un serbatoio non puoi immagazzinare acqua piovana.
@@ -131,6 +133,8 @@ Dopo la settimana 52 la stagione finisce e il risultato del concorso si apre aut
 - Regole del club: fino a 20 punti come descritto nella sezione 6.
 
 Partecipano altre tre parcelle: la famiglia Ahrens, il signor Petrov e la signora Yilmaz. Ottengono tra circa 43 e 72 punti. Se arrivi primo ricevi 120 € di premio, secondo 60 €, terzo 30 €. Con almeno 55 punti ottieni un riconoscimento; altrimenti il comitato vede ancora molto lavoro da fare.
+
+Una settimana si chiude solo quando avvii il turno successivo dopo il giorno 7. Poi compare il rapporto settimanale. Dopo la settimana 52 la stagione finisce come descritto.
 
 ## 8. Salvataggio, lingua e controllo da tastiera
 

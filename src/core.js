@@ -13,6 +13,10 @@
   var PARCEL_AREA = CELL_COUNT * CELL_AREA;
   var START_WEEK = 10;
   var END_WEEK = 52;
+  var DAYS_PER_WEEK = 7;
+  var DAY_HOURS = 24;
+  var CLOCK_SPEEDS = [1, 2, 4, 8];
+  var DEFAULT_SPEED = 2;
   var START_BUDGET = 700;
   var TAP_FEE = 45;
   var TAP_PRICE = 0.006;
@@ -34,6 +38,16 @@
   var SUPPLIES = ['tap', 'rain'];
 
   var SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+
+  // Sunrise and sunset as whole hours; the season depends on the game week.
+  var SUN_TIMES = {
+    spring: { rise: 6, set: 20 },
+    summer: { rise: 5, set: 21 },
+    autumn: { rise: 7, set: 19 },
+    winter: { rise: 8, set: 17 }
+  };
+  var SUN_PHASES = ['night', 'sunrise', 'morning', 'midday', 'afternoon', 'sunset'];
+  var STATIC_SHADE_OFFSETS = [[0, -1, 2], [0, -2, 1], [1, -1, 1], [1, 0, 1], [2, 0, 1]];
 
   var WEATHER = {
     sunny: { growth: 1.05, waterMul: 1.0, storm: 0, minRain: 0, maxRain: 0, baseTemp: 22 },
@@ -273,6 +287,7 @@
       weekRain: 0,
       stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0 },
       respectQuietHours: opts.respectQuietHours !== false,
+      clock: { day: 1, hour: 0, running: true, speed: DEFAULT_SPEED },
       history: [],
       finished: false,
       result: null
@@ -314,14 +329,95 @@
     return Math.round(state.water.stored - before);
   }
 
-  function computeShade(state) {
+  function sunInfo(state, hour) {
+    var season = state && isInt(state.week) ? seasonForWeek(state.week) : 'spring';
+    var times = SUN_TIMES[season];
+    var rise = times.rise;
+    var set = times.set;
+    var h = isFiniteNumber(hour) ? hour : (state && state.clock && isFiniteNumber(state.clock.hour) ? state.clock.hour : 0);
+    h = clamp(h, 0, DAY_HOURS);
+    var daylight = h >= rise && h <= set;
+    var progress = daylight ? (h - rise) / (set - rise) : (h < rise ? 0 : 1);
+    progress = clamp(progress, 0, 1);
+    var elevation = daylight ? Math.sin(Math.PI * progress) : 0;
+    var noon = (rise + set) / 2;
+    var phase = 'night';
+    if (h === rise) {
+      phase = 'sunrise';
+    } else if (h === set) {
+      phase = 'sunset';
+    } else if (daylight) {
+      if (h < noon - 0.5) {
+        phase = 'morning';
+      } else if (h <= noon + 0.5) {
+        phase = 'midday';
+      } else {
+        phase = 'afternoon';
+      }
+    }
+    var light = 0;
+    if (daylight) {
+      light = h === rise || h === set ? 0.15 : round2(0.25 + 0.75 * elevation);
+    }
+    return {
+      season: season,
+      hour: h,
+      phase: phase,
+      sunrise: rise,
+      sunset: set,
+      daylight: daylight,
+      progress: progress,
+      elevation: round2(elevation),
+      light: light,
+      sunX: round2(8 + 84 * progress),
+      sunY: round2(82 - 62 * elevation),
+      pos: Math.round(progress * 12)
+    };
+  }
+
+  function dynamicShadeProfile(state, hour) {
+    var info = sunInfo(state, hour);
+    if (!info.daylight) {
+      return null;
+    }
+    var strength = 0.45 + 0.55 * info.elevation;
+    var offsets;
+    if (Math.abs(info.progress - 0.5) < 0.02) {
+      offsets = [[0, -1, 2], [0, -2, 1], [-1, -1, 1], [1, -1, 1]];
+    } else if (info.progress < 0.5) {
+      // Morning sun in the east: shadows fall west and north-west.
+      offsets = [[-1, -1, 2], [-1, 0, 1], [0, -1, 1]];
+      if (info.elevation < 0.4) {
+        offsets.push([-2, -1, 1], [-1, -2, 1]);
+      }
+    } else {
+      // Evening sun in the west: shadows fall east and north-east.
+      offsets = [[1, -1, 2], [1, 0, 1], [0, -1, 1]];
+      if (info.elevation < 0.4) {
+        offsets.push([2, -1, 1], [1, -2, 1]);
+      }
+    }
+    return { offsets: offsets, strength: strength };
+  }
+
+  function computeShade(state, hour) {
     var shade = new Array(CELL_COUNT);
     for (var i = 0; i < CELL_COUNT; i += 1) {
       shade[i] = 0;
     }
-    // Sun from the south-west; shadows fall to the north and east.
-    var offsets = [[0, -1, 2], [0, -2, 1], [1, -1, 1], [1, 0, 1], [2, 0, 1]];
+    // Without an hour the reference sun stands in the south-west; shadows
+    // fall to the north and east. Used for the weekly yield calculation.
+    // With an hour the shadow follows the current position of the sun.
+    var profile = null;
+    if (isFiniteNumber(hour)) {
+      profile = dynamicShadeProfile(state, hour);
+      if (!profile) {
+        return shade;
+      }
+    }
+    var offsets = profile ? profile.offsets : STATIC_SHADE_OFFSETS;
     function castFrom(col, row, factor) {
+      var power = profile ? factor * profile.strength : factor;
       for (var o = 0; o < offsets.length; o += 1) {
         var tc = col + offsets[o][0];
         var tr = row + offsets[o][1];
@@ -332,7 +428,7 @@
         if (state.grid[target].kind === 'lodge') {
           continue;
         }
-        shade[target] = Math.min(2, shade[target] + offsets[o][2] * factor);
+        shade[target] = Math.min(2, shade[target] + offsets[o][2] * power);
       }
     }
     for (var r = 0; r < ROWS; r += 1) {
@@ -833,6 +929,80 @@
     return { ok: true, respectQuietHours: state.respectQuietHours };
   }
 
+  function isRoundOpen(state) {
+    return Boolean(state) && !state.finished && Boolean(state.clock) && state.clock.hour < DAY_HOURS;
+  }
+
+  function tickClock(state) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    if (!state.clock) {
+      return fail('finished');
+    }
+    if (state.clock.hour >= DAY_HOURS) {
+      state.clock.running = false;
+      return { ok: true, hour: DAY_HOURS, ended: true, alreadyEnded: true };
+    }
+    state.clock.hour += 1;
+    var ended = state.clock.hour >= DAY_HOURS;
+    if (ended) {
+      state.clock.running = false;
+    }
+    return { ok: true, hour: state.clock.hour, ended: ended, alreadyEnded: false };
+  }
+
+  function setClockSpeed(state, speed) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    if (!state.clock) {
+      return fail('finished');
+    }
+    if (state.clock.hour >= DAY_HOURS) {
+      return fail('roundClosed');
+    }
+    var wanted = Number(speed);
+    state.clock.speed = CLOCK_SPEEDS.indexOf(wanted) >= 0 ? wanted : DEFAULT_SPEED;
+    state.clock.running = true;
+    return { ok: true, speed: state.clock.speed, running: true };
+  }
+
+  function pauseClock(state) {
+    if (!state || !state.clock) {
+      return fail('finished');
+    }
+    state.clock.running = false;
+    return { ok: true, running: false };
+  }
+
+  function startNextRound(state) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    if (!state.clock || state.clock.hour < DAY_HOURS) {
+      return fail('roundRunning');
+    }
+    if (state.clock.day >= DAYS_PER_WEEK) {
+      var report = advanceWeek(state);
+      if (!report.ok) {
+        return report;
+      }
+      if (report.finished) {
+        state.clock.running = false;
+        return { ok: true, finished: true, weekResolved: true, report: report, day: state.clock.day, hour: state.clock.hour };
+      }
+      state.clock.day = 1;
+      state.clock.hour = 0;
+      state.clock.running = true;
+      return { ok: true, finished: false, weekResolved: true, report: report, day: 1, hour: 0 };
+    }
+    state.clock.day += 1;
+    state.clock.hour = 0;
+    state.clock.running = true;
+    return { ok: true, finished: false, weekResolved: false, day: state.clock.day, hour: 0 };
+  }
+
   function inspectRules(state) {
     var issues = [];
     var tallHedges = countStructures(state, 'hedge_tall');
@@ -1184,6 +1354,12 @@
       weekRain: 0,
       stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0 },
       respectQuietHours: raw.respectQuietHours !== false,
+      clock: {
+        day: clamp(isInt(raw.clock && raw.clock.day) ? raw.clock.day : 1, 1, DAYS_PER_WEEK),
+        hour: clamp(isInt(raw.clock && raw.clock.hour) ? raw.clock.hour : 0, 0, DAY_HOURS),
+        running: Boolean(raw.clock && raw.clock.running),
+        speed: raw.clock && CLOCK_SPEEDS.indexOf(raw.clock.speed) >= 0 ? raw.clock.speed : DEFAULT_SPEED
+      },
       history: [],
       finished: Boolean(raw.finished),
       result: null
@@ -1321,6 +1497,12 @@
     PARCEL_AREA: PARCEL_AREA,
     START_WEEK: START_WEEK,
     END_WEEK: END_WEEK,
+    DAYS_PER_WEEK: DAYS_PER_WEEK,
+    DAY_HOURS: DAY_HOURS,
+    CLOCK_SPEEDS: CLOCK_SPEEDS,
+    DEFAULT_SPEED: DEFAULT_SPEED,
+    SUN_TIMES: SUN_TIMES,
+    SUN_PHASES: SUN_PHASES,
     START_BUDGET: START_BUDGET,
     TAP_FEE: TAP_FEE,
     TAP_PRICE: TAP_PRICE,
@@ -1348,6 +1530,12 @@
     inBounds: inBounds,
     neighborsOf: neighborsOf,
     seasonForWeek: seasonForWeek,
+    sunInfo: sunInfo,
+    tickClock: tickClock,
+    setClockSpeed: setClockSpeed,
+    pauseClock: pauseClock,
+    isRoundOpen: isRoundOpen,
+    startNextRound: startNextRound,
     weatherFor: weatherFor,
     lodgeDims: lodgeDims,
     canPlaceLodge: canPlaceLodge,

@@ -22,6 +22,10 @@ Legende Größe: S = klein, M = mittel, L = groß. Status: **Erledigt**, **Offen
 | 14 | Manuelle Prüfung mit Screenreader und echten Geräten | Offen | M |
 | 15 | Offline-Modus und JSON-Export/Import im echten Browser bestätigen | Erledigt | S |
 | 16 | Rechtliche Fachprüfung der BKleingG-Hinweise | Offen | S |
+| 17 | Tagesrunde mit 24-Stunden-Takt und Speicherung | Erledigt | L |
+| 18 | Sonnenstand, Lichtphasen und Schatten im Tagesverlauf | Erledigt | L |
+| 19 | Tempo, Pause, „Nächste Runde“ und Sperre nach 24:00 | Erledigt | M |
+| 20 | Tagesrunde in 10 Sprachen, Anleitungen, Changelog und Prüfung | Erledigt | M |
 
 ## 01 – Grundgerüst und Kernmechanik
 
@@ -118,3 +122,48 @@ Legende Größe: S = klein, M = mittel, L = groß. Status: **Erledigt**, **Offen
 - **Regeln:** Das Spiel nennt § 1, § 3 und § 5 BKleingG als Grundlage und kennzeichnet die Drittel-Regel als Vereinsregel. Es ist eine Simulation und ersetzt keine Rechtsberatung.
 - **Umsetzung:** Hinweise in der Anleitung (Abschnitt 6), Disclaimer in allen zehn Anleitungen und in der README.
 - **Prüfung:** **Offen.** Die Gesetzeszitate wurden anhand öffentlicher Quellen erstellt, aber nicht von einer Rechtsfachperson geprüft. Vor einer breiten Veröffentlichung prüfen lassen.
+
+## Tagesrunde – Leitidee zu den Punkten 17–20
+
+Der Wunsch war eine 24-Stunden-Runde, die in Takten läuft, mit einstellbarem Tempo, Sonnenaufgang, Lichtphase, Sonnenstand und Schatten auf dem Spielfeld. Um 24:00 stoppt die Runde, und erst „Nächste Runde“ startet den nächsten Tag. Strategische Entscheidungen:
+
+- **Zeitschicht statt Umbau der Wirtschaft:** Die bestehende Wochenmechanik (Wachstum, Wasser, Ereignisse, Wettbewerb) bleibt unverändert. Eine Spielwoche hat sieben Tagesrunden. So bleiben alle Bilanzen, Spielstände und Tests gültig, und die Tagesrunde ergänzt das Spiel um einen sichtbaren Tagesrhythmus.
+- **Kernlogik ohne DOM:** Uhr, Sonnenstand und dynamischer Schatten stehen in `src/core.js` und sind mit Node testbar. Die Oberfläche zeichnet nur.
+- **Speicherbarkeit ohne Versionsbruch:** Die Uhr ist ein neues Feld `clock` im Spielstand. Alte Stände der Version 1 ohne Uhr werden beim Laden mit Tag 1, 0:00, pausiert und Tempo 2× ergänzt. Kein Versionssprung nötig.
+- **Sperre mit klarer Meldung:** Bei 24:00 werden Aktionen gesperrt und als Text erklärt. Feldbeschreibungen bleiben lesbar. Der Fokus geht nicht verloren, weil die Taktanzeige nur Raster und Sonnenbereich neu zeichnet, nicht das Seitenpanel.
+- **Barrierefreiheit und CSP:** Tempo-Knöpfe sind echte Knöpfe mit 44 × 44 px und `aria-pressed`. Die Sonnenbahn hat einen beschreibenden Text. Die Sonnenposition nutzt CSS-Klassen statt Inline-Styles, damit die strenge CSP (`style-src 'self'`) erhalten bleibt. Bei reduzierter Bewegung sind Übergänge aus.
+- **Rückwärtsverträglich:** `computeShade(state)` ohne Stunde behält den bisherigen Referenz-Schatten aus Südwesten für den Wochenertrag. Mit Stunde liefert es den aktuellen Sonnenschatten für die Anzeige.
+
+## 17 – Tagesrunde mit 24-Stunden-Takt und Speicherung
+
+- **Regeln:** Jede Spielwoche hat sieben Tagesrunden. Eine Runde hat 24 Takte (0:00 bis 24:00 Uhr). Start am Tag 1 um 0:00 Uhr mit laufender Runde. Tempo 1×, 2×, 4×, 8×; 1× bedeutet ein Takt pro Sekunde, also 24 Sekunden pro Tag. Standard ist 2×. Bei 24:00 stoppt die Runde automatisch und akzeptiert kein weiteres Tempo. „Nächste Runde“ startet den nächsten Tag um 0:00 Uhr. Nach Tag 7 löst „Nächste Runde“ die Woche mit `advanceWeek` auf und startet Tag 1 der nächsten Woche; nach Woche 52 endet die Saison. Alte Spielstände ohne Uhr werden mit Tag 1, 0:00, pausiert, 2× geladen. Die Uhr wird alle sechs Spielstunden, bei Aktionen, am Tagesende und beim Verlassen der Seite gespeichert; beim Laden startet sie pausiert.
+- **Umsetzung:** `src/core.js` (`DAYS_PER_WEEK`, `DAY_HOURS`, `CLOCK_SPEEDS`, `tickClock`, `setClockSpeed`, `pauseClock`, `isRoundOpen`, `startNextRound`, `clock` in `createGame` und `normalizeState`), `src/app.js` (`tickTimer`, `onClockTick`, `handleSpeedChoice`, `handleNextRound`, `scheduleTick`, `saveClockState`).
+- **Prüfung:** Node-Tests in `tests/logic.test.js`: 24 Takte bis 24:00, Stopp, Tempo-Sperre, Fehler `roundRunning`, Tagwechsel, Wochenauflösung nach Tag 7, Saisonende nach 43 Wochen, Normalisierung alter und kaputter Uhren. `node --test tests/*.test.js`: 27 Tests bestanden. `node scripts/check.js`: 65 bestanden, 0 fehlgeschlagen. Im Browser (Chromium, 1440 px und 390 px): Nach „Parzelle übernehmen“ startet Tag 1 um 00:00 mit Tempo 2× und läuft; 1,5 s später ist die Uhr weiter. Pause hält die Uhr an (01:00 bleibt 1,4 s stehen), 8× beschleunigt auf 3 s pro Tag. Bei 24:00 erscheint „Runde um 24:00 beendet“, Tempo-Knöpfe werden gesperrt, „Nächste Runde“ wird aktiv, Aktionen und Mittagsruhe-Schalter sind gesperrt. „Nächste Runde“ startet Tag 2 um 00:00. Tage 3 bis 7 und die Wochenauflösung nach Tag 7 wurden durchgeklickt: Woche 10 endet, Woche 11 beginnt, der Wochenbericht erscheint. Nach Neuladen lädt „Letzten Spielstand fortsetzen“ den Stand mit Tag 1, 08:00, pausiert, Tempo 8×; die Uhr bleibt stehen. Neue Rollladen-/Seitenpanel-Probleme wurden nicht gefunden; der Stale-Label-Fehler im Seitenpanel ist behoben (siehe Browserprüfung unten).
+
+## 18 – Sonnenstand, Lichtphasen und Schatten im Tagesverlauf
+
+- **Regeln:** Sonnenaufgang und Sonnenuntergang hängen von der Jahreszeit ab: Frühling 6–20, Sommer 5–21, Herbst 7–19, Winter 8–17 Uhr. Phasen: Nacht, Sonnenaufgang, Morgenlicht, Mittagssonne, Nachmittagssonne, Sonnenuntergang. Der Sonnenbogen zeigt die Position der Sonne; nachts ist der Himmelsstreifen dunkel und der Punkt wird als Mond dargestellt. Schatten: morgens nach Westen und Nordwesten, mittags nach Norden, abends nach Osten und Nordosten, nachts keiner. Die Schraffur im Gartenplan und die Feldtexte folgen dem aktuellen Sonnenstand. Der Referenzschatten für den Wochenertrag bleibt der bisherige Südwest-Stand.
+- **Umsetzung:** `src/core.js` (`SUN_TIMES`, `sunInfo`, `dynamicShadeProfile`, `computeShade(state, hour)`), `src/render.js` (`renderSunPanel`, dynamische Schattierung in `refreshGameGrid`, `gardenSummary`, `renderSidePanel`, Nacht-Text `garden.sun.night`), `styles.css` (Sonnenbereich, 13 Bahnpositionen, Himmel je Phase, Nacht- und Dämmerungsfilter auf dem Raster).
+- **Prüfung:** Node-Tests prüfen Phasen, saisonale Zeiten, Sonnenhöchststand, Morgen-, Mittag-, Abend- und Nachtschatten. Im Browser geprüft: um 08:00 (Frühling) zeigt der Sonnenbogen die Sonne links, Phase „Morgenlicht“, Aufgang 06:00, Untergang 20:00. Feld D3 westlich der Laube hat Schraffur (`shade-2`, `::after` mit Diagonalstreifen, Deckkraft 0,95), Feld G3 östlich nicht (`shade-0`). Um 15:00 liegt der Schatten östlich (G3 `shade-2`, D3 `shade-0`), nachts um 24:00 haben alle Felder `shade-0`, Feldtexte sagen „night“, das Raster trägt `data-phase="night"`. Screenshots: `test-artifacts/17-day-desktop.png`, `18-day-mobile.png`, `19-day-shadow.png` (nicht Teil der Website).
+
+## 19 – Tempo, Pause, „Nächste Runde“ und Sperre nach 24:00
+
+- **Regeln:** Tempo-Knöpfe Pause, 1×, 2×, 4×, 8× mit sichtbarem Druckzustand. „Nächste Runde“ ist erst ab 24:00 aktiv. Vor 24:00 sind Bauen, Pflanzen, Ernten, Kompost, Hecke, Räumen, Feld räumen und Mittagsruhe-Umschalter gesperrt; die Meldung erklärt den Grund. Das Seitenpanel bleibt beim Takt unangetastet, damit ein Fokus in Auswahlfeldern nicht verloren geht. Die Sonnenbahn hat eine Textbeschreibung für Screenreader; die Uhr wird nicht bei jedem Takt angesagt.
+- **Umsetzung:** `index.html` (Sonnenbereich mit `sun-panel`, `sun-track`, `speed-controls`, `sun-hint`; `btn-next-round`), `src/render.js` (`ensureSpeedControls`, `renderSunPanel`, Sperrhinweise in `renderActions` und `renderBuildArea`), `src/app.js` (Taktsteuerung, Sperren, `aria-pressed`, Speichern beim Verlassen), `styles.css` (Sonnenbereich, Tempo-Knöpfe, Fokuszustände).
+- **Prüfung:** Im Browser geprüft: bei 390 px kein waagerechter Überlauf (Rasterbreite 375 px), Tempo-Knöpfe 57 × 44 px, „Nächste Runde“ 351 × 48 px, Sonnenbereich 351 px breit; bei 1440 px kein Überlauf, Sonnenbereich 1361 px breit. `aria-pressed` wechselt korrekt (Pause gedrückt bei Pause, 2× beim Start, 8× nach Wahl). „Nächste Runde“ ist gesperrt, solange die Runde läuft, und erst ab 24:00 aktiv. Sprachwechsel auf Deutsch während des Spiels übersetzt Überschrift, Tag, Hinweis, Tempo-Knöpfe und Bahnbeschreibung. Nicht geprüft: echte Touch-Geräte und Screenreader (Punkt 14).
+
+## 20 – Tagesrunde in 10 Sprachen, Anleitungen, Changelog und Prüfung
+
+- **Regeln:** Alle neuen Texte stehen in Englisch und Deutsch sowie in den acht weiteren Sprachdateien mit gleichen Schlüsseln und Platzhaltern. Die Anleitungen in allen zehn Sprachen beschreiben Tagesrunde, Tempo, Sonnenstand und „Nächste Runde“ in Abschnitt 1 und 7, ohne die feste Abschnittsstruktur zu ändern. Changelog und README nennen die neue Funktion. Das Prüfskript kennt die neuen Schlüssel, Platzhalter und Fehlercodes.
+- **Umsetzung:** `src/i18n.js`, `locales/{de,fr,es,it,pl,tr,ru,ja,ar}.js`, `docs/manual.{en,de,fr,es,it,pl,tr,ru,ja,ar}.md`, `scripts/check.js`, `CHANGELOG.md`, `README.md`, `BACKLOG.md`.
+- **Prüfung:** `node scripts/check.js` prüft Schlüsselgleichheit, Platzhalter, leere Texte, HTML-Schlüssel, Code-Schlüssel und Anleitungen für alle zehn Sprachen: 65 bestanden, 0 fehlgeschlagen. `node --test tests/*.test.js`: 27 bestanden, 0 fehlgeschlagen. Maschinelle Übersetzungen sind weiterhin nicht muttersprachlich geprüft (Punkt 13).
+
+## Browserprüfung Tagesrunde (Punkte 17–20)
+
+Geprüft im Cloud-Browser (Chromium) auf dem lokalen Server über die Vorschau-Adresse, mit gelöschtem Service-Worker-Cache und leerem Speicher. Nicht geprüft: Firefox, Safari, Edge, echte Mobile-Geräte, Screenreader, 200-%-Zoom und die acht weiteren Sprachen im laufenden Browser (nur Deutsch und Englisch). Screenshots in `test-artifacts/` (nicht Teil der Website).
+
+Gefundene und behobene Fehler:
+
+1. `renderSunPanel` brach ab, weil die lokale Variable `setText` die gleichnamige Hilfsfunktion überdeckte. Uhr, Tag, Phase und Tempo-Knöpfe blieben leer. Behoben in `src/render.js` (Variable in `sunsetText` umbenannt), danach Build, Prüfskript, Tests und Browserprüfung erneut bestanden.
+2. Die Schraffur für Schatten war nie sichtbar, weil das CSS die Klassen `shade-some` und `shade-heavy` ansprach, das Raster aber `shade-1` und `shade-2` setzt. Behoben in `styles.css`; im Browser mit `getComputedStyle(::after)` und Screenshot bestätigt (Schraffur morgens westlich, nachmittags östlich der Laube).
+3. Das Seitenpanel zeigte nach einem Tageswechsel beim Pausieren noch die alte Tageszeit (z. B. „nachts“ um 08:00). Behoben in `src/app.js`: Beim Takt wird das Seitenpanel aktualisiert, solange der Fokus nicht darin liegt; beim Tempowechsel wird es immer aktualisiert. Im Browser bestätigt („Field A1: grass, full sun.“ um 08:00 nach Pause).

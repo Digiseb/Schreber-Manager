@@ -398,6 +398,133 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', ()
   assert.equal(C.buildBed(state, C.idxOf(0, 0), false).error, 'finished');
 });
 
+test('Tagesrunde läuft in 24 Takten, stoppt um 24:00 und wartet auf die nächste Runde', () => {
+  const state = newGame();
+  assert.deepEqual(state.clock, { day: 1, hour: 0, running: true, speed: C.DEFAULT_SPEED });
+  assert.equal(C.isRoundOpen(state), true);
+  for (let i = 0; i < 23; i += 1) {
+    const step = C.tickClock(state);
+    assert.equal(step.ok, true);
+    assert.equal(step.ended, false);
+  }
+  assert.equal(state.clock.hour, 23);
+  const last = C.tickClock(state);
+  assert.equal(last.ended, true);
+  assert.equal(state.clock.hour, 24);
+  assert.equal(state.clock.running, false);
+  assert.equal(C.isRoundOpen(state), false);
+  assert.equal(C.tickClock(state).alreadyEnded, true);
+  assert.equal(state.clock.hour, 24);
+  assert.equal(C.setClockSpeed(state, 4).error, 'roundClosed');
+  assert.equal(C.startNextRound(state).day, 2);
+  assert.equal(state.clock.hour, 0);
+  assert.equal(state.clock.day, 2);
+  assert.equal(state.clock.running, true);
+  assert.equal(C.startNextRound(state).error, 'roundRunning');
+  assert.equal(C.pauseClock(state).running, false);
+  assert.equal(C.setClockSpeed(state, 8).speed, 8);
+  assert.equal(state.clock.running, true);
+  assert.equal(C.setClockSpeed(state, 99).speed, C.DEFAULT_SPEED);
+});
+
+test('Nach Tag 7 löst die nächste Runde die Woche auf, nach Woche 52 die Saison', () => {
+  const state = newGame();
+  C.buildBed(state, C.idxOf(0, 4), false);
+  C.plantCrop(state, C.idxOf(0, 4), 'radish', 'direct');
+  state.clock.day = C.DAYS_PER_WEEK;
+  state.clock.hour = 24;
+  state.clock.running = false;
+  let res = C.startNextRound(state);
+  assert.equal(res.ok, true);
+  assert.equal(res.weekResolved, true);
+  assert.equal(res.day, 1);
+  assert.equal(state.week, 11);
+  assert.equal(state.clock.day, 1);
+  assert.equal(state.clock.hour, 0);
+  assert.equal(state.clock.running, true);
+  assert.equal(res.report.resolvedWeek, 10);
+  assert.equal(state.history.length, 1);
+
+  const full = newGame();
+  let guard = 0;
+  while (!full.finished && guard < 60) {
+    guard += 1;
+    full.clock.day = C.DAYS_PER_WEEK;
+    full.clock.hour = 24;
+    full.clock.running = false;
+    const step = C.startNextRound(full);
+    assert.equal(step.ok, true);
+    assert.equal(step.weekResolved, true);
+  }
+  assert.equal(full.finished, true);
+  assert.equal(full.week, 52);
+  assert.equal(full.history.length, 43);
+  assert.ok(full.result);
+  assert.equal(C.startNextRound(full).error, 'finished');
+});
+
+test('Sonnenstand, Lichtphasen und Schatten folgen der Tageszeit', () => {
+  const state = newGame();
+  const sunrise = C.sunInfo(state, 6);
+  assert.equal(sunrise.phase, 'sunrise');
+  assert.equal(sunrise.sunrise, 6);
+  assert.equal(sunrise.sunset, 20);
+  assert.equal(sunrise.daylight, true);
+  assert.equal(C.sunInfo(state, 9).phase, 'morning');
+  const noon = C.sunInfo(state, 13);
+  assert.equal(noon.phase, 'midday');
+  assert.equal(noon.elevation, 1);
+  assert.equal(noon.light, 1);
+  assert.equal(C.sunInfo(state, 19).phase, 'afternoon');
+  assert.equal(C.sunInfo(state, 20).phase, 'sunset');
+  const night = C.sunInfo(state, 23);
+  assert.equal(night.phase, 'night');
+  assert.equal(night.daylight, false);
+  assert.equal(night.light, 0);
+  assert.equal(C.sunInfo(state, 13).sunX > C.sunInfo(state, 9).sunX, true);
+
+  const morningShade = C.computeShade(state, 8);
+  assert.ok(morningShade[C.idxOf(3, 2)] > 0, 'Morgen: Schatten fällt nach Westen');
+  assert.equal(morningShade[C.idxOf(6, 2)], 0, 'Morgen: östlich der Laube ist frei');
+  const noonShade = C.computeShade(state, 13);
+  assert.equal(noonShade[C.idxOf(4, 1)], 2, 'Mittag: Schatten fällt nach Norden');
+  assert.equal(noonShade[C.idxOf(4, 0)], 1, 'Mittag: Schatten reicht zwei Felder nach Norden');
+  assert.equal(noonShade[C.idxOf(8, 2)], 0);
+  assert.equal(noonShade[C.idxOf(1, 2)], 0);
+  assert.ok(noonShade[C.idxOf(3, 2)] <= 1 && noonShade[C.idxOf(6, 2)] <= 1, 'Mittag: nur leichte Eckschatten an den Seiten');
+  const eveningShade = C.computeShade(state, 19);
+  assert.ok(eveningShade[C.idxOf(6, 2)] > 0, 'Abend: Schatten fällt nach Osten');
+  assert.equal(eveningShade[C.idxOf(3, 2)], 0, 'Abend: westlich der Laube ist frei');
+  const nightShade = C.computeShade(state, 23);
+  assert.equal(nightShade.every((value) => value === 0), true, 'Nachts gibt es keinen Sonnenschatten');
+
+  const winter = newGame();
+  winter.week = 50;
+  assert.equal(C.sunInfo(winter, 8).phase, 'sunrise');
+  assert.equal(C.sunInfo(winter, 17).phase, 'sunset');
+  assert.equal(C.sunInfo(winter, 7).phase, 'night');
+  const summer = newGame();
+  summer.week = 24;
+  assert.equal(C.sunInfo(summer, 5).phase, 'sunrise');
+  assert.equal(C.sunInfo(summer, 21).phase, 'sunset');
+});
+
+test('Normalisieren ergänzt die Tagesuhr für alte Stände und begrenzt sie', () => {
+  const state = newGame();
+  state.clock = { day: 4, hour: 17, running: true, speed: 8 };
+  const raw = JSON.parse(JSON.stringify(state));
+  const kept = C.normalizeState(raw);
+  assert.deepEqual(kept.clock, { day: 4, hour: 17, running: true, speed: 8 });
+  const old = JSON.parse(JSON.stringify(raw));
+  delete old.clock;
+  const migrated = C.normalizeState(old);
+  assert.deepEqual(migrated.clock, { day: 1, hour: 0, running: false, speed: C.DEFAULT_SPEED });
+  const odd = JSON.parse(JSON.stringify(raw));
+  odd.clock = { day: 99, hour: -5, running: 'yes', speed: 7 };
+  const fixed = C.normalizeState(odd);
+  assert.deepEqual(fixed.clock, { day: C.DAYS_PER_WEEK, hour: 0, running: true, speed: C.DEFAULT_SPEED });
+});
+
 test('Normalisieren stellt gültige Stände wieder her und lehnt Unsinn ab', () => {
   const state = newGame({ supply: 'rain' });
   C.buildBed(state, C.idxOf(0, 4), false);

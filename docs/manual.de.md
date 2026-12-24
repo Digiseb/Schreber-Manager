@@ -10,6 +10,8 @@ Jede Woche entscheidest du, was du baust, säst, pflegst und erntest. Danach sch
 
 Der Wettbewerb vergibt bis zu 100 Punkte in vier Teilen: Ertrag (40), Gestaltung (20), Pflege und Pflanzengesundheit (20) sowie Vereinsregeln (20).
 
+Jede Spielwoche hat sieben Tagesrunden. Eine Runde dauert 24 Stunden und läuft in Takten; du wählst das Tempo oder pausierst sie. Die Sonne geht auf, wandert über den Himmel und geht unter; die Schatten von Laube und Bäumen wandern über den Gartenplan. Um 24:00 stoppt die Runde und sperrt alle Bau-, Pflanz- und Gartenaktionen. Klicke auf „Nächste Runde“, um den nächsten Tag zu starten. Nach Tag 7 löst „Nächste Runde“ die Woche auf und startet Tag 1 der nächsten Woche.
+
 ## 2. Neue Parzelle: Wasser und Laube
 
 Zuerst wählst du die Wasserquelle. Mit Wasseranschluss zahlst du einmalig 45 € Grundgebühr und 0,006 € für jeden verbrauchten Liter. Du brauchst keinen Speicher. Mit reinem Regenwasser zahlst du keine Gebühr, aber Regen wird nur über das Laubendach in Tonnen und Tanks gesammelt. Ohne Tank kannst du kein Regenwasser speichern.
@@ -131,6 +133,8 @@ Nach Woche 52 endet die Saison und das Wettbewerbsergebnis öffnet sich automati
 - Vereinsregeln: bis zu 20 Punkte wie in Abschnitt 6 beschrieben.
 
 Drei weitere Parzellen machen mit: Familie Ahrens, Herr Petrov und Frau Yilmaz. Sie erreichen etwa 43 bis 72 Punkte. Für Platz 1 gibt es 120 € Preisgeld, für Platz 2 60 €, für Platz 3 30 €. Ab 55 Punkten gibt es Anerkennung; darunter sieht der Vorstand noch viel Arbeit.
+
+Eine Woche wird erst aufgelöst, wenn du nach Tag 7 die nächste Runde startest. Dann erscheint der Wochenbericht. Nach Woche 52 endet die Saison wie beschrieben.
 
 ## 8. Speichern, Sprache und Tastaturbedienung
 

@@ -267,7 +267,8 @@ function dynamicKeys(Core) {
   add('family.', ['root', 'leafy', 'brassica', 'fruiting', 'legume', 'herb', 'flower', 'green_manure']);
   add('season.', Core.SEASONS);
   add('weather.', Object.keys(Core.WEATHER));
-  add('error.', ['notGrass', 'noMoney', 'notBed', 'bedOccupied', 'noCrop', 'outOfSeason', 'methodNotAllowed', 'methodNeedsNeighbor', 'notMature', 'noStructure', 'rainOnly', 'oneCompostOnly', 'noCompost', 'fertilityMax', 'notTallHedge', 'notHarvestable', 'finished', 'invalidLodge', 'saveFull', 'storage', 'importInvalid', 'importVersion', 'importRead', 'loadFailed', 'unknown']);
+  add('sun.phase.', Core.SUN_PHASES);
+  add('error.', ['notGrass', 'noMoney', 'notBed', 'bedOccupied', 'noCrop', 'outOfSeason', 'methodNotAllowed', 'methodNeedsNeighbor', 'notMature', 'noStructure', 'rainOnly', 'oneCompostOnly', 'noCompost', 'fertilityMax', 'notTallHedge', 'notHarvestable', 'finished', 'invalidLodge', 'saveFull', 'storage', 'importInvalid', 'importVersion', 'importRead', 'loadFailed', 'roundClosed', 'roundRunning', 'unknown']);
   add('event.', ['neighbor_water', 'neighbor_seed_gift', 'neighbor_compost', 'board_praise', 'board_warning', 'snail_mitigated', 'snail_damage', 'storm_damage', 'crop_died']);
   add('result.breakdown.', ['harvest', 'design', 'care', 'rules']);
   add('result.verdict.', ['win', 'good', 'weak']);
@@ -477,7 +478,7 @@ function checkHtmlAndCode(en) {
     return all.length + ' Schlüssel geprüft';
   });
   check('Englische Texte nutzen nur bekannte Platzhalternamen', function () {
-    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees']);
+    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time']);
     for (const key of Object.keys(en)) {
       for (const form of valueForms(en[key])) {
         for (const name of placeholderNames(form)) {

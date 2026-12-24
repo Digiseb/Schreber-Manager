@@ -10,6 +10,8 @@ Cada semana decides qué construyes, siembras, cuidas y cosechas. Después cierr
 
 El concurso otorga hasta 100 puntos en cuatro partes: cosecha (40), diseño (20), cuidado y salud de las plantas (20) y normas del club (20).
 
+Cada semana de juego tiene siete rondas de un día. Una ronda dura 24 horas y avanza por pasos; eliges la velocidad o la pones en pausa. El sol sale, cruza el cielo y se pone; las sombras de la caseta y de los árboles se mueven por el plano. A las 24:00 la ronda se detiene y bloquea todas las acciones de construcción, plantación y jardinería. Pulsa «Siguiente ronda» para empezar el día siguiente. Tras el día 7, «Siguiente ronda» cierra la semana y empieza el día 1 de la semana siguiente.
+
 ## 2. Nueva partida: agua y caseta
 
 Primero eliges el suministro de agua. Con conexión a la red de agua pagas una cuota básica única de 45 € y 0,006 € por cada litro usado. No necesitas depósito. Con solo agua de lluvia no pagas cuota, pero la lluvia solo se recoge en el tejado de la caseta dentro de barriles y depósitos. Sin depósito no puedes almacenar agua de lluvia.
@@ -131,6 +133,8 @@ Tras la semana 52 termina la temporada y el resultado del concurso se abre autom
 - Normas del club: hasta 20 puntos como se describe en la sección 6.
 
 Participan otras tres parcelas: la familia Ahrens, el señor Petrov y la señora Yilmaz. Consiguen entre unos 43 y 72 puntos. Si alcanzas el primer puesto recibes 120 € de premio, el segundo 60 € y el tercero 30 €. Con al menos 55 puntos obtienes reconocimiento; si no, la junta todavía ve mucho trabajo por hacer.
+
+Una semana se cierra solo cuando inicias la ronda siguiente tras el día 7. Entonces aparece el informe semanal. Tras la semana 52 la temporada termina como se describe.
 
 ## 8. Guardado, idioma y control por teclado
 

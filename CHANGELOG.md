@@ -4,7 +4,20 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 
 ## [Unreleased]
 
-Noch keine Änderungen.
+### Hinzugefügt
+
+- Tagesrunde: Jede Spielwoche besteht aus sieben Tagesrunden. Eine Runde läuft in 24 Takten von 0:00 bis 24:00 Uhr. Das Tempo ist einstellbar (1×, 2×, 4×, 8×) und lässt sich pausieren; bei 1× dauert ein Tag 24 Sekunden.
+- Um 24:00 stoppt die Runde automatisch. Bau-, Pflanz- und Gartenaktionen sind gesperrt, bis „Nächste Runde“ den nächsten Tag startet. Nach Tag 7 löst „Nächste Runde“ die Woche auf; nach Woche 52 endet die Saison.
+- Sonnenverlauf: Sonnenaufgang und Sonnenuntergang richten sich nach der Jahreszeit (Frühling 6–20, Sommer 5–21, Herbst 7–19, Winter 8–17 Uhr). Die Oberfläche zeigt Tageszeit, Lichtphase und den Sonnenbogen.
+- Schatten im Tagesverlauf: Laube und Bäume werfen morgens Schatten nach Westen, mittags nach Norden und abends nach Osten. Nachts werden keine Schatten gezeichnet. Der Schattenwurf für den Wochenertrag bleibt als Referenz erhalten.
+- Tagesuhr im Spielstand: Alte Spielstände ohne Uhr werden beim Laden ergänzt (Tag 1, 0:00, pausiert, Tempo 2×).
+- Texte für Tagesrunde, Lichtphasen, Tempo und „Nächste Runde“ in allen zehn Sprachen; Anleitungen, Tests und Prüfskript erweitert.
+
+### Behoben
+
+- Schraffur für Schatten war nie sichtbar, weil das CSS die Klassen `shade-some`/`shade-heavy` nutzte, das Raster aber `shade-1`/`shade-2` setzt. Das CSS verwendet jetzt die tatsächlich gesetzten Klassen.
+- Das Seitenpanel zeigte beim Pausieren nach einem Tageswechsel noch die alte Tageszeit-Beschriftung. Es wird jetzt beim Takt (außer bei Fokus im Panel) und beim Tempowechsel aktualisiert.
+- Die Sonnenanzeige brach wegen einer überdeckten Hilfsfunktion ab; behoben, bevor die Funktion ausgeliefert wurde.
 
 ## [1.0.0] – 2026-12-24
 

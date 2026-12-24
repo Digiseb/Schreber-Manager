@@ -10,6 +10,8 @@ Co tydzień decydujesz, co zbudujesz, zasiejesz, pielęgnujesz i zbierzesz. Pote
 
 Konkurs przyznaje do 100 punktów w czterech częściach: zbiór (40), aranżacja (20), pielęgnacja i zdrowie roślin (20) oraz zasady klubu (20).
 
+Każdy tydzień gry ma siedem rund dziennych. Runda trwa 24 godziny i biegnie w taktach; wybierasz szybkość lub pauzujesz. Słońce wschodzi, wędruje po niebie i zachodzi, a cienie altany i drzew przesuwają się po planie. O 24:00 runda się zatrzymuje i blokuje wszystkie działania budowlane, siewne i ogrodnicze. Kliknij „Następna runda”, aby rozpocząć kolejny dzień. Po dniu 7 „Następna runda” zamyka tydzień i zaczyna dzień 1 następnego tygodnia.
+
 ## 2. Nowa gra: woda i altana
 
 Najpierw wybierasz źródło wody. Przy przyłączu wodociągowym płacisz jednorazową opłatę podstawową 45 € oraz 0,006 € za każdy zużyty litr. Nie potrzebujesz zbiornika. Przy samej wodzie deszczowej nie płacisz opłaty, ale deszcz jest zbierany tylko z dachu altany do beczek i zbiorników. Bez zbiornika nie możesz przechować wody deszczowej.
@@ -131,6 +133,8 @@ Po tygodniu 52 sezon się kończy i wynik konkursu otwiera się automatycznie. C
 - Zasady klubu: do 20 punktów, jak opisano w części 6.
 
 Biorą udział trzy inne działki: rodzina Ahrens, pan Petrov i pani Yilmaz. Zdobywają one około 43 do 72 punktów. Za pierwsze miejsce otrzymujesz 120 € nagrody, za drugie 60 €, za trzecie 30 €. Przy co najmniej 55 punktach zdobywasz uznanie; poniżej zarząd wciąż widzi dużo pracy.
+
+Tydzień jest zamykany dopiero wtedy, gdy po dniu 7 rozpoczniesz następną rundę. Wtedy pojawia się raport tygodniowy. Po tygodniu 52 sezon kończy się zgodnie z opisem.
 
 ## 8. Zapisywanie, język i obsługa klawiatury
 

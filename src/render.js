@@ -45,10 +45,17 @@
     return t('garden.sun.' + shadeKey(shade));
   }
 
+  function sunLabelFor(state, shade) {
+    if (state && state.clock && !Core.sunInfo(state, state.clock.hour).daylight) {
+      return t('garden.sun.night');
+    }
+    return sunLabel(shade);
+  }
+
   function describeField(state, idx, shadeArr) {
     var cell = state.grid[idx];
     var shade = shadeArr[idx];
-    var sun = sunLabel(shade);
+    var sun = sunLabelFor(state, shade);
     var cellId = Core.cellName(idx);
     if (cell.kind === 'lodge') {
       return t('cell.lodge', { cell: cellId, area: I18n.formatNumber(state.lodge.area), sun: sun });
@@ -131,8 +138,12 @@
   }
 
   function refreshGameGrid(container, state, ui) {
-    var shade = Core.computeShade(state);
+    var hour = state.clock ? state.clock.hour : undefined;
+    var shade = Core.computeShade(state, hour);
     container.dataset.half = ui.half;
+    if (state.clock) {
+      container.dataset.phase = Core.sunInfo(state, hour).phase;
+    }
     var selected = ui.selected;
     var buttons = container.querySelectorAll('.cell');
     for (var idx = 0; idx < buttons.length; idx += 1) {
@@ -234,7 +245,7 @@
   }
 
   function gardenSummary(state) {
-    var shade = Core.computeShade(state);
+    var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
     var beds = 0;
     var planted = 0;
     var trees = 0;
@@ -336,7 +347,7 @@
       return;
     }
     var cell = state.grid[idx];
-    var sun = sunLabel(shade[idx]);
+    var sun = sunLabelFor(state, shade[idx]);
     info.appendChild(el('p', 'info-main', describeField(state, idx, shade)));
     if (cell.kind === 'grass') {
       addInfoLine(info, t('info.grass'));
@@ -443,8 +454,12 @@
       actions.appendChild(el('p', 'hint', t('error.finished')));
       return;
     }
+    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+      actions.appendChild(el('p', 'hint', t('error.roundClosed')));
+      return;
+    }
     var cell = state.grid[idx];
-    var shade = Core.computeShade(state);
+    var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
     actions.setAttribute('aria-label', t('field.actions'));
     if (cell.kind === 'grass') {
       actions.appendChild(makeButton('btn-build-flat', 'build-flat', t('action.buildFlat', { cost: I18n.formatMoney(Core.noisyCost(state, 12)) })));
@@ -557,6 +572,9 @@
     if (ui.selected === null || state.finished) {
       return;
     }
+    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+      return;
+    }
     var cell = state.grid[ui.selected];
     if (cell.kind === 'grass') {
       var block = el('div', 'build-block');
@@ -639,7 +657,7 @@
   }
 
   function renderSidePanel(state, ui) {
-    var shade = Core.computeShade(state);
+    var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
     renderInfo(state, ui.selected, shade);
     renderActions(state, ui.selected);
     renderBuildArea(state, ui);
@@ -755,9 +773,103 @@
     return fragment;
   }
 
+  function pad2(value) {
+    return value < 10 ? '0' + value : String(value);
+  }
+
+  function formatHour(hour) {
+    return pad2(hour) + ':00';
+  }
+
+  function ensureSpeedControls(container) {
+    if (!container) {
+      return;
+    }
+    if (container.children.length > 0) {
+      var existing = container.querySelectorAll('button[data-speed]');
+      if (existing.length === Core.CLOCK_SPEEDS.length + 1) {
+        return;
+      }
+      clear(container);
+    }
+    var pause = el('button', 'btn btn-chip speed-btn', t('sun.pause'));
+    pause.type = 'button';
+    pause.id = 'btn-speed-pause';
+    pause.dataset.speed = 'pause';
+    container.appendChild(pause);
+    for (var i = 0; i < Core.CLOCK_SPEEDS.length; i += 1) {
+      var speed = Core.CLOCK_SPEEDS[i];
+      var btn = el('button', 'btn btn-chip speed-btn', t('sun.speedOption', { speed: speed }));
+      btn.type = 'button';
+      btn.id = 'btn-speed-' + speed;
+      btn.dataset.speed = String(speed);
+      btn.setAttribute('aria-label', t('sun.speedAria', { speed: speed }));
+      container.appendChild(btn);
+    }
+  }
+
+  function renderSunPanel(state) {
+    if (!state || !state.clock) {
+      return;
+    }
+    var hour = state.clock.hour;
+    var info = Core.sunInfo(state, hour);
+    var timeText = formatHour(hour);
+    var riseText = formatHour(info.sunrise);
+    var sunsetText = formatHour(info.sunset);
+    var phaseText = t('sun.phase.' + info.phase);
+    var dayText = t('sun.day', { day: I18n.formatNumber(state.clock.day), days: I18n.formatNumber(Core.DAYS_PER_WEEK) });
+    var panel = document.getElementById('sun-panel');
+    if (panel) {
+      panel.dataset.phase = info.phase;
+      panel.dataset.state = state.finished || hour >= Core.DAY_HOURS ? 'closed' : (state.clock.running ? 'running' : 'paused');
+    }
+    setText('sun-clock', timeText);
+    setText('sun-day', dayText);
+    setText('sun-phase', phaseText);
+    setText('sun-times', t('sun.times', { rise: riseText, set: sunsetText }));
+    var track = document.getElementById('sun-track');
+    if (track) {
+      track.dataset.phase = info.phase;
+      track.dataset.pos = String(info.daylight ? info.pos : 0);
+      track.setAttribute('aria-label', t('sun.track', { time: timeText, phase: phaseText, rise: riseText, set: sunsetText }));
+    }
+    var closed = state.finished || hour >= Core.DAY_HOURS;
+    var controls = document.getElementById('speed-controls');
+    ensureSpeedControls(controls);
+    if (controls) {
+      var buttons = controls.querySelectorAll('button[data-speed]');
+      for (var i = 0; i < buttons.length; i += 1) {
+        var btn = buttons[i];
+        var isPause = btn.dataset.speed === 'pause';
+        var pressed = isPause ? !state.clock.running : (state.clock.running && Number(btn.dataset.speed) === state.clock.speed);
+        btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+        btn.disabled = closed;
+      }
+    }
+    var hint = document.getElementById('sun-hint');
+    if (hint) {
+      if (closed) {
+        hint.textContent = t('sun.closedHint');
+      } else if (state.clock.running) {
+        hint.textContent = t('sun.runningHint', {
+          speed: I18n.formatNumber(state.clock.speed),
+          seconds: I18n.formatNumber(Core.DAY_HOURS / state.clock.speed)
+        });
+      } else {
+        hint.textContent = t('sun.pausedHint', { time: timeText });
+      }
+    }
+    var nextBtn = document.getElementById('btn-next-round');
+    if (nextBtn) {
+      nextBtn.disabled = state.finished || hour < Core.DAY_HOURS;
+    }
+  }
+
   var api = {
     el: el,
     clear: clear,
+    renderSunPanel: renderSunPanel,
     describeField: describeField,
     buildGardenGrid: buildGardenGrid,
     refreshGameGrid: refreshGameGrid,

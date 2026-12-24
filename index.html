@@ -177,6 +177,28 @@
         </article>
       </div>
 
+      <section class="sun-panel" id="sun-panel" aria-labelledby="sun-title" data-phase="night" data-state="paused">
+        <div class="sun-head">
+          <div>
+            <h2 id="sun-title" data-i18n="sun.heading"></h2>
+            <p class="sun-dayline"><span id="sun-day"></span> · <span id="sun-phase"></span></p>
+          </div>
+          <p class="sun-clock" id="sun-clock"></p>
+        </div>
+        <div class="sun-track" id="sun-track" role="img" data-phase="night" data-pos="0">
+          <span class="sun-horizon" aria-hidden="true"></span>
+          <span class="sun-disc" aria-hidden="true"></span>
+        </div>
+        <div class="sun-meta">
+          <p id="sun-times" class="sun-times"></p>
+          <div class="sun-speed" role="group" aria-labelledby="sun-speed-label">
+            <span id="sun-speed-label" class="field-label" data-i18n="sun.speedLabel"></span>
+            <div id="speed-controls" class="speed-controls"></div>
+          </div>
+        </div>
+        <p id="sun-hint" class="hint sun-hint"></p>
+      </section>
+
       <div class="game-layout">
         <section class="garden-panel" aria-labelledby="garden-title">
           <div class="panel-head">
@@ -231,7 +253,7 @@
             <span id="quiet-state"></span>
           </span>
         </button>
-        <button type="button" class="btn btn-primary btn-large btn-end-week" id="btn-end-week" data-i18n="turn.end"></button>
+        <button type="button" class="btn btn-primary btn-large btn-end-week" id="btn-next-round" data-i18n="turn.nextRound" disabled></button>
         <button type="button" class="btn btn-secondary btn-large" id="btn-result" data-i18n="turn.showResult" hidden></button>
       </div>
       <p id="status-message" class="status-message"></p>

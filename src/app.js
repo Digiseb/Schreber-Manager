@@ -18,6 +18,7 @@
   var screen = 'start';
   var modalMode = null;
   var announceTimer = null;
+  var tickTimer = null;
   var ui = {
     selected: null,
     half: 'left',
@@ -108,6 +109,132 @@
     if (node) {
       node.textContent = text;
     }
+  }
+
+  /* ---------- Day round clock (24 ticks, one day, seven days per week) ---------- */
+
+  function clearTick() {
+    if (tickTimer) {
+      root.clearTimeout(tickTimer);
+      tickTimer = null;
+    }
+  }
+
+  function tickDelay(speed) {
+    var allowed = Core.CLOCK_SPEEDS.indexOf(speed) >= 0 ? speed : Core.DEFAULT_SPEED;
+    return Math.round(1000 / allowed);
+  }
+
+  function scheduleTick() {
+    clearTick();
+    if (!state || state.finished || !state.clock || !state.clock.running || state.clock.hour >= Core.DAY_HOURS) {
+      return;
+    }
+    tickTimer = root.setTimeout(onClockTick, tickDelay(state.clock.speed));
+  }
+
+  function onClockTick() {
+    tickTimer = null;
+    if (!state || !state.clock || !state.clock.running || screen !== 'game') {
+      return;
+    }
+    var res = Core.tickClock(state);
+    if (!res.ok) {
+      return;
+    }
+    if (res.ended) {
+      var msg = t('sun.dayEnded', {
+        day: I18n.formatNumber(state.clock.day),
+        days: I18n.formatNumber(Core.DAYS_PER_WEEK)
+      });
+      resetBuild();
+      refreshGame();
+      commit(msg);
+      return;
+    }
+    Render.refreshGameGrid(byId('garden-grid'), state, ui);
+    Render.renderSunPanel(state);
+    var side = document.querySelector('.side-panel');
+    var active = document.activeElement;
+    if (!side || !active || !side.contains(active)) {
+      Render.renderSidePanel(state, ui);
+    }
+    if (state.clock.hour % 6 === 0) {
+      autosave();
+    }
+    scheduleTick();
+  }
+
+  function saveClockState() {
+    if (state && screen === 'game') {
+      autosave();
+    }
+  }
+
+  function handleSpeedChoice(value) {
+    if (!state || !state.clock || state.finished) {
+      return;
+    }
+    var res;
+    var msg;
+    if (value === 'pause') {
+      res = Core.pauseClock(state);
+      msg = t('sun.pausedHint', { time: formatClock(state.clock.hour) });
+    } else {
+      res = Core.setClockSpeed(state, Number(value));
+      if (res.ok) {
+        msg = t('sun.runningHint', {
+          speed: I18n.formatNumber(state.clock.speed),
+          seconds: I18n.formatNumber(Core.DAY_HOURS / state.clock.speed)
+        });
+      }
+    }
+    if (!res || !res.ok) {
+      var errorText = t('error.' + (res ? res.error : 'unknown'));
+      setStatus(errorText);
+      announce(errorText);
+      return;
+    }
+    Render.renderSunPanel(state);
+    Render.renderSidePanel(state, ui);
+    commit(msg);
+    scheduleTick();
+  }
+
+  function handleNextRound() {
+    if (!state || state.finished) {
+      return;
+    }
+    var res = Core.startNextRound(state);
+    if (!res.ok) {
+      var errorText = t('error.' + res.error);
+      setStatus(errorText);
+      announce(errorText);
+      return;
+    }
+    resetBuild();
+    refreshGame();
+    if (res.weekResolved && res.report) {
+      ui.lastReport = res.report;
+      Render.renderReport(byId('week-report'), ui.lastReport);
+    }
+    var msg = t('sun.roundStarted', {
+      day: I18n.formatNumber(state.clock.day),
+      days: I18n.formatNumber(Core.DAYS_PER_WEEK)
+    });
+    if (res.weekResolved && res.report) {
+      msg += ' ' + Render.reportItems(res.report).join(' ');
+    }
+    commit(msg);
+    if (res.finished) {
+      openResultModal();
+      return;
+    }
+    scheduleTick();
+  }
+
+  function formatClock(hour) {
+    return (hour < 10 ? '0' + hour : String(hour)) + ':00';
   }
 
   function autosave() {
@@ -409,7 +536,7 @@
       rotated: setup.rotated,
       respectQuietHours: setup.quiet
     });
-    startGameState(next, t('status.newGame', { week: Core.START_WEEK }));
+    startGameState(next, t('status.newGame', { week: Core.START_WEEK }), true);
   }
 
   /* ---------- Game rendering and input ---------- */
@@ -427,17 +554,18 @@
       summary.textContent = Render.gardenSummary(state);
     }
     Render.renderReport(byId('week-report'), ui.lastReport);
-    var endBtn = byId('btn-end-week');
+    Render.renderSunPanel(state);
+    var nextBtn = byId('btn-next-round');
     var resultBtn = byId('btn-result');
     var quietBtn = byId('btn-quiet');
-    if (endBtn) {
-      endBtn.hidden = state.finished;
+    if (nextBtn) {
+      nextBtn.hidden = state.finished;
     }
     if (resultBtn) {
       resultBtn.hidden = !state.finished;
     }
     if (quietBtn) {
-      quietBtn.disabled = state.finished;
+      quietBtn.disabled = state.finished || (state.clock && state.clock.hour >= Core.DAY_HOURS);
       quietBtn.setAttribute('aria-pressed', state.respectQuietHours ? 'true' : 'false');
     }
     var quietState = byId('quiet-state');
@@ -446,7 +574,8 @@
     }
   }
 
-  function startGameState(raw, message) {
+  function startGameState(raw, message, autoStart) {
+    clearTick();
     var normalized = Core.normalizeState(raw);
     if (!normalized) {
       var err = t('error.loadFailed');
@@ -455,6 +584,7 @@
       return false;
     }
     state = normalized;
+    state.clock.running = Boolean(autoStart) && !state.finished && state.clock.hour < Core.DAY_HOURS;
     ui.selected = null;
     ui.half = 'left';
     ui.lastReport = null;
@@ -466,6 +596,8 @@
     focusHeading('game-title');
     if (state.finished && state.result) {
       openResultModal();
+    } else {
+      scheduleTick();
     }
     return true;
   }
@@ -591,6 +723,12 @@
     if (!state || state.finished || ui.selected === null) {
       return;
     }
+    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+      var closedText = t('error.roundClosed');
+      setStatus(closedText);
+      announce(closedText);
+      return;
+    }
     var idx = ui.selected;
     var res = null;
     if (action === 'build-flat') {
@@ -645,35 +783,16 @@
     if (!state || state.finished) {
       return;
     }
+    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+      var closedText = t('error.roundClosed');
+      setStatus(closedText);
+      announce(closedText);
+      return;
+    }
     Core.setQuietMode(state, !state.respectQuietHours);
     var msg = t(state.respectQuietHours ? 'status.quietOn' : 'status.quietOff');
     refreshGame();
     commit(msg);
-  }
-
-  function handleEndWeek() {
-    if (!state) {
-      return;
-    }
-    if (state.finished) {
-      openResultModal();
-      return;
-    }
-    var res = Core.advanceWeek(state);
-    if (!res.ok) {
-      var errorText = t('error.' + res.error, { max: store ? store.maxSaves : Storage.MAX_SAVES });
-      setStatus(errorText);
-      announce(errorText);
-      return;
-    }
-    ui.lastReport = res;
-    resetBuild();
-    refreshGame();
-    var items = Render.reportItems(res);
-    commit(items.join(' '));
-    if (res.finished) {
-      openResultModal();
-    }
   }
 
   /* ---------- Modal, manual, saves ---------- */
@@ -997,8 +1116,22 @@
       refreshContinueButton();
     });
     byId('btn-result').addEventListener('click', openResultModal);
-    byId('btn-end-week').addEventListener('click', handleEndWeek);
+    byId('btn-next-round').addEventListener('click', handleNextRound);
     byId('btn-quiet').addEventListener('click', handleQuietToggle);
+    var speedControls = byId('speed-controls');
+    speedControls.addEventListener('click', function (event) {
+      var btn = event.target.closest ? event.target.closest('button[data-speed]') : null;
+      if (!btn || btn.disabled) {
+        return;
+      }
+      handleSpeedChoice(btn.dataset.speed);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        saveClockState();
+      }
+    });
+    root.addEventListener('pagehide', saveClockState);
 
     var langTop = byId('lang-select-top');
     var langStart = byId('lang-select-start');

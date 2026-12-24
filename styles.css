@@ -648,6 +648,159 @@ main:focus {
   line-height: 1.4;
 }
 
+/* Sun and day round */
+
+.sun-panel {
+  min-width: 0;
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+}
+
+.sun-panel[data-state="closed"] {
+  border-color: var(--accent);
+}
+
+.sun-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.sun-head h2 {
+  margin: 0 0 var(--space-1);
+}
+
+.sun-dayline {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.sun-clock {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sun-track {
+  position: relative;
+  direction: ltr;
+  height: 7.5rem;
+  margin-bottom: var(--space-3);
+  border: var(--border) solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: linear-gradient(180deg, #9fd0ea 0%, #d9eef7 55%, #f6f0d6 100%);
+  transition: background var(--transition);
+}
+
+.sun-track[data-phase="sunrise"],
+.sun-track[data-phase="sunset"] {
+  background: linear-gradient(180deg, #6f8fb5 0%, #f0b37a 55%, #fbe3b8 100%);
+}
+
+.sun-track[data-phase="night"] {
+  background: linear-gradient(180deg, #142033 0%, #263650 60%, #3d4d66 100%);
+}
+
+.sun-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18%;
+  height: 2px;
+  background: rgba(255, 253, 247, 0.75);
+}
+
+.sun-disc {
+  position: absolute;
+  left: 8%;
+  top: 82%;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: #f4b62a;
+  box-shadow: 0 0 0 6px rgba(255, 224, 130, 0.45), 0 0 22px rgba(255, 196, 64, 0.85);
+  transform: translate(-50%, -50%);
+  transition: left var(--transition), top var(--transition), background var(--transition);
+}
+
+.sun-track[data-phase="night"] .sun-disc {
+  background: #e6edf7;
+  box-shadow: 0 0 0 6px rgba(230, 237, 247, 0.18), 0 0 18px rgba(230, 237, 247, 0.4);
+}
+
+.sun-track[data-pos="0"] .sun-disc { left: 8%; top: 82%; }
+.sun-track[data-pos="1"] .sun-disc { left: 15%; top: 66%; }
+.sun-track[data-pos="2"] .sun-disc { left: 22%; top: 51%; }
+.sun-track[data-pos="3"] .sun-disc { left: 29%; top: 38%; }
+.sun-track[data-pos="4"] .sun-disc { left: 36%; top: 28%; }
+.sun-track[data-pos="5"] .sun-disc { left: 43%; top: 22%; }
+.sun-track[data-pos="6"] .sun-disc { left: 50%; top: 20%; }
+.sun-track[data-pos="7"] .sun-disc { left: 57%; top: 22%; }
+.sun-track[data-pos="8"] .sun-disc { left: 64%; top: 28%; }
+.sun-track[data-pos="9"] .sun-disc { left: 71%; top: 38%; }
+.sun-track[data-pos="10"] .sun-disc { left: 78%; top: 51%; }
+.sun-track[data-pos="11"] .sun-disc { left: 85%; top: 66%; }
+.sun-track[data-pos="12"] .sun-disc { left: 92%; top: 82%; }
+
+.sun-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sun-times {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.sun-speed {
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+.sun-speed .field-label {
+  margin-bottom: var(--space-1);
+}
+
+.speed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.speed-btn {
+  flex: 1 1 3.5rem;
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+
+.sun-hint {
+  margin: var(--space-2) 0 0;
+}
+
+.garden-grid[data-phase="night"] .cell {
+  filter: brightness(0.82) saturate(0.85);
+}
+
+.garden-grid[data-phase="sunrise"] .cell,
+.garden-grid[data-phase="sunset"] .cell {
+  filter: brightness(0.95) sepia(0.08);
+}
+
 /* Game layout */
 
 .game-layout {
@@ -748,8 +901,8 @@ main:focus {
   border-color: var(--cell-structure-line);
 }
 
-.cell.shade-some::after,
-.cell.shade-heavy::after {
+.cell.shade-1::after,
+.cell.shade-2::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -758,11 +911,11 @@ main:focus {
   background-image: repeating-linear-gradient(135deg, transparent 0 0.3rem, var(--shade-ink) 0.3rem 0.42rem);
 }
 
-.cell.shade-some::after {
+.cell.shade-1::after {
   opacity: 0.55;
 }
 
-.cell.shade-heavy::after {
+.cell.shade-2::after {
   opacity: 0.95;
 }
 
@@ -1402,6 +1555,10 @@ main:focus {
     gap: var(--space-3);
   }
 
+  .sun-panel {
+    padding: var(--space-5);
+  }
+
   .turn-bar {
     flex-direction: row;
     flex-wrap: nowrap;
@@ -1475,6 +1632,8 @@ main:focus {
   .btn,
   .input,
   .stat-card,
+  .sun-panel,
+  .sun-track,
   .garden-panel,
   .side-panel,
   .report-panel,
