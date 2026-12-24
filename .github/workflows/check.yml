@@ -1,0 +1,26 @@
+# Parzellen-Profi – GitHub-Action: Prüfskript und Node-Tests bei jedem Push
+# Copyright (c) 2026 Parzellen-Profi Contributors
+# SPDX-License-Identifier: GPL-3.0-only
+name: Prüfung
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Quellen auschecken
+        uses: actions/checkout@v4
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prüfskript ausführen
+        run: node scripts/check.js
+      - name: Node-Tests ausführen
+        run: node --test tests/*.test.js
