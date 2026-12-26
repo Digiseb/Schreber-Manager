@@ -273,6 +273,7 @@ function dynamicKeys(Core) {
   add('result.breakdown.', ['harvest', 'design', 'care', 'rules']);
   add('result.verdict.', ['win', 'good', 'weak']);
   add('result.rival.', Core.RIVAL_IDS);
+  add('result.medal.', Core.MEDAL_IDS);
   add('rules.issue.', ['hedge', 'quiet', 'productive']);
   add('info.lodgeKind.', ['small', 'medium', 'large']);
   return keys;
@@ -478,7 +479,7 @@ function checkHtmlAndCode(en) {
     return all.length + ' Schlüssel geprüft';
   });
   check('Englische Texte nutzen nur bekannte Platzhalternamen', function () {
-    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time', 'age', 'compost', 'leaves', 'wood', 'chips', 'insects', 'birds']);
+    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time', 'age', 'compost', 'leaves', 'wood', 'chips', 'insects', 'birds', 'value', 'target']);
     for (const key of Object.keys(en)) {
       for (const form of valueForms(en[key])) {
         for (const name of placeholderNames(form)) {

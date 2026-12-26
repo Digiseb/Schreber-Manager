@@ -63,6 +63,11 @@
   var SNAIL_BIRDS = 8;
   var BIRDS_PER_DESIGN = 6;
   var MAX_BIRD_DESIGN = 4;
+  // Season medals: most yield, most ecological garden, self-sufficiency.
+  var YIELD_MEDAL_TARGET = 40;
+  var ECO_MEDAL_TARGET = 20;
+  var AUTARKY_TARGET = 10;
+  var MEDAL_IDS = ['yield', 'eco', 'autarky'];
 
   var LODGES = {
     small: { area: 8, baseW: 2, baseH: 1 },
@@ -331,7 +336,7 @@
       materials: { leaves: 0, wood: 0, chips: 0 },
       garden: { insects: 0, birds: 0 },
       weekRain: 0,
-      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0 },
+      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0 },
       respectQuietHours: opts.respectQuietHours !== false,
       clock: { day: 1, hour: 0, running: true, speed: DEFAULT_SPEED },
       history: [],
@@ -792,8 +797,10 @@
     spend(state, charge.cost, true);
     if (mat === 'wood') {
       mats.wood -= WOOD_PER_BED;
+      state.stats.woodBeds = (state.stats.woodBeds || 0) + 1;
     } else if (mat === 'chips') {
       mats.chips -= CHIPS_PER_RAISED_BED;
+      state.stats.chipBeds = (state.stats.chipBeds || 0) + 1;
     }
     cell.kind = 'bed';
     cell.raised = Boolean(raised);
@@ -1093,6 +1100,7 @@
       return fail('fertilityMax');
     }
     state.compost -= 1;
+    state.stats.compostApplied = (state.stats.compostApplied || 0) + 1;
     cell.fertility += 1;
     return { ok: true, kind: 'compost', fertility: cell.fertility };
   }
@@ -1213,6 +1221,7 @@
     }
     spend(state, charge.cost, true);
     cell.coverAge = 0;
+    state.stats.mowings = (state.stats.mowings || 0) + 1;
     var compostAdded = 0;
     if (countStructures(state, 'compost') > 0 && state.compost < MAX_COMPOST) {
       state.compost += 1;
@@ -1299,6 +1308,7 @@
     }
     mats.leaves -= LEAVES_PER_COMPOST;
     state.compost += 1;
+    state.stats.leavesComposted = (state.stats.leavesComposted || 0) + 1;
     return { ok: true, kind: 'leavesComposted', leaves: LEAVES_PER_COMPOST, compost: state.compost };
   }
 
@@ -1319,6 +1329,7 @@
     }
     mats.leaves -= 1;
     cell.leafMulch = true;
+    state.stats.mulchedBeds = (state.stats.mulchedBeds || 0) + 1;
     return { ok: true, kind: 'mulched', leaves: 1 };
   }
 
@@ -1507,6 +1518,42 @@
     return list.sort(function (a, b) { return b.score - a.score; });
   }
 
+  // Self-sufficiency points: rain water, own compost, own wood and chips,
+  // leaf mulch and compost from leaves. At most 10 points.
+  function autarkyRaw(state) {
+    var stats = state.stats || {};
+    var points = 0;
+    if (state.supply === 'rain') {
+      points += 2;
+    }
+    points += Math.min(3, Math.max(0, Math.round(isFiniteNumber(stats.compostApplied) ? stats.compostApplied : 0)));
+    if ((stats.woodBeds || 0) > 0) {
+      points += 2;
+    }
+    if ((stats.chipBeds || 0) > 0) {
+      points += 1;
+    }
+    if ((stats.mulchedBeds || 0) > 0) {
+      points += 1;
+    }
+    if ((stats.leavesComposted || 0) > 0) {
+      points += 1;
+    }
+    return points;
+  }
+
+  function computeMedals(state, parts) {
+    var harvestScore = parts && isFiniteNumber(parts.harvest) ? parts.harvest : scoreState(state).harvest;
+    var garden = state.garden || { insects: 0, birds: 0 };
+    var eco = round2((garden.insects || 0) + (garden.birds || 0));
+    var autarky = autarkyRaw(state);
+    return [
+      { id: 'yield', value: harvestScore, target: YIELD_MEDAL_TARGET, earned: harvestScore >= YIELD_MEDAL_TARGET },
+      { id: 'eco', value: eco, target: ECO_MEDAL_TARGET, earned: eco >= ECO_MEDAL_TARGET },
+      { id: 'autarky', value: autarky, target: AUTARKY_TARGET, earned: autarky >= AUTARKY_TARGET }
+    ];
+  }
+
   function finishSeason(state) {
     var parts = scoreState(state);
     var rivals = rivalScores(state.seed);
@@ -1532,7 +1579,8 @@
       prize: prize,
       verdict: verdict,
       issues: parts.rules.issues,
-      productivePercent: parts.rules.productivePercent
+      productivePercent: parts.rules.productivePercent,
+      medals: computeMedals(state, parts)
     };
     state.finished = true;
     return state.result;
@@ -1856,7 +1904,7 @@
       materials: { leaves: 0, wood: 0, chips: 0 },
       garden: { insects: 0, birds: 0 },
       weekRain: 0,
-      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0 },
+      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0 },
       respectQuietHours: raw.respectQuietHours !== false,
       clock: {
         day: clamp(isInt(raw.clock && raw.clock.day) ? raw.clock.day : 1, 1, DAYS_PER_WEEK),
@@ -1895,6 +1943,12 @@
       base.stats.healthSamples = isFiniteNumber(stats.healthSamples) ? Math.max(0, Math.round(stats.healthSamples)) : 0;
       base.stats.plantedWeeks = isFiniteNumber(stats.plantedWeeks) ? Math.max(0, Math.round(stats.plantedWeeks)) : 0;
       base.stats.bedWeeks = isFiniteNumber(stats.bedWeeks) ? Math.max(0, Math.round(stats.bedWeeks)) : 0;
+      base.stats.mowings = isFiniteNumber(stats.mowings) ? Math.max(0, Math.round(stats.mowings)) : 0;
+      base.stats.compostApplied = isFiniteNumber(stats.compostApplied) ? Math.max(0, Math.round(stats.compostApplied)) : 0;
+      base.stats.woodBeds = isFiniteNumber(stats.woodBeds) ? Math.max(0, Math.round(stats.woodBeds)) : 0;
+      base.stats.chipBeds = isFiniteNumber(stats.chipBeds) ? Math.max(0, Math.round(stats.chipBeds)) : 0;
+      base.stats.mulchedBeds = isFiniteNumber(stats.mulchedBeds) ? Math.max(0, Math.round(stats.mulchedBeds)) : 0;
+      base.stats.leavesComposted = isFiniteNumber(stats.leavesComposted) ? Math.max(0, Math.round(stats.leavesComposted)) : 0;
     }
     var validCropIds = Object.keys(CROPS);
     for (var i = 0; i < CELL_COUNT; i += 1) {
@@ -2024,6 +2078,9 @@
         productivePercent: isFiniteNumber(r.productivePercent) ? Math.round(r.productivePercent) : 0
       };
     }
+    if (base.result) {
+      base.result.medals = computeMedals(base, { harvest: base.result.harvest });
+    }
     if (base.finished && !base.result) {
       base.finished = false;
     }
@@ -2093,6 +2150,10 @@
     BED_WOOD_FACTOR: BED_WOOD_FACTOR,
     RAISED_WOOD_FACTOR: RAISED_WOOD_FACTOR,
     RAISED_CHIPS_FACTOR: RAISED_CHIPS_FACTOR,
+    YIELD_MEDAL_TARGET: YIELD_MEDAL_TARGET,
+    ECO_MEDAL_TARGET: ECO_MEDAL_TARGET,
+    AUTARKY_TARGET: AUTARKY_TARGET,
+    MEDAL_IDS: MEDAL_IDS,
     MEADOW_INSECTS: MEADOW_INSECTS,
     LAWN_INSECTS: LAWN_INSECTS,
     TREE_BIRDS: TREE_BIRDS,
@@ -2159,6 +2220,8 @@
     inspectRules: inspectRules,
     designRaw: designRaw,
     scoreState: scoreState,
+    autarkyRaw: autarkyRaw,
+    computeMedals: computeMedals,
     rivalScores: rivalScores,
     advanceWeek: advanceWeek,
     isHarvestable: isHarvestable,

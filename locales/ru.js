@@ -410,6 +410,13 @@
     'error.compostFull': 'Склад компоста полон (не более 10 ед.). Сначала внесите компост.',
     'event.snail_birds': 'Птицы отпугивают слизней: {crop} на клетке {cell} остаётся целым.',
     'report.leaves': 'Осень: деревья сбрасывают {amount} листьев для компоста или мульчи.',
+    'result.medalsTitle': 'Медали',
+    'result.medal.yield': 'Лучший урожай',
+    'result.medal.eco': 'Самый экологичный сад',
+    'result.medal.autarky': 'Самодостаточность',
+    'result.medal.progress': '{value} из {target} баллов',
+    'result.medal.earned': 'Медаль получена',
+    'result.medal.missed': 'Не достигнуто',
     'error.unknown': 'Что-то пошло не так. Попробуйте ещё раз.'
   });
 })(window.SM = window.SM || {});

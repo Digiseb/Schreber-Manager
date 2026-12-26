@@ -410,6 +410,13 @@
     'error.compostFull': 'Das Kompostlager ist voll (höchstens 10 Einheiten). Bringe zuerst Kompost aus.',
     'event.snail_birds': 'Vögel halten Schnecken fern: {crop} auf Feld {cell} bleibt unversehrt.',
     'report.leaves': 'Herbst: Die Bäume lassen {amount} Laub für Kompost oder Beetabdeckung fallen.',
+    'result.medalsTitle': 'Medaillen',
+    'result.medal.yield': 'Höchster Ertrag',
+    'result.medal.eco': 'Ökologischster Garten',
+    'result.medal.autarky': 'Autarkie',
+    'result.medal.progress': '{value} von {target} Punkten',
+    'result.medal.earned': 'Medaille erhalten',
+    'result.medal.missed': 'Nicht erreicht',
     'error.unknown': 'Etwas ist schiefgelaufen. Bitte versuche es noch einmal.'
   });
 })(window.SM = window.SM || {});

@@ -410,6 +410,13 @@
     'error.compostFull': 'El almacén de compost está lleno (máximo 10 unidades). Aplica compost primero.',
     'event.snail_birds': 'Las aves alejan a las babosas: {crop} en la casilla {cell} queda intacto.',
     'report.leaves': 'Otoño: los árboles sueltan {amount} hojas para compost o mantillo.',
+    'result.medalsTitle': 'Medallas',
+    'result.medal.yield': 'Mayor rendimiento',
+    'result.medal.eco': 'Jardín más ecológico',
+    'result.medal.autarky': 'Autosuficiencia',
+    'result.medal.progress': '{value} de {target} puntos',
+    'result.medal.earned': 'Medalla conseguida',
+    'result.medal.missed': 'No alcanzado',
     'error.unknown': "Algo ha salido mal. Inténtalo de nuevo."
   });
 })(window.SM = window.SM || {});

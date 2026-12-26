@@ -410,6 +410,13 @@
     'error.compostFull': 'La réserve de compost est pleine (10 unités au maximum). Épands d’abord du compost.',
     'event.snail_birds': 'Les oiseaux éloignent les limaces : {crop} sur la case {cell} reste intact.',
     'report.leaves': 'Automne : les arbres laissent tomber {amount} feuilles pour le compost ou le paillis.',
+    'result.medalsTitle': 'Médailles',
+    'result.medal.yield': 'Meilleur rendement',
+    'result.medal.eco': 'Jardin le plus écologique',
+    'result.medal.autarky': 'Autonomie',
+    'result.medal.progress': '{value} sur {target} points',
+    'result.medal.earned': 'Médaille obtenue',
+    'result.medal.missed': 'Non atteint',
     'error.unknown': "Quelque chose s’est mal passé. Réessaie."
   });
 })(window.SM = window.SM || {});

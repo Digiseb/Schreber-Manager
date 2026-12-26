@@ -140,6 +140,8 @@ Three other plots take part: the Ahrens family, Mr Petrov and Mrs Yilmaz. They s
 
 A week is resolved only when you start the next round after day 7. The weekly report then appears. After week 52 the season ends as described.
 
+At the end of the season the board awards up to three medals. Most yield needs 40 of 40 harvest points, which takes a harvest value of at least 280 points. Most ecological garden needs 20 points from insects plus birds at the end of the season; 12 blooming meadow tiles with 2 trees, for example, give 21. Self-sufficiency collects up to 10 points: 2 for rainwater supply, up to 3 for applying your own compost, 2 for a bed built with own wood, 1 for a bed built with wood chips, 1 for leaf mulch and 1 for compost made from leaves; the medal needs all 10 points. The result window lists all three medals with value, target and the text “Medal earned” or “Not reached”. Medals do not change the score or the prize money.
+
 ## 8. Saving, language and keyboard control
 
 Your current game is stored automatically in the browser (localStorage). The "Saves" button opens the save list. You can keep up to 5 named saves; a name has at most 40 characters. The same name overwrites the existing entry, so there are no duplicates. Each save shows its week and date. "Export current game as JSON" downloads a file; "Import JSON file" checks the structure and loads a valid save. A duplicate ID or name replaces the existing entry. Invalid files, unknown formats, wrong field values and files from a newer version are rejected with a clear message. Old saves from version 0 are migrated when they are loaded. Nothing is uploaded; there is no account, no tracking and no advertising.

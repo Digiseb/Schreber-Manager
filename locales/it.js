@@ -410,6 +410,13 @@
     'error.compostFull': 'La riserva di compost è piena (massimo 10 unità). Spargi prima del compost.',
     'event.snail_birds': 'Gli uccelli tengono lontane le lumache: {crop} sulla casella {cell} resta intatto.',
     'report.leaves': 'Autunno: gli alberi perdono {amount} foglie per compost o pacciamatura.',
+    'result.medalsTitle': 'Medaglie',
+    'result.medal.yield': 'Miglior resa',
+    'result.medal.eco': 'Giardino più ecologico',
+    'result.medal.autarky': 'Autosufficienza',
+    'result.medal.progress': '{value} su {target} punti',
+    'result.medal.earned': 'Medaglia ottenuta',
+    'result.medal.missed': 'Non raggiunto',
     'error.unknown': "Qualcosa è andato storto. Riprova."
   });
 })(window.SM = window.SM || {});

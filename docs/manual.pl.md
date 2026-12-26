@@ -140,6 +140,8 @@ Biorą udział trzy inne działki: rodzina Ahrens, pan Petrov i pani Yilmaz. Zdo
 
 Tydzień jest zamykany dopiero wtedy, gdy po dniu 7 rozpoczniesz następną rundę. Wtedy pojawia się raport tygodniowy. Po tygodniu 52 sezon kończy się zgodnie z opisem.
 
+Na koniec sezonu komisja przyznaje do trzech medali. „Największy plon” wymaga 40 z 40 punktów zbioru, czyli wartości zbioru co najmniej 280 punktów. „Najbardziej ekologiczny ogród” wymaga 20 punktów z owadów i ptaków na koniec sezonu; 12 kwitnących kwater łąki i 2 drzewa dają na przykład 21. „Samowystarczalność” zbiera do 10 punktów: 2 za wodę deszczową, do 3 za stosowanie własnego kompostu, 2 za grządkę z własnego drewna, 1 za grządkę zrębkami, 1 za ściółkę z liści i 1 za kompost z liści; medal wymaga wszystkich 10 punktów. Okno wyniku wymienia trzy medale z wartością, celem i tekstem „Medal zdobyty” lub „Nie osiągnięto”. Medale nie zmieniają punktacji ani nagrody pieniężnej.
+
 ## 8. Zapisywanie, język i obsługa klawiatury
 
 Twoja bieżąca gra jest automatycznie zapisywana w przeglądarce (localStorage). Przycisk «Zapisy» otwiera listę. Możesz przechowywać do 5 nazwanych zapisów; nazwa ma najwyżej 40 znaków. Ta sama nazwa nadpisuje istniejący wpis, więc nie ma duplikatów. Każdy zapis pokazuje tydzień i datę. «Eksportuj bieżącą grę jako JSON» pobiera plik; «Importuj plik JSON» sprawdza strukturę i wczytuje prawidłowy zapis. Powtórzony identyfikator lub nazwa zastępuje istniejący wpis. Nieprawidłowe pliki, nieznane formaty, błędne wartości pól i pliki z nowszej wersji są odrzucane z czytelnym komunikatem. Stare zapisy z wersji 0 są konwertowane przy wczytywaniu. Nic nie jest wysyłane; nie ma konta, śledzenia ani reklam.

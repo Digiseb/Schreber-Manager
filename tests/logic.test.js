@@ -804,3 +804,98 @@ test('Normalisieren ergänzt Material und Gartenkreislauf für alte Stände', ()
   assert.equal(fixed.grid[meadow].cover, null);
   assert.deepEqual(fixed.materials, { leaves: 0, wood: 0, chips: C.MAX_MATERIAL });
 });
+
+test('Medaillen: Ertrag, Ökologie und Autarkie werden am Saisonende vergeben', () => {
+  const empty = newGame();
+  empty.week = C.END_WEEK;
+  C.advanceWeek(empty);
+  assert.equal(empty.finished, true);
+  assert.deepEqual(empty.result.medals.map((m) => m.id), ['yield', 'eco', 'autarky']);
+  assert.equal(empty.result.medals.every((m) => m.earned === false), true);
+  assert.equal(C.autarkyRaw(empty), 0);
+
+  const onlyYield = newGame();
+  onlyYield.stats.harvestValue = 280;
+  onlyYield.week = C.END_WEEK;
+  C.advanceWeek(onlyYield);
+  assert.equal(onlyYield.result.medals.find((m) => m.id === 'yield').earned, true);
+  assert.equal(onlyYield.result.medals.find((m) => m.id === 'eco').earned, false);
+  assert.equal(onlyYield.result.medals.find((m) => m.id === 'autarky').earned, false);
+
+  // Zähler werden durch echte Aktionen gefüllt
+  const counts = newGame();
+  counts.materials.wood = 2;
+  counts.materials.chips = 2;
+  assert.equal(C.buildBed(counts, C.idxOf(0, 0), false, 'wood').ok, true);
+  assert.equal(counts.stats.woodBeds, 1);
+  assert.equal(C.buildBed(counts, C.idxOf(1, 0), true, 'chips').ok, true);
+  assert.equal(counts.stats.chipBeds, 1);
+  counts.materials.leaves = 6;
+  assert.equal(C.mulchBed(counts, C.idxOf(0, 0)).ok, true);
+  assert.equal(counts.stats.mulchedBeds, 1);
+  counts.compost = 2;
+  assert.equal(C.applyCompost(counts, C.idxOf(0, 0)).ok, true);
+  assert.equal(counts.stats.compostApplied, 1);
+  assert.equal(C.buildStructure(counts, C.idxOf(4, 0), 'compost').ok, true);
+  counts.materials.leaves = C.LEAVES_PER_COMPOST;
+  assert.equal(C.compostLeaves(counts).ok, true);
+  assert.equal(counts.stats.leavesComposted, 1);
+  assert.equal(C.autarkyRaw(counts), 6);
+  counts.week = 12;
+  assert.equal(C.sowCover(counts, C.idxOf(6, 0), 'lawn').ok, true);
+  assert.equal(C.mowLawn(counts, C.idxOf(6, 0)).error, 'notGrown');
+  counts.grid[C.idxOf(6, 0)].coverAge = 2;
+  assert.equal(C.mowLawn(counts, C.idxOf(6, 0)).ok, true);
+  assert.equal(counts.stats.mowings, 1);
+
+  // Bestwerte: Regenwasser, Kompost, Holz, Häcksel, Laubmulch, Laubkompost, Wiese und Bäume
+  const state = newGame({ supply: 'rain' });
+  assert.equal(C.buildStructure(state, C.idxOf(10, 0), 'tree_apple').ok, true);
+  assert.equal(C.buildStructure(state, C.idxOf(14, 0), 'tree_shade').ok, true);
+  for (let c = 0; c < 12; c += 1) {
+    assert.equal(C.sowCover(state, C.idxOf(c, 12), 'meadow').ok, true);
+  }
+  C.advanceWeek(state);
+  C.advanceWeek(state);
+  assert.equal(state.garden.insects, 12);
+  assert.equal(state.garden.birds, 9);
+  state.stats.compostApplied = 3;
+  state.stats.woodBeds = 1;
+  state.stats.chipBeds = 1;
+  state.stats.mulchedBeds = 1;
+  state.stats.leavesComposted = 1;
+  assert.equal(C.autarkyRaw(state), 10);
+  state.stats.harvestValue = 300;
+  state.week = C.END_WEEK;
+  const report = C.advanceWeek(state);
+  assert.equal(report.finished, true);
+  const medal = {};
+  for (const m of state.result.medals) {
+    medal[m.id] = m;
+  }
+  assert.equal(medal.yield.earned, true);
+  assert.equal(medal.yield.value, 40);
+  assert.equal(medal.yield.target, C.YIELD_MEDAL_TARGET);
+  assert.equal(medal.eco.earned, true);
+  assert.equal(medal.eco.value, 21);
+  assert.equal(medal.eco.target, C.ECO_MEDAL_TARGET);
+  assert.equal(medal.autarky.earned, true);
+  assert.equal(medal.autarky.value, 10);
+  assert.equal(medal.autarky.target, C.AUTARKY_TARGET);
+
+  // Alte Ergebnisstände ohne Medaillen werden beim Laden ergänzt
+  const saved = JSON.parse(JSON.stringify(state));
+  delete saved.result.medals;
+  const loaded = C.normalizeState(saved);
+  assert.equal(loaded.result.medals.length, 3);
+  const loadedMedal = {};
+  for (const m of loaded.result.medals) {
+    loadedMedal[m.id] = m;
+  }
+  assert.equal(loadedMedal.yield.value, 40);
+  assert.equal(loadedMedal.yield.earned, true);
+  assert.equal(loadedMedal.eco.value, 21);
+  assert.equal(loadedMedal.eco.earned, true);
+  assert.equal(loadedMedal.autarky.value, 10);
+  assert.equal(loadedMedal.autarky.earned, true);
+});

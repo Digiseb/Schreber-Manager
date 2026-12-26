@@ -424,6 +424,13 @@
     'error.compostFull': 'The compost store is full (maximum 10 units). Apply compost first.',
     'event.snail_birds': 'Birds keep slugs away: {crop} on field {cell} is untouched.',
     'report.leaves': 'Autumn: the trees drop {amount} leaves for compost or leaf mulch.',
+    'result.medalsTitle': 'Medals',
+    'result.medal.yield': 'Most yield',
+    'result.medal.eco': 'Most ecological garden',
+    'result.medal.autarky': 'Self-sufficiency',
+    'result.medal.progress': '{value} of {target} points',
+    'result.medal.earned': 'Medal earned',
+    'result.medal.missed': 'Not reached',
     'error.unknown': 'Something went wrong. Please try again.'
   };
 
@@ -832,6 +839,13 @@
     'error.compostFull': 'Das Kompostlager ist voll (höchstens 10 Einheiten). Bringe zuerst Kompost aus.',
     'event.snail_birds': 'Vögel halten Schnecken fern: {crop} auf Feld {cell} bleibt unversehrt.',
     'report.leaves': 'Herbst: Die Bäume lassen {amount} Laub für Kompost oder Beetabdeckung fallen.',
+    'result.medalsTitle': 'Medaillen',
+    'result.medal.yield': 'Höchster Ertrag',
+    'result.medal.eco': 'Ökologischster Garten',
+    'result.medal.autarky': 'Autarkie',
+    'result.medal.progress': '{value} von {target} Punkten',
+    'result.medal.earned': 'Medaille erhalten',
+    'result.medal.missed': 'Nicht erreicht',
     'error.unknown': 'Etwas ist schiefgelaufen. Bitte versuche es noch einmal.'
   };
 

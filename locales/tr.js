@@ -410,6 +410,13 @@
     'error.compostFull': 'Kompost deposu dolu (en fazla 10 birim). Önce kompost uygula.',
     'event.snail_birds': 'Kuşlar sümüklü böcekleri uzak tutar: {cell} parselindeki {crop} zarar görmez.',
     'report.leaves': 'Sonbahar: ağaçlar kompost veya malç için {amount} yaprak döker.',
+    'result.medalsTitle': 'Madalyalar',
+    'result.medal.yield': 'En yüksek verim',
+    'result.medal.eco': 'En ekolojik bahçe',
+    'result.medal.autarky': 'Kendine yeterlilik',
+    'result.medal.progress': '{value} / {target} puan',
+    'result.medal.earned': 'Madalya kazanıldı',
+    'result.medal.missed': 'Ulaşılamadı',
     'error.unknown': 'Bir şeyler ters gitti. Lütfen tekrar dene.'
   });
 })(window.SM = window.SM || {});

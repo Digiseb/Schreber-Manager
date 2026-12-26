@@ -1511,6 +1511,35 @@ main:focus {
   font-weight: var(--weight-bold);
 }
 
+.result-medals {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.result-medal {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.medal-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.medal-earned {
+  font-weight: var(--weight-bold);
+}
+
+.medal-missed {
+  color: var(--muted);
+}
+
 /* Small screens: show the 24 × 16 grid in four 6-column views with 44 px targets */
 
 @media (max-width: 719px) {

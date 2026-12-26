@@ -410,6 +410,13 @@
     'error.compostFull': 'Magazyn kompostu jest pełny (maksymalnie 10 jednostek). Najpierw rozrzuć kompost.',
     'event.snail_birds': 'Ptaki odstraszają ślimaki: {crop} na polu {cell} pozostaje nietknięte.',
     'report.leaves': 'Jesień: drzewa zrzucają {amount} liści na kompost lub ściółkę.',
+    'result.medalsTitle': 'Medale',
+    'result.medal.yield': 'Największy plon',
+    'result.medal.eco': 'Najbardziej ekologiczny ogród',
+    'result.medal.autarky': 'Samowystarczalność',
+    'result.medal.progress': '{value} z {target} punktów',
+    'result.medal.earned': 'Medal zdobyty',
+    'result.medal.missed': 'Nie osiągnięto',
     'error.unknown': "Coś poszło nie tak. Spróbuj ponownie."
   });
 })(window.SM = window.SM || {});

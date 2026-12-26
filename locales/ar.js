@@ -410,6 +410,13 @@
     'error.compostFull': 'مخزن السماد ممتلئ (10 وحدات كحد أقصى). استخدم السماد أولًا.',
     'event.snail_birds': 'الطيور تبعد البزاقات: {crop} في المربع {cell} لم يصب بسوء.',
     'report.leaves': 'الخريف: تُسقط الأشجار {amount} ورقة للسماد أو الملش.',
+    'result.medalsTitle': 'الميداليات',
+    'result.medal.yield': 'أعلى محصول',
+    'result.medal.eco': 'أكثر حديقة بيئية',
+    'result.medal.autarky': 'الاكتفاء الذاتي',
+    'result.medal.progress': '{value} من {target} نقطة',
+    'result.medal.earned': 'حصلت على الميدالية',
+    'result.medal.missed': 'لم يتحقق',
     'error.unknown': 'حدث خطأ ما. حاول مرة أخرى.'
   });
 })(window.SM = window.SM || {});

@@ -901,9 +901,28 @@
     var list = el('ul', 'result-breakdown');
     var parts = ['harvest', 'design', 'care', 'rules'];
     for (var i = 0; i < parts.length; i += 1) {
-      list.appendChild(el('li', null, t('result.breakdown.' + parts[i], { points: I18n.formatNumber(result[parts[i]]) })));
+      var value = parts[i] === 'rules' ? result.compliance : result[parts[i]];
+      list.appendChild(el('li', null, t('result.breakdown.' + parts[i], { points: I18n.formatNumber(value) })));
     }
     fragment.appendChild(list);
+    fragment.appendChild(el('h3', 'result-subtitle', t('result.medalsTitle')));
+    var medalList = el('ul', 'result-medals');
+    var medals = Array.isArray(result.medals) ? result.medals : [];
+    for (var md = 0; md < medals.length; md += 1) {
+      var medal = medals[md];
+      var earned = Boolean(medal.earned);
+      var medalItem = el('li', 'result-medal ' + (earned ? 'medal-earned' : 'medal-missed'));
+      var medalIcon = el('span', 'medal-icon', earned ? '🏅' : '·');
+      medalIcon.setAttribute('aria-hidden', 'true');
+      medalItem.appendChild(medalIcon);
+      var medalLine = t('result.medal.' + medal.id) + ': ' + t('result.medal.progress', {
+        value: I18n.formatNumber(medal.value),
+        target: I18n.formatNumber(medal.target)
+      }) + ' – ' + t(earned ? 'result.medal.earned' : 'result.medal.missed');
+      medalItem.appendChild(el('span', 'medal-text', medalLine));
+      medalList.appendChild(medalItem);
+    }
+    fragment.appendChild(medalList);
     fragment.appendChild(el('h3', 'result-subtitle', t('result.rivalsTitle')));
     var rivals = el('ol', 'result-rivals');
     rivals.appendChild(el('li', 'result-you', t('result.youLine', { score: I18n.formatNumber(result.total), rank: I18n.formatNumber(result.rank) })));

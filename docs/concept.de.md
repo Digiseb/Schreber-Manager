@@ -2,7 +2,7 @@
 
 Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
-- **Stand:** Dezember 2026, Roadmap-Punkte 25–29 (Gartenkreislauf) umgesetzt; Version 1.0.0.
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–30 (Gartenkreislauf und Medaillen) umgesetzt; Version 1.0.0.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee
@@ -149,6 +149,18 @@ Ein Baum liefert im Winter 6 Holz. Damit lassen sich sechs Flachbeete oder ein H
 
 Alle neuen Felder sind Teil des Spielstands der Version 1 (`materials`, `garden` und Felder je Kachel). Alte Stände laden mit Material 0, ohne Gründecke und mit neu berechneten Tierwerten.
 
+### 6.1 Medaillen
+
+Am Saisonende vergibt der Vorstand drei Medaillen. Sie ändern weder Punktzahl noch Preisgeld und sind eine Auszeichnung, kein Geld.
+
+| Medaille | Ziel | Wert im Ergebnis |
+| --- | --- | --- |
+| Höchster Ertrag | 40 von 40 Erntepunkten (Erntewert ab 280) | Erntepunkte aus der Erntewertung |
+| Ökologischster Garten | 20 Punkte | Insekten plus Vögel am Saisonende |
+| Autarkie | 10 von 10 Punkten | Regenwasser 2, eigener Kompost bis 3, Beet mit eigenem Holz 2, Beet mit Häckselgut 1, Laubmulch 1, Laubkompost 1 |
+
+Das Ergebnis speichert `result.medals` als Liste aus `id`, `value`, `target` und `earned`. Die Zähler dafür stehen in `stats` (`mowings`, `compostApplied`, `woodBeds`, `chipBeds`, `mulchedBeds`, `leavesComposted`). Alte Ergebnisstände ohne Medaillen werden beim Laden aus dem Stand neu berechnet. Das Ergebnisfenster zeigt alle drei Medaillen mit Wert, Ziel und dem Text „Medaille erhalten“ oder „Nicht erreicht“, damit die Auszeichnung nicht nur an Farbe oder Symbol erkennbar ist.
+
 ## 7. Wirtschaftliche Leitplanken
 
 - **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
@@ -168,6 +180,7 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 27 | Stoffkreislauf in der Kernlogik: Laub, Baumschnitt, Häckselgut, Beetbau mit Material, Laubmulch, Laubkompost, Speicherung und Migration | L |
 | 28 | Oberfläche, zehn Sprachen, Anleitungen und Dokumentation für den Gartenkreislauf | L |
 | 29 | Build, Prüfung, Browserprüfung, Vorschau und Veröffentlichung des Gartenkreislaufs | M |
+| 30 | Medaillen für Ertrag, Ökologie und Autarkie: Zähler, Berechnung, Ergebnisanzeige, zehn Sprachen, Anleitungen | M |
 
 ## 9. Offene Ideen (noch nicht in der Roadmap)
 

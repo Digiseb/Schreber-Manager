@@ -410,6 +410,13 @@
     'error.compostFull': '堆肥庫がいっぱいです（最大 10 単位）。先に堆肥を使ってください。',
     'event.snail_birds': '鳥がナメクジを防ぎました：マス {cell} の {crop} は無事です。',
     'report.leaves': '秋：木が堆肥やマルチ用に落ち葉を {amount} 枚落としました。',
+    'result.medalsTitle': 'メダル',
+    'result.medal.yield': '最高の収量',
+    'result.medal.eco': '最も環境にやさしい庭',
+    'result.medal.autarky': '自給自足',
+    'result.medal.progress': '{value} / {target} 点',
+    'result.medal.earned': 'メダル獲得',
+    'result.medal.missed': '未達成',
     'error.unknown': '問題が起きました。もう一度お試しください。'
   });
 })(window.SM = window.SM || {});

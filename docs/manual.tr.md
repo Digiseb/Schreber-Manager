@@ -140,6 +140,8 @@ Haftalık rapor neler olduğunu listeler. Bütün önemli sonuçlar ekran okuyuc
 
 Bir hafta ancak 7. günden sonra sonraki turu başlattığında kapanır. Haftalık rapor o zaman görünür. 52. haftadan sonra sezon açıklandığı gibi biter.
 
+Sezon sonunda jüri en fazla üç madalya verir. “En yüksek verim” için 40 üzerinden 40 hasat puanı, yani en az 280 puan hasat değeri gerekir. “En ekolojik bahçe” için sezon sonunda böcek ve kuşlardan 20 puan gerekir; 12 çiçekli çayır karesi ve 2 ağaç örneğin 21 verir. “Kendine yeterlilik” en fazla 10 puan toplar: yağmur suyu için 2, kendi kompostunu kullanmak için en fazla 3, kendi odununla yapılan bir tarh için 2, talaşlı bir tarh için 1, yaprak malçı için 1 ve yaprak kompostu için 1; madalya 10 puanın tümünü ister. Sonuç penceresi üç madalyayı değer, hedef ve “Madalya kazanıldı” ya da “Ulaşılamadı” metniyle listeler. Madalyalar puanı ve para ödülünü değiştirmez.
+
 ## 8. Kayıt, dil ve klavye kullanımı
 
 Mevcut oyunun tarayıcıda otomatik olarak saklanır (localStorage). "Kayıtlar" düğmesi kayıt listesini açar. En fazla 5 adlandırılmış kayıt tutabilirsin; bir ad en fazla 40 karakterdir. Aynı ad var olan kaydın üzerine yazar, böylece kopya oluşmaz. Her kayıt haftasını ve tarihini gösterir. "Mevcut oyunu JSON olarak dışa aktar" bir dosya indirir; "JSON dosyası içe aktar" yapıyı denetler ve geçerli bir kaydı yükler. Aynı kimlik veya aynı ad var olan kaydın yerine geçer. Geçersiz dosyalar, bilinmeyen biçimler, yanlış alan değerleri ve daha yeni bir sürümden gelen dosyalar açık bir mesajla reddedilir. Sürüm 0'dan kalan eski kayıtlar yüklenirken dönüştürülür. Hiçbir şey yüklenmez; hesap, izleme ve reklam yoktur.

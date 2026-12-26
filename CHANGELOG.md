@@ -19,9 +19,13 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 - Spielekonzept `docs/concept.de.md` mit Zahlenübersicht, wirtschaftlichen Leitplanken, Roadmap und offenen Ideen; Backlog-Punkte 25–29.
 - Texte für Tagesrunde, Lichtphasen, Tempo und „Nächste Runde“ in allen zehn Sprachen; Anleitungen, Tests und Prüfskript erweitert.
 - Texte für Gartenkreislauf, Gründecke, Tiere, Laub, Holz und Häckselgut in allen zehn Sprachen; Anleitungen in Abschnitt 3 ergänzt; Prüfskript um neue Platzhalter, Fehlercodes und Ereignis erweitert; Logik-Tests für Gründecke, Kreislauf, Vögel und Normalisierung ergänzt.
+- Medaillen: Am Saisonende vergibt der Vorstand bis zu drei Medaillen — „Höchster Ertrag“ (40 von 40 Erntepunkten), „Ökologischster Garten“ (20 Punkte aus Insekten und Vögeln) und „Autarkie“ (10 von 10 Punkten aus Regenwasser, eigenem Kompost, Beet mit eigenem Holz, Beet mit Häckselgut, Laubmulch und Laubkompost). Das Ergebnisfenster zeigt alle drei Medaillen mit Wert, Ziel und „Medaille erhalten“ oder „Nicht erreicht“. Medaillen ändern weder Punktzahl noch Preisgeld.
+- Spielstand: neue Zähler in `stats` (`mowings`, `compostApplied`, `woodBeds`, `chipBeds`, `mulchedBeds`, `leavesComposted`) und `result.medals`; alte Ergebnisstände ohne Medaillen werden beim Laden neu berechnet.
+- Texte für Medaillen in allen zehn Sprachen; Anleitungen in Abschnitt 7 ergänzt; Prüfskript um die Platzhalter `value` und `target` erweitert; Logik-Test für Medaillen ergänzt.
 
 ### Behoben
 
+- Das Ergebnisfenster zeigte bei „Vereinsregeln“ den Wert „NaN“, weil es `result.rules` statt `result.compliance` gelesen hat. Es zeigt jetzt die Regelpunkte aus `result.compliance`.
 - Schraffur für Schatten war nie sichtbar, weil das CSS die Klassen `shade-some`/`shade-heavy` nutzte, das Raster aber `shade-1`/`shade-2` setzt. Das CSS verwendet jetzt die tatsächlich gesetzten Klassen.
 - Das Seitenpanel zeigte beim Pausieren nach einem Tageswechsel noch die alte Tageszeit-Beschriftung. Es wird jetzt beim Takt (außer bei Fokus im Panel) und beim Tempowechsel aktualisiert.
 - Die Sonnenanzeige brach wegen einer überdeckten Hilfsfunktion ab; behoben, bevor die Funktion ausgeliefert wurde.
