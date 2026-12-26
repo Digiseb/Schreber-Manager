@@ -885,6 +885,28 @@ main:focus {
   background-image: repeating-linear-gradient(0deg, transparent 0 0.45rem, var(--cell-soil-line) 0.45rem 0.5rem);
 }
 
+.cell-cover-lawn {
+  background-color: #cfe3b4;
+  border-color: #86a062;
+}
+
+.cell-cover-lawn.is-blooming {
+  background-color: #e6e8c2;
+}
+
+.cell-cover-meadow {
+  background-color: #f0e3b8;
+  border-color: #b9a15a;
+}
+
+.cell-cover-meadow.is-blooming {
+  background-color: #f3ddc4;
+}
+
+.cell-leaf-mulch {
+  background-image: repeating-linear-gradient(45deg, transparent 0 0.4rem, rgba(120, 82, 42, 0.25) 0.4rem 0.5rem);
+}
+
 .cell-raised {
   background-color: var(--cell-raised);
   border-color: var(--cell-raised-line);
@@ -1147,6 +1169,24 @@ main:focus {
 }
 
 .build-block .field-label {
+  margin-bottom: 0;
+}
+
+.cycle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border) solid var(--line);
+}
+
+.cycle-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cell-actions .field-label {
   margin-bottom: 0;
 }
 

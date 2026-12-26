@@ -26,6 +26,7 @@
     buildCrop: '',
     buildMethod: '',
     buildStructure: '',
+    bedMaterial: '',
     lastReport: null,
     setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', quiet: true }
   };
@@ -284,6 +285,7 @@
     ui.buildCrop = '';
     ui.buildMethod = '';
     ui.buildStructure = '';
+    ui.bedMaterial = '';
   }
 
   function populateLangSelects() {
@@ -711,6 +713,20 @@
       msg = t('status.trimmed', { cell: cell });
     } else if (res.kind === 'removed') {
       msg = t('status.removed', { cell: cell });
+    } else if (res.kind === 'cover') {
+      msg = t(res.cover === 'meadow' ? 'status.meadowSown' : 'status.lawnSown', { cell: cell });
+    } else if (res.kind === 'mown') {
+      msg = t(res.compostAdded > 0 ? 'status.mown' : 'status.mownPlain', { cell: cell });
+    } else if (res.kind === 'coverCleared') {
+      msg = t('status.coverCleared', { cell: cell });
+    } else if (res.kind === 'mulched') {
+      msg = t('status.mulched', { cell: cell });
+    } else if (res.kind === 'pruned') {
+      msg = t('status.pruned', { cell: cell, wood: I18n.formatNumber(res.wood) });
+    } else if (res.kind === 'chipped') {
+      msg = t('status.chipped', { wood: I18n.formatNumber(res.wood), chips: I18n.formatNumber(res.chips) });
+    } else if (res.kind === 'leavesComposted') {
+      msg = t('status.leavesComposted', { compost: I18n.formatNumber(res.compost) });
     } else {
       msg = t('error.unknown');
     }
@@ -733,9 +749,21 @@
     var idx = ui.selected;
     var res = null;
     if (action === 'build-flat') {
-      res = Core.buildBed(state, idx, false);
+      res = Core.buildBed(state, idx, false, ui.bedMaterial || null);
     } else if (action === 'build-raised') {
-      res = Core.buildBed(state, idx, true);
+      res = Core.buildBed(state, idx, true, ui.bedMaterial || null);
+    } else if (action === 'sow-meadow') {
+      res = Core.sowCover(state, idx, 'meadow');
+    } else if (action === 'sow-lawn') {
+      res = Core.sowCover(state, idx, 'lawn');
+    } else if (action === 'mow') {
+      res = Core.mowLawn(state, idx);
+    } else if (action === 'clear-cover') {
+      res = Core.clearCover(state, idx);
+    } else if (action === 'mulch') {
+      res = Core.mulchBed(state, idx);
+    } else if (action === 'prune') {
+      res = Core.pruneTree(state, idx);
     } else if (action === 'build-structure') {
       res = Core.buildStructure(state, idx, ui.buildStructure);
     } else if (action === 'plant') {
@@ -778,6 +806,48 @@
     } else {
       focusCellIn(byId('garden-grid'), idx);
     }
+  }
+
+  function focusCycle() {
+    var actions = byId('cycle-actions');
+    if (!actions) {
+      return;
+    }
+    var first = actions.querySelector('button');
+    if (first && !first.disabled) {
+      first.focus();
+    }
+  }
+
+  function handleCycleAction(action) {
+    if (!state || state.finished) {
+      return;
+    }
+    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+      var closedText = t('error.roundClosed');
+      setStatus(closedText);
+      announce(closedText);
+      return;
+    }
+    var res = null;
+    if (action === 'chip-wood') {
+      res = Core.chipWood(state);
+    } else if (action === 'compost-leaves') {
+      res = Core.compostLeaves(state);
+    }
+    if (!res) {
+      return;
+    }
+    if (!res.ok) {
+      var errorText = t('error.' + res.error);
+      setStatus(errorText);
+      announce(errorText);
+      return;
+    }
+    var msg = successMessage(res, ui.selected === null ? 0 : ui.selected);
+    refreshGame();
+    commit(msg);
+    focusCycle();
   }
 
   function handleQuietToggle() {
@@ -1210,6 +1280,11 @@
 
     var sidePanel = document.querySelector('.side-panel');
     sidePanel.addEventListener('click', function (event) {
+      var cycleBtn = event.target.closest ? event.target.closest('button[data-cycle-action]') : null;
+      if (cycleBtn && !cycleBtn.disabled) {
+        handleCycleAction(cycleBtn.dataset.cycleAction);
+        return;
+      }
       var btn = event.target.closest ? event.target.closest('button[data-action]') : null;
       if (!btn || btn.disabled) {
         return;
@@ -1231,6 +1306,13 @@
       } else if (target.id === 'structure-select') {
         ui.buildStructure = target.value;
         Render.syncBuildControls(state, ui);
+      } else if (target.id === 'bed-material') {
+        ui.bedMaterial = target.value === 'wood' || target.value === 'chips' ? target.value : '';
+        Render.renderSidePanel(state, ui);
+        var matSelect = byId('bed-material');
+        if (matSelect) {
+          matSelect.focus();
+        }
       }
     });
 

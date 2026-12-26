@@ -26,6 +26,11 @@ Legende Größe: S = klein, M = mittel, L = groß. Status: **Erledigt**, **Offen
 | 18 | Sonnenstand, Lichtphasen und Schatten im Tagesverlauf | Erledigt | L |
 | 19 | Tempo, Pause, „Nächste Runde“ und Sperre nach 24:00 | Erledigt | M |
 | 20 | Tagesrunde in 10 Sprachen, Anleitungen, Changelog und Prüfung | Erledigt | M |
+| 25 | Spielekonzept „Kleingartenkreislauf“ und Roadmap | Erledigt | M |
+| 26 | Gründecke und Tiere in der Kernlogik: Blumenwiese, Rasen, Mahd, Insekten, Vögel | Erledigt | L |
+| 27 | Stoffkreislauf in der Kernlogik: Laub, Holz, Häckselgut, Beetbau, Mulch, Kompost, Migration | Erledigt | L |
+| 28 | Gartenkreislauf in Oberfläche, zehn Sprachen, Anleitungen und Dokumentation | Erledigt | L |
+| 29 | Build, Prüfung, Browserprüfung und Vorschau des Gartenkreislaufs | Erledigt | M |
 
 ## 01 – Grundgerüst und Kernmechanik
 
@@ -202,3 +207,43 @@ Der Wunsch war, die spielbaren Kacheln deutlich zu verkleinern: Aus jeder bisher
 - **Regeln:** Build bündelt das Browser-JS, schreibt die Cache-Version und lässt die Sprachdateien einzeln. Die Vorschau wird auf der Freebuff-Seite veröffentlicht, die Produktion bleibt unveröffentlicht, die Community erhält keinen Eintrag, kein Release und kein Tag.
 - **Umsetzung:** `node scripts/build.js` (Version 1.0.0, `dist/game.min.js` 175144 Bytes, 28 Cache-Dateien), `node scripts/build-site.js` (29 Dateien in `site-dist/`), Veröffentlichung der Vorschauumgebung auf der Freebuff-Seite (Operation `b1c3e5c3-4ba7-4929-b683-2114265886cb`, Request-ID `b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d`, URL `https://parzellen-profi-64qzsj-preview.freebuff.site/`).
 - **Prüfung:** `node scripts/check.js`: 65 bestanden, 0 fehlgeschlagen. `node --test tests/*.test.js`: 28 bestanden, 0 fehlgeschlagen. Browserprüfung siehe Punkt 22. Nach dem Deploy: Vorschau liefert HTTP 200, das neue Bündel enthält die Ansichts- und Feinkachel-Schlüssel (`garden.view.af`, `BED_FLAT_COST`); die Vorschauumgebung meldet `published=true`; die Produktionsadresse liefert weiter HTTP 404 und die Community hat keinen Eintrag. Offen bleiben die in Punkt 22 genannten nicht geprüften Umgebungen.
+
+## Gartenkreislauf – Leitidee zu den Punkten 25–29
+
+Der Wunsch war, das gesamte ökonomische System eines Kleingartens detailliert abzubilden: Rasen und Blumenwiese säen, Insekten und Vögel anlocken, gemähten Rasen und das ganze Kompostkomplex nutzen, Laub im Herbst sammeln und verwenden, Baumschnitt zu Holz und Häckselgut verarbeiten und beides beim Beetbau einsetzen. Dazu sollte ein Spielekonzept entstehen, das im Git liegt und laufend aktualisiert wird, und daraus abgeleitete Roadmap-Punkte.
+
+- **Konzept zuerst:** `docs/concept.de.md` beschreibt Leitidee, Spielschichten, Ökosystem, Kompostkomplex, Holz, Zahlenübersicht, wirtschaftliche Leitplanken, Roadmap und offene Ideen. Es wird mit jedem Punkt aktualisiert. Die Roadmap-Punkte 25–29 stehen in diesem Backlog.
+- **Gründecke statt neuer Bauwerke:** Blumenwiese und Rasen sind eine Eigenschaft freier Gras-Kacheln (`cover`) und kein 2 × 2-Bauwerk. So bleibt die Fläche knapp und die 25-%-Regel spannend. Eine Kachel mit Gründecke muss zuerst geräumt werden, bevor Beet oder Bauwerk darauf entstehen.
+- **Tiere als messbare Größe:** Insekten ergeben sich aus blühender Blumenwiese, blühendem Rasen, Blumenbeet und Teich; Vögel aus Insekten und Bäumen. Ab 8 Vögeln halten sie Schnecken fern, je 6 Vögel gibt es einen Gestaltungspunkt (höchstens 4). Keine versteckten Zufallszahlen.
+- **Stoffkreislauf mit Zeitpreis:** Laub gibt es nur im Herbst (2 je Baum und Woche), Holz nur im Winter (6 je Baum und Jahr, einmal beschnitten). Kompost fasst 10 Einheiten, Material je 100.
+- **Alte Stände bleiben gültig:** `materials` und `garden` sind neue Felder der Version 1; alte Stände werden mit Material 0, ohne Gründecke und mit neu berechneten Tierwerten geladen.
+
+## 25 – Spielekonzept „Kleingartenkreislauf“ und Roadmap
+
+- **Regeln:** Ein Konzeptdokument im Git beschreibt das Spiel als Kreislauf, nennt alle Zahlen, leitet die Roadmap ab und trennt umgesetzte Punkte von offenen Ideen. Es wird bei jedem erledigten Punkt aktualisiert.
+- **Umsetzung:** `docs/concept.de.md` (Leitidee, Spielschichten, Ökosystem, Kompostkomplex, Holz und Häckselgut, Zahlenübersicht, wirtschaftliche Leitplanken, Roadmap, offene Ideen, Pflege), Links in `README.md` (Deutsch und Englisch), `CHANGELOG.md` unter Unreleased, Punkte 25–29 in diesem Backlog.
+- **Prüfung:** Dokument gelesen und mit `src/core.js` abgeglichen (Kosten, Mengen, Schwellen). `node scripts/check.js`: bestanden.
+
+## 26 – Gründecke und Tiere in der Kernlogik
+
+- **Regeln:** Freie Gras-Kacheln tragen Blumenwiese (1,50 €/Kachel, Woche 10–36) oder Rasen (2 €/Kachel, Woche 10–40). Blumenwiese blüht ab Woche 2 (1 Insekt), Rasen ist ab Woche 2 mähbar (0,50 €, Lärmarbeit) und blüht ab Woche 5 (0,5 Insekt). Mahd gibt 1 Kompost, wenn ein Kompostplatz existiert und das Lager nicht voll ist. Insekten = Wiese 1, Rasenblüte 0,5, Blumenbeet 2, Teich 1,5; Vögel = 0,5 × Insekten + 1,5 × Bäume. Ab 8 Vögeln schützen sie vor Schnecken (`event.snail_birds`); Gestaltung +1 je 6 Vögel, höchstens +4. Beet oder Bauwerk auf einer Kachel mit Gründecke wird mit `error.coverOccupied` abgelehnt; Räumen der Gründecke ist kostenlos. Laubmulch schützt zusätzlich vor Schnecken.
+- **Umsetzung:** `src/core.js` (Konstanten `MEADOW_COST`, `LAWN_COST`, `MOW_COST`, `MEADOW_BLOOM_WEEKS`, `LAWN_MOW_WEEKS`, `LAWN_FLOWER_WEEKS`, `SNAIL_BIRDS`, `BIRDS_PER_DESIGN`, `MAX_BIRD_DESIGN`; Felder `cover`, `coverAge`, `leafMulch`; Funktionen `measureGarden`, `sowCover`, `mowLawn`, `clearCover`, `resolveGarden`; Anpassungen an `buildBed`, `buildStructure`, `designRaw`, `randomEvent`, `advanceWeek`, `normalizeState`), Exporte.
+- **Prüfung:** `tests/logic.test.js` mit neuen Tests „Gründecke: Blumenwiese lockt Insekten an, Vögel folgen, Rasen mähen gibt Kompost“ und „Gartenkreislauf: Vögel geben Gestaltungspunkte und halten Schnecken fern“ (Schleife über Saatwerte bis zum Schneckenereignis). `node --test tests/*.test.js`: 32 Tests bestanden. `node scripts/check.js`: 65 bestanden, 0 fehlgeschlagen.
+
+## 27 – Stoffkreislauf in der Kernlogik
+
+- **Regeln:** Im Herbst (Woche 36–47) verliert jeder Baum 2 Laub je Woche (Lager höchstens 100). 4 Laub geben am Kompostplatz 1 Kompost; 1 Laub deckt ein Beet ab (20 % weniger Wasserbedarf, 5 % mehr Ertrag, Schneckenschutz bis zur Ernte). Bäume werden in Woche 44–52 einmal jährlich beschnitten und geben 6 Holz; 1 Holz wird zu 2 Häckselgut. Beetbau mit eigenem Material: Flachbeet mit 1 Holz 2,25 € (−25 %), Hochbeet mit 1 Holz 10,50 € (−40 %), Hochbeet mit 2 Häcksel 12,25 € (−30 %); Häcksel nur für Hochbeete. Lärmregeln wirken auf den ermäßigten Preis. Alte Stände und kaputte Felder werden beim Laden bereinigt.
+- **Umsetzung:** `src/core.js` (Felder `materials`, `garden`, `bedMaterial`, `pruned`; Funktionen `bedBaseCost`, `pruneTree`, `chipWood`, `compostLeaves`, `mulchBed`, `materialsOf`; Anpassungen an `buildBed`, `waterNeedFor`, `computeYield`, `advanceWeek`, `normalizeState`), Exporte.
+- **Prüfung:** `tests/logic.test.js` mit „Gartenkreislauf: Laub, Holz, Häckselgut, Mulch und Kompost“ und „Normalisieren ergänzt Material und Gartenkreislauf für alte Stände“ (inklusive kaputter Werte). `node --test tests/*.test.js`: 32 Tests bestanden. `node scripts/check.js`: 65 bestanden, 0 fehlgeschlagen.
+
+## 28 – Gartenkreislauf in Oberfläche, zehn Sprachen, Anleitungen und Dokumentation
+
+- **Regeln:** Freie Kacheln zeigen „Blumenwiese säen“, „Rasen säen“ und die Materialauswahl für Beete; Kacheln mit Gründecke zeigen Mähen bzw. Entfernen; Beete zeigen Laubmulch; Bäume zeigen im Winter den Beschnitt. Der Bereich „Gartenkreislauf“ im Seitenpanel zeigt Kompost, Laub, Holz, Häckselgut, Insekten und Vögel und bietet Häckseln und Laub kompostieren an. Alle Texte stehen in zehn Sprachen mit gleichen Schlüsseln und Platzhaltern; die Anleitungen bleiben bei acht H2-Abschnitten und beschreiben den Kreislauf in Abschnitt 3.
+- **Umsetzung:** `index.html` (Bereich `cycle-panel`), `src/render.js` (`renderCycle`, `renderActions` mit `ui`, Feldtexte und Infozeilen, Symbole und Klassen für Gründecke und Laubmulch), `src/app.js` (`bedMaterial`, Aktionen `sow-meadow`, `sow-lawn`, `mow`, `clear-cover`, `mulch`, `prune`, `handleCycleAction`, Materialwechsel), `styles.css` (Gründecke, Laubmulch, Kreislaufbereich), `src/i18n.js` und `locales/*.js` (405 Schlüssel je Sprache), `docs/manual.{en,de,fr,es,it,pl,tr,ru,ja,ar}.md`, `scripts/check.js` (neue Platzhalter, Fehlercodes, Ereignis `snail_birds`), `README.md`, `CHANGELOG.md`, `BACKLOG.md`.
+- **Prüfung:** `node scripts/check.js`: 65 bestanden, 0 fehlgeschlagen (405 Schlüssel je Sprache, Platzhalter, zehn Anleitungen mit je acht Abschnitten). Im Browser (Chromium, 432 × 646 px): Aktionen für A1 zeigen Blumenwiese, Rasen, Materialauswahl und Beetbau; mit „Häckselgut“ ist der Flachbeet-Knopf gesperrt und das Hochbeet kostet 12,25 €. Blumenwiese auf A1 und Rasen auf B1 gesät (Statusmeldungen, Budget 655 → 653,50 €). „Holz häckseln“ meldet „Not enough wood…“, „Laub kompostieren“ meldet „Build a compost place first.“. Nach 14 Tagesrunden bei 8× (Woche 12) zeigt der Kreislaufbereich Insekten 1 und Vögel 0,5. Kompostplatz auf C1 gebaut (2 × 2, ein Symbol auf der Ankerkachel), Rasen B1 gemäht: Status „Lawn on field B1 mown. Grass cuttings give 1 compost unit.“, Kompost 1. Flachbeet auf E1 gebaut. Sprachwechsel Deutsch: „Gartenkreislauf“, „Kompost: 1 · Laub: 0 · Holz: 0 · Häckselgut: 0“, „Insekten: 1 · Vögel: 0,5“. Screenshot `test-artifacts/22-cycle-mobile.png` (nicht Teil der Website). **Gefundener und behobener Fehler:** `renderActions` nutzte `ui.bedMaterial`, ohne `ui` übergeben zu bekommen („ui is not defined“); die Aktionsliste brach nach der Material-Beschriftung ab. Behoben in `src/render.js` (`renderActions(state, idx, ui)`), danach Build, Prüfskript, Tests und Browserprüfung erneut bestanden. Nicht geprüft: Firefox, Safari, Edge, echte Mobilgeräte, Screenreader, 200-%-Zoom und die acht weiteren Sprachen im Browser.
+
+## 29 – Build, Prüfung, Browserprüfung und Vorschau des Gartenkreislaufs
+
+- **Regeln:** Build bündelt das Browser-JS, schreibt die Cache-Version und lässt die Sprachdateien einzeln. Die Vorschau wird auf der Freebuff-Seite veröffentlicht, die Produktion bleibt unveröffentlicht, die Community erhält keinen Eintrag, kein Release und kein Tag.
+- **Umsetzung:** `node scripts/build.js` (Version 1.0.0, `dist/game.min.js` 200963 Bytes, 28 Cache-Dateien), `node scripts/build-site.js` (29 Dateien in `site-dist/`), Veröffentlichung der Vorschauumgebung (Details im Nachtrag unten).
+- **Prüfung:** `node scripts/check.js`: 65 bestanden, 0 fehlgeschlagen. `node --test tests/*.test.js`: 32 Tests bestanden. Browserprüfung siehe Punkt 28. Nach dem Deploy: Vorschau liefert HTTP 200, das neue Bündel enthält die Kreislauf-Schlüssel (`cycle.title`, `handleCycleAction`); die Produktionsadresse liefert weiter HTTP 404, kein Community-Eintrag, kein Release und kein Tag. Offen bleiben die in Punkt 28 genannten nicht geprüften Umgebungen.

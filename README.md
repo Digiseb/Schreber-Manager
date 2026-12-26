@@ -7,6 +7,7 @@ Parzellen-Profi ist eine eigenständige Kleingarten-Simulation für den Browser.
 - Aktuelle Version: `1.0.0` (siehe [VERSION](VERSION))
 - Lizenz: GPL-3.0-only (siehe [LICENSE](LICENSE))
 - Anleitung: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md) · [Italiano](docs/manual.it.md) · [Polski](docs/manual.pl.md) · [Türkçe](docs/manual.tr.md) · [Русский](docs/manual.ru.md) · [日本語](docs/manual.ja.md) · [العربية](docs/manual.ar.md)
+- Spielekonzept: [Deutsch](docs/concept.de.md) (Grundlage der Roadmap, wird mit jedem Punkt aktualisiert)
 - Arbeitsliste: [BACKLOG.md](BACKLOG.md) · Änderungen: [CHANGELOG.md](CHANGELOG.md)
 
 ---
@@ -23,6 +24,7 @@ Der Spieler übernimmt eine verwilderte Kleingarten-Parzelle, baut Obst und Gem�
 - **Feinkacheln:** Strukturen belegen 2 × 2 Kacheln. Beetkosten, Anbauweisen, Wasserbedarf und Erträge rechnen je Kachel (1 m²); die Rasteransicht zeigt auf schmalen Bildschirmen vier Teile A–F, G–L, M–R und S–X, auf breiten alle 24 Spalten. Alte Spielstände mit 12 × 8-Feldern werden beim Laden auf das feine Raster erweitert.
 - **Jahreszeiten und Wochen:** Saison von Woche 10 bis 52; Frühling 10–21, Sommer 22–35, Herbst 36–47, Winter 48–52 (43 Spielwochen). Jede Woche hat sieben Tagesrunden.
 - **Tagesrunde:** Eine Runde läuft in 24 Takten von 0:00 bis 24:00 Uhr. Tempo 1× bis 8× und Pause sind einstellbar. Um 24:00 stoppt die Runde; „Nächste Runde“ startet den nächsten Tag, nach Tag 7 die nächste Woche. Sonnenaufgang, Lichtphasen und der wandernde Schatten von Laube und Bäumen werden auf dem Gartenplan dargestellt.
+- **Gartenkreislauf:** Auf freiem Gras wachsen Blumenwiese (1,50 € je Kachel) und Rasen (2 € je Kachel). Blumenwiese und blühender Rasen locken Insekten an, Insekten und Bäume locken Vögel an. Vögel halten ab 8 Vögeln Schnecken fern und geben bis zu 4 Gestaltungspunkte. Gemähter Rasen gibt Kompost. Im Herbst liefern Bäume Laub für Beetmulch oder Kompost; im Winter liefert Baumschnitt Holz, das Beetbau verbilligt oder zu Häckselgut für Hochbeete wird. Das Spielekonzept steht in [docs/concept.de.md](docs/concept.de.md).
 - **15 Kulturen** mit eigenen Anbauzeitfenstern, Wachstumsdauern, Wasserbedarf, Lichtanspruch, Ertrag und Fruchtfolge-Effekten.
 - **7 Anbauweisen:** Direktsaat, Vorzucht, Reihensaat, Mischkultur, Mulchen, Quadratmeterbeet und Gründüngung. Dazu Flach- und Hochbeet, Kompost, Fruchtfolge und Bodenfruchtbarkeit.
 - **Schatten:** Die Sonne steht im Südwesten. Laube und Bäume werfen Schatten nach Norden und Osten. Sonnenliebende Kulturen verlieren 15 % (leichter Schatten) oder 35 % (starker Schatten) Ertrag.
@@ -73,6 +75,7 @@ src/app.js                 Start, Ablauf, Eingabe, Dialoge, Autosave, Sprache
 src/sw.template.js         Vorlage für den Service Worker
 locales/<code>.js          Übersetzungen (de, fr, es, it, pl, tr, ru, ja, ar)
 docs/manual.<code>.md      Anleitungen in 10 Sprachen mit gleicher Abschnittsstruktur
+docs/concept.de.md         Spielekonzept „Kleingartenkreislauf“ und Grundlage der Roadmap
 scripts/build.js           Build: Bündeln, Minimieren, Service Worker erzeugen
 scripts/check.js           Prüfskript ohne Zusatzpakete
 scripts/gen-icons.js       Erzeugt die PWA-Icons ohne Handarbeit
@@ -209,6 +212,7 @@ The player takes over a neglected allotment plot, grows fruit and vegetables, fo
 ### Features
 
 - **Plot and lodge:** A 24 × 16 grid of 1 m² tiles (384 m²). Each former 4 m² field is split into four tiles and the size relations stay the same. The lodge is small (4 × 2 tiles, 8 m²), medium (4 × 4, 16 m²) or large (6 × 4, 24 m²), can be rotated and is placed at the start. It stays for the season.
+- **Garden cycle:** Free grass carries a flower meadow (€1.50 per tile) or a lawn (€2 per tile). Flower meadow and flowering lawn feed insects; insects and trees attract birds. From 8 birds on they keep slugs away and they give up to 4 design points. Mown grass gives compost. In autumn trees drop leaves for leaf mulch or compost; in winter pruning gives wood that lowers the price of beds or becomes wood chips for raised beds. The game concept is in [docs/concept.de.md](docs/concept.de.md) (German).
 - **Fine tiles:** Structures take 2 × 2 tiles. Bed costs, growing methods, water need and yields are calculated per tile (1 m²). On narrow screens the plan shows four parts A–F, G–L, M–R and S–X; on wide screens all 24 columns are visible. Old saves with 12 × 8 fields are expanded to the fine grid when loaded.
 - **Seasons and weeks:** The season runs from week 10 to week 52; spring 10–21, summer 22–35, autumn 36–47, winter 48–52 (43 game weeks). Each week has seven day rounds.
 - **Day round:** A round runs in 24 ticks from 0:00 to 24:00. You can choose a speed from 1× to 8× or pause it. At 24:00 the round stops; "Next round" starts the next day, and after day 7 the next week. Sunrise, light phases and the moving shadows of the lodge and trees are shown on the garden plan.
@@ -262,6 +266,7 @@ src/app.js                 Start, flow, input, dialogs, autosave, language switc
 src/sw.template.js         Service worker template
 locales/<code>.js          Translation files (de, fr, es, it, pl, tr, ru, ja, ar)
 docs/manual.<code>.md      Manuals in 10 languages with the same section structure
+docs/concept.de.md         Game concept “Allotment cycle” and basis of the roadmap (German)
 scripts/build.js           Build: bundle, minify, generate service worker
 scripts/check.js           Check script without extra packages
 scripts/gen-icons.js       Generates the PWA icons

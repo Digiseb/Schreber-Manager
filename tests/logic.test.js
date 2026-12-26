@@ -615,3 +615,192 @@ test('Feinkacheln: Strukturen belegen 2 × 2 Kacheln und alte 12 × 8-Stände we
   assert.equal(migrated.grid[C.idxOf(5, 1)].structureAnchor, tankAnchor);
   assert.equal(migrated.water.capacity, 1000);
 });
+
+test('Gründecke: Blumenwiese lockt Insekten an, Vögel folgen, Rasen mähen gibt Kompost', () => {
+  const state = newGame();
+  const meadow = C.idxOf(0, 0);
+  const lawn = C.idxOf(1, 0);
+  const start = state.budget;
+  assert.equal(C.sowCover(state, meadow, 'meadow').ok, true);
+  assert.equal(C.sowCover(state, lawn, 'lawn').ok, true);
+  assert.equal(state.budget, Math.round((start - C.MEADOW_COST - C.LAWN_COST) * 100) / 100);
+  assert.equal(C.sowCover(state, meadow, 'meadow').error, 'coverOccupied');
+  assert.equal(C.buildBed(state, meadow, false).error, 'coverOccupied');
+
+  state.week = 37;
+  assert.equal(C.sowCover(state, C.idxOf(2, 0), 'meadow').error, 'outOfSeason');
+  assert.equal(C.sowCover(state, C.idxOf(2, 0), 'lawn').ok, true);
+  assert.equal(C.clearCover(state, C.idxOf(2, 0)).ok, true);
+  state.week = 10;
+
+  C.advanceWeek(state);
+  assert.equal(state.grid[meadow].coverAge, 1);
+  assert.equal(state.garden.insects, 0);
+  C.advanceWeek(state);
+  assert.equal(state.grid[meadow].coverAge, 2);
+  assert.equal(state.grid[lawn].coverAge, 2);
+  assert.equal(state.garden.insects, C.MEADOW_INSECTS);
+  assert.equal(state.garden.birds, C.MEADOW_INSECTS * 0.5);
+
+  assert.equal(C.mowLawn(state, meadow).error, 'notLawn');
+  assert.equal(C.mowLawn(state, lawn).compostAdded, 0);
+  assert.equal(state.grid[lawn].coverAge, 0);
+  assert.equal(C.mowLawn(state, lawn).error, 'notGrown');
+  C.advanceWeek(state);
+  C.advanceWeek(state);
+  assert.equal(C.buildStructure(state, C.idxOf(10, 0), 'compost').ok, true);
+  const mown = C.mowLawn(state, lawn);
+  assert.equal(mown.ok, true);
+  assert.equal(mown.compostAdded, 1);
+  assert.equal(state.compost, 1);
+  assert.equal(state.grid[lawn].coverAge, 0);
+
+  assert.equal(C.clearCover(state, meadow).ok, true);
+  assert.equal(state.grid[meadow].cover, null);
+  assert.equal(C.clearCover(state, meadow).error, 'noCover');
+  C.advanceWeek(state);
+  assert.equal(state.garden.insects, 0);
+});
+
+test('Gartenkreislauf: Laub, Holz, Häckselgut, Mulch und Kompost', () => {
+  const state = newGame();
+  const treeAt = C.idxOf(10, 0);
+  const bedA = C.idxOf(0, 0);
+  const bedB = C.idxOf(1, 0);
+  const bedC = C.idxOf(2, 0);
+  assert.equal(C.buildStructure(state, treeAt, 'tree_apple').ok, true);
+  assert.equal(C.pruneTree(state, treeAt).error, 'pruneSeason');
+  state.week = 46;
+  const woodRes = C.pruneTree(state, treeAt);
+  assert.equal(woodRes.ok, true);
+  assert.equal(woodRes.wood, C.PRUNE_WOOD);
+  assert.equal(state.materials.wood, C.PRUNE_WOOD);
+  assert.equal(C.pruneTree(state, treeAt).error, 'alreadyPruned');
+
+  assert.equal(C.chipWood(state).ok, true);
+  assert.equal(state.materials.wood, C.PRUNE_WOOD - 1);
+  assert.equal(state.materials.chips, C.CHIPS_PER_WOOD);
+
+  const beforeWood = state.budget;
+  const woodBed = C.buildBed(state, bedA, false, 'wood');
+  assert.equal(woodBed.ok, true);
+  assert.equal(woodBed.material, 'wood');
+  assert.equal(woodBed.cost, C.bedBaseCost(false, 'wood'));
+  assert.ok(woodBed.cost < C.BED_FLAT_COST);
+  assert.equal(state.materials.wood, C.PRUNE_WOOD - 2);
+  assert.equal(state.budget, Math.round((beforeWood - woodBed.cost) * 100) / 100);
+
+  const chipsBed = C.buildBed(state, bedB, true, 'chips');
+  assert.equal(chipsBed.ok, true);
+  assert.equal(chipsBed.cost, C.bedBaseCost(true, 'chips'));
+  assert.ok(chipsBed.cost < C.BED_RAISED_COST);
+  assert.equal(state.materials.chips, 0);
+  state.materials.wood = 0;
+  assert.equal(C.buildBed(state, bedC, false, 'chips').error, 'chipsRaisedOnly');
+  assert.equal(C.buildBed(state, bedC, true, 'chips').error, 'noChips');
+  assert.equal(C.buildBed(state, bedC, true, 'wood').error, 'noWood');
+  assert.equal(C.buildBed(state, bedC, false, 'wood').error, 'noWood');
+
+  const report = C.advanceWeek(state);
+  assert.equal(report.leavesGained, C.LEAVES_PER_TREE_WEEK);
+  assert.equal(state.materials.leaves, C.LEAVES_PER_TREE_WEEK);
+
+  state.week = 15;
+  assert.equal(C.buildBed(state, bedC, false, null).ok, true);
+  assert.equal(C.plantCrop(state, bedA, 'radish', 'direct').ok, true);
+  assert.equal(C.plantCrop(state, bedC, 'radish', 'direct').ok, true);
+  assert.equal(C.mulchBed(state, bedA).ok, true);
+  assert.equal(state.materials.leaves, C.LEAVES_PER_TREE_WEEK - 1);
+  assert.equal(C.mulchBed(state, bedA).error, 'alreadyMulched');
+  const weather = { type: 'sunny', rain: 0 };
+  assert.ok(C.waterNeedFor(state, bedA, weather, null) < C.waterNeedFor(state, bedC, weather, null));
+
+  state.materials.leaves = C.LEAVES_PER_COMPOST;
+  assert.equal(C.compostLeaves(state).error, 'noCompostPlace');
+  assert.equal(C.buildStructure(state, C.idxOf(14, 0), 'compost').ok, true);
+  const composted = C.compostLeaves(state);
+  assert.equal(composted.ok, true);
+  assert.equal(composted.compost, 1);
+  assert.equal(state.compost, 1);
+  assert.equal(state.materials.leaves, 0);
+  assert.equal(C.compostLeaves(state).error, 'noLeaves');
+  state.compost = C.MAX_COMPOST;
+  state.materials.leaves = C.LEAVES_PER_COMPOST;
+  assert.equal(C.compostLeaves(state).error, 'compostFull');
+});
+
+test('Gartenkreislauf: Vögel geben Gestaltungspunkte und halten Schnecken fern', () => {
+  const state = newGame();
+  assert.equal(C.buildStructure(state, C.idxOf(10, 0), 'tree_apple').ok, true);
+  assert.equal(C.buildStructure(state, C.idxOf(14, 0), 'tree_shade').ok, true);
+  for (let c = 0; c < 6; c += 1) {
+    assert.equal(C.sowCover(state, C.idxOf(c, 12), 'meadow').ok, true);
+  }
+  C.advanceWeek(state);
+  C.advanceWeek(state);
+  assert.equal(state.garden.insects, 6);
+  assert.equal(state.garden.birds, 6);
+  assert.equal(C.designRaw(state), 9);
+  assert.equal(C.scoreState(state).design, 9);
+
+  let found = false;
+  for (let seed = 1; seed <= 80 && !found; seed += 1) {
+    const game = newGame({ seed: seed });
+    C.buildStructure(game, C.idxOf(10, 0), 'tree_apple');
+    C.buildStructure(game, C.idxOf(14, 0), 'tree_shade');
+    for (let c = 0; c < 10; c += 1) {
+      C.sowCover(game, C.idxOf(c, 12), 'meadow');
+    }
+    C.advanceWeek(game);
+    C.advanceWeek(game);
+    const bed = C.idxOf(0, 0);
+    C.buildBed(game, bed, false);
+    C.plantCrop(game, bed, 'radish', 'direct');
+    assert.ok(game.garden.birds >= C.SNAIL_BIRDS);
+    const weekReport = C.advanceWeek(game);
+    for (const ev of weekReport.events) {
+      if (ev.code === 'snail_birds' || ev.code === 'snail_mitigated' || ev.code === 'snail_damage') {
+        assert.equal(ev.code, 'snail_birds');
+        found = true;
+      }
+    }
+  }
+  assert.equal(found, true, 'kein Schneckenereignis gefunden');
+});
+
+test('Normalisieren ergänzt Material und Gartenkreislauf für alte Stände', () => {
+  const fresh = newGame();
+  const raw = JSON.parse(JSON.stringify(fresh));
+  delete raw.materials;
+  delete raw.garden;
+  const plain = C.normalizeState(raw);
+  assert.deepEqual(plain.materials, { leaves: 0, wood: 0, chips: 0 });
+  assert.deepEqual(plain.garden, { insects: 0, birds: 0 });
+
+  const state = newGame();
+  const meadow = C.idxOf(0, 0);
+  const treeAt = C.idxOf(10, 0);
+  C.sowCover(state, meadow, 'meadow');
+  state.grid[meadow].coverAge = 3;
+  state.materials.leaves = 5;
+  state.materials.chips = 3;
+  C.buildStructure(state, treeAt, 'tree_apple');
+  state.week = 46;
+  C.pruneTree(state, treeAt);
+  const loaded = C.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(loaded.grid[meadow].cover, 'meadow');
+  assert.equal(loaded.grid[meadow].coverAge, 3);
+  assert.equal(loaded.grid[treeAt].pruned, true);
+  assert.equal(loaded.materials.leaves, 5);
+  assert.equal(loaded.materials.chips, 3);
+  assert.equal(loaded.materials.wood, C.PRUNE_WOOD);
+  assert.equal(loaded.garden.insects, C.MEADOW_INSECTS);
+  assert.equal(loaded.garden.birds, C.MEADOW_INSECTS * 0.5 + C.TREE_BIRDS);
+
+  const broken = JSON.parse(JSON.stringify(state));
+  broken.grid[meadow].cover = 'jungle';
+  broken.materials = { leaves: -5, wood: 'x', chips: 9999 };
+  const fixed = C.normalizeState(broken);
+  assert.equal(fixed.grid[meadow].cover, null);
+  assert.deepEqual(fixed.materials, { leaves: 0, wood: 0, chips: C.MAX_MATERIAL });
+});

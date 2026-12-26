@@ -50,6 +50,10 @@ Na trawie możesz zbudować grządkę płaską (3 €) lub podwyższoną (17,5 �
 
 Sąsiadami jest osiem otaczających pól. Uprawa współrzędna i bonus rabaty kwiatowej korzystają z tych sąsiadów.
 
+Na wolnym polu możesz zasiać łąkę kwietną (1,5 €) lub trawnik (2 €). Łąka kwietna kwitnie po dwóch tygodniach i karmi owady; nieskoszony trawnik kwitnie od 5. tygodnia i karmi o połowę mniej owadów. Owady i drzewa przyciągają ptaki: co 6 ptaków daje punkt za urządzenie ogrodu, a od 8 ptaków odstraszają ślimaki od upraw. Trawnik kosisz od dwóch tygodni wzrostu za 0,5 €. Skoszona trawa daje jednostkę kompostu, jeśli w kompostowniku jest miejsce; nieskoszona trawa rośnie dalej. Pokrywę roślinną możesz usunąć w każdej chwili bezpłatnie.
+
+Obieg ogrodu: kompostownik dodaje jednostkę kompostu tygodniowo. Skoszona trawa, 4 liście, przycinane żywopłoty i drewno karmią ogród. Jesienią każde drzewo zrzuca 2 liście na tydzień. Liście służą do przykrycia grządki (1 liść, 20 % mniej wody, 5 % większy plon, ochrona przed ślimakami do zbioru) lub do kompostu (4 liście dają 1 kompost). Drzewa przycinasz zimą (tygodnie 44–52) raz w roku: każde drzewo daje 6 drewna. Jedno drewno daje 2 zrębki. Budując grządkę, możesz użyć własnego materiału: 1 drewno obniża cenę grządki płaskiej z 3 € do 2,25 € i podwyższonej z 17,5 € do 10,5 €; 2 zrębki wypełniają grządkę podwyższoną i obniżają jej cenę do 12,25 €. Zrębki są tylko do grządek podwyższonych. Panel „Obieg ogrodu” w panelu bocznym pokazuje kompost, liście, drewno, zrębki, owady i ptaki oraz oferuje zrębkowanie drewna i kompostowanie liści.
+
 ## 4. Uprawa: rośliny, terminy siewu i metody
 
 Każda roślina ma okno siewu i liczbę tygodni wzrostu. Roślinę można posadzić tylko w jej oknie. Dojrzałą roślinę można zebrać później, ale jeśli stoi zbyt długo, jej zdrowie powoli spada. Pory roku: wiosna tygodnie 10–21, lato tygodnie 22–35, jesień tygodnie 36–47 i zima tygodnie 48–52.

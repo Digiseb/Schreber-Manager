@@ -50,6 +50,10 @@ Sobre hierba puedes construir un bancal plano (3 €) o elevado (17,5 €). Un b
 
 Los vecinos son las ocho casillas de alrededor. El cultivo mixto y la bonificación del parterre de flores usan estos vecinos.
 
+En una casilla libre puedes sembrar una pradera florida (1,5 €) o césped (2 €). Una pradera florida florece a las dos semanas y alimenta a los insectos; un césped sin segar florece desde la semana 5 y alimenta a la mitad de insectos. Los insectos y los árboles atraen a las aves: cada 6 aves dan un punto de diseño, y a partir de 8 aves alejan a las babosas de tus cultivos. Siegas el césped a partir de dos semanas de crecimiento por 0,5 €. El césped segado da una unidad de compost si el compostero tiene sitio; el césped sin segar sigue creciendo. Puedes retirar la cubierta vegetal en cualquier momento gratis.
+
+El ciclo del jardín: el compostero añade una unidad de compost por semana. El césped segado, 4 hojas, los recortes de seto y la madera alimentan el jardín. En otoño cada árbol suelta 2 hojas por semana. Usas las hojas para cubrir un bancal (1 hoja, 20 % menos de agua, 5 % más de rendimiento, protección contra babosas hasta la cosecha) o para hacer compost (4 hojas dan 1 compost). Podas los árboles en invierno (semanas 44–52) una vez al año: cada árbol da 6 maderas. Una madera da 2 astillas. Al construir un bancal puedes usar material propio: 1 madera baja el precio de un bancal plano de 3 € a 2,25 € y de uno elevado de 17,5 € a 10,5 €; 2 astillas llenan un bancal elevado y bajan su precio a 12,25 €. Las astillas son solo para bancales elevados. El panel «Ciclo del jardín» del panel lateral muestra compost, hojas, madera, astillas, insectos y aves y ofrece triturar madera y compostar hojas.
+
 ## 4. Cultivo: plantas, épocas de siembra y métodos
 
 Cada cultivo tiene una época de siembra y un número de semanas de crecimiento. Un cultivo solo se puede plantar dentro de su época. Un cultivo maduro se puede cosechar más tarde, pero si se queda demasiado tiempo su salud baja lentamente. Estaciones: primavera semanas 10–21, verano semanas 22–35, otoño semanas 36–47 e invierno semanas 48–52.

@@ -50,6 +50,10 @@ Auf Gras kannst du ein Flachbeet (3 €) oder ein Hochbeet (17,5 €) bauen. Ein
 
 Als Nachbarn gelten die acht umliegenden Felder. Mischkultur und der Bonus des Blumenbeets nutzen diese Nachbarn.
 
+Auf freiem Rasen kannst du je Kachel eine Blumenwiese (1,50 €) oder Rasen (2 €) säen. Eine Blumenwiese blüht nach zwei Wochen und lockt Insekten an; ein Rasen, der ab Woche 5 nicht gemäht wurde, blüht ebenfalls und lockt halb so viele Insekten an. Insekten und Bäume locken Vögel an: Je 6 Vögel gibt es einen Gestaltungspunkt, und ab 8 Vögeln halten sie Schnecken von deinen Kulturen fern. Rasen mähst du ab zwei Wochen Wuchshöhe für 0,50 €. Gemähter Rasen gibt einen Kompost, wenn im Kompostplatz Platz ist; ungemähter Rasen wächst weiter. Die Gründecke kannst du jederzeit kostenlos entfernen.
+
+Der Gartenkreislauf: Der Kompostplatz liefert eine Komposteinheit pro Woche. Gemähter Rasen, 4 Laub, Heckenschnitt und Holz ernähren den Garten. Im Herbst verliert jeder Baum 2 Laub pro Woche. Laub deckt ein Beet ab (1 Laub, 20 % weniger Wasser, 5 % mehr Ertrag, Schutz vor Schnecken bis zur Ernte) oder wird am Kompostplatz zu Kompost (4 Laub geben 1 Kompost). Bäume beschneidest du im Winter (Woche 44–52) einmal pro Jahr: Jeder Baum gibt 6 Holz. Ein Holz wird zu 2 Häckselgut. Beim Beete bauen kannst du eigenes Material einsetzen: 1 Holz senkt den Preis eines Flachbeets von 3 € auf 2,25 € und eines Hochbeets von 17,5 € auf 10,5 €; 2 Häcksel füllen ein Hochbeet und senken den Preis auf 12,25 €. Häckselgut gibt es nur für Hochbeete. Der Bereich Gartenkreislauf im Seitenpanel zeigt Kompost, Laub, Holz, Häckselgut, Insekten und Vögel und bietet Häckseln und Laub kompostieren an.
+
 ## 4. Anbau: Kulturen, Anbauzeiten und Anbauweisen
 
 Jede Kultur hat ein Anbauzeitfenster und eine Anzahl von Wachstumswochen. Eine Kultur kann nur im Fenster angebaut werden. Eine reife Kultur kannst du später ernten; bleibt sie zu lange stehen, sinkt ihre Gesundheit langsam. Jahreszeiten: Frühling ist Woche 10–21, Sommer Woche 22–35, Herbst Woche 36–47 und Winter Woche 48–52.

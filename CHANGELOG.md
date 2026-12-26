@@ -12,7 +12,13 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 - Schatten im Tagesverlauf: Laube und Bäume werfen morgens Schatten nach Westen, mittags nach Norden und abends nach Osten. Nachts werden keine Schatten gezeichnet. Der Schattenwurf für den Wochenertrag bleibt als Referenz erhalten.
 - Tagesuhr im Spielstand: Alte Spielstände ohne Uhr werden beim Laden ergänzt (Tag 1, 0:00, pausiert, Tempo 2×).
 - Feinkacheln: Das 384-m²-Raster besteht jetzt aus 24 × 16 Kacheln mit je 1 m². Laube (4 × 2, 4 × 4, 6 × 4 Kacheln), Strukturen (2 × 2 Kacheln) und Schattenweiten sind angepasst. Beetkosten, Anbauweisen, Wasserbedarf und Erträge werden je Kachel skaliert; alte 12 × 8-Stände werden beim Laden automatisch auf das feinere Raster erweitert.
+- Gartenkreislauf: Auf freiem Gras lassen sich je Kachel eine Blumenwiese (1,50 €) oder Rasen (2 €) säen. Die Blumenwiese blüht ab Woche 2 und lockt Insekten an; ein ab Woche 5 ungemähter Rasen blüht ebenfalls und lockt halb so viele Insekten an. Gemähter Rasen gibt Kompost.
+- Insekten und Vögel: Blumenbeete, Teich, blühende Wiese und blühender Rasen liefern Insekten; Vögel folgen aus Insekten und Bäumen. Ab 8 Vögeln halten sie Schnecken fern, je 6 Vögel gibt es einen Gestaltungspunkt (höchstens 4).
+- Kompostkreislauf: Kompostplatz, Rasenmahd und Laubkompost (4 Laub → 1 Kompost) füllen das Kompostlager. Im Herbst verlieren Bäume Laub, das als Mulch auf Beeten (20 % weniger Wasser, 5 % mehr Ertrag, Schneckenschutz bis zur Ernte) oder als Kompost dient.
+- Holz und Häckselgut: Bäume werden im Winter (Woche 44–52) einmal jährlich beschnitten und liefern 6 Holz. 1 Holz wird zu 2 Häckselgut. Beete lassen sich mit eigenem Material günstiger bauen: Flachbeet mit Holz 2,25 € statt 3 €, Hochbeet mit Holz 10,50 € statt 17,50 €, Hochbeet mit 2 Häcksel 12,25 €. Häckselgut gilt nur für Hochbeete.
+- Spielekonzept `docs/concept.de.md` mit Zahlenübersicht, wirtschaftlichen Leitplanken, Roadmap und offenen Ideen; Backlog-Punkte 25–29.
 - Texte für Tagesrunde, Lichtphasen, Tempo und „Nächste Runde“ in allen zehn Sprachen; Anleitungen, Tests und Prüfskript erweitert.
+- Texte für Gartenkreislauf, Gründecke, Tiere, Laub, Holz und Häckselgut in allen zehn Sprachen; Anleitungen in Abschnitt 3 ergänzt; Prüfskript um neue Platzhalter, Fehlercodes und Ereignis erweitert; Logik-Tests für Gründecke, Kreislauf, Vögel und Normalisierung ergänzt.
 
 ### Behoben
 

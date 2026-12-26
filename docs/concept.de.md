@@ -1,0 +1,191 @@
+# Spielekonzept – Der Kleingarten als Kreislauf
+
+Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
+
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–29 (Gartenkreislauf) umgesetzt; Version 1.0.0.
+- **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
+
+## 1. Leitidee
+
+Parzellen-Profi ist eine Kleingarten-Simulation, die den Garten nicht als Sammlung einzelner Kulturen zeigt, sondern als **Kreislauf**. Alles, was im Garten wächst, wächst nicht nur für die Ernte, sondern hat eine zweite Aufgabe: Blumen ernähren Insekten, Insekten ernähren Vögel, Vögel fressen Schädlinge, Gras und Laub werden zu Kompost, Kompost wird zu Bodenfruchtbarkeit, Holz wird zu Beetrahmen und Häckselgut.
+
+Der Spieler erlebt dadurch drei Dinge gleichzeitig:
+
+1. **Anbau:** Kulturen, Anbauweisen, Fruchtfolge, Wasser und Schatten (bestehende Punkte 01–24).
+2. **Lebendiger Garten:** Blumenwiese, Rasen, Mahd, Insekten und Vögel als sichtbarer ökologischer Kreislauf.
+3. **Stoffkreislauf:** Kompost, Laub, Grasschnitt, Holz und Häckselgut als Rohstoffe, die Geld und Arbeit sparen.
+
+Die Konkurrenz zum Nachbargarten bleibt der sportliche Rahmen: Der Vorstand bewertet Ernte, Gestaltung, Pflege und Regelinhaltung. Der Kreislauf zahlt auf alle vier Bereiche ein, ohne dass ein einzelner Kniff das Spiel entscheidet.
+
+## 2. Spielschichten
+
+| Schicht | Takt | Was der Spieler entscheidet |
+| --- | --- | --- |
+| Saison | 43 Wochen (10–52) | Anbauplan, Investitionen, Gestaltung, Umgang mit Regeln |
+| Woche | ein Wochenwechsel | Wachstum, Wasser, Ereignisse, Gartenkreislauf (Gründecke, Laub, Insekten, Vögel) |
+| Tag | 24 Takte, sieben Tage je Woche | Tempo, Pausen und der sichtbare Sonnen- und Schattenlauf |
+
+Der Wochenwechsel bleibt die wirtschaftliche Recheneinheit. Der Tageslauf ist eine Zeit- und Beobachtungsschicht. Die Gründecke wächst und die Tiere werden zur Wochenauflösung berechnet, damit alle Werte deterministisch, speicherbar und testbar bleiben.
+
+## 3. Der Garten als Ökosystem
+
+### 3.1 Gründecke auf freien Kacheln
+
+Jede freie Gras-Kachel kann eine **Gründecke** tragen. Sie ist kein Bauwerk, belegt also keine 2 × 2-Fläche und zählt nicht als produktive Anbaufläche im Sinne der Vereinssatzung.
+
+| Gründecke | Saatkosten je Kachel | Saatfenster | Verhalten |
+| --- | --- | --- | --- |
+| Blumenwiese | 1,50 € | Woche 10–36 | Blüht ab Woche 2, lockt 1 Insekt je Kachel |
+| Rasen | 2,00 € | Woche 10–40 | Mähbar ab Woche 2, gibt Kompost; ab Woche 5 blüht er und lockt 0,5 Insekt je Kachel |
+
+- **Säen:** nur auf Gras ohne Gründecke. Auf einer Kachel mit Gründecke meldet das Spiel `error.coverOccupied`; erst „Gründecke entfernen“ (kostenlos) macht den Weg für Beet oder Bauwerk frei.
+- **Mähen:** nur Rasen ab zwei Wochen Wuchshöhe, für 0,50 € (Lärmarbeit: bei Nichteinhaltung der Mittagsruhe 20 % günstiger und ein Verstoß). Die Mahd setzt die Wuchshöhe auf 0 zurück und gibt **1 Kompost**, wenn ein Kompostplatz existiert und Platz im Lager ist. Ohne Platz bleibt der Schnitt auf dem Feld.
+- **Blumenwiese mähen** ist nicht erlaubt (`error.notLawn`). Sie wird geräumt, nicht gemäht.
+- **Laubmulch** auf einem Beet zählt nicht zur Gründecke, sondern schützt das Beet (siehe 4.3).
+
+### 3.2 Insekten und Vögel
+
+Die Tiere werden jede Woche aus dem Garten gemessen. Es gibt keine versteckten Zufallszahlen; der Spieler kann den Wert aus seinem Plan ablesen.
+
+| Quelle | Insekten |
+| --- | --- |
+| Blühende Blumenwiese (ab Woche 2) | 1,0 je Kachel |
+| Blühender Rasen (ab Woche 5) | 0,5 je Kachel |
+| Blumenbeet (Bauwerk) | 2,0 je Beet |
+| Teich (Bauwerk) | 1,5 je Teich |
+
+**Vögel** = 0,5 × Insekten + 1,5 × Bäume (Obst- und Schattbaum).
+
+Wirkung:
+
+- **Schnecken:** Ab 8 Vögeln halten die Vögel Schnecken von den Kulturen fern (`event.snail_birds`). Darunter schützen wie bisher Mischkultur, Ringelblumen-Nachbarn und neu Laubmulch.
+- **Gestaltung:** Je 6 Vögel gibt es 1 Gestaltungspunkt, höchstens 4 Punkte. Damit lohnt sich eine blühende Randfläche auch für die Wettbewerbsnote.
+- **Anzeige:** Der Bereich „Gartenkreislauf“ im Seitenpanel zeigt Insekten und Vögel jede Woche sowie die Stoffmengen. Die Feldbeschreibung nennt Art und Alter der Gründecke.
+
+### 3.3 Warum die Vögel nicht alles lösen
+
+Die Schwelle von 8 Vögeln entspricht etwa zehn blühenden Wiesenkacheln oder zwei Bäumen mit vier blühenden Kacheln. Das ist erreichbar, kostet aber Fläche und etwas Geduld (zwei Wochen Wachstum). Das Spiel bleibt damit auch ohne Tiere spielbar; der Kreislauf ist ein Vorteil, kein Zwang.
+
+## 4. Der Kompostkomplex
+
+Kompost ist die zentrale Währung des Bodens. Er hebt die Bodenfruchtbarkeit je Beet um 1 Stufe (höchstens 5) und verbessert damit den Ertrag. Das Kompostlager fasst höchstens 10 Einheiten.
+
+### 4.1 Quellen
+
+| Quelle | Menge | Bedingung |
+| --- | --- | --- |
+| Kompostplatz | +1 Einheit pro Woche | Bauwerk vorhanden, Lager nicht voll |
+| Rasen mahden | +1 Einheit | Rasen ab Woche 2, Platz im Lager |
+| Laub kompostieren | +1 Einheit je 4 Laub | Kompostplatz vorhanden, Lager nicht voll |
+| Heckenschnitt (bestehend) | +0,25 Gestaltungspunkt je Kachel | Rückschnitt der hohen Hecke |
+| Nachbar bringt Kompost (Ereignis) | +2 Einheiten | Zufallsereignis, Lager nicht voll |
+
+Es gibt weiterhin nur **einen** Kompostplatz. Das verhindert, dass der Kompost die Wirtschaft dominiert, und entspricht der kleinen Gartenfläche.
+
+### 4.2 Verwendung
+
+- **Kompost ausbringen:** 1 Einheit auf ein Beet, Bodenfruchtbarkeit +1 (bestehend).
+- **Gründüngung:** +2 Bodenfruchtbarkeit nach 8 Wochen (bestehend).
+- **Laub als Mulch:** siehe 4.3.
+
+### 4.3 Laub im Herbst
+
+- Jeder Baum (Apfel, Birne, Linde) verliert im Herbst (Woche 36–47) **2 Laub pro Woche**. Das Laub kommt in das Materiallager (höchstens 100).
+- **Laub kompostieren:** 4 Laub → 1 Kompost am Kompostplatz.
+- **Beet mit Laub abdecken:** 1 Laub je Beet. Wirkung bis zur Ernte: 20 % weniger Wasserbedarf, 5 % mehr Ertrag, Schutz vor Schnecken. Nach der Ernte ist das Laub verbraucht.
+- Laub verrottet nicht von selbst. Wer im Herbst nicht aufräumt, verliert die Chance auf Mulch und Kompost im nächsten Frühjahr.
+
+## 5. Holz und Häckselgut
+
+### 5.1 Baumschnitt
+
+- Bäume werden im Winter beschnitten: Woche 44–52, einmal je Baum und Jahr.
+- Jeder Schnitt liefert **6 Holz** ins Materiallager.
+- Außerhalb des Fensters meldet das Spiel `error.pruneSeason`, ein zweiter Schnitt `error.alreadyPruned`.
+- Der Schnitt ist kostenlos und erzeugt keinen Lärmverstoß, weil er in der erlaubten Jahreszeit liegt.
+
+### 5.2 Häckseln
+
+- **1 Holz → 2 Häckselgut**, jederzeit im Gartenkreislauf-Bereich.
+- Häckselgut ist ein Baustoff, kein Brennstoff: Es ersetzt gekaufte Beetfüllung.
+
+### 5.3 Beetbau mit eigenem Material
+
+| Beet | Ohne Material | Mit 1 Holz | Mit 2 Häckselgut |
+| --- | --- | --- | --- |
+| Flachbeet | 3,00 € | 2,25 € (−25 %) | nicht erlaubt |
+| Hochbeet | 17,50 € | 10,50 € (−40 %) | 12,25 € (−30 %) |
+
+- Der Preisvorteil gilt je Kachel. Lärmregeln wirken auf den bereits ermäßigten Preis.
+- Fehlt Material, meldet das Spiel `error.noWood` oder `error.noChips`; Häckselgut für ein Flachbeet wird mit `error.chipsRaisedOnly` abgelehnt.
+- Ein Beet speichert sein Baumaterial (`bedMaterial`) für die Anzeige. Es ändert die Erträge nicht, sondern nur den Baupeis.
+
+### 5.4 Mengen im Gleichgewicht
+
+Ein Baum liefert im Winter 6 Holz. Damit lassen sich sechs Flachbeete oder ein Hochbeet plus zwei Flachbeete günstiger bauen, oder drei Hochbeete mit Häckselgut füllen. Das ist ein spürbarer, aber begrenzter Vorteil: Holz gibt es nur einmal im Jahr, und junge Gärten müssen erst Bäume pflanzen und bis zum Winter wachsen lassen. Wer zu spät pflanzt, hat im ersten Jahr kein Holz.
+
+## 6. Zahlenübersicht
+
+| Größe | Wert |
+| --- | --- |
+| Raster | 24 × 16 Kacheln, 1 m² je Kachel, 384 m² |
+| Blumenwiese säen | 1,50 €, Fenster Woche 10–36 |
+| Rasen säen | 2,00 €, Fenster Woche 10–40 |
+| Rasen mähen | 0,50 €, ab 2 Wochen Wuchs, 1 Kompost |
+| Blüte Blumenwiese / Rasen | ab Woche 2 / ab Woche 5 |
+| Insekten | Wiese 1, Rasenblüte 0,5, Blumenbeet 2, Teich 1,5 |
+| Vögel | 0,5 × Insekten + 1,5 × Bäume |
+| Vogelschutz gegen Schnecken | ab 8 Vögeln |
+| Gestaltung durch Vögel | 1 Punkt je 6 Vögel, höchstens 4 |
+| Laub je Baum und Herbstwoche | 2 |
+| Laub kompostieren | 4 Laub → 1 Kompost |
+| Laubmulch je Beet | 1 Laub, −20 % Wasser, +5 % Ertrag, Schneckenschutz |
+| Baumschnitt | Woche 44–52, einmal je Baum, 6 Holz |
+| Häckseln | 1 Holz → 2 Häckselgut |
+| Beet mit Holz | Flachbeet 2,25 €, Hochbeet 10,50 € |
+| Hochbeet mit Häckselgut | 12,25 € |
+| Kompostlager | höchstens 10 Einheiten |
+| Materiallager | je Stoff höchstens 100 |
+
+Alle neuen Felder sind Teil des Spielstands der Version 1 (`materials`, `garden` und Felder je Kachel). Alte Stände laden mit Material 0, ohne Gründecke und mit neu berechneten Tierwerten.
+
+## 7. Wirtschaftliche Leitplanken
+
+- **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
+- **Zeit als Preis:** Wiese braucht zwei Wochen bis zur Blüte, Rasen zwei Wochen bis zur Mahd, Laub gibt es nur im Herbst, Holz nur im Winter. Der Spieler kann nicht alles sofort kaufen.
+- **Fläche als Preis:** Jede Wiese und jeder Rasen belegt Platz, der nicht als Beet zählt. Die 25-%-Regel bleibt dadurch ein echtes Spannungsfeld.
+- **Lager als Preis:** Kompost (10) und Material (100 je Stoff) sind begrenzt. Wer zu viel sammelt, muss zuerst verbrauchen.
+- **Anzeige statt Rätsel:** Jede Wirkung steht als Text im Seitenpanel und in der Anleitung. Der Spieler muss keine Zahlen erraten.
+
+## 8. Roadmap
+
+Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.md`:
+
+| Nr. | Punkt | Größe |
+| --- | --- | --- |
+| 25 | Spielekonzept „Kleingartenkreislauf“ und Roadmap (dieses Dokument, Backlog, README) | M |
+| 26 | Gründecke und Tiere in der Kernlogik: Blumenwiese, Rasen, Mahd, Kompost, Insekten, Vögel, Gestaltung, Schneckenschutz | L |
+| 27 | Stoffkreislauf in der Kernlogik: Laub, Baumschnitt, Häckselgut, Beetbau mit Material, Laubmulch, Laubkompost, Speicherung und Migration | L |
+| 28 | Oberfläche, zehn Sprachen, Anleitungen und Dokumentation für den Gartenkreislauf | L |
+| 29 | Build, Prüfung, Browserprüfung, Vorschau und Veröffentlichung des Gartenkreislaufs | M |
+
+## 9. Offene Ideen (noch nicht in der Roadmap)
+
+Diese Ideen sind bewusst nicht umgesetzt. Sie kommen in den Backlog, wenn der Nutzer sie möchte oder wenn ein späterer Punkt sie braucht:
+
+- **Bienenstock** und **Insektenhotel** als Bauwerke mit eigener Bestäubungswirkung (+Ertrag für Obst).
+- **Regenwürmer** und **Bodenleben**: langfristiger Fruchtbarkeitsbonus durch Mulch und Kompost.
+- **Unkraut und Beikraut**: reduziert Ertrag, wird durch Mulch und Hacken unterdrückt.
+- **Gründüngung mit Blüte** (Phacelia, Senf) als Zwischenfrucht vor der Winterpause.
+- **Werkzeugverleih** im Verein: Häcksler und Rasenmäher gemeinsam nutzen, statt selbst zu kaufen.
+- **Tauschbörse** mit Nachbarn: Überschuss gegen Saatgut oder Kompost.
+- **Wetterfolgen für Tiere**: Regen mindert Insekten, Sturm beschädigt Nistplätze.
+- **Saisonale Blütezeiten**: Blumenwiese blüht nur Frühling bis Herbst, nicht im Winter.
+- **Kohlenstoffspeicher**: Kompost und Mulch langfristig als Klimabeitrag im Ergebnisbericht.
+
+## 10. Pflege dieses Dokuments
+
+- Jeder neue Roadmap-Punkt bekommt hier einen Abschnitt oder einen Eintrag in der Roadmap-Tabelle und in `BACKLOG.md`.
+- Wird eine Zahl geändert, werden `src/core.js`, diese Tabelle, die zehn Anleitungen und die Tests im selben Punkt geändert.
+- Nicht geprüfte oder nur geplante Teile stehen ausdrücklich unter „Offene Ideen“ und nicht in der Roadmap.
+- Das Dokument folgt der Lizenz des Projekts: GPL-3.0-only, Copyright (c) 2026 Parzellen-Profi Contributors.

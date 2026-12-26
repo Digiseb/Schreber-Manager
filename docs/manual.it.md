@@ -50,6 +50,10 @@ Sull'erba puoi costruire un'aiuola piatta (3 €) o rialzata (17,5 €). Un'aiuo
 
 I vicini sono le otto caselle circostanti. La coltura mista e il bonus dell'aiuola di fiori usano questi vicini.
 
+Su una casella libera puoi seminare un prato fiorito (1,5 €) o un prato (2 €). Un prato fiorito fiorisce dopo due settimane e nutre gli insetti; un prato non tagliato fiorisce dalla settimana 5 e nutre metà degli insetti. Gli insetti e gli alberi attirano gli uccelli: ogni 6 uccelli danno un punto di allestimento, e da 8 uccelli tengono lontane le lumache dalle colture. Tagli il prato da due settimane di crescita per 0,5 €. L’erba tagliata dà un’unità di compost se il compostaggio ha spazio; l’erba non tagliata continua a crescere. Puoi rimuovere la copertura vegetale in qualsiasi momento gratis.
+
+Il ciclo del giardino: il compostaggio aggiunge un’unità di compost a settimana. Erba tagliata, 4 foglie, potature delle siepi e legno nutrono il giardino. In autunno ogni albero perde 2 foglie a settimana. Usi le foglie per coprire un’aiuola (1 foglia, 20 % di acqua in meno, 5 % di resa in più, protezione dalle lumache fino al raccolto) o per fare compost (4 foglie danno 1 compost). Poti gli alberi in inverno (settimane 44–52) una volta all’anno: ogni albero dà 6 legno. Un legno dà 2 trucioli. Quando costruisci un’aiuola puoi usare materiale proprio: 1 legno abbassa il prezzo di un’aiuola piana da 3 € a 2,25 € e di una rialzata da 17,5 € a 10,5 €; 2 trucioli riempiono un’aiuola rialzata e ne abbassano il prezzo a 12,25 €. I trucioli sono solo per le aiuole rialzate. Il pannello «Ciclo del giardino» nel pannello laterale mostra compost, foglie, legno, trucioli, insetti e uccelli e offre di triturare legno e compostare foglie.
+
 ## 4. Coltivazione: ortaggi, periodi di semina e metodi
 
 Ogni coltura ha un periodo di semina e un numero di settimane di crescita. Una coltura si può piantare solo nel suo periodo. Una coltura matura si può raccogliere più tardi, ma se resta troppo a lungo la sua salute cala lentamente. Stagioni: primavera settimane 10–21, estate settimane 22–35, autunno settimane 36–47 e inverno settimane 48–52.

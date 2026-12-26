@@ -50,6 +50,10 @@ Güneş seven bitkiler gölgede ürün kaybeder: hafif gölgede %15, yoğun göl
 
 Komşu olarak çevredeki sekiz alan sayılır. Karışık ekim ve çiçek tarhı bonusu bu komşuları kullanır.
 
+Boş bir kareye çiçekli çayır (1,5 €) veya çim (2 €) ekebilirsin. Çiçekli çayır iki hafta sonra çiçek açar ve böcek besler; biçilmeyen çim 5. haftadan itibaren çiçek açar ve yarısı kadar böcek besler. Böcekler ve ağaçlar kuşları çeker: her 6 kuş bir düzenleme puanı verir ve 8 kuştan itibaren sümüklü böcekleri ekinlerinden uzak tutar. Çimi iki haftalık büyümeden sonra 0,5 € karşılığında biçersin. Biçilen çim, kompost yerinde boşluk varsa bir birim kompost verir; biçilmeyen çim büyümeye devam eder. Zemin örtüsünü istediğin zaman ücretsiz kaldırabilirsin.
+
+Bahçe döngüsü: kompost yeri haftada bir birim kompost ekler. Biçilen çim, 4 yaprak, çit budaması ve ağaç odunu bahçeyi besler. Sonbaharda her ağaç haftada 2 yaprak döker. Yaprakları yatağı örtmek için (1 yaprak, %20 daha az su, %5 daha fazla verim, hasada kadar sümüklü böceklere karşı koruma) veya kompost yapmak için kullanırsın (4 yaprak 1 kompost verir). Ağaçları kışın (44–52. haftalar) yılda bir kez budarsın: her ağaç 6 odun verir. Bir odun 2 yonga verir. Yatak yaparken kendi malzemeni kullanabilirsin: 1 odun düz yatağın fiyatını 3 €’dan 2,25 €’ya, yüksek yatağın fiyatını 17,5 €’dan 10,5 €’ya düşürür; 2 yonga yüksek yatağı doldurur ve fiyatını 12,25 €’ya düşürür. Yongalar sadece yüksek yataklar içindir. Yan paneldeki „Bahçe döngüsü” alanı kompost, yaprak, odun, yonga, böcek ve kuşları gösterir; odun doğrama ve yaprak kompostlama seçeneklerini sunar.
+
 ## 4. Yetiştirme: bitkiler, ekim dönemleri ve yöntemler
 
 Her bitkinin bir ekim dönemi ve bir büyüme haftası sayısı vardır. Bir bitki yalnız kendi dönemi içinde ekilebilir. Olgun bir bitkiyi daha sonra hasat edebilirsin; ancak çok uzun süre kalırsa sağlığı yavaşça düşer. Mevsimler: ilkbahar 10–21. haftalar, yaz 22–35. haftalar, sonbahar 36–47. haftalar ve kış 48–52. haftalardır.
