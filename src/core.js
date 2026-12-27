@@ -403,6 +403,51 @@
     return true;
   }
 
+  // The lodge has one rain downpipe at its south-east roof corner. A rain
+  // barrel (2 × 2 tiles) fits only on grass directly next to that downpipe.
+  function downpipeCell(state) {
+    if (!state || !state.lodge) {
+      return -1;
+    }
+    var col = state.lodge.x + state.lodge.w - 1;
+    var row = state.lodge.y + state.lodge.h - 1;
+    if (!inBounds(col, row)) {
+      return -1;
+    }
+    return idxOf(col, row);
+  }
+
+  function touchesDownpipe(state, cells) {
+    var pipe = downpipeCell(state);
+    if (pipe < 0) {
+      return false;
+    }
+    var pc = colOf(pipe);
+    var pr = rowOf(pipe);
+    for (var i = 0; i < cells.length; i += 1) {
+      if (Math.abs(colOf(cells[i]) - pc) + Math.abs(rowOf(cells[i]) - pr) === 1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function rainBarrelSpot(state, idx) {
+    if (!state || state.supply !== 'rain' || !STRUCTURES.rain_barrel) {
+      return false;
+    }
+    var cells = structureCellsAt(colOf(idx), rowOf(idx));
+    if (!cells || !touchesDownpipe(state, cells)) {
+      return false;
+    }
+    for (var i = 0; i < cells.length; i += 1) {
+      if (state.grid[cells[i]].kind !== 'grass' || state.grid[cells[i]].cover) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   function totalCapacity(state) {
     var total = 0;
     for (var i = 0; i < state.grid.length; i += 1) {
@@ -914,6 +959,9 @@
     }
     if (def.rainOnly && state.supply !== 'rain') {
       return fail('rainOnly');
+    }
+    if (id === 'rain_barrel' && !rainBarrelSpot(state, idx)) {
+      return fail('rainBarrelDownpipe');
     }
     if (id === 'compost' && countStructures(state, 'compost') > 0) {
       return fail('oneCompostOnly');
@@ -2392,6 +2440,8 @@
     canPlaceStructure: canPlaceStructure,
     structureAnchorOf: structureAnchorOf,
     createGame: createGame,
+    downpipeCell: downpipeCell,
+    rainBarrelSpot: rainBarrelSpot,
     totalCapacity: totalCapacity,
     computeShade: computeShade,
     isInWindow: isInWindow,

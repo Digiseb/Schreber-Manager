@@ -46,7 +46,7 @@ Güneş seven bitkiler gölgede ürün kaybeder: hafif gölgede %15, yoğun göl
 - Çiçek tarhı: 18 €, tasarım +3, komşu bütün tarhlara %5 daha fazla ürün verir.
 - Kompost yeri: 40 €, tasarım +2, her hafta bir birim kompost verir (en fazla 10). Yalnız bir kompost yeri izinlidir.
 - Gölet: 70 €, tasarım +5.
-- Yağmur varili: 35 €, 300 L depolar, tasarım +1. Yalnız yağmur suyu kaynağında.
+- Yağmur varili: 35 €, 300 L depolar, tasarım +1. Yalnız yağmur suyu kaynağında ve yalnızca doğrudan kulübe yağmur borusuna (çatı köşesinde işaretli).
 - Su tankı: 90 €, 1000 L depolar, tasarım +2. Yalnız yağmur suyu kaynağında.
 - Sera: 60 €, tasarım +3. Hemen yanındaki yataklara 2 hafta daha erken veya daha geç ekim yapılabilir ve %8 daha hızlı büyürler. Yalnız bir sera izinlidir.
 
@@ -102,7 +102,7 @@ Altı hava türü vardır: güneşli, bulutlu, yağmur, sıcak hava dalgası, f�
 
 Musluk suyunda bitkiler otomatik sulanır; masraf her hafta su faturasına eklenir. Yağmur suyunda haftanın ihtiyacı depodan alınır. Depo yeterli değilse bitki o hafta büyümeyi durdurur ve 15 sağlık kaybeder. %100'ün altındaki sağlık ürünü azaltır; %0'da bitki ölür.
 
-Yağmur toplama: çatı alanı (m²) × yağış (mm) × 0.8 = litre. Çatı alanı, kulübe alanlarının sayısı × 1 m²'dir. Bir yağmur varili 300 L, bir su tankı 1000 L tutar. Depo yoksa yağmur kullanılmadan akıp gider.
+Yağmur toplama: çatı alanı (m²) × yağış (mm) × 0.8 = litre. Çatı alanı, kulübe alanlarının sayısı × 1 m²'dir. Bir yağmur varili 300 L tutar ve yalnızca doğrudan kulübe yağmur borusuna konur; bir su tankı 1000 L tutar ve boş çimin her yerine konur. Depo yoksa yağmur kullanılmadan akıp gider.
 
 Toprak verimliliği 1 ile 5 arasındadır ve 3 ile başlar. Ürün çarpanı 0.75 + 0.1 × verimliliktir; bu yüzden verimlilik 5 temel ürünün %25 fazlasını, verimlilik 1 ise %15 azını verir. Kompost +1, yeşil gübre +2, baklagiller hasattan sonra +1 ekler; ağır besin tüketicileri hasattan sonra 1 eksiltir.
 

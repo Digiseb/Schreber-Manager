@@ -46,7 +46,7 @@ On grass you can build a flat bed (3 €) or a raised bed (17.5 €). A raised b
 - Flower bed: 18 €, design +3, gives 5 % more yield to all neighbouring beds.
 - Compost place: 40 €, design +2, gives one compost unit per week (maximum 10). Only one compost place is allowed.
 - Pond: 70 €, design +5.
-- Rain barrel: 35 €, stores 300 L, design +1. Only with rainwater supply.
+- Rain barrel: 35 €, stores 300 L, design +1. Only with rainwater supply and only directly at the lodge downpipe (marked at the roof corner).
 - Water tank: 90 €, stores 1000 L, design +2. Only with rainwater supply.
 - Greenhouse: 60 €, design +3. Beds directly next to it may be planted 2 weeks earlier or later and grow 8 % faster. Only one greenhouse is allowed.
 
@@ -102,7 +102,7 @@ There are six weather types: sunny, cloudy, rain, heatwave, storm and dry spell.
 
 With tap water, crops are watered automatically; the cost is added to your water bill each week. With rainwater, the week's need is taken from the store. If the store does not hold enough, the crop stops growing that week and loses 15 health. Health below 100 % lowers yield; at 0 % the crop dies.
 
-Rain collection: roof area in m² × rain in mm × 0.8 = litres. The roof area is the number of lodge fields × 1 m². A rain barrel holds 300 L, a water tank 1000 L. Without a store, rain runs off unused.
+Rain collection: roof area in m² × rain in mm × 0.8 = litres. The roof area is the number of lodge fields × 1 m². A rain barrel holds 300 L and fits only directly at the lodge downpipe; a water tank holds 1000 L and fits anywhere on free grass. Without a store, rain runs off unused.
 
 Soil fertility is between 1 and 5 and starts at 3. The yield factor is 0.75 + 0.1 × fertility, so fertility 5 gives 25 % more than a base yield and fertility 1 gives 15 % less. Compost adds 1, green manure adds 2, legumes add 1 after harvest and heavy feeders take 1 after harvest.
 

@@ -173,6 +173,9 @@
     if (!horizontal && sunSide && ly === Math.max(0, lodge.h - 2) && lx === half - 1) {
       classes.push('roof-chimney');
     }
+    if (lx === lodge.w - 1 && ly === lodge.h - 1) {
+      classes.push('roof-downpipe');
+    }
     return classes;
   }
 
@@ -241,6 +244,9 @@
       }
       if (cell.kind === 'grass') {
         classes.push('grass-tone-' + grassTone(col, Core.rowOf(idx)));
+        if (Core.rainBarrelSpot(state, idx)) {
+          classes.push('barrel-spot');
+        }
       }
       if (cell.kind === 'bed' && cell.raised) {
         classes.push('cell-raised');
@@ -713,6 +719,9 @@
               continue;
             }
             if (sdef.rainOnly && state.supply !== 'rain') {
+              continue;
+            }
+            if (sid === 'rain_barrel' && !Core.rainBarrelSpot(state, idx)) {
               continue;
             }
             if (sid === 'compost' && Core.countStructures(state, 'compost') > 0) {

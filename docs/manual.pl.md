@@ -46,7 +46,7 @@ Na trawie możesz zbudować grządkę płaską (3 €) lub podwyższoną (17,5 �
 - Rabata kwiatowa: 18 €, aranżacja +3, daje o 5 % większy plon wszystkim sąsiednim grządkom.
 - Kompostownik: 40 €, aranżacja +2, daje jedną jednostkę kompostu tygodniowo (najwyżej 10). Dozwolony jest tylko jeden kompostownik.
 - Staw: 70 €, aranżacja +5.
-- Beczka na deszczówkę: 35 €, mieści 300 L, aranżacja +1. Tylko przy zaopatrzeniu w wodę deszczową.
+- Beczka na deszczówkę: 35 €, mieści 300 L, aranżacja +1. Tylko przy zaopatrzeniu w wodę deszczową i tylko bezpośrednio przy rurze spustowej altany (oznaczonej na rogu dachu).
 - Zbiornik na wodę: 90 €, mieści 1000 L, aranżacja +2. Tylko przy zaopatrzeniu w wodę deszczową.
 - Szklarnia: 60 €, aranżacja +3. Grządki bezpośrednio obok można obsadzić 2 tygodnie wcześniej lub później i rosną o 8 % szybciej. Dozwolona jest tylko jedna szklarnia.
 
@@ -102,7 +102,7 @@ Istnieje sześć typów pogody: słonecznie, pochmurno, deszcz, fala upałów, b
 
 Przy wodzie z sieci rośliny są podlewane automatycznie; koszt jest co tydzień dopisywany do rachunku za wodę. Przy wodzie deszczowej zapotrzebowanie tygodnia jest pobierane ze zbiornika. Jeśli w zbiorniku nie ma dość wody, roślina w tym tygodniu przestaje rosnąć i traci 15 punktów zdrowia. Zdrowie poniżej 100 % obniża plon; przy 0 % roślina ginie.
 
-Zbieranie deszczu: powierzchnia dachu w m² × deszcz w mm × 0.8 = litry. Powierzchnia dachu to liczba pól altany × 1 m². Beczka mieści 300 L, zbiornik 1000 L. Bez zbiornika deszcz spływa niezużyty.
+Zbieranie deszczu: powierzchnia dachu w m² × deszcz w mm × 0.8 = litry. Powierzchnia dachu to liczba pól altany × 1 m². Beczka mieści 300 L i pasuje tylko bezpośrednio przy rurze spustowej altany; zbiornik mieści 1000 L i pasuje wszędzie na wolnej trawie. Bez zbiornika deszcz spływa niezużyty.
 
 Żyzność gleby wynosi od 1 do 5 i na starcie wynosi 3. Współczynnik plonu to 0,75 + 0,1 × żyzność; żyzność 5 daje więc o 25 % więcej niż plon podstawowy, a żyzność 1 daje o 15 % mniej. Kompost dodaje 1, nawóz zielony 2, rośliny strączkowe 1 po zbiorze, a rośliny żarłoczne zabierają 1 po zbiorze.
 

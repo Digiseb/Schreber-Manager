@@ -2,7 +2,7 @@
 
 Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
-- **Stand:** Dezember 2026, Roadmap-Punkte 25–34 (Gartenkreislauf, Medaillen, Saatgut und Statistik, Optik, strenge Regeln nach BKleingG, direkte Feldauswahl) umgesetzt; Version 1.0.0.
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–37 (Gartenkreislauf, Medaillen, Saatgut und Statistik, Optik, strenge Regeln nach BKleingG, direkte Feldauswahl, langsamere Zeit, Gartenplan von oben, Regentonnen am Regenabfluss) umgesetzt; Version 1.0.0.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee
@@ -204,6 +204,14 @@ Der Gartenplan zeigt das Grundstück wie von oben, damit der Spieler den Garten 
 - **Laubendach:** Die Laube wird als Dach von oben gezeichnet: helle und dunkle Dachfläche, Firstlinie, helle Giebelkanten an den Enden des Firsts, dunkle Traufkanten und ein Schornstein. Der First läuft bei waagerechter Laube quer und bei gedrehter Laube längs. Das Dach ist CSS, keine Bilddatei, und erscheint auch beim Platzieren.
 - **Barrierefreiheit:** Die Laube bleibt ein Knopf mit Beschreibung, Fokusrahmen und Auswahlmarkierung; Schatten, Tagesphasen und die Zeichen für „erntereif“ und „durstig“ bleiben sichtbar.
 
+### 6.6 Regentonnen am Regenabfluss
+
+- **Ein Abfluss pro Dach:** Die Laube hat genau einen Regenabfluss an der südöstlichen Dachecke. Er ist auf der Karte als kleines rundes Rohr mit blauem Kern gezeichnet und dreht sich mit der Laube.
+- **Nur direkt daneben:** Eine Regentonne belegt 2 × 2 Kacheln und lässt sich nur auf freier Wiese bauen, die direkt an den Abfluss grenzt. Das sind bis zu vier Plätze (zwei unterhalb, zwei rechts daneben). Die erlaubten Kacheln sind blau gestrichelt umrandet, solange die Versorgung Regenwasser ist. In der Feldauswahl erscheint „Regentonne“ nur an diesen Plätzen; überall sonst fehlt der Knopf.
+- **Schutz in der Kernlogik:** `rainBarrelSpot` prüft Versorgung, Nähe zum Abfluss und freie Wiese; `buildStructure` lehnt jede andere Stelle mit `error.rainBarrelDownpipe` ab. Bei Wasseranschluss bleibt es bei `error.rainOnly`.
+- **Alte Spielstände und Tank:** Regentonnen aus früheren Ständen bleiben stehen und zählen weiter mit. Der Wassertank (1000 L) ist nicht an den Abfluss gebunden und passt überall auf freie Wiese.
+- **Sammelmenge:** Die Regensammlung bleibt die Laubendachfläche in m² × Regen in mm × 0.8. Jede Tonne fasst 300 L; die Tonnen bestimmen nur die Speichermenge.
+
 ## 7. Wirtschaftliche Leitplanken
 
 - **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
@@ -230,6 +238,7 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 34 | Feldklick mit direkter Auswahl aller jetzt möglichen Aktionen | L |
 | 35 | Langsamere Zeit: 1 Sekunde = 1 Spielminute bis 1 Sekunde = 1 Spielstunde | M |
 | 36 | Gartenplan von oben: leichte Wiese, Holzzaun und klares Laubendach | S |
+| 37 | Regentonnen nur direkt am Regenabfluss der Laube | S |
 
 ## 9. Offene Ideen (noch nicht in der Roadmap)
 

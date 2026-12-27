@@ -46,7 +46,7 @@ Auf Gras kannst du ein Flachbeet (3 €) oder ein Hochbeet (17,5 €) bauen. Ein
 - Blumenbeet: 18 €, Gestaltung +3, gibt allen angrenzenden Beeten 5 % mehr Ertrag.
 - Kompostplatz: 40 €, Gestaltung +2, liefert jede Woche eine Kompositeinheit (höchstens 10). Nur ein Kompostplatz ist erlaubt.
 - Teich: 70 €, Gestaltung +5.
-- Regentonne: 35 €, speichert 300 L, Gestaltung +1. Nur bei Regenwasser-Versorgung.
+- Regentonne: 35 €, speichert 300 L, Gestaltung +1. Nur bei Regenwasser-Versorgung und nur direkt am Regenabfluss der Laube (an der Dachecke markiert).
 - Wassertank: 90 €, speichert 1000 L, Gestaltung +2. Nur bei Regenwasser-Versorgung.
 - Gewächshaus: 60 €, Gestaltung +3. Beete direkt daneben dürfen 2 Wochen früher oder später angebaut werden und wachsen 8 % schneller. Nur ein Gewächshaus ist erlaubt.
 
@@ -102,7 +102,7 @@ Es gibt sechs Wetterlagen: sonnig, bewölkt, Regen, Hitzewelle, Sturm und Trocke
 
 Mit Wasseranschluss werden die Kulturen automatisch gegossen; die Kosten kommen jede Woche auf die Wasserrechnung. Mit Regenwasser wird der Wochenbedarf aus dem Speicher genommen. Reicht der Speicher nicht, stellt die Kultur in dieser Woche das Wachstum ein und verliert 15 Gesundheit. Gesundheit unter 100 % senkt den Ertrag; bei 0 % stirbt die Kultur.
 
-Regensammlung: Dachfläche in m² × Regen in mm × 0.8 = Liter. Die Dachfläche ist die Anzahl der Laubenfelder × 1 m². Eine Regentonne fasst 300 L, ein Wassertank 1000 L. Ohne Speicher läuft Regen ungenutzt ab.
+Regensammlung: Dachfläche in m² × Regen in mm × 0.8 = Liter. Die Dachfläche ist die Anzahl der Laubenfelder × 1 m². Eine Regentonne fasst 300 L und passt nur direkt an den Regenabfluss der Laube; ein Wassertank fasst 1000 L und passt überall auf freie Wiese. Ohne Speicher läuft Regen ungenutzt ab.
 
 Die Bodenfruchtbarkeit liegt zwischen 1 und 5 und startet bei 3. Der Ertragsfaktor ist 0,75 + 0,1 × Fruchtbarkeit; Fruchtbarkeit 5 bringt also 25 % mehr als der Basisertrag, Fruchtbarkeit 1 bringt 15 % weniger. Kompost gibt +1, Gründüngung +2, Hülsenfrüchte +1 nach der Ernte und Starkzehrer nehmen 1 nach der Ernte.
 

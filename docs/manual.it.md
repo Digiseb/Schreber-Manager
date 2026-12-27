@@ -46,7 +46,7 @@ Sull'erba puoi costruire un'aiuola piatta (3 €) o rialzata (17,5 €). Un'aiuo
 - Aiuola di fiori: 18 €, allestimento +3, dà il 5 % di resa in più a tutte le aiuole vicine.
 - Compostiera: 40 €, allestimento +2, fornisce un'unità di compost a settimana (massimo 10). È consentita una sola compostiera.
 - Stagno: 70 €, allestimento +5.
-- Botta per acqua piovana: 35 €, accumula 300 L, allestimento +1. Solo con fornitura d'acqua piovana.
+- Botta per acqua piovana: 35 €, accumula 300 L, allestimento +1. Solo con fornitura d'acqua piovana e solo direttamente al pluviale della casetta (segnato sull'angolo del tetto).
 - Serbatoio d'acqua: 90 €, accumula 1000 L, allestimento +2. Solo con fornitura d'acqua piovana.
 - Serra: 60 €, allestimento +3. Le aiuole proprio accanto possono essere piantate 2 settimane prima o dopo e crescono l'8 % più in fretta. È consentita una sola serra.
 
@@ -102,7 +102,7 @@ Ci sono sei tipi di tempo: soleggiato, nuvoloso, pioggia, ondata di calore, temp
 
 Con l'acqua dell'acquedotto le colture vengono annaffiate automaticamente; il costo viene aggiunto ogni settimana alla bolletta dell'acqua. Con l'acqua piovana il fabbisogno della settimana viene preso dal deposito. Se il deposito non basta, la coltura smette di crescere quella settimana e perde 15 di salute. Una salute sotto il 100 % riduce la resa; allo 0 % la coltura muore.
 
-Raccolta della pioggia: superficie del tetto in m² × pioggia in mm × 0.8 = litri. La superficie del tetto è il numero di caselle della casetta × 1 m². Una botte contiene 300 L, un serbatoio 1000 L. Senza deposito la pioggia scorre via inutilizzata.
+Raccolta della pioggia: superficie del tetto in m² × pioggia in mm × 0.8 = litri. La superficie del tetto è il numero di caselle della casetta × 1 m². Una botte contiene 300 L e va solo direttamente al pluviale della casetta; un serbatoio contiene 1000 L e va su qualsiasi erba libera. Senza deposito la pioggia scorre via inutilizzata.
 
 La fertilità del suolo è tra 1 e 5 e parte da 3. Il fattore di resa è 0,75 + 0,1 × fertilità; quindi fertilità 5 dà il 25 % in più della resa base e fertilità 1 dà il 15 % in meno. Il compost aggiunge 1, il sovescio 2, le leguminose 1 dopo il raccolto e le forti consumatrici tolgono 1 dopo il raccolto.
 

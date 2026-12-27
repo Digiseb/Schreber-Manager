@@ -46,7 +46,7 @@ Sur l'herbe, vous pouvez construire une plate-bande plate (3 €) ou surélevée
 - Parterre de fleurs : 18 €, aménagement +3, donne 5 % de rendement en plus à toutes les planches voisines.
 - Emplacement de compost : 40 €, aménagement +2, fournit une unité de compost par semaine (10 au maximum). Un seul emplacement de compost est autorisé.
 - Mare : 70 €, aménagement +5.
-- Fût à eau de pluie : 35 €, stocke 300 L, aménagement +1. Uniquement avec l'approvisionnement en eau de pluie.
+- Fût à eau de pluie : 35 €, stocke 300 L, aménagement +1. Uniquement avec l'approvisionnement en eau de pluie et uniquement directement à la descente d'eau de la cabane (marquée au coin du toit).
 - Cuve d'eau : 90 €, stocke 1000 L, aménagement +2. Uniquement avec l'approvisionnement en eau de pluie.
 - Serre : 60 €, aménagement +3. Les planches juste à côté peuvent être plantées 2 semaines plus tôt ou plus tard et poussent 8 % plus vite. Une seule serre est autorisée.
 
@@ -102,7 +102,7 @@ Il existe six types de temps : ensoleillé, nuageux, pluie, canicule, tempête e
 
 Avec l'eau du réseau, les cultures sont arrosées automatiquement ; le coût est ajouté chaque semaine à votre facture d'eau. Avec l'eau de pluie, le besoin de la semaine est prélevé sur le stock. Si le stock ne suffit pas, la culture arrête de pousser cette semaine-là et perd 15 points de santé. Une santé inférieure à 100 % réduit le rendement ; à 0 %, la culture meurt.
 
-Collecte de pluie : surface du toit en m² × pluie en mm × 0.8 = litres. La surface du toit est le nombre de cases de la cabane × 1 m². Un fût contient 300 L, une cuve 1000 L. Sans réservoir, la pluie s'écoule sans être utilisée.
+Collecte de pluie : surface du toit en m² × pluie en mm × 0.8 = litres. La surface du toit est le nombre de cases de la cabane × 1 m². Un fût contient 300 L et ne va que directement à la descente d'eau de la cabane ; une cuve contient 1000 L et se place partout sur l'herbe libre. Sans réservoir, la pluie s'écoule sans être utilisée.
 
 La fertilité du sol est comprise entre 1 et 5 et commence à 3. Le facteur de rendement est 0,75 + 0,1 × fertilité ; une fertilité de 5 donne donc 25 % de plus que le rendement de base et une fertilité de 1 donne 15 % de moins. Le compost ajoute 1, l'engrais vert 2, les légumineuses 1 après la récolte et les grandes consommatrices enlèvent 1 après la récolte.
 

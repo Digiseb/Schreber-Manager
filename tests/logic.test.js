@@ -623,21 +623,58 @@ test('Normalisieren stellt gültige Stände wieder her und lehnt Unsinn ab', () 
   assert.equal(C.normalizeState(Object.assign({}, raw, { lodge: { kind: 'large', x: 20, y: 14, rotated: false } })), null);
 });
 
+test('Regentonne passt nur direkt an den Regenabfluss der Laube', () => {
+  const state = newGame({ supply: 'rain' });
+  const pipe = C.idxOf(7, 5);
+  assert.equal(C.downpipeCell(state), pipe);
+  assert.equal(C.rainBarrelSpot(state, C.idxOf(8, 4)), true);
+  assert.equal(C.rainBarrelSpot(state, C.idxOf(8, 5)), true);
+  assert.equal(C.rainBarrelSpot(state, C.idxOf(6, 6)), true);
+  assert.equal(C.rainBarrelSpot(state, C.idxOf(7, 6)), true);
+  assert.equal(C.rainBarrelSpot(state, C.idxOf(12, 4)), false);
+  assert.equal(C.rainBarrelSpot(state, C.idxOf(0, 0)), false);
+  assert.equal(C.buildStructure(state, C.idxOf(12, 4), 'rain_barrel').error, 'rainBarrelDownpipe');
+  assert.equal(state.grid[C.idxOf(12, 4)].kind, 'grass');
+  assert.equal(C.buildStructure(state, C.idxOf(8, 4), 'rain_barrel').ok, true);
+  assert.equal(state.water.capacity, 300);
+  assert.equal(C.rainBarrelSpot(state, C.idxOf(8, 4)), false);
+  assert.equal(C.buildStructure(state, C.idxOf(8, 4), 'rain_barrel').error, 'notGrass');
+  assert.equal(C.buildStructure(state, C.idxOf(6, 6), 'rain_barrel').ok, true);
+  assert.equal(state.water.capacity, 600);
+  assert.equal(C.countStructures(state, 'rain_barrel'), 2);
+
+  assert.equal(C.buildStructure(state, C.idxOf(12, 4), 'water_tank').ok, true);
+  assert.equal(C.countStructures(state, 'water_tank'), 1);
+
+  const tap = newGame({ supply: 'tap' });
+  assert.equal(C.rainBarrelSpot(tap, C.idxOf(8, 4)), false);
+  assert.equal(C.buildStructure(tap, C.idxOf(8, 4), 'rain_barrel').error, 'rainOnly');
+  assert.equal(C.buildStructure(tap, C.idxOf(12, 4), 'water_tank').error, 'rainOnly');
+
+  const smallTurned = newGame({ supply: 'rain', lodgeKind: 'small', rotated: true, lodgeX: 4, lodgeY: 2 });
+  assert.deepEqual(C.lodgeDims('small', true), { w: 2, h: 4 });
+  assert.equal(C.downpipeCell(smallTurned), C.idxOf(5, 5));
+  assert.equal(C.rainBarrelSpot(smallTurned, C.idxOf(4, 6)), true);
+  assert.equal(C.rainBarrelSpot(smallTurned, C.idxOf(6, 4)), true);
+  assert.equal(C.rainBarrelSpot(smallTurned, C.idxOf(6, 0)), false);
+  assert.equal(C.buildStructure(smallTurned, C.idxOf(6, 4), 'rain_barrel').ok, true);
+});
+
 test('Feinkacheln: Strukturen belegen 2 × 2 Kacheln und alte 12 × 8-Stände werden umgestellt', () => {
   const state = newGame({ supply: 'rain' });
-  const anchor = C.idxOf(0, 0);
+  const anchor = C.idxOf(8, 4);
   assert.equal(C.buildStructure(state, anchor, 'rain_barrel').ok, true);
-  for (const idx of [C.idxOf(0, 0), C.idxOf(1, 0), C.idxOf(0, 1), C.idxOf(1, 1)]) {
+  for (const idx of [C.idxOf(8, 4), C.idxOf(9, 4), C.idxOf(8, 5), C.idxOf(9, 5)]) {
     assert.equal(state.grid[idx].kind, 'structure');
     assert.equal(state.grid[idx].structureAnchor, anchor);
   }
-  assert.equal(C.buildStructure(state, C.idxOf(3, 0), 'compost').ok, true);
-  const blocked = C.idxOf(2, 0);
+  assert.equal(C.buildStructure(state, C.idxOf(11, 4), 'compost').ok, true);
+  const blocked = C.idxOf(10, 4);
   assert.equal(C.buildStructure(state, blocked, 'bench').error, 'noSpace');
   assert.equal(C.canPlaceStructure(state, blocked), false);
-  assert.equal(C.clearCell(state, C.idxOf(1, 1)).ok, true);
+  assert.equal(C.clearCell(state, C.idxOf(9, 5)).ok, true);
   assert.equal(state.grid[anchor].kind, 'grass');
-  assert.equal(state.grid[C.idxOf(1, 1)].kind, 'grass');
+  assert.equal(state.grid[C.idxOf(9, 5)].kind, 'grass');
 
   const full = newGame();
   const oldGrid = [];

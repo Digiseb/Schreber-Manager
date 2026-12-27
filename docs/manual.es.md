@@ -46,7 +46,7 @@ Sobre hierba puedes construir un bancal plano (3 €) o elevado (17,5 €). Un b
 - Parterre de flores: 18 €, diseño +3, da un 5 % más de rendimiento a todos los bancales vecinos.
 - Compostero: 40 €, diseño +2, da una unidad de compost por semana (máximo 10). Solo se permite un compostero.
 - Estanque: 70 €, diseño +5.
-- Barril de lluvia: 35 €, almacena 300 L, diseño +1. Solo con suministro de agua de lluvia.
+- Barril de lluvia: 35 €, almacena 300 L, diseño +1. Solo con suministro de agua de lluvia y solo directamente en la bajante de la casita (marcada en la esquina del tejado).
 - Depósito de agua: 90 €, almacena 1000 L, diseño +2. Solo con suministro de agua de lluvia.
 - Invernadero: 60 €, diseño +3. Los bancales justo al lado pueden plantarse 2 semanas antes o después y crecen un 8 % más rápido. Solo se permite un invernadero.
 
@@ -102,7 +102,7 @@ Hay seis tipos de tiempo: soleado, nublado, lluvia, ola de calor, tormenta y seq
 
 Con agua de la red, los cultivos se riegan automáticamente; el coste se añade cada semana a tu factura del agua. Con agua de lluvia, la necesidad de la semana se saca del depósito. Si el depósito no tiene suficiente, el cultivo deja de crecer esa semana y pierde 15 de salud. Una salud inferior al 100 % reduce el rendimiento; al 0 % el cultivo muere.
 
-Recogida de lluvia: superficie del tejado en m² × lluvia en mm × 0.8 = litros. La superficie del tejado es el número de casillas de la caseta × 1 m². Un barril contiene 300 L y un depósito 1000 L. Sin depósito, la lluvia se pierde sin usarse.
+Recogida de lluvia: superficie del tejado en m² × lluvia en mm × 0.8 = litros. La superficie del tejado es el número de casillas de la caseta × 1 m². Un barril contiene 300 L y solo cabe directamente en la bajante de la casita; un depósito contiene 1000 L y cabe en cualquier hierba libre. Sin depósito, la lluvia se pierde sin usarse.
 
 La fertilidad del suelo está entre 1 y 5 y empieza en 3. El factor de rendimiento es 0,75 + 0,1 × fertilidad; así, una fertilidad de 5 da un 25 % más que el rendimiento base y una fertilidad de 1 da un 15 % menos. El compost añade 1, el abono verde 2, las legumbres 1 después de la cosecha y las grandes consumidoras quitan 1 después de la cosecha.
 

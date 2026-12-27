@@ -2773,3 +2773,27 @@ body {
     padding: 6px;
   }
 }
+
+/* Rain downpipe at the roof corner and the free spots for a rain barrel */
+
+.garden-grid .cell.roof-downpipe .cell-icon {
+  display: block;
+  width: 36%;
+  height: 36%;
+  font-size: 0;
+  border: 2px solid #3f4d5a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #4f86b0 0 38%, #dbe4ea 40% 100%);
+  box-shadow: 0 0 0 2px rgba(63, 77, 90, 0.28), 0.15rem 0.15rem 0 rgba(45, 18, 6, 0.4);
+  filter: none;
+}
+
+.garden-grid .cell.barrel-spot::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 1;
+  border: 2px dashed rgba(36, 110, 170, 0.7);
+  border-radius: 3px;
+  pointer-events: none;
+}
