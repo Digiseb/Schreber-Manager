@@ -434,6 +434,14 @@
     'status.plantedSeed': '{crop} plantado en la casilla {cell} ({method}) con semilla propia.',
     'status.plantedSeedRotation': '{crop} plantado en la casilla {cell} ({method}) con semilla propia. Atención a la rotación: misma familia que antes.',
     'status.seedsSaved': '+{seeds} semilla para tu reserva.',
+    'res.compost': 'Compost',
+    'res.leaves': 'Hojas',
+    'res.wood': 'Madera',
+    'res.chips': 'Astillas',
+    'res.seeds': 'Semillas',
+    'res.insects': 'Insectos',
+    'res.birds': 'Aves',
+    'cycle.help': 'Sobre el ciclo del jardín',
     'error.unknown': "Algo ha salido mal. Inténtalo de nuevo."
   });
 })(window.SM = window.SM || {});

@@ -434,6 +434,14 @@
     'status.plantedSeed': '{crop} auf Feld {cell} mit eigenem Saatgut angebaut ({method}).',
     'status.plantedSeedRotation': '{crop} auf Feld {cell} mit eigenem Saatgut angebaut ({method}). Fruchtwechsel beachten: gleiche Familie wie zuvor.',
     'status.seedsSaved': '+{seeds} Saatgut für deinen Vorrat.',
+    'res.compost': 'Kompost',
+    'res.leaves': 'Laub',
+    'res.wood': 'Holz',
+    'res.chips': 'Häckselgut',
+    'res.seeds': 'Saatgut',
+    'res.insects': 'Insekten',
+    'res.birds': 'Vögel',
+    'cycle.help': 'Zum Gartenkreislauf',
     'error.unknown': 'Etwas ist schiefgelaufen. Bitte versuche es noch einmal.'
   });
 })(window.SM = window.SM || {});

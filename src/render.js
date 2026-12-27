@@ -770,6 +770,23 @@
     }
   }
 
+  function resCard(icon, label, valueText, ratio, kind) {
+    var card = el('div', 'res-card res-' + kind);
+    var ico = el('span', 'res-icon', icon);
+    ico.setAttribute('aria-hidden', 'true');
+    card.appendChild(ico);
+    var body = el('div', 'res-body');
+    body.appendChild(el('span', 'res-label', label));
+    body.appendChild(el('span', 'res-value', valueText));
+    var bar = el('span', 'res-bar');
+    var fill = el('span', 'res-fill');
+    fill.style.width = Math.max(0, Math.min(100, Math.round(ratio * 100))) + '%';
+    bar.appendChild(fill);
+    body.appendChild(bar);
+    card.appendChild(body);
+    return card;
+  }
+
   function renderCycle(state) {
     var info = document.getElementById('cycle-info');
     var actions = document.getElementById('cycle-actions');
@@ -783,14 +800,6 @@
     }
     var mats = state.materials || { leaves: 0, wood: 0, chips: 0 };
     var garden = state.garden || { insects: 0, birds: 0 };
-    addInfoLine(info, t('cycle.materials', {
-      compost: I18n.formatNumber(state.compost),
-      leaves: I18n.formatNumber(mats.leaves),
-      wood: I18n.formatNumber(mats.wood),
-      chips: I18n.formatNumber(mats.chips),
-      maxCompost: I18n.formatNumber(Core.MAX_COMPOST),
-      maxMaterial: I18n.formatNumber(Core.MAX_MATERIAL)
-    }));
     var seedIds = Object.keys(Core.CROPS);
     var seedItems = [];
     var seedTotal = 0;
@@ -801,23 +810,46 @@
         seedItems.push({ id: seedIds[s], count: seedN });
       }
     }
-    addInfoLine(info, t('cycle.seeds', { total: I18n.formatNumber(seedTotal), max: I18n.formatNumber(Core.MAX_SEEDS_PER_CROP) }));
-    if (seedItems.length === 0) {
-      addInfoLine(info, t('cycle.seedsNone'));
-    } else {
-      var seedList = el('ul', 'seed-list');
+    var grid = el('div', 'res-grid');
+    grid.appendChild(resCard('♻️', t('res.compost'), I18n.formatNumber(state.compost) + ' / ' + I18n.formatNumber(Core.MAX_COMPOST), state.compost / Core.MAX_COMPOST, 'compost'));
+    grid.appendChild(resCard('🌱', t('res.seeds'), I18n.formatNumber(seedTotal), seedTotal / (Core.MAX_SEEDS_PER_CROP * seedIds.length), 'seeds'));
+    grid.appendChild(resCard('🍂', t('res.leaves'), I18n.formatNumber(mats.leaves) + ' / ' + I18n.formatNumber(Core.MAX_MATERIAL), mats.leaves / Core.MAX_MATERIAL, 'leaves'));
+    grid.appendChild(resCard('🪵', t('res.wood'), I18n.formatNumber(mats.wood) + ' / ' + I18n.formatNumber(Core.MAX_MATERIAL), mats.wood / Core.MAX_MATERIAL, 'wood'));
+    grid.appendChild(resCard('🪓', t('res.chips'), I18n.formatNumber(mats.chips) + ' / ' + I18n.formatNumber(Core.MAX_MATERIAL), mats.chips / Core.MAX_MATERIAL, 'chips'));
+    grid.appendChild(resCard('🐝', t('res.insects'), I18n.formatNumber(garden.insects), garden.insects / Core.ECO_MEDAL_TARGET, 'insects'));
+    grid.appendChild(resCard('🐦', t('res.birds'), I18n.formatNumber(garden.birds), garden.birds / Core.ECO_MEDAL_TARGET, 'birds'));
+    info.appendChild(grid);
+    if (seedItems.length > 0) {
+      var seedChips = el('div', 'seed-chips');
       for (var si = 0; si < seedItems.length; si += 1) {
         var seedNow = Core.isInWindow(seedItems[si].id, state.week);
-        var seedItem = el('li', 'seed-item');
-        seedItem.appendChild(el('span', 'seed-name', t('crop.' + seedItems[si].id) + ': ' + I18n.formatNumber(seedItems[si].count)));
-        seedItem.appendChild(el('span', 'seed-when ' + (seedNow ? 'seed-now' : 'seed-later'), t(seedNow ? 'cycle.seedNow' : 'cycle.seedLater')));
-        seedList.appendChild(seedItem);
+        var cropDef = Core.CROPS[seedItems[si].id];
+        var chip = el('div', 'seed-chip' + (seedNow ? ' is-now' : ''));
+        var chipIcon = el('span', 'seed-chip-icon', cropDef.icon);
+        chipIcon.setAttribute('aria-hidden', 'true');
+        chip.appendChild(chipIcon);
+        chip.appendChild(el('span', 'seed-chip-name', t('crop.' + seedItems[si].id)));
+        chip.appendChild(el('span', 'seed-count', I18n.formatNumber(seedItems[si].count)));
+        var dot = el('span', 'seed-when-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        chip.appendChild(dot);
+        chip.appendChild(el('span', 'sr-only', t(seedNow ? 'cycle.seedNow' : 'cycle.seedLater')));
+        seedChips.appendChild(chip);
       }
-      info.appendChild(seedList);
+      info.appendChild(seedChips);
     }
-    addInfoLine(info, t('cycle.seedHint'));
-    addInfoLine(info, t('cycle.wildlife', { insects: I18n.formatNumber(garden.insects), birds: I18n.formatNumber(garden.birds) }));
-    addInfoLine(info, t('cycle.hint'));
+    var help = el('details', 'mini-help');
+    var sum = el('summary', 'mini-help-summary', 'ℹ️');
+    sum.setAttribute('aria-label', t('cycle.help'));
+    help.appendChild(sum);
+    var helpBody = el('div', 'mini-help-body');
+    if (seedItems.length === 0) {
+      addInfoLine(helpBody, t('cycle.seedsNone'));
+    }
+    addInfoLine(helpBody, t('cycle.seedHint'));
+    addInfoLine(helpBody, t('cycle.hint'));
+    help.appendChild(helpBody);
+    info.appendChild(help);
     if (state.finished) {
       actions.appendChild(el('p', 'hint', t('error.finished')));
       return;

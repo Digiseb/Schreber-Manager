@@ -434,6 +434,14 @@
     'status.plantedSeed': '{crop} planté sur la case {cell} ({method}) avec tes graines.',
     'status.plantedSeedRotation': '{crop} planté sur la case {cell} ({method}) avec tes graines. Attention à la rotation : même famille qu’avant.',
     'status.seedsSaved': '+{seeds} graine pour ta réserve.',
+    'res.compost': 'Compost',
+    'res.leaves': 'Feuilles',
+    'res.wood': 'Bois',
+    'res.chips': 'Copeaux',
+    'res.seeds': 'Graines',
+    'res.insects': 'Insectes',
+    'res.birds': 'Oiseaux',
+    'cycle.help': 'À propos du cycle du jardin',
     'error.unknown': "Quelque chose s’est mal passé. Réessaie."
   });
 })(window.SM = window.SM || {});

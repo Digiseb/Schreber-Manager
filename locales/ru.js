@@ -434,6 +434,14 @@
     'status.plantedSeed': '{crop} посажено на клетке {cell} ({method}) своими семенами.',
     'status.plantedSeedRotation': '{crop} посажено на клетке {cell} ({method}) своими семенами. Предупреждение о севообороте: та же группа, что и раньше.',
     'status.seedsSaved': '+{seeds} семян в запас.',
+    'res.compost': 'Компост',
+    'res.leaves': 'Листья',
+    'res.wood': 'Древесина',
+    'res.chips': 'Щепа',
+    'res.seeds': 'Семена',
+    'res.insects': 'Насекомые',
+    'res.birds': 'Птицы',
+    'cycle.help': 'О круговороте сада',
     'error.unknown': 'Что-то пошло не так. Попробуйте ещё раз.'
   });
 })(window.SM = window.SM || {});

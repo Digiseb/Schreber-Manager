@@ -8,7 +8,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2e5d43">
+  <meta name="theme-color" content="#23804b">
   <meta name="description" content="Parzellen-Profi – allotment garden simulation">
   <meta name="app-version" content="1.0.0">
   <title>Parzellen-Profi</title>
@@ -47,6 +47,40 @@
   <main id="main-content" tabindex="-1">
     <section id="screen-start" class="screen screen-start" aria-labelledby="start-title">
       <div class="hero">
+        <svg class="hero-art" viewBox="0 0 600 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fd3f4"></stop>
+              <stop offset="1" stop-color="#eaf8de"></stop>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="150" fill="url(#hero-sky)"></rect>
+          <circle cx="492" cy="42" r="36" fill="#ffd447" opacity="0.25"></circle>
+          <circle cx="492" cy="42" r="23" fill="#ffd447"></circle>
+          <ellipse cx="108" cy="46" rx="34" ry="14" fill="#ffffff" opacity="0.9"></ellipse>
+          <ellipse cx="140" cy="40" rx="24" ry="12" fill="#ffffff" opacity="0.9"></ellipse>
+          <ellipse cx="372" cy="34" rx="28" ry="11" fill="#ffffff" opacity="0.8"></ellipse>
+          <path d="M0 118 Q120 74 260 108 T600 100 L600 150 L0 150 Z" fill="#9ad672"></path>
+          <path d="M0 132 Q160 104 330 128 T600 118 L600 150 L0 150 Z" fill="#4aa35f"></path>
+          <rect x="76" y="90" width="7" height="24" rx="2" fill="#8a5a3a"></rect>
+          <circle cx="79" cy="84" r="19" fill="#2f8f52"></circle>
+          <circle cx="63" cy="94" r="12" fill="#3fa763"></circle>
+          <circle cx="95" cy="94" r="12" fill="#3fa763"></circle>
+          <circle cx="274" cy="112" r="11" fill="#3f9a58"></circle>
+          <circle cx="286" cy="117" r="8" fill="#52ad63"></circle>
+          <rect x="296" y="82" width="64" height="40" rx="3" fill="#fff7e0" stroke="#7a5a3a" stroke-width="2"></rect>
+          <path d="M284 84 L328 52 L372 84 Z" fill="#d9643a"></path>
+          <rect x="320" y="98" width="16" height="24" rx="2" fill="#8a5a3b"></rect>
+          <rect x="302" y="92" width="14" height="12" rx="2" fill="#7cc9ef"></rect>
+          <rect x="342" y="92" width="14" height="12" rx="2" fill="#7cc9ef"></rect>
+          <circle cx="446" cy="128" r="5" fill="#ff8fb1"></circle>
+          <circle cx="460" cy="134" r="4" fill="#ffd447"></circle>
+          <circle cx="430" cy="136" r="4" fill="#ffffff"></circle>
+          <circle cx="176" cy="136" r="5" fill="#ffd447"></circle>
+          <circle cx="192" cy="130" r="4" fill="#ff8fb1"></circle>
+          <circle cx="546" cy="132" r="5" fill="#ffffff"></circle>
+          <circle cx="560" cy="137" r="4" fill="#ffd447"></circle>
+        </svg>
         <p class="eyebrow" data-i18n="app.kicker"></p>
         <h1 id="start-title" data-i18n="app.title"></h1>
         <p class="lead" data-i18n="start.lead"></p>
@@ -149,30 +183,36 @@
 
       <div class="hud" id="hud" role="group" data-i18n-aria="hud.label">
         <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">🌱</span>
           <p class="stat-label" data-i18n="hud.season"></p>
           <p class="stat-value" id="hud-season"></p>
           <p class="stat-sub" id="hud-week"></p>
         </article>
         <article class="stat-card stat-weather">
+          <span class="stat-icon" aria-hidden="true">☀️</span>
           <p class="stat-label" data-i18n="hud.weather"></p>
           <p class="stat-value" id="hud-weather"></p>
           <p class="stat-sub" id="hud-weather-detail"></p>
         </article>
         <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">💰</span>
           <p class="stat-label" data-i18n="hud.budget"></p>
           <p class="stat-value" id="hud-budget"></p>
         </article>
         <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">💧</span>
           <p class="stat-label" data-i18n="hud.water"></p>
           <p class="stat-value" id="hud-water"></p>
           <p class="stat-sub" id="hud-water-detail"></p>
         </article>
         <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">🏆</span>
           <p class="stat-label" data-i18n="hud.score"></p>
           <p class="stat-value" id="hud-score"></p>
           <p class="stat-sub" id="hud-score-detail"></p>
         </article>
         <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">📜</span>
           <p class="stat-label" data-i18n="hud.rules"></p>
           <p class="stat-value" id="hud-rules"></p>
           <p class="stat-sub" id="hud-rules-detail"></p>

@@ -434,6 +434,14 @@
     'status.plantedSeed': '{crop} piantato sulla casella {cell} ({method}) con semi propri.',
     'status.plantedSeedRotation': '{crop} piantato sulla casella {cell} ({method}) con semi propri. Attenzione alla rotazione: stessa famiglia di prima.',
     'status.seedsSaved': '+{seeds} semi per la tua scorta.',
+    'res.compost': 'Compost',
+    'res.leaves': 'Foglie',
+    'res.wood': 'Legno',
+    'res.chips': 'Trucioli',
+    'res.seeds': 'Semi',
+    'res.insects': 'Insetti',
+    'res.birds': 'Uccelli',
+    'cycle.help': 'Sul ciclo dell’orto',
     'error.unknown': "Qualcosa è andato storto. Riprova."
   });
 })(window.SM = window.SM || {});

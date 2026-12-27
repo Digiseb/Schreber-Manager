@@ -434,6 +434,14 @@
     'status.plantedSeed': 'Posadzono {crop} na polu {cell} ({method}) z własnych nasion.',
     'status.plantedSeedRotation': 'Posadzono {crop} na polu {cell} ({method}) z własnych nasion. Uwaga na zmianowanie: ta sama grupa co wcześniej.',
     'status.seedsSaved': '+{seeds} nasion do zapasu.',
+    'res.compost': 'Kompost',
+    'res.leaves': 'Liście',
+    'res.wood': 'Drewno',
+    'res.chips': 'Zrębki',
+    'res.seeds': 'Nasiona',
+    'res.insects': 'Owady',
+    'res.birds': 'Ptaki',
+    'cycle.help': 'O cyklu ogrodu',
     'error.unknown': "Coś poszło nie tak. Spróbuj ponownie."
   });
 })(window.SM = window.SM || {});

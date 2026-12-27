@@ -448,6 +448,14 @@
     'status.plantedSeed': '{crop} planted on field {cell} ({method}) with own seed.',
     'status.plantedSeedRotation': '{crop} planted on field {cell} ({method}) with own seed. Crop rotation warning: same family as before.',
     'status.seedsSaved': '+{seeds} seed for your stock.',
+    'res.compost': 'Compost',
+    'res.leaves': 'Leaves',
+    'res.wood': 'Wood',
+    'res.chips': 'Chips',
+    'res.seeds': 'Seeds',
+    'res.insects': 'Insects',
+    'res.birds': 'Birds',
+    'cycle.help': 'About the garden cycle',
     'error.unknown': 'Something went wrong. Please try again.'
   };
 
@@ -880,6 +888,14 @@
     'status.plantedSeed': '{crop} auf Feld {cell} mit eigenem Saatgut angebaut ({method}).',
     'status.plantedSeedRotation': '{crop} auf Feld {cell} mit eigenem Saatgut angebaut ({method}). Fruchtwechsel beachten: gleiche Familie wie zuvor.',
     'status.seedsSaved': '+{seeds} Saatgut für deinen Vorrat.',
+    'res.compost': 'Kompost',
+    'res.leaves': 'Laub',
+    'res.wood': 'Holz',
+    'res.chips': 'Häckselgut',
+    'res.seeds': 'Saatgut',
+    'res.insects': 'Insekten',
+    'res.birds': 'Vögel',
+    'cycle.help': 'Zum Gartenkreislauf',
     'error.unknown': 'Etwas ist schiefgelaufen. Bitte versuche es noch einmal.'
   };
 

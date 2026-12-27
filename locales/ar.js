@@ -434,6 +434,14 @@
     'status.plantedSeed': 'تمت زراعة {crop} على المربع {cell} ({method}) ببذورك الخاصة.',
     'status.plantedSeedRotation': 'تمت زراعة {crop} على المربع {cell} ({method}) ببذورك الخاصة. تنبيه الدورة الزراعية: العائلة نفسها كما في السابق.',
     'status.seedsSaved': '+{seeds} بذرة إلى مخزونك.',
+    'res.compost': 'السماد',
+    'res.leaves': 'الأوراق',
+    'res.wood': 'الخشب',
+    'res.chips': 'النشارة',
+    'res.seeds': 'البذور',
+    'res.insects': 'الحشرات',
+    'res.birds': 'الطيور',
+    'cycle.help': 'عن دورة الحديقة',
     'error.unknown': 'حدث خطأ ما. حاول مرة أخرى.'
   });
 })(window.SM = window.SM || {});

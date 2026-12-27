@@ -434,6 +434,14 @@
     'status.plantedSeed': 'マス {cell} に{crop}を自家採種で植えました（{method}）。',
     'status.plantedSeedRotation': 'マス {cell} に{crop}を自家採種で植えました（{method}）。輪作の注意: 前回と同じ科です。',
     'status.seedsSaved': '種が {seeds} つ在庫に増えました。',
+    'res.compost': '堆肥',
+    'res.leaves': '落ち葉',
+    'res.wood': '木材',
+    'res.chips': 'チップ',
+    'res.seeds': '種',
+    'res.insects': '昆虫',
+    'res.birds': '鳥',
+    'cycle.help': '庭の循環について',
     'error.unknown': '問題が起きました。もう一度お試しください。'
   });
 })(window.SM = window.SM || {});

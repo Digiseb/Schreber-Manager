@@ -434,6 +434,14 @@
     'status.plantedSeed': '{cell} karesine {crop} kendi tohumunla dikildi ({method}).',
     'status.plantedSeedRotation': '{cell} karesine {crop} kendi tohumunla dikildi ({method}). Ekim nöbeti uyarısı: öncekiyle aynı aile.',
     'status.seedsSaved': '+{seeds} tohum stokuna eklendi.',
+    'res.compost': 'Kompost',
+    'res.leaves': 'Yaprak',
+    'res.wood': 'Odun',
+    'res.chips': 'Yonga',
+    'res.seeds': 'Tohum',
+    'res.insects': 'Böcekler',
+    'res.birds': 'Kuşlar',
+    'cycle.help': 'Bahçe döngüsü hakkında',
     'error.unknown': 'Bir şeyler ters gitti. Lütfen tekrar dene.'
   });
 })(window.SM = window.SM || {});

@@ -27,6 +27,12 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 - Spielstand: `seeds`, neue Zähler `stats.seedsSaved`, `seedsUsed`, `seedsBought` und `result.stats`; alte Stände und Ergebnisstände werden beim Laden ergänzt.
 - Texte für Saatgut, Vorräte und Statistik in allen zehn Sprachen; Anleitungen in Abschnitt 4 ergänzt; Prüfskript um neue Platzhalter erweitert; Logik-Test für Saatgut ergänzt.
 
+### Geändert
+
+- Optik: frische grüne Farbpalette, runde Karten und Buttons mit sanfter Tiefe, klebende Kopfzeile mit Verlauf, Startseite mit gezeichneter Gartenszene, Symbole in den HUD-Karten, größere Pflanzensymbole und weichere Kacheln mit Gras- und Bodenstruktur. Die Farben von Kopfzeile und Hauptknöpfen sind dunkler gewählt, damit weiße Schrift gut lesbar bleibt; `theme-color` ist jetzt `#23804b`.
+- Weniger Text im Seitenpanel: Der Gartenkreislauf zeigt Kompost, Saatgut, Laub, Holz, Häckselgut, Insekten und Vögel als Karten mit Symbol, Wert und Balken; Saatgut erscheint als Chips mit Symbol, Menge und Punkt für „jetzt in Saison“. Lange Erklärungen stehen hinter einem Info-Knopf.
+- Texte: kurze Bezeichnungen für die Vorräte und der Info-Knopf in allen zehn Sprachen (437 Schlüssel je Sprache).
+
 ### Behoben
 
 - Das Ergebnisfenster zeigte bei „Vereinsregeln“ den Wert „NaN“, weil es `result.rules` statt `result.compliance` gelesen hat. Es zeigt jetzt die Regelpunkte aus `result.compliance`.
