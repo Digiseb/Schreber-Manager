@@ -10,7 +10,7 @@ Chaque semaine, vous choisissez ce que vous construisez, semez, entretenez et r�
 
 Le concours attribue jusqu'à 100 points en quatre parties : récolte (40), aménagement (20), entretien et santé des plantes (20) et règles du club (20).
 
-Chaque semaine de jeu compte sept manches d'une journée. Une manche dure 24 heures et avance par tranches ; vous choisissez la vitesse ou la mettez en pause. Le soleil se lève, traverse le ciel et se couche ; l'ombre de la cabane et des arbres se déplace sur le plan. À 24:00, la manche s'arrête et bloque toutes les actions de construction, de plantation et de jardinage. Cliquez sur « Manche suivante » pour lancer le jour suivant. Après le jour 7, « Manche suivante » clôt la semaine et démarre le jour 1 de la semaine suivante.
+Chaque semaine de jeu compte sept manches d'une journée. Une manche dure 24 heures et avance par tranches ; vous choisissez la vitesse ou la mettez en pause. Le soleil se lève, traverse le ciel et se couche ; l'ombre de la cabane et des arbres se déplace sur le plan. À 24:00, la manche s'arrête et bloque toutes les actions de construction, de plantation et de jardinage. Cliquez sur « Manche suivante » pour lancer le jour suivant. Après le jour 7, « Manche suivante » clôt la semaine et démarre le jour 1 de la semaine suivante. La vitesse la plus lente fait 1 seconde = 1 minute de jeu ; la plus rapide 1 seconde = 1 heure de jeu.
 
 ## 2. Nouvelle partie : eau et cabane
 

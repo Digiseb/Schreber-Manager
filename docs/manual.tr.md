@@ -10,7 +10,7 @@ Her hafta ne inşa edeceğine, ne ekeceğine, neye bakım yapacağına ve neyi h
 
 Yarışma dört bölümde toplam 100 puana kadar verir: hasat (40), tasarım (20), bakım ve bitki sağlığı (20) ile dernek kuralları (20).
 
-Her oyun haftasında yedi günlük tur vardır. Bir tur 24 saat sürer ve adımlarla ilerler; hızı sen seçersin veya duraklatırsın. Güneş doğar, gökyüzünde ilerler ve batar; kulübenin ve ağaçların gölgesi plan üzerinde hareket eder. Saat 24:00'te tur durur ve tüm inşa, ekim ve bahçe işlemlerini kilitler. Sonraki günü başlatmak için "Sonraki tur" düğmesine bas. 7. günden sonra "Sonraki tur" haftayı kapatır ve izleyen haftanın 1. gününü başlatır.
+Her oyun haftasında yedi günlük tur vardır. Bir tur 24 saat sürer ve adımlarla ilerler; hızı sen seçersin veya duraklatırsın. Güneş doğar, gökyüzünde ilerler ve batar; kulübenin ve ağaçların gölgesi plan üzerinde hareket eder. Saat 24:00'te tur durur ve tüm inşa, ekim ve bahçe işlemlerini kilitler. Sonraki günü başlatmak için "Sonraki tur" düğmesine bas. 7. günden sonra "Sonraki tur" haftayı kapatır ve izleyen haftanın 1. gününü başlatır. En yavaş hız 1 saniye = 1 oyun dakikası, en hızlı hız 1 saniye = 1 oyun saatidir.
 
 ## 2. Yeni oyuna başlama: su ve bahçe kulübesi
 

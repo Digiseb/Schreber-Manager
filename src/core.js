@@ -23,8 +23,10 @@
   var END_WEEK = 52;
   var DAYS_PER_WEEK = 7;
   var DAY_HOURS = 24;
-  var CLOCK_SPEEDS = [1, 2, 4, 8];
-  var DEFAULT_SPEED = 2;
+  var DAY_MINUTES = DAY_HOURS * 60;
+  // Speed = game minutes per real second (1 s = 1 min up to 1 s = 1 h).
+  var CLOCK_SPEEDS = [1, 5, 15, 60];
+  var DEFAULT_SPEED = 15;
   var START_BUDGET = 700;
   var TAP_FEE = 45;
   var TAP_PRICE = 0.006;
@@ -346,7 +348,7 @@
       weekRain: 0,
       stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0 },
       respectQuietHours: true,
-      clock: { day: 1, hour: DAY_START_HOUR, running: true, speed: DEFAULT_SPEED },
+      clock: { day: 1, hour: DAY_START_HOUR, minute: 0, running: true, speed: DEFAULT_SPEED },
       history: [],
       finished: false,
       result: null
@@ -1509,14 +1511,21 @@
     }
     if (state.clock.hour >= DAY_HOURS) {
       state.clock.running = false;
-      return { ok: true, hour: DAY_HOURS, ended: true, alreadyEnded: true };
+      return { ok: true, hour: DAY_HOURS, minute: 0, ended: true, alreadyEnded: true };
     }
-    state.clock.hour += 1;
-    var ended = state.clock.hour >= DAY_HOURS;
+    var speed = CLOCK_SPEEDS.indexOf(state.clock.speed) >= 0 ? state.clock.speed : DEFAULT_SPEED;
+    var minute = isInt(state.clock.minute) ? state.clock.minute : 0;
+    var total = state.clock.hour * 60 + minute + speed;
+    var ended = total >= DAY_MINUTES;
     if (ended) {
+      state.clock.hour = DAY_HOURS;
+      state.clock.minute = 0;
       state.clock.running = false;
+    } else {
+      state.clock.hour = Math.floor(total / 60);
+      state.clock.minute = total % 60;
     }
-    return { ok: true, hour: state.clock.hour, ended: ended, alreadyEnded: false };
+    return { ok: true, hour: state.clock.hour, minute: state.clock.minute, ended: ended, alreadyEnded: false };
   }
 
   function setClockSpeed(state, speed) {
@@ -1561,11 +1570,13 @@
       }
       state.clock.day = 1;
       state.clock.hour = DAY_START_HOUR;
+      state.clock.minute = 0;
       state.clock.running = true;
       return { ok: true, finished: false, weekResolved: true, report: report, day: 1, hour: DAY_START_HOUR };
     }
     state.clock.day += 1;
     state.clock.hour = DAY_START_HOUR;
+    state.clock.minute = 0;
     state.clock.running = true;
     return { ok: true, finished: false, weekResolved: false, day: state.clock.day, hour: DAY_START_HOUR };
   }
@@ -2077,6 +2088,7 @@
       clock: {
         day: clamp(isInt(raw.clock && raw.clock.day) ? raw.clock.day : 1, 1, DAYS_PER_WEEK),
         hour: clamp(isInt(raw.clock && raw.clock.hour) ? raw.clock.hour : DAY_START_HOUR, 0, DAY_HOURS),
+        minute: clamp(isInt(raw.clock && raw.clock.minute) ? raw.clock.minute : 0, 0, 59),
         running: Boolean(raw.clock && raw.clock.running),
         speed: raw.clock && CLOCK_SPEEDS.indexOf(raw.clock.speed) >= 0 ? raw.clock.speed : DEFAULT_SPEED
       },
@@ -2084,6 +2096,9 @@
       finished: Boolean(raw.finished),
       result: null
     };
+    if (base.clock.hour >= DAY_HOURS) {
+      base.clock.minute = 0;
+    }
     var w = raw.weather;
     if (w && WEATHER[w.type] && isFiniteNumber(w.rain) && isFiniteNumber(w.temp)) {
       base.weather = { type: w.type, rain: clamp(Math.round(w.rain), 0, 100), temp: clamp(Math.round(w.temp), -30, 50) };
@@ -2301,6 +2316,7 @@
     END_WEEK: END_WEEK,
     DAYS_PER_WEEK: DAYS_PER_WEEK,
     DAY_HOURS: DAY_HOURS,
+    DAY_MINUTES: DAY_MINUTES,
     DAY_START_HOUR: DAY_START_HOUR,
     NOISY_WINDOWS: NOISY_WINDOWS,
     GREENHOUSE_GROW: GREENHOUSE_GROW,

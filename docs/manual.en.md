@@ -10,7 +10,7 @@ Each week you choose what to build, sow, care for and harvest. Then you finish t
 
 The competition awards up to 100 points in four parts: harvest (40), design (20), care and plant health (20) and club rules (20).
 
-Each game week has seven day rounds. A round lasts 24 hours and runs in ticks; you choose the speed or pause it. The sun rises, crosses the sky and sets, and the shadows of the lodge and trees move across the plan. At 24:00 the round stops and locks all building, planting and garden actions. Click "Next round" to start the next day. After day 7, "Next round" resolves the week and starts day 1 of the following week.
+Each game week has seven day rounds. A round lasts 24 hours and runs in ticks; you choose the speed or pause it. The sun rises, crosses the sky and sets, and the shadows of the lodge and trees move across the plan. At 24:00 the round stops and locks all building, planting and garden actions. Click "Next round" to start the next day. After day 7, "Next round" resolves the week and starts day 1 of the following week. The slowest speed runs at 1 second = 1 game minute; the fastest at 1 second = 1 game hour.
 
 ## 2. Starting a new game: water and lodge
 

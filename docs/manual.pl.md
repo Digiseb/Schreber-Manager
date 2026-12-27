@@ -10,7 +10,7 @@ Co tydzień decydujesz, co zbudujesz, zasiejesz, pielęgnujesz i zbierzesz. Pote
 
 Konkurs przyznaje do 100 punktów w czterech częściach: zbiór (40), aranżacja (20), pielęgnacja i zdrowie roślin (20) oraz zasady klubu (20).
 
-Każdy tydzień gry ma siedem rund dziennych. Runda trwa 24 godziny i biegnie w taktach; wybierasz szybkość lub pauzujesz. Słońce wschodzi, wędruje po niebie i zachodzi, a cienie altany i drzew przesuwają się po planie. O 24:00 runda się zatrzymuje i blokuje wszystkie działania budowlane, siewne i ogrodnicze. Kliknij „Następna runda”, aby rozpocząć kolejny dzień. Po dniu 7 „Następna runda” zamyka tydzień i zaczyna dzień 1 następnego tygodnia.
+Każdy tydzień gry ma siedem rund dziennych. Runda trwa 24 godziny i biegnie w taktach; wybierasz szybkość lub pauzujesz. Słońce wschodzi, wędruje po niebie i zachodzi, a cienie altany i drzew przesuwają się po planie. O 24:00 runda się zatrzymuje i blokuje wszystkie działania budowlane, siewne i ogrodnicze. Kliknij „Następna runda”, aby rozpocząć kolejny dzień. Po dniu 7 „Następna runda” zamyka tydzień i zaczyna dzień 1 następnego tygodnia. Najwolniejsze tempo to 1 sekunda = 1 minuta gry, najszybsze to 1 sekunda = 1 godzina gry.
 
 ## 2. Nowa gra: woda i altana
 

@@ -10,7 +10,7 @@ Ogni settimana decidi cosa costruire, seminare, curare e raccogliere. Poi chiudi
 
 Il concorso assegna fino a 100 punti in quattro parti: raccolto (40), allestimento (20), cura e salute delle piante (20) e regole del club (20).
 
-Ogni settimana di gioco ha sette turni di un giorno. Un turno dura 24 ore e avanza a scatti; scegli la velocità o lo metti in pausa. Il sole sorge, attraversa il cielo e tramonta; le ombre della casetta e degli alberi si spostano sulla mappa. Alle 24:00 il turno si ferma e blocca tutte le azioni di costruzione, semina e giardinaggio. Premi «Turno successivo» per iniziare il giorno dopo. Dopo il giorno 7, «Turno successivo» chiude la settimana e avvia il giorno 1 della settimana seguente.
+Ogni settimana di gioco ha sette turni di un giorno. Un turno dura 24 ore e avanza a scatti; scegli la velocità o lo metti in pausa. Il sole sorge, attraversa il cielo e tramonta; le ombre della casetta e degli alberi si spostano sulla mappa. Alle 24:00 il turno si ferma e blocca tutte le azioni di costruzione, semina e giardinaggio. Premi «Turno successivo» per iniziare il giorno dopo. Dopo il giorno 7, «Turno successivo» chiude la settimana e avvia il giorno 1 della settimana seguente. La velocità più lenta fa 1 secondo = 1 minuto di gioco; la più veloce 1 secondo = 1 ora di gioco.
 
 ## 2. Nuova partita: acqua e casetta
 

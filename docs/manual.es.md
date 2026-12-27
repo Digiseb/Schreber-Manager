@@ -10,7 +10,7 @@ Cada semana decides qué construyes, siembras, cuidas y cosechas. Después cierr
 
 El concurso otorga hasta 100 puntos en cuatro partes: cosecha (40), diseño (20), cuidado y salud de las plantas (20) y normas del club (20).
 
-Cada semana de juego tiene siete rondas de un día. Una ronda dura 24 horas y avanza por pasos; eliges la velocidad o la pones en pausa. El sol sale, cruza el cielo y se pone; las sombras de la caseta y de los árboles se mueven por el plano. A las 24:00 la ronda se detiene y bloquea todas las acciones de construcción, plantación y jardinería. Pulsa «Siguiente ronda» para empezar el día siguiente. Tras el día 7, «Siguiente ronda» cierra la semana y empieza el día 1 de la semana siguiente.
+Cada semana de juego tiene siete rondas de un día. Una ronda dura 24 horas y avanza por pasos; eliges la velocidad o la pones en pausa. El sol sale, cruza el cielo y se pone; las sombras de la caseta y de los árboles se mueven por el plano. A las 24:00 la ronda se detiene y bloquea todas las acciones de construcción, plantación y jardinería. Pulsa «Siguiente ronda» para empezar el día siguiente. Tras el día 7, «Siguiente ronda» cierra la semana y empieza el día 1 de la semana siguiente. La velocidad más lenta hace 1 segundo = 1 minuto de juego; la más rápida, 1 segundo = 1 hora de juego.
 
 ## 2. Nueva partida: agua y caseta
 

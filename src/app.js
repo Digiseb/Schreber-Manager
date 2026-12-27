@@ -122,8 +122,8 @@
   }
 
   function tickDelay(speed) {
-    var allowed = Core.CLOCK_SPEEDS.indexOf(speed) >= 0 ? speed : Core.DEFAULT_SPEED;
-    return Math.round(1000 / allowed);
+    // Every real second adds the chosen number of game minutes.
+    return 1000;
   }
 
   function scheduleTick() {
@@ -160,7 +160,7 @@
     if (!side || !active || !side.contains(active)) {
       Render.renderSidePanel(state, ui);
     }
-    if (state.clock.hour % 6 === 0) {
+    if (state.clock.hour % 6 === 0 && state.clock.minute === 0) {
       autosave();
     }
     scheduleTick();
@@ -180,13 +180,13 @@
     var msg;
     if (value === 'pause') {
       res = Core.pauseClock(state);
-      msg = t('sun.pausedHint', { time: formatClock(state.clock.hour) });
+      msg = t('sun.pausedHint', { time: formatClock(state.clock.hour, state.clock.minute) });
     } else {
       res = Core.setClockSpeed(state, Number(value));
       if (res.ok) {
         msg = t('sun.runningHint', {
-          speed: I18n.formatNumber(state.clock.speed),
-          seconds: I18n.formatNumber(Core.DAY_HOURS / state.clock.speed)
+          speed: t('sun.speedOption', { speed: I18n.formatNumber(state.clock.speed) }),
+          seconds: I18n.formatNumber(Math.round(Core.DAY_MINUTES / state.clock.speed))
         });
       }
     }
@@ -234,8 +234,13 @@
     scheduleTick();
   }
 
-  function formatClock(hour) {
-    return (hour < 10 ? '0' + hour : String(hour)) + ':00';
+  function formatClock(hour, minute) {
+    var m = isFiniteNumber(minute) ? minute : 0;
+    return (hour < 10 ? '0' + hour : String(hour)) + ':' + (m < 10 ? '0' + m : String(m));
+  }
+
+  function isFiniteNumber(value) {
+    return typeof value === 'number' && isFinite(value);
   }
 
   function autosave() {

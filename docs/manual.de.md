@@ -10,7 +10,7 @@ Jede Woche entscheidest du, was du baust, säst, pflegst und erntest. Danach sch
 
 Der Wettbewerb vergibt bis zu 100 Punkte in vier Teilen: Ertrag (40), Gestaltung (20), Pflege und Pflanzengesundheit (20) sowie Vereinsregeln (20).
 
-Jede Spielwoche hat sieben Tagesrunden. Eine Runde dauert 24 Stunden und läuft in Takten; du wählst das Tempo oder pausierst sie. Die Sonne geht auf, wandert über den Himmel und geht unter; die Schatten von Laube und Bäumen wandern über den Gartenplan. Um 24:00 stoppt die Runde und sperrt alle Bau-, Pflanz- und Gartenaktionen. Klicke auf „Nächste Runde“, um den nächsten Tag zu starten. Nach Tag 7 löst „Nächste Runde“ die Woche auf und startet Tag 1 der nächsten Woche.
+Jede Spielwoche hat sieben Tagesrunden. Eine Runde dauert 24 Stunden und läuft in Takten; du wählst das Tempo oder pausierst sie. Die Sonne geht auf, wandert über den Himmel und geht unter; die Schatten von Laube und Bäumen wandern über den Gartenplan. Um 24:00 stoppt die Runde und sperrt alle Bau-, Pflanz- und Gartenaktionen. Klicke auf „Nächste Runde“, um den nächsten Tag zu starten. Nach Tag 7 löst „Nächste Runde“ die Woche auf und startet Tag 1 der nächsten Woche. Die langsamste Stufe läuft mit 1 Sekunde = 1 Spielminute, die schnellste mit 1 Sekunde = 1 Spielstunde.
 
 ## 2. Neue Parzelle: Wasser und Laube
 

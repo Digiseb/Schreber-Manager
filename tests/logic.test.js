@@ -447,17 +447,39 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', ()
 
 test('Tagesrunde beginnt um 8 Uhr, läuft bis 24:00 und wartet auf die nächste Runde', () => {
   const state = newGame();
-  assert.deepEqual(state.clock, { day: 1, hour: C.DAY_START_HOUR, running: true, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(state.clock, { day: 1, hour: C.DAY_START_HOUR, minute: 0, running: true, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(C.CLOCK_SPEEDS, [1, 5, 15, 60]);
+  assert.equal(C.DAY_MINUTES, 1440);
   assert.equal(C.isRoundOpen(state), true);
-  for (let i = 0; i < C.DAY_HOURS - C.DAY_START_HOUR - 1; i += 1) {
-    const step = C.tickClock(state);
-    assert.equal(step.ok, true);
-    assert.equal(step.ended, false);
+  // Slowest speed: 1 second = 1 game minute.
+  assert.equal(C.setClockSpeed(state, 1).speed, 1);
+  let step = C.tickClock(state);
+  assert.equal(step.ok, true);
+  assert.equal(step.ended, false);
+  assert.equal(state.clock.hour, 8);
+  assert.equal(state.clock.minute, 1);
+  for (let i = 0; i < 59; i += 1) {
+    C.tickClock(state);
+  }
+  assert.equal(state.clock.hour, 9);
+  assert.equal(state.clock.minute, 0);
+  // Fastest speed: 1 second = 1 game hour.
+  assert.equal(C.setClockSpeed(state, 60).speed, 60);
+  C.tickClock(state);
+  assert.equal(state.clock.hour, 10);
+  assert.equal(state.clock.minute, 0);
+  assert.equal(C.tickClock(state).ended, false);
+  assert.equal(C.setClockSpeed(state, 15).speed, 15);
+  for (let i = 0; i < 48; i += 1) {
+    C.tickClock(state);
   }
   assert.equal(state.clock.hour, 23);
+  assert.equal(state.clock.minute, 0);
+  assert.equal(C.setClockSpeed(state, 60).speed, 60);
   const last = C.tickClock(state);
   assert.equal(last.ended, true);
   assert.equal(state.clock.hour, 24);
+  assert.equal(state.clock.minute, 0);
   assert.equal(state.clock.running, false);
   assert.equal(C.isRoundOpen(state), false);
   assert.equal(C.tickClock(state).alreadyEnded, true);
@@ -465,12 +487,14 @@ test('Tagesrunde beginnt um 8 Uhr, läuft bis 24:00 und wartet auf die nächste 
   assert.equal(C.setClockSpeed(state, 4).error, 'roundClosed');
   assert.equal(C.startNextRound(state).day, 2);
   assert.equal(state.clock.hour, C.DAY_START_HOUR);
+  assert.equal(state.clock.minute, 0);
   assert.equal(state.clock.day, 2);
   assert.equal(state.clock.running, true);
   assert.equal(C.startNextRound(state).error, 'roundRunning');
   assert.equal(C.pauseClock(state).running, false);
-  assert.equal(C.setClockSpeed(state, 8).speed, 8);
+  assert.equal(C.setClockSpeed(state, 60).speed, 60);
   assert.equal(state.clock.running, true);
+  assert.equal(C.setClockSpeed(state, 8).speed, C.DEFAULT_SPEED);
   assert.equal(C.setClockSpeed(state, 99).speed, C.DEFAULT_SPEED);
 });
 
@@ -559,18 +583,22 @@ test('Sonnenstand, Lichtphasen und Schatten folgen der Tageszeit', () => {
 
 test('Normalisieren ergänzt die Tagesuhr für alte Stände und begrenzt sie', () => {
   const state = newGame();
-  state.clock = { day: 4, hour: 17, running: true, speed: 8 };
+  state.clock = { day: 4, hour: 17, minute: 30, running: true, speed: 60 };
   const raw = JSON.parse(JSON.stringify(state));
   const kept = C.normalizeState(raw);
-  assert.deepEqual(kept.clock, { day: 4, hour: 17, running: true, speed: 8 });
+  assert.deepEqual(kept.clock, { day: 4, hour: 17, minute: 30, running: true, speed: 60 });
   const old = JSON.parse(JSON.stringify(raw));
   delete old.clock;
   const migrated = C.normalizeState(old);
-  assert.deepEqual(migrated.clock, { day: 1, hour: C.DAY_START_HOUR, running: false, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(migrated.clock, { day: 1, hour: C.DAY_START_HOUR, minute: 0, running: false, speed: C.DEFAULT_SPEED });
+  const legacy = JSON.parse(JSON.stringify(raw));
+  legacy.clock = { day: 4, hour: 17, running: true, speed: 8 };
+  const legacyFixed = C.normalizeState(legacy);
+  assert.deepEqual(legacyFixed.clock, { day: 4, hour: 17, minute: 0, running: true, speed: C.DEFAULT_SPEED });
   const odd = JSON.parse(JSON.stringify(raw));
-  odd.clock = { day: 99, hour: -5, running: 'yes', speed: 7 };
+  odd.clock = { day: 99, hour: -5, minute: 99, running: 'yes', speed: 7 };
   const fixed = C.normalizeState(odd);
-  assert.deepEqual(fixed.clock, { day: C.DAYS_PER_WEEK, hour: 0, running: true, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(fixed.clock, { day: C.DAYS_PER_WEEK, hour: 0, minute: 59, running: true, speed: C.DEFAULT_SPEED });
 });
 
 test('Normalisieren stellt gültige Stände wieder her und lehnt Unsinn ab', () => {

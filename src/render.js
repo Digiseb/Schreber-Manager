@@ -1114,8 +1114,12 @@
     return value < 10 ? '0' + value : String(value);
   }
 
-  function formatHour(hour) {
-    return pad2(hour) + ':00';
+  function isFiniteNumber(value) {
+    return typeof value === 'number' && isFinite(value);
+  }
+
+  function formatHour(hour, minute) {
+    return pad2(hour) + ':' + pad2(isFiniteNumber(minute) ? minute : 0);
   }
 
   function ensureSpeedControls(container) {
@@ -1140,7 +1144,7 @@
       btn.type = 'button';
       btn.id = 'btn-speed-' + speed;
       btn.dataset.speed = String(speed);
-      btn.setAttribute('aria-label', t('sun.speedAria', { speed: speed }));
+      btn.setAttribute('aria-label', t('sun.speedAria', { speed: t('sun.speedOption', { speed: speed }) }));
       container.appendChild(btn);
     }
   }
@@ -1150,8 +1154,9 @@
       return;
     }
     var hour = state.clock.hour;
+    var minute = isFiniteNumber(state.clock.minute) ? state.clock.minute : 0;
     var info = Core.sunInfo(state, hour);
-    var timeText = formatHour(hour);
+    var timeText = formatHour(hour, minute);
     var riseText = formatHour(info.sunrise);
     var sunsetText = formatHour(info.sunset);
     var phaseText = t('sun.phase.' + info.phase);
@@ -1190,8 +1195,8 @@
         hint.textContent = t('sun.closedHint');
       } else if (state.clock.running) {
         hint.textContent = t('sun.runningHint', {
-          speed: I18n.formatNumber(state.clock.speed),
-          seconds: I18n.formatNumber(Core.DAY_HOURS / state.clock.speed)
+          speed: t('sun.speedOption', { speed: I18n.formatNumber(state.clock.speed) }),
+          seconds: I18n.formatNumber(Math.round(Core.DAY_MINUTES / state.clock.speed))
         });
       } else {
         hint.textContent = t('sun.pausedHint', { time: timeText });

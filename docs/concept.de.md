@@ -23,7 +23,7 @@ Die Konkurrenz zum Nachbargarten bleibt der sportliche Rahmen: Der Vorstand bewe
 | --- | --- | --- |
 | Saison | 43 Wochen (10–52) | Anbauplan, Investitionen, Gestaltung, Umgang mit Regeln |
 | Woche | ein Wochenwechsel | Wachstum, Wasser, Ereignisse, Gartenkreislauf (Gründecke, Laub, Insekten, Vögel) |
-| Tag | 24 Takte, sieben Tage je Woche | Tempo, Pausen und der sichtbare Sonnen- und Schattenlauf |
+| Tag | 24 Stunden in Minuten, sieben Tage je Woche | Tempo (1–60 Spielminuten je realer Sekunde), Pausen und der sichtbare Sonnen- und Schattenlauf |
 
 Der Wochenwechsel bleibt die wirtschaftliche Recheneinheit. Der Tageslauf ist eine Zeit- und Beobachtungsschicht. Die Gründecke wächst und die Tiere werden zur Wochenauflösung berechnet, damit alle Werte deterministisch, speicherbar und testbar bleiben.
 
@@ -184,7 +184,7 @@ Das Spiel unterscheidet gesetzliche Regeln (BKleingG) und Vereinsregeln. Beide w
 | Gewächshaus | höchstens eines, 2 × 2 Kacheln (4 m²), Gestaltung +3; angrenzende Beete 2 Wochen früher oder später, 8 % schnelleres Wachstum | Vereinsregel |
 
 - **Alte Spielstände:** Eine 1,8-m-Hecke aus früheren Versionen bleibt erhalten, wird als Problem gemeldet und kann auf 1,2 m zurückgeschnitten werden. Der Verstoßzähler bleibt für die Statistik erhalten, löst aber keine neuen Verstöße mehr aus.
-- **Tagesrunde:** Sie startet um 8:00 Uhr, damit Lärmarbeiten sofort möglich sind; die Runde läuft bis 24:00 Uhr.
+- **Tempo und Tagesrunde:** Die Runde startet um 8:00 Uhr, damit Lärmarbeiten sofort möglich sind, und läuft bis 24:00 Uhr. Jede reale Sekunde bringt 1, 5, 15 oder 60 Spielminuten: langsamste Stufe 1 s = 1 Spielminute (ein Tag mit 24 Stunden dauert 24 Minuten), schnellste Stufe 1 s = 1 Spielstunde (ein Tag dauert 24 Sekunden). Standard sind 15 Spielminuten pro Sekunde (96 Sekunden je Tag). Die Uhr zeigt Stunden und Minuten.
 - **Keine Abweichung:** Nicht erlaubte Aktionen erscheinen gar nicht erst in der Auswahl. Ein Gewächshaus ist nur einmal baubar; Bäume und Beete direkt daneben folgen der verschobenen Anbauzeit.
 
 ### 6.4 Direkte Feldauswahl
@@ -219,6 +219,7 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 32 | Optik: grüne, rundere Gestaltung, mehr Grafik, weniger Text | M |
 | 33 | Strenge Regeln nach BKleingG: keine Regelbrüche, Lärmfenster, Hecke 1,2 m, Gewächshaus, Anleitungen und Sprachen | L |
 | 34 | Feldklick mit direkter Auswahl aller jetzt möglichen Aktionen | L |
+| 35 | Langsamere Zeit: 1 Sekunde = 1 Spielminute bis 1 Sekunde = 1 Spielstunde | M |
 
 ## 9. Offene Ideen (noch nicht in der Roadmap)
 
