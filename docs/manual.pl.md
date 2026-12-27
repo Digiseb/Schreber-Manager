@@ -56,6 +56,8 @@ Na wolnym polu możesz zasiać łąkę kwietną (1,5 €) lub trawnik (2 €). �
 
 Obieg ogrodu: kompostownik dodaje jednostkę kompostu tygodniowo. Skoszona trawa, 4 liście, przycinane żywopłoty i drewno karmią ogród. Jesienią każde drzewo zrzuca 2 liście na tydzień. Liście służą do przykrycia grządki (1 liść, 20 % mniej wody, 5 % większy plon, ochrona przed ślimakami do zbioru) lub do kompostu (4 liście dają 1 kompost). Drzewa przycinasz zimą (tygodnie 44–52) raz w roku: każde drzewo daje 6 drewna. Jedno drewno daje 2 zrębki. Budując grządkę, możesz użyć własnego materiału: 1 drewno obniża cenę grządki płaskiej z 3 € do 2,25 € i podwyższonej z 17,5 € do 10,5 €; 2 zrębki wypełniają grządkę podwyższoną i obniżają jej cenę do 12,25 €. Zrębki są tylko do grządek podwyższonych. Panel „Obieg ogrodu” w panelu bocznym pokazuje kompost, liście, drewno, zrębki, owady i ptaki oraz oferuje zrębkowanie drewna i kompostowanie liści.
 
+Na każdej grządce kafelek pokazuje fazę rośliny – siewkę, wzrost, pierwsze owoce, rosnący owoc, dojrzałość lub uschnięcie – oraz mały znak wody z tygodniowym zapotrzebowaniem. Pomarańczowy wykrzyknik ostrzega o braku składników, zbyt dużym cieniu lub słabym zdrowiu; czerwony oznacza prawdziwy problem, np. brak wody, poważne uszkodzenia lub uschniętą roślinę. Uschnięta roślina zostaje na grządce, dopóki jej nie usuniesz.
+
 ## 4. Uprawa: rośliny, terminy siewu i metody
 
 Każda roślina ma okno siewu i liczbę tygodni wzrostu. Roślinę można posadzić tylko w jej oknie. Dojrzałą roślinę można zebrać później, ale jeśli stoi zbyt długo, jej zdrowie powoli spada. Pory roku: wiosna tygodnie 10–21, lato tygodnie 22–35, jesień tygodnie 36–47 i zima tygodnie 48–52.

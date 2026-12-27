@@ -56,6 +56,8 @@ Boş bir kareye çiçekli çayır (1,5 €) veya çim (2 €) ekebilirsin. Çiç
 
 Bahçe döngüsü: kompost yeri haftada bir birim kompost ekler. Biçilen çim, 4 yaprak, çit budaması ve ağaç odunu bahçeyi besler. Sonbaharda her ağaç haftada 2 yaprak döker. Yaprakları yatağı örtmek için (1 yaprak, %20 daha az su, %5 daha fazla verim, hasada kadar sümüklü böceklere karşı koruma) veya kompost yapmak için kullanırsın (4 yaprak 1 kompost verir). Ağaçları kışın (44–52. haftalar) yılda bir kez budarsın: her ağaç 6 odun verir. Bir odun 2 yonga verir. Yatak yaparken kendi malzemeni kullanabilirsin: 1 odun düz yatağın fiyatını 3 €’dan 2,25 €’ya, yüksek yatağın fiyatını 17,5 €’dan 10,5 €’ya düşürür; 2 yonga yüksek yatağı doldurur ve fiyatını 12,25 €’ya düşürür. Yongalar sadece yüksek yataklar içindir. Yan paneldeki „Bahçe döngüsü” alanı kompost, yaprak, odun, yonga, böcek ve kuşları gösterir; odun doğrama ve yaprak kompostlama seçeneklerini sunar.
 
+Her yatakta karo, bitkinin evresini – fide, büyüme, ilk meyve, büyüyen meyve, olgun veya kurumuş – ve haftalık su ihtiyacını gösteren küçük bir su işaretini gösterir. Turuncu ünlem işareti eksik besin, çok gölge veya düşük sağlığı bildirir; kırmızı ünlem su eksikliği, ağır hasar veya kurumuş bitki gibi gerçek bir sorunu gösterir. Kurumuş bitki, siz kaldırana kadar yatakta kalır.
+
 ## 4. Yetiştirme: bitkiler, ekim dönemleri ve yöntemler
 
 Her bitkinin bir ekim dönemi ve bir büyüme haftası sayısı vardır. Bir bitki yalnız kendi dönemi içinde ekilebilir. Olgun bir bitkiyi daha sonra hasat edebilirsin; ancak çok uzun süre kalırsa sağlığı yavaşça düşer. Mevsimler: ilkbahar 10–21. haftalar, yaz 22–35. haftalar, sonbahar 36–47. haftalar ve kış 48–52. haftalardır.

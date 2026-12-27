@@ -2797,3 +2797,189 @@ body {
   border-radius: 3px;
   pointer-events: none;
 }
+
+/* Plant stages on the field and plant status (water need, alerts) */
+
+.cell-plant {
+  position: absolute;
+  inset: 0 0 6px 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cell-plant svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cell-plant .plant-stem {
+  fill: none;
+  stroke: #3c8a48;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.cell-plant .plant-leaf {
+  fill: #57a862;
+}
+
+.cell-plant .plant-art-fruiting .plant-leaf,
+.cell-plant .plant-art-filling .plant-leaf,
+.cell-plant .plant-art-ripe .plant-leaf {
+  fill: #3f944d;
+}
+
+.cell-plant .plant-fruit {
+  fill: var(--fruit, #e0a13a);
+  stroke: rgba(58, 32, 12, 0.4);
+  stroke-width: 0.6;
+}
+
+.cell-plant .plant-blossom {
+  fill: var(--fruit, #f0c33c);
+  stroke: rgba(120, 85, 10, 0.35);
+  stroke-width: 0.6;
+}
+
+.cell-plant .plant-art-ripe .plant-fruit,
+.cell-plant .plant-art-ripe .plant-blossom {
+  filter: drop-shadow(0 0.6px 0.6px rgba(40, 20, 5, 0.45));
+}
+
+.cell-plant .plant-withered-art .plant-stem {
+  stroke: #8a6b4a;
+}
+
+.cell-plant .plant-withered-art .plant-leaf {
+  fill: #b0916b;
+  opacity: 0.92;
+}
+
+.cell-plant .plant-withered-art .plant-fruit {
+  fill: #806247;
+  stroke: none;
+}
+
+/* Fruit colour per crop (no external images) */
+
+.cell.crop-radish { --fruit: #d93a4f; }
+.cell.crop-lettuce { --fruit: #a9dc6e; }
+.cell.crop-spinach { --fruit: #2f7d3a; }
+.cell.crop-carrot { --fruit: #e77b1f; }
+.cell.crop-potato { --fruit: #c99a5a; }
+.cell.crop-tomato { --fruit: #d93a2b; }
+.cell.crop-cucumber { --fruit: #3f9a4a; }
+.cell.crop-zucchini { --fruit: #6fae3a; }
+.cell.crop-bush_bean { --fruit: #4f9a3f; }
+.cell.crop-pea { --fruit: #7dba4b; }
+.cell.crop-onion { --fruit: #d49a3f; }
+.cell.crop-kohlrabi { --fruit: #9fd06a; }
+.cell.crop-pumpkin { --fruit: #e6861f; }
+.cell.crop-herbs { --fruit: #6aa84f; }
+.cell.crop-marigold { --fruit: #f2b233; }
+.cell.crop-green_manure { --fruit: #f0c33c; }
+
+/* Small status: water need and alert sign */
+
+.cell-water {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 1px;
+  z-index: 2;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - 2px);
+  padding: 0 0.14rem;
+  border: 1px solid #4f90bd;
+  border-radius: var(--radius-pill);
+  background: #eaf4fb;
+  color: #0f3d5e;
+  font-size: clamp(0.42rem, 1.1vw, 0.52rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cell-water:empty {
+  display: none;
+}
+
+.cell-alert {
+  position: absolute;
+  inset-block-start: 0.1rem;
+  inset-inline-start: 0.1rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.cell-alert:empty {
+  display: none;
+}
+
+.cell-alert.alert-warning {
+  background: #b45309;
+}
+
+.cell-alert.alert-problem {
+  background: #b91c1c;
+}
+
+.plot-frame .cell.has-warning {
+  box-shadow: inset 0 0 0 2.5px #c26a12, 0 0 0 2px #ffe3b8;
+}
+
+.plot-frame .cell.has-problem {
+  box-shadow: inset 0 0 0 2.5px #b91c1c, 0 0 0 2px #ffd0d0;
+}
+
+.info-line.info-problem {
+  color: #9b1c1c;
+  font-weight: var(--weight-bold);
+}
+
+.legend-symbol-warn,
+.legend-symbol-problem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.legend-symbol-warn {
+  background: #b45309;
+}
+
+.legend-symbol-problem {
+  background: #b91c1c;
+}
+
+@media (max-width: 719px) {
+  .cell-water {
+    font-size: 0.56rem;
+    padding: 0 0.2rem;
+  }
+
+  .cell-alert {
+    width: 1.05rem;
+    height: 1.05rem;
+    font-size: 0.7rem;
+  }
+}

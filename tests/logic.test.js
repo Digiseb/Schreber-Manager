@@ -1115,3 +1115,116 @@ test('Saatgut: Ernten liefern Saatgut, eigenes Saatgut senkt die Anbaukosten', (
   assert.equal(reloaded.result.stats.seedsSaved, 5);
   assert.equal(reloaded.seeds.radish, 3);
 });
+
+test('Pflanzenzustand: Steckling, Wachstum, Frucht klein und groß, reif, vertrocknet', () => {
+  const state = newGame();
+  const idx = C.idxOf(0, 4);
+  C.buildBed(state, idx, false);
+  C.plantCrop(state, idx, 'radish', 'direct');
+  const cell = state.grid[idx];
+  const stages = [
+    [0, 'seedling'],
+    [1, 'growing'],
+    [2.4, 'fruiting'],
+    [3.4, 'filling'],
+    [4, 'ripe']
+  ];
+  for (const [growth, stage] of stages) {
+    cell.growth = growth;
+    assert.equal(C.plantStage(state, idx), stage);
+  }
+  cell.growth = 2;
+  cell.method = 'direct';
+  const shade = new Array(C.CELL_COUNT).fill(0);
+  let status = C.plantStatus(state, idx, shade);
+  assert.equal(status.stage, 'growing');
+  assert.equal(status.level, 'none');
+  assert.ok(status.waterNeed > 0);
+  assert.equal(status.waterNeed, C.waterNeedFor(state, idx, state.weather, shade));
+
+  // Orange warnings: low health, one dry week, low fertility for heavy feeders, shade.
+  cell.health = 50;
+  status = C.plantStatus(state, idx, shade);
+  assert.equal(status.level, 'warning');
+  assert.deepEqual(status.alerts.map((a) => a.code), ['health']);
+  cell.health = 100;
+  cell.stress = 1;
+  status = C.plantStatus(state, idx, shade);
+  assert.equal(status.level, 'warning');
+  assert.deepEqual(status.alerts.map((a) => a.code), ['drought']);
+  cell.stress = 0;
+  cell.crop = 'tomato';
+  cell.fertility = 2;
+  status = C.plantStatus(state, idx, shade);
+  assert.equal(status.level, 'warning');
+  assert.deepEqual(status.alerts.map((a) => a.code), ['nutrients']);
+  cell.fertility = 3;
+  const shaded = shade.slice();
+  shaded[idx] = 1;
+  status = C.plantStatus(state, idx, shaded);
+  assert.equal(status.level, 'warning');
+  assert.deepEqual(status.alerts.map((a) => a.code), ['light']);
+
+  // Red problems: bad health, two dry weeks, empty soil for heavy feeders.
+  cell.health = 30;
+  status = C.plantStatus(state, idx, shade);
+  assert.equal(status.level, 'problem');
+  assert.deepEqual(status.alerts[0], { code: 'health', level: 'problem' });
+  cell.health = 100;
+  cell.stress = 2;
+  status = C.plantStatus(state, idx, shade);
+  assert.equal(status.level, 'problem');
+  assert.deepEqual(status.alerts[0], { code: 'drought', level: 'problem' });
+  cell.stress = 0;
+  cell.fertility = 1;
+  status = C.plantStatus(state, idx, shade);
+  assert.equal(status.level, 'problem');
+  assert.deepEqual(status.alerts[0], { code: 'nutrients', level: 'problem' });
+  assert.equal(C.plantStatus(state, C.idxOf(1, 4), shade), null);
+});
+
+test('Vertrocknete Pflanze bleibt sichtbar, bis sie geräumt wird', () => {
+  const state = newGame();
+  const idx = C.idxOf(0, 4);
+  C.buildBed(state, idx, false);
+  C.plantCrop(state, idx, 'radish', 'direct');
+  const cell = state.grid[idx];
+  // No water in the rain store: every dry week costs 15 health.
+  state.supply = 'rain';
+  let guard = 0;
+  while (!cell.withered && guard < 20 && !state.finished) {
+    state.water.stored = 0;
+    C.advanceWeek(state);
+    guard += 1;
+  }
+  assert.equal(cell.withered, true);
+  assert.equal(cell.crop, 'radish');
+  assert.equal(cell.health, 0);
+  assert.equal(C.plantStage(state, idx), 'withered');
+  assert.equal(C.isHarvestable(state, idx), false);
+  assert.equal(C.harvest(state, idx).error, 'notHarvestable');
+  assert.equal(C.plantCrop(state, idx, 'lettuce', 'direct').error, 'bedOccupied');
+  const status = C.plantStatus(state, idx, new Array(C.CELL_COUNT).fill(0));
+  assert.equal(status.level, 'problem');
+  assert.deepEqual(status.alerts.map((a) => a.code), ['withered']);
+  assert.equal(status.waterNeed, 0);
+  const growthBefore = cell.growth;
+  state.water.stored = 0;
+  C.advanceWeek(state);
+  assert.equal(state.grid[idx].growth, growthBefore);
+  assert.equal(state.grid[idx].withered, true);
+  assert.equal(state.grid[idx].stress, 0);
+
+  // Save/load keeps the withered plant.
+  const loaded = C.normalizeState(JSON.parse(JSON.stringify(state)), {});
+  assert.equal(loaded.grid[idx].withered, true);
+
+  // Removing clears the bed with the skeleton; a new bed can be planted.
+  const cleared = C.clearCell(state, idx);
+  assert.equal(cleared.ok, true);
+  assert.equal(state.grid[idx].kind, 'grass');
+  assert.equal(state.grid[idx].withered, false);
+  assert.equal(state.grid[idx].crop, null);
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
+});

@@ -2,7 +2,7 @@
 
 Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
-- **Stand:** Dezember 2026, Roadmap-Punkte 25–38 (Gartenkreislauf, Medaillen, Saatgut und Statistik, Optik, strenge Regeln nach BKleingG, direkte Feldauswahl, langsamere Zeit, Gartenplan von oben, Regentonnen am Regenabfluss, Anbauregel ein Drittel nach BGH) umgesetzt; Version 1.0.0.
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–39 (Gartenkreislauf, Medaillen, Saatgut und Statistik, Optik, strenge Regeln nach BKleingG, direkte Feldauswahl, langsamere Zeit, Gartenplan von oben, Regentonnen am Regenabfluss, Anbauregel ein Drittel nach BGH, Pflanzenzustand und Pflanzenstatus) umgesetzt; Version 1.0.0.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee
@@ -212,6 +212,32 @@ Der Gartenplan zeigt das Grundstück wie von oben, damit der Spieler den Garten 
 - **Alte Spielstände und Tank:** Regentonnen aus früheren Ständen bleiben stehen und zählen weiter mit. Der Wassertank (1000 L) ist nicht an den Abfluss gebunden und passt überall auf freie Wiese.
 - **Sammelmenge:** Die Regensammlung bleibt die Laubendachfläche in m² × Regen in mm × 0.8. Jede Tonne fasst 300 L; die Tonnen bestimmen nur die Speichermenge.
 
+### 6.7 Pflanzenzustand und Pflanzenstatus
+
+Jede Beetkachel mit Pflanze zeigt von oben, wie die Pflanze steht. Die Zeichnung ist ein kleines Inline-SVG, keine Fremdbilder, und nutzt die Fruchtfarbe der Kultur:
+
+| Phase | Anteil der Wachstumswochen | Darstellung |
+| --- | --- | --- |
+| Steckling | unter 20 % | zwei kleine Blätter, kurzer Stängel |
+| Wachstum | 20 % bis unter 55 % | größere Blätter |
+| Fruchtansatz | 55 % bis unter 80 % | Pflanze mit zwei kleinen Früchten |
+| Frucht wächst | 80 % bis unter 100 % | Pflanze mit drei größeren Früchten |
+| Erntereif | ab 100 % | fünf große Früchte, zusätzlich ✓ |
+| Vertrocknet | Gesundheit 0 | braune, hängende Blätter und Stängel |
+
+Gründüngung nutzt dieselben Phasen und zeigt statt Früchten gelbe Knospen und Blüten. Unter der Pflanze sitzt ein kleines blaues Wasserzeichen mit dem Wasserbedarf pro Woche (z. B. „💧2,5“; die Feldinfo nennt Liter und Woche ausgeschrieben). Vertrocknete Pflanzen zeigen kein Wasserzeichen.
+
+Ein Ausrufezeichen oben links fasst den Zustand zusammen:
+
+| Stufe | Bedeutung | Regeln |
+| --- | --- | --- |
+| Orange `!` | Warnung: etwas fehlt | Gesundheit 31–60, ein trockener Tag, Fruchtbarkeit 2 bei Starkzehrern, Schatten für sonnenliebende Kulturen |
+| Rot `!` | Problem: jetzt handeln | Gesundheit ≤ 30, zwei trockene Wochen, Fruchtbarkeit 1 bei Starkzehrern, Pflanze vertrocknet |
+
+Bei mehreren Meldungen zeigt die Kachel die schwerste Stufe; die Feldinfo listet jede Meldung einzeln auf. Die Unterscheidung hängt nicht allein an der Farbe: Das Ausrufezeichen, die Umrandung der Kachel und die Klartextzeilen in der Feldinfo und im Screenreader-Text tragen dieselbe Information.
+
+Eine Pflanze, deren Gesundheit auf 0 fällt, wird nicht mehr still entfernt. Sie bleibt als vertrocknetes Gerippe auf dem Beet (`withered: true`), wächst nicht weiter, braucht kein Wasser und lässt sich weder ernten noch überpflanzen. Erst „Feld räumen“ entfernt Beet und Gerippe; danach ist das Beet wieder frei. Das gilt auch für Gründüngung. Alte Spielstände kennen das Merkmal nicht und laden mit `withered: false`.
+
 ## 7. Wirtschaftliche Leitplanken
 
 - **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
@@ -240,6 +266,7 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 36 | Gartenplan von oben: leichte Wiese, Holzzaun und klares Laubendach | S |
 | 37 | Regentonnen nur direkt am Regenabfluss der Laube | S |
 | 38 | Anbauregel auf ein Drittel nach § 1 BKleingG und BGH III ZR 281/03 korrigiert | S |
+| 39 | Pflanzenzustand und Pflanzenstatus auf den Feldern: Phasen, Wasserbedarf, oranges und rotes Ausrufezeichen, vertrocknete Pflanzen | M |
 
 ## 9. Offene Ideen (noch nicht in der Roadmap)
 

@@ -52,6 +52,21 @@
     return sunLabel(shade);
   }
 
+  function plantStatusLabel(state, idx, shadeArr) {
+    var status = Core.plantStatus(state, idx, shadeArr);
+    if (!status) {
+      return '';
+    }
+    var parts = [t('plant.stage.' + status.stage)];
+    if (status.waterNeed > 0) {
+      parts.push(t('plant.waterNeed', { liters: I18n.formatNumber(status.waterNeed) }));
+    }
+    for (var i = 0; i < status.alerts.length; i += 1) {
+      parts.push(t('plant.alert.' + status.alerts[i].code));
+    }
+    return ' ' + parts.join('. ') + '.';
+  }
+
   function describeField(state, idx, shadeArr) {
     var cell = state.grid[idx];
     var shade = shadeArr[idx];
@@ -76,16 +91,26 @@
     }
     if (cell.kind === 'bed') {
       if (cell.method === 'green_manure') {
+        if (cell.withered) {
+          return t('cell.withered', { cell: cellId, crop: t('method.green_manure'), sun: sun });
+        }
         var gmProgress = Math.min(100, Math.round(cell.growth / 8 * 100));
-        return t(cell.growth >= 8 ? 'cell.greenManureReady' : 'cell.greenManure', { cell: cellId, progress: gmProgress, sun: sun });
+        var gmText = t(cell.growth >= 8 ? 'cell.greenManureReady' : 'cell.greenManure', { cell: cellId, progress: gmProgress, sun: sun });
+        return gmText + plantStatusLabel(state, idx, shadeArr);
       }
       if (cell.crop) {
+        if (cell.withered) {
+          return t('cell.withered', { cell: cellId, crop: t('crop.' + cell.crop), sun: sun });
+        }
         var crop = Core.CROPS[cell.crop];
         var progress = Math.min(100, Math.round(cell.growth / crop.growWeeks * 100));
+        var cropText;
         if (Core.isHarvestable(state, idx, shadeArr)) {
-          return t('cell.ready', { cell: cellId, crop: t('crop.' + cell.crop), health: Math.round(cell.health), sun: sun });
+          cropText = t('cell.ready', { cell: cellId, crop: t('crop.' + cell.crop), health: Math.round(cell.health), sun: sun });
+        } else {
+          cropText = t('cell.growing', { cell: cellId, crop: t('crop.' + cell.crop), method: t('method.' + cell.method), progress: progress, health: Math.round(cell.health), sun: sun });
         }
-        return t('cell.growing', { cell: cellId, crop: t('crop.' + cell.crop), method: t('method.' + cell.method), progress: progress, health: Math.round(cell.health), sun: sun });
+        return cropText + plantStatusLabel(state, idx, shadeArr);
       }
       return t('cell.emptyBed', { cell: cellId, bedType: t(cell.raised ? 'bed.raised' : 'bed.flat'), sun: sun, fertility: cell.fertility });
     }
@@ -108,14 +133,6 @@
       }
       return Core.STRUCTURES[cell.structure].icon;
     }
-    if (cell.kind === 'bed') {
-      if (cell.method === 'green_manure') {
-        return '🌱';
-      }
-      if (cell.crop && Core.CROPS[cell.crop]) {
-        return Core.CROPS[cell.crop].icon;
-      }
-    }
     if (cell.kind === 'grass' && cell.cover === 'meadow') {
       return cell.coverAge >= Core.MEADOW_BLOOM_WEEKS ? '🌸' : '🌱';
     }
@@ -123,6 +140,105 @@
       return cell.coverAge >= Core.LAWN_FLOWER_WEEKS ? '🍀' : '🌿';
     }
     return '';
+  }
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function svgNode(tag, attrs) {
+    var node = document.createElementNS(SVG_NS, tag);
+    for (var key in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, key)) {
+        node.setAttribute(key, attrs[key]);
+      }
+    }
+    return node;
+  }
+
+  function plantLeaf(svg, cx, cy, rx, ry, deg) {
+    svg.appendChild(svgNode('ellipse', {
+      cx: cx, cy: cy, rx: rx, ry: ry,
+      transform: 'rotate(' + deg + ' ' + cx + ' ' + cy + ')',
+      class: 'plant-leaf'
+    }));
+  }
+
+  function plantFruit(svg, cx, cy, r, blossom) {
+    svg.appendChild(svgNode('circle', { cx: cx, cy: cy, r: r, class: blossom ? 'plant-blossom' : 'plant-fruit' }));
+  }
+
+  // Drawn plant for one field, seen from above: sprout, growing leaves,
+  // small then bigger fruit, ripe, or a brown withered skeleton.
+  function plantArt(stage, cropId) {
+    var svg = svgNode('svg', { viewBox: '4 4 24 24', 'aria-hidden': 'true', focusable: 'false' });
+    var bloom = cropId === 'green_manure';
+    if (stage === 'withered') {
+      svg.setAttribute('class', 'plant-art plant-withered-art');
+      svg.appendChild(svgNode('path', { d: 'M16 27 Q13 22 10 18', class: 'plant-stem' }));
+      svg.appendChild(svgNode('path', { d: 'M16 27 Q19 22 22 18', class: 'plant-stem' }));
+      plantLeaf(svg, 9.6, 18, 3.4, 1.5, 38);
+      plantLeaf(svg, 22.4, 18, 3.4, 1.5, -38);
+      plantLeaf(svg, 13.4, 23, 2.6, 1.2, 30);
+      plantLeaf(svg, 18.6, 23, 2.6, 1.2, -30);
+      plantFruit(svg, 11, 21, 1.3, false);
+      plantFruit(svg, 21, 21, 1.3, false);
+      return svg;
+    }
+    svg.setAttribute('class', 'plant-art plant-art-' + stage + (bloom ? ' plant-art-bloom' : ''));
+    if (stage === 'seedling') {
+      svg.appendChild(svgNode('path', { d: 'M16 27 L16 21', class: 'plant-stem' }));
+      plantLeaf(svg, 12.8, 21.6, 2.9, 1.7, -28);
+      plantLeaf(svg, 19.2, 21.6, 2.9, 1.7, 28);
+      svg.appendChild(svgNode('circle', { cx: 16, cy: 20, r: 1.5, class: 'plant-leaf' }));
+      return svg;
+    }
+    if (stage === 'growing') {
+      svg.appendChild(svgNode('path', { d: 'M16 27 L16 13', class: 'plant-stem' }));
+      plantLeaf(svg, 11.6, 21, 3.8, 2, -25);
+      plantLeaf(svg, 20.4, 21, 3.8, 2, 25);
+      plantLeaf(svg, 12.4, 16.4, 3.3, 1.8, -32);
+      plantLeaf(svg, 19.6, 16.4, 3.3, 1.8, 32);
+      svg.appendChild(svgNode('circle', { cx: 16, cy: 12.1, r: 1.7, class: 'plant-leaf' }));
+      return svg;
+    }
+    if (stage === 'fruiting') {
+      svg.appendChild(svgNode('path', { d: 'M16 27 L16 12.6', class: 'plant-stem' }));
+      plantLeaf(svg, 11.4, 21, 4, 2.1, -24);
+      plantLeaf(svg, 20.6, 21, 4, 2.1, 24);
+      plantLeaf(svg, 12, 16.2, 3.5, 1.9, -30);
+      plantLeaf(svg, 20, 16.2, 3.5, 1.9, 30);
+      svg.appendChild(svgNode('circle', { cx: 16, cy: 11.4, r: 1.9, class: 'plant-leaf' }));
+      var rSmall = bloom ? 1.5 : 2;
+      plantFruit(svg, 9.8, 15.4, rSmall, bloom);
+      plantFruit(svg, 22.2, 15.4, rSmall, bloom);
+      return svg;
+    }
+    if (stage === 'filling') {
+      svg.appendChild(svgNode('path', { d: 'M16 27 L16 11.4', class: 'plant-stem' }));
+      plantLeaf(svg, 11, 21.4, 4.2, 2.2, -24);
+      plantLeaf(svg, 21, 21.4, 4.2, 2.2, 24);
+      plantLeaf(svg, 11.4, 16.2, 3.8, 2, -30);
+      plantLeaf(svg, 20.6, 16.2, 3.8, 2, 30);
+      svg.appendChild(svgNode('circle', { cx: 16, cy: 10.4, r: 2.1, class: 'plant-leaf' }));
+      var rMid = bloom ? 2.2 : 3;
+      plantFruit(svg, 9.4, 17.4, rMid, bloom);
+      plantFruit(svg, 22.6, 17.4, rMid, bloom);
+      plantFruit(svg, 16, 13.6, rMid, bloom);
+      return svg;
+    }
+    // ripe
+    svg.appendChild(svgNode('path', { d: 'M16 27 L16 10.6', class: 'plant-stem' }));
+    plantLeaf(svg, 10.6, 21.6, 4.4, 2.3, -24);
+    plantLeaf(svg, 21.4, 21.6, 4.4, 2.3, 24);
+    plantLeaf(svg, 10.8, 16.2, 4, 2.1, -30);
+    plantLeaf(svg, 21.2, 16.2, 4, 2.1, 30);
+    svg.appendChild(svgNode('circle', { cx: 16, cy: 9.6, r: 2.1, class: 'plant-leaf' }));
+    var rBig = bloom ? 2.7 : 3.8;
+    plantFruit(svg, 8.8, 18, rBig, bloom);
+    plantFruit(svg, 23.2, 18, rBig, bloom);
+    plantFruit(svg, 16, 14.6, rBig, bloom);
+    plantFruit(svg, 12.6, 23.2, rBig * 0.82, bloom);
+    plantFruit(svg, 19.4, 23.2, rBig * 0.82, bloom);
+    return svg;
   }
 
   // Roof seen from above: two slopes, ridge, eaves and a chimney on the sun side.
@@ -196,6 +312,12 @@
       btn.tabIndex = -1;
       btn.appendChild(el('span', 'cell-icon'));
       btn.lastChild.setAttribute('aria-hidden', 'true');
+      btn.appendChild(el('span', 'cell-plant'));
+      btn.lastChild.setAttribute('aria-hidden', 'true');
+      btn.appendChild(el('span', 'cell-water'));
+      btn.lastChild.setAttribute('aria-hidden', 'true');
+      btn.appendChild(el('span', 'cell-alert'));
+      btn.lastChild.setAttribute('aria-hidden', 'true');
       btn.appendChild(el('span', 'cell-badge'));
       btn.lastChild.setAttribute('aria-hidden', 'true');
       container.appendChild(btn);
@@ -234,7 +356,7 @@
       var col = Core.colOf(idx);
       var ready = cell.kind === 'bed' && Core.isHarvestable(state, idx, shade);
       var treeReady = cell.kind === 'structure' && (cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx, shade);
-      var thirsty = cell.kind === 'bed' && (cell.crop || cell.method === 'green_manure') && (cell.stress > 0 || cell.health <= 50);
+      var status = cell.kind === 'bed' ? Core.plantStatus(state, idx, shade) : null;
       var classes = ['cell', 'cell-kind-' + cell.kind, viewClass(col), 'shade-' + shade[idx]];
       if (cell.kind === 'structure' && cell.structureAnchor !== null && cell.structureAnchor !== undefined && cell.structureAnchor !== idx) {
         classes.push('cell-structure-part');
@@ -264,16 +386,21 @@
         classes.push('cell-crop', 'crop-' + cell.crop);
       }
       if (cell.kind === 'bed' && cell.method === 'green_manure') {
-        classes.push('cell-green-manure');
+        classes.push('cell-green-manure', 'crop-green_manure');
       }
       if (cell.kind === 'bed' && !cell.crop && !cell.method) {
         classes.push('cell-bed-empty');
       }
+      if (status) {
+        classes.push('has-plant', 'stage-' + status.stage);
+        if (status.level === 'warning') {
+          classes.push('has-warning');
+        } else if (status.level === 'problem') {
+          classes.push('has-problem');
+        }
+      }
       if (ready || treeReady) {
         classes.push('is-ready');
-      }
-      if (thirsty) {
-        classes.push('is-thirsty');
       }
       if (selected === idx) {
         classes.push('is-selected');
@@ -287,14 +414,23 @@
       setCellTab(btn, selected === idx || (selected === null && idx === 0));
       var icon = btn.querySelector('.cell-icon');
       var badge = btn.querySelector('.cell-badge');
+      var plantEl = btn.querySelector('.cell-plant');
+      var waterEl = btn.querySelector('.cell-water');
+      var alertEl = btn.querySelector('.cell-alert');
       icon.textContent = cellIcon(cell, idx, state);
-      if (ready || treeReady) {
-        badge.textContent = '✓';
-      } else if (thirsty) {
-        badge.textContent = '!';
-      } else {
-        badge.textContent = '';
+      clear(plantEl);
+      if (status) {
+        plantEl.appendChild(plantArt(status.stage, cell.crop || 'green_manure'));
       }
+      waterEl.textContent = status && status.waterNeed > 0 ? '💧' + I18n.formatNumber(status.waterNeed) : '';
+      if (status && status.level !== 'none') {
+        alertEl.textContent = '!';
+        alertEl.className = 'cell-alert alert-' + status.level;
+      } else {
+        alertEl.textContent = '';
+        alertEl.className = 'cell-alert';
+      }
+      badge.textContent = ready || treeReady ? '✓' : '';
     }
   }
 
@@ -450,6 +586,18 @@
     container.appendChild(el('p', 'info-line' + (extraClass ? ' ' + extraClass : ''), text));
   }
 
+  function addPlantStatusLines(container, state, idx, shade) {
+    var status = Core.plantStatus(state, idx, shade);
+    if (!status) {
+      return;
+    }
+    addInfoLine(container, t('plant.stage.' + status.stage));
+    for (var i = 0; i < status.alerts.length; i += 1) {
+      var alert = status.alerts[i];
+      addInfoLine(container, '! ' + t('plant.alert.' + alert.code), alert.level === 'problem' ? 'info-problem' : 'info-warn');
+    }
+  }
+
   function renderInfo(state, idx, shade) {
     var info = document.getElementById('cell-info');
     clear(info);
@@ -479,6 +627,11 @@
       return;
     }
     if (cell.kind === 'bed') {
+      if (cell.withered) {
+        addInfoLine(info, t('plant.stage.withered'), 'info-problem');
+        addInfoLine(info, '! ' + t('plant.alert.withered'), 'info-problem');
+        return;
+      }
       if (!cell.crop && cell.method !== 'green_manure') {
         addInfoLine(info, t('info.fertility', { fertility: cell.fertility }));
         addInfoLine(info, t('info.sun', { sun: sun }));
@@ -497,6 +650,7 @@
         return;
       }
       if (cell.method === 'green_manure') {
+        addPlantStatusLines(info, state, idx, shade);
         addInfoLine(info, t('info.progress', { progress: Math.min(100, Math.round(cell.growth / 8 * 100)) }));
         if (cell.growth >= 8) {
           addInfoLine(info, t('info.ready'), 'info-ok');
@@ -506,6 +660,7 @@
         return;
       }
       var crop = Core.CROPS[cell.crop];
+      addPlantStatusLines(info, state, idx, shade);
       addInfoLine(info, t('info.progress', { progress: Math.min(100, Math.round(cell.growth / crop.growWeeks * 100)) }));
       if (cell.growth >= crop.growWeeks) {
         addInfoLine(info, t('info.ready'), 'info-ok');
@@ -746,6 +901,10 @@
         addGroup('group.sow', sowItems);
       }
     } else if (cell.kind === 'bed') {
+      if (cell.withered) {
+        addGroup('group.care', [{ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true }]);
+        return;
+      }
       if (!cell.crop && cell.method !== 'green_manure') {
         var chosen = ui && ui.buildCrop && Core.CROPS[ui.buildCrop] && Core.isInWindowAt(state, idx, ui.buildCrop) ? ui.buildCrop : '';
         if (chosen) {

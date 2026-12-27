@@ -56,6 +56,8 @@ On free grass you can sow a flower meadow (1.5 €) or a lawn (2 €) per tile. 
 
 The garden cycle: the compost place adds one compost unit per week. Mown grass, 4 leaves, hedge cuttings and tree wood feed the garden. In autumn every tree drops 2 leaves per week. You use leaves to cover a bed (1 leaf, 20 % less water, 5 % more yield, protection against slugs until harvest) or to make compost at the compost place (4 leaves give 1 compost). You prune trees in winter (weeks 44–52) once per year: each tree gives 6 wood. One wood gives 2 wood chips. When you build a bed you can use your own material: 1 wood lowers a flat bed from 3 € to 2.25 € and a raised bed from 17.5 € to 10.5 €; 2 wood chips fill a raised bed and lower its price to 12.25 €. Wood chips are only for raised beds. The garden cycle panel in the side panel shows compost, leaves, wood, chips, insects and birds and offers cutting chips and composting leaves.
 
+On every bed the tile shows the plant stage – seedling, growing, first fruit, growing fruit, ripe or withered – and a small water sign with the weekly water need. An orange exclamation mark warns of missing nutrients, shade or low health; a red exclamation mark marks a real problem such as water shortage, severe damage or a withered plant. A withered plant stays on the bed until you clear it.
+
 ## 4. Growing: crops, sowing windows and methods
 
 Every crop has a sowing window and a number of growing weeks. A crop can only be planted inside its window. A mature crop can be harvested at any later time, but if it stays too long its health slowly drops. Seasons: spring is week 10–21, summer week 22–35, autumn week 36–47 and winter week 48–52.

@@ -306,7 +306,8 @@
       coverAge: 0,
       leafMulch: false,
       bedMaterial: null,
-      pruned: false
+      pruned: false,
+      withered: false
     };
   }
 
@@ -646,9 +647,91 @@
     return cell.crop ? CROPS[cell.crop] : null;
   }
 
+  // Visible growth stage of a bed plant: seedling, growing, first fruit,
+  // fruit growing, ripe or withered. Green manure uses the same five steps.
+  var PLANT_STAGES = ['seedling', 'growing', 'fruiting', 'filling', 'ripe'];
+
+  function plantStage(state, idx) {
+    var cell = state && state.grid ? state.grid[idx] : null;
+    if (!cell || cell.kind !== 'bed') {
+      return null;
+    }
+    var def = cropDef(cell);
+    if (!def) {
+      return null;
+    }
+    if (cell.withered) {
+      return 'withered';
+    }
+    var share = def.growWeeks > 0 ? clamp(cell.growth / def.growWeeks, 0, 1) : 0;
+    if (share >= 1) {
+      return 'ripe';
+    }
+    if (share >= 0.8) {
+      return 'filling';
+    }
+    if (share >= 0.55) {
+      return 'fruiting';
+    }
+    if (share >= 0.2) {
+      return 'growing';
+    }
+    return 'seedling';
+  }
+
+  // Status of a bed plant: stage, water need per week and alerts.
+  // "warning" (orange) means something is missing, "problem" (red) means
+  // the plant is badly damaged, dried out or will die without action.
+  function plantStatus(state, idx, shadeArr) {
+    var cell = state && state.grid ? state.grid[idx] : null;
+    if (!cell || cell.kind !== 'bed') {
+      return null;
+    }
+    var def = cropDef(cell);
+    if (!def) {
+      return null;
+    }
+    var stage = plantStage(state, idx);
+    var alerts = [];
+    if (stage === 'withered') {
+      alerts.push({ code: 'withered', level: 'problem' });
+      return { stage: stage, alerts: alerts, level: 'problem', waterNeed: 0 };
+    }
+    if (cell.health <= 30) {
+      alerts.push({ code: 'health', level: 'problem' });
+    } else if (cell.health <= 60) {
+      alerts.push({ code: 'health', level: 'warning' });
+    }
+    if (cell.stress >= 2) {
+      alerts.push({ code: 'drought', level: 'problem' });
+    } else if (cell.stress === 1) {
+      alerts.push({ code: 'drought', level: 'warning' });
+    }
+    if (def.heavyFeeder) {
+      if (cell.fertility <= 1) {
+        alerts.push({ code: 'nutrients', level: 'problem' });
+      } else if (cell.fertility <= 2) {
+        alerts.push({ code: 'nutrients', level: 'warning' });
+      }
+    }
+    var sh = shadeArr ? shadeArr[idx] : 0;
+    if (def.light === 'sun' && sh > 0) {
+      alerts.push({ code: 'light', level: 'warning' });
+    }
+    var level = 'none';
+    for (var i = 0; i < alerts.length; i += 1) {
+      if (alerts[i].level === 'problem') {
+        level = 'problem';
+        break;
+      }
+      level = 'warning';
+    }
+    return { stage: stage, alerts: alerts, level: level, waterNeed: waterNeedFor(state, idx, state.weather, shadeArr) };
+  }
+
   function isHarvestable(state, idx, shadeArr) {
     var cell = state.grid[idx];
-    if (!cell) {
+    if (!cell || cell.withered) {
       return false;
     }
     if (cell.kind === 'bed') {
@@ -667,7 +750,7 @@
   function waterNeedFor(state, idx, weather, shadeArr) {
     var cell = state.grid[idx];
     var def = cropDef(cell);
-    if (!def) {
+    if (!def || cell.withered) {
       return 0;
     }
     var method = METHODS[cell.method] || METHODS.direct;
@@ -1144,6 +1227,9 @@
     var cell = state.grid[idx];
     if (!cell) {
       return fail('noCrop');
+    }
+    if (cell.withered) {
+      return fail('notHarvestable');
     }
     if (cell.kind === 'bed' && cell.method === 'green_manure') {
       if (cell.growth < GREEN_MANURE_WEEKS) {
@@ -1894,7 +1980,7 @@
       }
       state.stats.bedWeeks += 1;
       var def = cropDef(cell);
-      if (!def) {
+      if (!def || cell.withered) {
         continue;
       }
       state.stats.plantedWeeks += 1;
@@ -1945,12 +2031,12 @@
         state.stats.healthSamples += 1;
       }
       if (cell.health <= 0) {
+        // The dead plant stays on the bed as a withered skeleton until the
+        // player removes it; then the bed can be planted again.
         events.push({ code: 'crop_died', crop: cell.crop, cell: cellName(i) });
         cell.lastFamily = def.family === 'green_manure' ? 'green_manure' : def.family;
-        cell.crop = null;
-        cell.method = null;
-        cell.growth = 0;
-        cell.health = 100;
+        cell.withered = true;
+        cell.health = 0;
         cell.stress = 0;
       }
     }
@@ -2229,6 +2315,7 @@
           cell.growth = isFiniteNumber(source.growth) ? clamp(source.growth, 0, 200) : 0;
           cell.health = isFiniteNumber(source.health) ? clamp(Math.round(source.health), 0, 100) : 100;
           cell.stress = isFiniteNumber(source.stress) ? Math.max(0, Math.round(source.stress)) : 0;
+          cell.withered = Boolean(source.withered) && Boolean(cell.crop || cell.method === 'green_manure');
         } else if (cell.kind === 'structure') {
           if (STRUCTURES[source.structure]) {
             cell.structure = source.structure;
@@ -2446,6 +2533,9 @@
     canPlaceStructure: canPlaceStructure,
     structureAnchorOf: structureAnchorOf,
     createGame: createGame,
+    PLANT_STAGES: PLANT_STAGES,
+    plantStage: plantStage,
+    plantStatus: plantStatus,
     downpipeCell: downpipeCell,
     rainBarrelSpot: rainBarrelSpot,
     totalCapacity: totalCapacity,

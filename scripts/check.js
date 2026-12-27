@@ -276,6 +276,8 @@ function dynamicKeys(Core) {
   add('result.medal.', Core.MEDAL_IDS);
   add('rules.issue.', ['hedge', 'quiet', 'productive']);
   add('info.lodgeKind.', ['small', 'medium', 'large']);
+  add('plant.stage.', Core.PLANT_STAGES.concat(['withered']));
+  add('plant.alert.', ['health', 'drought', 'nutrients', 'light', 'withered']);
   return keys;
 }
 
