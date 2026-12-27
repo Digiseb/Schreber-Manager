@@ -92,6 +92,8 @@ Exemples de culture mixte : carottes (racines) à côté de laitue (légumes-feu
 
 La rotation des cultures compte. Chaque planche se souvient de la famille de la dernière culture. Planter à nouveau la même famille donne 15 % de rendement en moins. Planter une autre famille donne 5 % de rendement en plus. Les légumineuses et l'engrais vert améliorent le sol ; les grandes consommatrices utilisent un point de fertilité du sol.
 
+Stock de graines : chaque récolte te donne 2 graines de la même culture, au plus 20 graines par culture. Si tu as des graines d’une culture, la plantation utilise automatiquement 1 graine et tu ne paies que le travail : semis direct 0,35 € au lieu de 0,75 €, plants 0,75 € au lieu de 2,25 €, semis en rangs 0,50 €, culture mixte 0,60 €, paillage 1,60 €, planche en carrés 1,70 €. Sans graines propres, tu paies le prix complet. Le stock de graines reste pour l’année suivante. La zone Cycle du jardin dans le panneau latéral liste tes graines avec la mention si la culture est de saison ; la zone Statistiques montre récoltes, graines conservées, utilisées et achetées, compost, tontes, compost de feuilles, planches en matériau propre et consommation d’eau.
+
 ## 5. Eau, météo et sol
 
 Il existe six types de temps : ensoleillé, nuageux, pluie, canicule, tempête et période sèche. La météo modifie la vitesse de croissance et le besoin en eau. Par temps de pluie et de tempête, le besoin en eau est faible ; en canicule, il est supérieur de 65 %. Les tempêtes peuvent endommager les plantes.

@@ -697,12 +697,17 @@
     } else if (res.kind === 'structure') {
       msg = t('status.builtStructure', { structure: t('structure.' + res.structure), cell: cell });
     } else if (res.kind === 'planted') {
-      var key = res.warning === 'rotation' ? 'status.plantedRotation' : 'status.planted';
+      var key = res.ownSeed
+        ? (res.warning === 'rotation' ? 'status.plantedSeedRotation' : 'status.plantedSeed')
+        : (res.warning === 'rotation' ? 'status.plantedRotation' : 'status.planted');
       msg = t(key, { crop: t('crop.' + res.crop), cell: cell, method: t('method.' + res.method) });
     } else if (res.kind === 'greenManure') {
       msg = t('status.greenManure', { cell: cell });
     } else if (res.kind === 'harvest') {
       msg = t('status.harvested', { crop: t('crop.' + res.crop), cell: cell, units: I18n.formatNumber(res.units), points: I18n.formatNumber(res.points) });
+      if (res.seeds > 0) {
+        msg += ' ' + t('status.seedsSaved', { seeds: I18n.formatNumber(res.seeds) });
+      }
     } else if (res.kind === 'treeHarvest') {
       msg = t('status.treeHarvested', { structure: t('structure.' + res.structure), cell: cell, units: I18n.formatNumber(res.units), points: I18n.formatNumber(res.points) });
     } else if (res.kind === 'dugIn') {

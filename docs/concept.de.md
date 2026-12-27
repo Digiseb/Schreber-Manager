@@ -2,7 +2,7 @@
 
 Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
-- **Stand:** Dezember 2026, Roadmap-Punkte 25–30 (Gartenkreislauf und Medaillen) umgesetzt; Version 1.0.0.
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–31 (Gartenkreislauf, Medaillen, Saatgut und Statistik) umgesetzt; Version 1.0.0.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee
@@ -161,6 +161,13 @@ Am Saisonende vergibt der Vorstand drei Medaillen. Sie ändern weder Punktzahl n
 
 Das Ergebnis speichert `result.medals` als Liste aus `id`, `value`, `target` und `earned`. Die Zähler dafür stehen in `stats` (`mowings`, `compostApplied`, `woodBeds`, `chipBeds`, `mulchedBeds`, `leavesComposted`). Alte Ergebnisstände ohne Medaillen werden beim Laden aus dem Stand neu berechnet. Das Ergebnisfenster zeigt alle drei Medaillen mit Wert, Ziel und dem Text „Medaille erhalten“ oder „Nicht erreicht“, damit die Auszeichnung nicht nur an Farbe oder Symbol erkennbar ist.
 
+### 6.2 Saatgut und Statistik
+
+- **Saatgut ernten:** Jede Ernte einer Kultur gibt 2 Saatgut derselben Kultur, höchstens 20 je Kultur. Der Vorrat bleibt über den Winter und bis in das nächste Jahr erhalten.
+- **Eigenes Saatgut spart Geld:** Hat der Spieler Saatgut einer Kultur, verbraucht das Anbauen 1 Saatgut und es bleiben nur die Arbeitskosten. Der Saatgutanteil je Anbauweise: Direktsaat 0,40 €, Jungpflanzen 1,50 €, Reihensaat 0,50 €, Mischkultur 0,65 €, Mulchen 0,40 €, Quadratbeet 0,80 €. Der Rest des Preises ist Arbeit. Ohne eigenes Saatgut gilt der bisherige Preis.
+- **Anzeige:** Der Bereich Gartenkreislauf zeigt Saatgutbestand, je Kultur die Menge und ob sie jetzt in Saison ist, dazu die Lagergrenzen (Kompost 10, Material 100, Saatgut 20 je Kultur). Der Bereich Statistik zeigt Ernten, Ernteeinheiten, Erntewert, Saatgut (gespeichert, verbraucht, gekauft, im Vorrat), Kompost, Mahden, Laubkompost, Beete aus eigenem Material und Wasserverbrauch. Das Ergebnisfenster zeigt dieselben Statistikzeilen als Saisonbilanz.
+- **Kein Geld aus dem Nichts:** Eigenes Saatgut senkt nur Kosten; es gibt kein Bargeld aus. Die Startausstattung bleibt 700 € ohne Startsaatgut.
+
 ## 7. Wirtschaftliche Leitplanken
 
 - **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
@@ -181,6 +188,7 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 28 | Oberfläche, zehn Sprachen, Anleitungen und Dokumentation für den Gartenkreislauf | L |
 | 29 | Build, Prüfung, Browserprüfung, Vorschau und Veröffentlichung des Gartenkreislaufs | M |
 | 30 | Medaillen für Ertrag, Ökologie und Autarkie: Zähler, Berechnung, Ergebnisanzeige, zehn Sprachen, Anleitungen | M |
+| 31 | Saatgut-Vorrat und eigene Saatgutkosten, Anzeige von Vorräten und Statistiken, zehn Sprachen, Anleitungen | M |
 
 ## 9. Offene Ideen (noch nicht in der Roadmap)
 

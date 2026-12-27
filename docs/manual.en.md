@@ -92,6 +92,8 @@ Examples for mixed culture: carrots (root crops) next to lettuce (leafy greens) 
 
 Crop rotation matters. Each bed remembers the family of the last crop. Planting the same family again gives 15 % less yield. Planting a different family gives 5 % more yield. Legumes and green manure improve the soil; heavy feeders use one point of soil fertility.
 
+Seed stock: Each harvest gives you 2 seeds of the same crop, up to 20 seeds per crop. If you have seed of a crop, planting uses 1 seed from your stock automatically and you pay only the work: direct sowing 0.35 € instead of 0.75 €, seedlings 0.75 € instead of 2.25 €, row sowing 0.50 €, mixed culture 0.60 €, mulching 1.60 €, square-foot bed 1.70 €. Without own seed you pay the full price. The seed stock stays for the next year. The garden cycle area in the side panel lists your seeds with a note whether the crop is in season now; the statistics area shows harvests, seeds saved, used and bought, compost, mowings, leaf compost, beds from own material and water use.
+
 ## 5. Water, weather and soil
 
 There are six weather types: sunny, cloudy, rain, heatwave, storm and dry spell. Weather changes growth speed and water need. In rain and storms water need is low; in a heatwave it is 65 % higher. Storms can damage plants.

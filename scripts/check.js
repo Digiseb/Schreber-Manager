@@ -479,7 +479,7 @@ function checkHtmlAndCode(en) {
     return all.length + ' Schlüssel geprüft';
   });
   check('Englische Texte nutzen nur bekannte Platzhalternamen', function () {
-    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time', 'age', 'compost', 'leaves', 'wood', 'chips', 'insects', 'birds', 'value', 'target']);
+    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time', 'age', 'compost', 'leaves', 'wood', 'chips', 'insects', 'birds', 'value', 'target', 'harvests', 'saved', 'used', 'bought', 'total', 'applied', 'mowings', 'composted', 'woodBeds', 'chipBeds', 'mulched', 'maxCompost', 'maxMaterial', 'seeds']);
     for (const key of Object.keys(en)) {
       for (const form of valueForms(en[key])) {
         for (const name of placeholderNames(form)) {

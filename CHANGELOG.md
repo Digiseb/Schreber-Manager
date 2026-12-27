@@ -22,6 +22,10 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 - Medaillen: Am Saisonende vergibt der Vorstand bis zu drei Medaillen — „Höchster Ertrag“ (40 von 40 Erntepunkten), „Ökologischster Garten“ (20 Punkte aus Insekten und Vögeln) und „Autarkie“ (10 von 10 Punkten aus Regenwasser, eigenem Kompost, Beet mit eigenem Holz, Beet mit Häckselgut, Laubmulch und Laubkompost). Das Ergebnisfenster zeigt alle drei Medaillen mit Wert, Ziel und „Medaille erhalten“ oder „Nicht erreicht“. Medaillen ändern weder Punktzahl noch Preisgeld.
 - Spielstand: neue Zähler in `stats` (`mowings`, `compostApplied`, `woodBeds`, `chipBeds`, `mulchedBeds`, `leavesComposted`) und `result.medals`; alte Ergebnisstände ohne Medaillen werden beim Laden neu berechnet.
 - Texte für Medaillen in allen zehn Sprachen; Anleitungen in Abschnitt 7 ergänzt; Prüfskript um die Platzhalter `value` und `target` erweitert; Logik-Test für Medaillen ergänzt.
+- Saatgut: Jede Ernte gibt 2 Saatgut derselben Kultur, höchstens 20 je Kultur. Mit eigenem Saatgut sinkt der Anbaupreis auf die reinen Arbeitskosten (Direktsaat 0,35 € statt 0,75 €, Jungpflanzen 0,75 € statt 2,25 €, Reihensaat 0,50 €, Mischkultur 0,60 €, Mulchen 1,60 €, Quadratbeet 1,70 €); ohne eigenes Saatgut gilt der volle Preis. Der Vorrat bleibt für das nächste Jahr erhalten.
+- Vorräte und Statistik: Der Bereich Gartenkreislauf zeigt Saatgut je Kultur mit Saisonhinweis sowie die Lagergrenzen für Kompost, Laub, Holz und Häckselgut. Der neue Bereich Statistik zeigt Ernten, Ernteeinheiten, Erntewert, Saatgut (gespeichert, verbraucht, gekauft, im Vorrat), Kompost, Mahden, Laubkompost, Beete aus eigenem Material und Wasserverbrauch; das Ergebnisfenster zeigt dieselben Zeilen als Saisonbilanz.
+- Spielstand: `seeds`, neue Zähler `stats.seedsSaved`, `seedsUsed`, `seedsBought` und `result.stats`; alte Stände und Ergebnisstände werden beim Laden ergänzt.
+- Texte für Saatgut, Vorräte und Statistik in allen zehn Sprachen; Anleitungen in Abschnitt 4 ergänzt; Prüfskript um neue Platzhalter erweitert; Logik-Test für Saatgut ergänzt.
 
 ### Behoben
 

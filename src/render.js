@@ -640,12 +640,19 @@
         }
         methodSelect.value = ui.buildMethod;
         if (methodDesc) {
-          methodDesc.textContent = ui.buildMethod ? t('method.desc.' + ui.buildMethod) : t('error.methodNotAllowed');
+          var descText = ui.buildMethod ? t('method.desc.' + ui.buildMethod) : t('error.methodNotAllowed');
+          if (ui.buildMethod && Core.usesOwnSeed(state, ui.buildCrop, ui.buildMethod)) {
+            descText += ' ' + t('method.ownSeedCost', { cost: I18n.formatMoney(Core.plantCostFor(state, ui.buildCrop, ui.buildMethod)) });
+          }
+          methodDesc.textContent = descText;
         }
         if (plantBtn) {
           plantBtn.disabled = !ui.buildMethod;
-          var cost = ui.buildMethod ? Core.METHODS[ui.buildMethod].cost : 0;
-          plantBtn.textContent = t('action.plant', { cost: I18n.formatMoney(cost) });
+          var own = ui.buildMethod ? Core.usesOwnSeed(state, ui.buildCrop, ui.buildMethod) : false;
+          var cost = ui.buildMethod ? Core.plantCostFor(state, ui.buildCrop, ui.buildMethod) : 0;
+          plantBtn.textContent = own
+            ? t('action.plantOwnSeed', { cost: I18n.formatMoney(cost) })
+            : t('action.plant', { cost: I18n.formatMoney(cost) });
         }
       }
       if (greenBtn) {
@@ -740,6 +747,7 @@
         if (!inSeason) {
           cropText += t('build.notInSeason');
         }
+        cropText += t('build.seedCount', { count: I18n.formatNumber(Core.seedCount(state, cid)) });
         cropSelect.appendChild(selectOption(cid, cropText, !inSeason));
       }
       cropSelect.value = ui.buildCrop || '';
@@ -779,8 +787,35 @@
       compost: I18n.formatNumber(state.compost),
       leaves: I18n.formatNumber(mats.leaves),
       wood: I18n.formatNumber(mats.wood),
-      chips: I18n.formatNumber(mats.chips)
+      chips: I18n.formatNumber(mats.chips),
+      maxCompost: I18n.formatNumber(Core.MAX_COMPOST),
+      maxMaterial: I18n.formatNumber(Core.MAX_MATERIAL)
     }));
+    var seedIds = Object.keys(Core.CROPS);
+    var seedItems = [];
+    var seedTotal = 0;
+    for (var s = 0; s < seedIds.length; s += 1) {
+      var seedN = Core.seedCount(state, seedIds[s]);
+      if (seedN > 0) {
+        seedTotal += seedN;
+        seedItems.push({ id: seedIds[s], count: seedN });
+      }
+    }
+    addInfoLine(info, t('cycle.seeds', { total: I18n.formatNumber(seedTotal), max: I18n.formatNumber(Core.MAX_SEEDS_PER_CROP) }));
+    if (seedItems.length === 0) {
+      addInfoLine(info, t('cycle.seedsNone'));
+    } else {
+      var seedList = el('ul', 'seed-list');
+      for (var si = 0; si < seedItems.length; si += 1) {
+        var seedNow = Core.isInWindow(seedItems[si].id, state.week);
+        var seedItem = el('li', 'seed-item');
+        seedItem.appendChild(el('span', 'seed-name', t('crop.' + seedItems[si].id) + ': ' + I18n.formatNumber(seedItems[si].count)));
+        seedItem.appendChild(el('span', 'seed-when ' + (seedNow ? 'seed-now' : 'seed-later'), t(seedNow ? 'cycle.seedNow' : 'cycle.seedLater')));
+        seedList.appendChild(seedItem);
+      }
+      info.appendChild(seedList);
+    }
+    addInfoLine(info, t('cycle.seedHint'));
     addInfoLine(info, t('cycle.wildlife', { insects: I18n.formatNumber(garden.insects), birds: I18n.formatNumber(garden.birds) }));
     addInfoLine(info, t('cycle.hint'));
     if (state.finished) {
@@ -799,12 +834,75 @@
     actions.appendChild(leafBtn);
   }
 
+  function statsLines(stats, seedTotal) {
+    return [
+      t('stats.harvest', {
+        harvests: I18n.formatNumber(stats.harvests),
+        units: I18n.formatNumber(stats.harvestUnits),
+        value: I18n.formatNumber(stats.harvestValue)
+      }),
+      t('stats.seeds', {
+        saved: I18n.formatNumber(stats.seedsSaved),
+        used: I18n.formatNumber(stats.seedsUsed),
+        bought: I18n.formatNumber(stats.seedsBought),
+        total: I18n.formatNumber(seedTotal)
+      }),
+      t('stats.cycle', {
+        applied: I18n.formatNumber(stats.compostApplied),
+        mowings: I18n.formatNumber(stats.mowings),
+        composted: I18n.formatNumber(stats.leavesComposted)
+      }),
+      t('stats.beds', {
+        woodBeds: I18n.formatNumber(stats.woodBeds),
+        chipBeds: I18n.formatNumber(stats.chipBeds),
+        mulched: I18n.formatNumber(stats.mulchedBeds)
+      }),
+      t('stats.water', {
+        liters: I18n.formatNumber(stats.waterUsed),
+        cost: I18n.formatMoney(stats.waterCost)
+      })
+    ];
+  }
+
+  function renderStats(state) {
+    var info = document.getElementById('stats-info');
+    if (!info) {
+      return;
+    }
+    clear(info);
+    if (!state) {
+      return;
+    }
+    var stats = state.stats || {};
+    var view = {
+      harvests: stats.harvests || 0,
+      harvestUnits: stats.harvestUnits || 0,
+      harvestValue: stats.harvestValue || 0,
+      seedsSaved: stats.seedsSaved || 0,
+      seedsUsed: stats.seedsUsed || 0,
+      seedsBought: stats.seedsBought || 0,
+      compostApplied: stats.compostApplied || 0,
+      mowings: stats.mowings || 0,
+      leavesComposted: stats.leavesComposted || 0,
+      woodBeds: stats.woodBeds || 0,
+      chipBeds: stats.chipBeds || 0,
+      mulchedBeds: stats.mulchedBeds || 0,
+      waterUsed: state.water ? state.water.used : 0,
+      waterCost: state.water ? state.water.cost : 0
+    };
+    var lines = statsLines(view, Core.totalSeeds(state));
+    for (var i = 0; i < lines.length; i += 1) {
+      addInfoLine(info, lines[i]);
+    }
+  }
+
   function renderSidePanel(state, ui) {
     var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
     renderInfo(state, ui.selected, shade);
     renderActions(state, ui.selected, ui);
     renderBuildArea(state, ui);
     renderCycle(state);
+    renderStats(state);
   }
 
   function eventText(ev) {
@@ -923,6 +1021,14 @@
       medalList.appendChild(medalItem);
     }
     fragment.appendChild(medalList);
+    fragment.appendChild(el('h3', 'result-subtitle', t('stats.title')));
+    var statsList = el('ul', 'result-stats');
+    var resultStats = result.stats || {};
+    var resultLines = statsLines(resultStats, resultStats.seedStock || 0);
+    for (var st = 0; st < resultLines.length; st += 1) {
+      statsList.appendChild(el('li', null, resultLines[st]));
+    }
+    fragment.appendChild(statsList);
     fragment.appendChild(el('h3', 'result-subtitle', t('result.rivalsTitle')));
     var rivals = el('ol', 'result-rivals');
     rivals.appendChild(el('li', 'result-you', t('result.youLine', { score: I18n.formatNumber(result.total), rank: I18n.formatNumber(result.rank) })));

@@ -92,6 +92,8 @@ Esempi di coltura mista: carote (radici) accanto a lattuga (foglie) oppure pomod
 
 La rotazione delle colture conta. Ogni aiuola ricorda la famiglia dell'ultima coltura. Piantare di nuovo la stessa famiglia dà il 15 % di resa in meno. Piantare una famiglia diversa dà il 5 % di resa in più. Le leguminose e il sovescio migliorano il suolo; le forti consumatrici usano un punto di fertilità del suolo.
 
+Scorta di semi: ogni raccolto ti dà 2 semi della stessa coltura, al massimo 20 per coltura. Se hai semi di una coltura, la piantagione usa automaticamente 1 seme e paghi solo il lavoro: semina diretta 0,35 € invece di 0,75 €, piantine 0,75 € invece di 2,25 €, semina a file 0,50 €, coltura mista 0,60 €, pacciamatura 1,60 €, aiuola a quadretti 1,70 €. Senza semi propri paghi il prezzo intero. La scorta resta per l’anno successivo. La zona Ciclo dell’orto nel pannello laterale elenca i tuoi semi con l’indicazione se la coltura è di stagione; la zona Statistiche mostra raccolti, semi conservati, usati e comprati, compost, tagli, compost di foglie, aiuole con materiale proprio e consumo d’acqua.
+
 ## 5. Acqua, meteo e suolo
 
 Ci sono sei tipi di tempo: soleggiato, nuvoloso, pioggia, ondata di calore, temporale e siccità. Il meteo cambia la velocità di crescita e il fabbisogno d'acqua. Con pioggia e temporale il fabbisogno è basso; con un'ondata di calore è più alto del 65 %. I temporali possono danneggiare le piante.

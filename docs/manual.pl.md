@@ -92,6 +92,8 @@ Przykłady uprawy współrzędnej: marchew (rośliny korzeniowe) obok sałaty (r
 
 Zmianowanie ma znaczenie. Każda grządka pamięta rodzinę ostatniej rośliny. Ponowne posadzenie tej samej rodziny daje o 15 % mniejszy plon. Inna rodzina daje o 5 % większy plon. Rośliny strączkowe i nawóz zielony poprawiają glebę; rośliny żarłoczne zużywają jeden punkt żyzności gleby.
 
+Zapas nasion: każdy zbiór daje 2 nasiona tej samej rośliny, najwyżej 20 nasion na gatunek. Jeśli masz nasiona danej rośliny, sadzenie automatycznie zużywa 1 nasiono i płacisz tylko za pracę: siew bezpośredni 0,35 € zamiast 0,75 €, rozsada 0,75 € zamiast 2,25 €, siew rzędowy 0,50 €, uprawa mieszana 0,60 €, ściółkowanie 1,60 €, grządka kwadratowa 1,70 €. Bez własnych nasion płacisz pełną cenę. Zapas zostaje na następny rok. Sekcja Cykl ogrodu w panelu bocznym wymienia twoje nasiona z informacją, czy roślina jest teraz w sezonie; sekcja Statystyki pokazuje zbiory, nasiona zebrane, użyte i kupione, kompost, koszenia, kompost z liści, grządki z własnego materiału i zużycie wody.
+
 ## 5. Woda, pogoda i gleba
 
 Istnieje sześć typów pogody: słonecznie, pochmurno, deszcz, fala upałów, burza i susza. Pogoda zmienia tempo wzrostu i zapotrzebowanie na wodę. W czasie deszczu i burzy zapotrzebowanie na wodę jest niskie; podczas fali upałów jest o 65 % wyższe. Burze mogą uszkadzać rośliny.

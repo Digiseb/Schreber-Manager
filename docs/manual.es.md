@@ -92,6 +92,8 @@ Ejemplos de cultivo mixto: zanahorias (raíces) junto a lechuga (hojas) o tomate
 
 La rotación de cultivos importa. Cada bancal recuerda la familia del último cultivo. Plantar otra vez la misma familia da un 15 % menos de rendimiento. Plantar una familia distinta da un 5 % más de rendimiento. Las legumbres y el abono verde mejoran el suelo; las grandes consumidoras gastan un punto de fertilidad del suelo.
 
+Reserva de semillas: cada cosecha te da 2 semillas del mismo cultivo, como máximo 20 por cultivo. Si tienes semillas de un cultivo, al plantar se usa automáticamente 1 semilla y solo pagas el trabajo: siembra directa 0,35 € en vez de 0,75 €, plántulas 0,75 € en vez de 2,25 €, siembra en líneas 0,50 €, cultivo mixto 0,60 €, acolchado 1,60 €, bancal cuadrado 1,70 €. Sin semilla propia pagas el precio completo. La reserva se conserva para el año siguiente. La zona Ciclo del jardín del panel lateral lista tus semillas con la indicación de si el cultivo está en temporada; la zona Estadísticas muestra cosechas, semillas guardadas, usadas y compradas, compost, siegas, compost de hojas, bancales con material propio y consumo de agua.
+
 ## 5. Agua, clima y suelo
 
 Hay seis tipos de tiempo: soleado, nublado, lluvia, ola de calor, tormenta y sequía. El tiempo cambia la velocidad de crecimiento y la necesidad de agua. Con lluvia y tormenta la necesidad de agua es baja; con una ola de calor es un 65 % mayor. Las tormentas pueden dañar las plantas.

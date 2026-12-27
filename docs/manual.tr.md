@@ -92,6 +92,8 @@ Karışık ekim örnekleri: havuç (kök bitkileri) yanında marul (yapraklı se
 
 Ürün rotasyonu önemlidir. Her tarh son bitkinin familyasını hatırlar. Aynı familyayı yeniden ekmek %15 daha az ürün verir. Farklı bir familya ekmek %5 daha fazla ürün verir. Baklagiller ve yeşil gübre toprağı iyileştirir; ağır besin tüketicileri bir puan toprak verimliliği harcar.
 
+Tohum stoğu: her hasat aynı üründen 2 tohum verir, ürün başına en fazla 20 tohum. Bir ürünün tohumu varsa dikim otomatik olarak 1 tohum kullanır ve sadece işçiliği ödersin: doğrudan ekim 0,75 € yerine 0,35 €, fide 2,25 € yerine 0,75 €, sıraya ekim 0,50 €, karışık ekim 0,60 €, malçlama 1,60 €, kare tarh 1,70 €. Kendi tohumun yoksa tam fiyatı ödersin. Tohum stoğu sonraki yıl için kalır. Yan paneldeki Bahçe döngüsü bölümü tohumlarını, ürünün şimdi mevsiminde olup olmadığı notuyla listeler; İstatistikler bölümü hasatları, toplanan, kullanılan ve alınan tohumları, kompostu, biçmeleri, yaprak kompostunu, kendi malzemenle yapılan tarhları ve su kullanımını gösterir.
+
 ## 5. Su, hava ve toprak
 
 Altı hava türü vardır: güneşli, bulutlu, yağmur, sıcak hava dalgası, fırtına ve kurak dönem. Hava, büyüme hızını ve su ihtiyacını değiştirir. Yağmur ve fırtınada su ihtiyacı düşüktür; sıcak hava dalgasında %65 daha yüksektir. Fırtınalar bitkilere zarar verebilir.

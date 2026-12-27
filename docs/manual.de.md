@@ -92,6 +92,8 @@ Beispiele für Mischkultur: Möhren (Wurzelgemüse) neben Salat (Blattgemüse) o
 
 Der Fruchtwechsel zählt. Jedes Beet merkt sich die Familie der letzten Kultur. Dieselbe Familie erneut anzubauen bringt 15 % weniger Ertrag. Eine andere Familie bringt 5 % mehr Ertrag. Hülsenfrüchte und Gründüngung verbessern den Boden; Starkzehrer verbrauchen einen Punkt Bodenfruchtbarkeit.
 
+Saatgut-Vorrat: Jede Ernte gibt dir 2 Saatgut derselben Kultur, höchstens 20 Saatgut je Kultur. Hast du Saatgut einer Kultur, verbraucht das Anbauen automatisch 1 Saatgut und du zahlst nur die Arbeit: Direktsaat 0,35 € statt 0,75 €, Jungpflanzen 0,75 € statt 2,25 €, Reihensaat 0,50 €, Mischkultur 0,60 €, Mulchen 1,60 €, Quadratbeet 1,70 €. Ohne eigenes Saatgut zahlst du den vollen Preis. Der Saatgutvorrat bleibt für das nächste Jahr erhalten. Der Bereich Gartenkreislauf im Seitenpanel listet dein Saatgut mit dem Hinweis, ob die Kultur jetzt in Saison ist; der Bereich Statistik zeigt Ernten, gespeichertes, verbrauchtes und gekauftes Saatgut, Kompost, Mahden, Laubkompost, Beete aus eigenem Material und Wasserverbrauch.
+
 ## 5. Wasser, Wetter und Boden
 
 Es gibt sechs Wetterlagen: sonnig, bewölkt, Regen, Hitzewelle, Sturm und Trockenphase. Das Wetter verändert Wachstumstempo und Wasserbedarf. Bei Regen und Sturm ist der Wasserbedarf niedrig; bei einer Hitzewelle ist er 65 % höher. Stürme können Pflanzen schädigen.
