@@ -28,7 +28,7 @@
     buildStructure: '',
     bedMaterial: '',
     lastReport: null,
-    setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', quiet: true }
+    setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap' }
   };
 
   function byId(id) {
@@ -393,7 +393,7 @@
   /* ---------- Start and setup ---------- */
 
   function resetSetupForm() {
-    ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', quiet: true };
+    ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap' };
     ui.setupView = 0;
     var form = byId('setup-form');
     if (form) {
@@ -404,10 +404,6 @@
       var lodge = byId('setup-lodge-kind');
       if (lodge) {
         lodge.value = 'medium';
-      }
-      var quiet = byId('setup-quiet');
-      if (quiet) {
-        quiet.checked = true;
       }
     }
     var err = byId('setup-error');
@@ -433,8 +429,7 @@
           lodgeKind: setup.lodgeKind,
           lodgeX: setup.x,
           lodgeY: setup.y,
-          rotated: setup.rotated,
-          respectQuietHours: setup.quiet
+          rotated: setup.rotated
         })
       };
     }
@@ -465,10 +460,6 @@
     var lodgeSelect = byId('setup-lodge-kind');
     if (lodgeSelect) {
       lodgeSelect.value = setup.lodgeKind;
-    }
-    var quiet = byId('setup-quiet');
-    if (quiet) {
-      quiet.checked = setup.quiet;
     }
     var dims = Core.lodgeDims(setup.lodgeKind, setup.rotated);
     var area = Core.LODGES[setup.lodgeKind].area;
@@ -536,8 +527,7 @@
       lodgeKind: setup.lodgeKind,
       lodgeX: setup.x,
       lodgeY: setup.y,
-      rotated: setup.rotated,
-      respectQuietHours: setup.quiet
+      rotated: setup.rotated
     });
     startGameState(next, t('status.newGame', { week: Core.START_WEEK }), true);
   }
@@ -560,20 +550,15 @@
     Render.renderSunPanel(state);
     var nextBtn = byId('btn-next-round');
     var resultBtn = byId('btn-result');
-    var quietBtn = byId('btn-quiet');
     if (nextBtn) {
       nextBtn.hidden = state.finished;
     }
     if (resultBtn) {
       resultBtn.hidden = !state.finished;
     }
-    if (quietBtn) {
-      quietBtn.disabled = state.finished || (state.clock && state.clock.hour >= Core.DAY_HOURS);
-      quietBtn.setAttribute('aria-pressed', state.respectQuietHours ? 'true' : 'false');
-    }
     var quietState = byId('quiet-state');
     if (quietState) {
-      quietState.textContent = t(state.respectQuietHours ? 'turn.quietOn' : 'turn.quietOff');
+      quietState.textContent = t('turn.quietOn');
     }
   }
 
@@ -615,6 +600,20 @@
     ui.selected = idx;
     Render.refreshGameGrid(byId('garden-grid'), state, ui);
     Render.renderSidePanel(state, ui);
+    var selectedCell = state.grid[idx];
+    if (selectedCell && selectedCell.kind !== 'lodge') {
+      try {
+        if (root.matchMedia && root.matchMedia('(max-width: 899px)').matches) {
+          var panel = document.querySelector('.side-panel');
+          if (panel && panel.scrollIntoView) {
+            var reduce = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            panel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+          }
+        }
+      } catch (err) {
+        // Scrolling to the choices is only a comfort feature.
+      }
+    }
   }
 
   function switchGameView(view) {
@@ -801,16 +800,7 @@
     resetBuild();
     refreshGame();
     commit(msg);
-    if (action === 'build-flat' || action === 'build-raised') {
-      var cropSelect = byId('crop-select');
-      if (cropSelect) {
-        cropSelect.focus();
-      } else {
-        focusCellIn(byId('garden-grid'), idx);
-      }
-    } else {
-      focusCellIn(byId('garden-grid'), idx);
-    }
+    focusCellIn(byId('garden-grid'), idx);
   }
 
   function focusCycle() {
@@ -855,20 +845,19 @@
     focusCycle();
   }
 
-  function handleQuietToggle() {
-    if (!state || state.finished) {
+  function focusOption(action) {
+    var actions = byId('cell-actions');
+    if (!actions) {
       return;
     }
-    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
-      var closedText = t('error.roundClosed');
-      setStatus(closedText);
-      announce(closedText);
-      return;
+    var btn = actions.querySelector('button[data-action="' + action + '"]');
+    if (btn) {
+      try {
+        btn.focus({ preventScroll: false });
+      } catch (err) {
+        btn.focus();
+      }
     }
-    Core.setQuietMode(state, !state.respectQuietHours);
-    var msg = t(state.respectQuietHours ? 'status.quietOn' : 'status.quietOff');
-    refreshGame();
-    commit(msg);
   }
 
   /* ---------- Modal, manual, saves ---------- */
@@ -1193,7 +1182,6 @@
     });
     byId('btn-result').addEventListener('click', openResultModal);
     byId('btn-next-round').addEventListener('click', handleNextRound);
-    byId('btn-quiet').addEventListener('click', handleQuietToggle);
     var speedControls = byId('speed-controls');
     speedControls.addEventListener('click', function (event) {
       var btn = event.target.closest ? event.target.closest('button[data-speed]') : null;
@@ -1225,8 +1213,6 @@
         ui.setup.lodgeKind = Core.LODGES[target.value] ? target.value : 'medium';
         hideSetupError();
         renderSetup();
-      } else if (target.id === 'setup-quiet') {
-        ui.setup.quiet = Boolean(target.checked);
       }
     });
     byId('btn-rotate-lodge').addEventListener('click', function () {
@@ -1291,34 +1277,30 @@
         return;
       }
       var btn = event.target.closest ? event.target.closest('button[data-action]') : null;
-      if (!btn || btn.disabled) {
+      if (!btn || btn.disabled || !state || ui.selected === null) {
         return;
       }
-      handleAction(btn.dataset.action);
-    });
-    sidePanel.addEventListener('change', function (event) {
-      var target = event.target;
-      if (!state) {
-        return;
-      }
-      if (target.id === 'crop-select') {
-        ui.buildCrop = target.value;
+      var ds = btn.dataset;
+      var action = ds.action;
+      if (action === 'pick-crop') {
+        ui.buildCrop = ds.crop || '';
         ui.buildMethod = '';
-        Render.syncBuildControls(state, ui);
-      } else if (target.id === 'method-select') {
-        ui.buildMethod = target.value;
-        Render.syncBuildControls(state, ui);
-      } else if (target.id === 'structure-select') {
-        ui.buildStructure = target.value;
-        Render.syncBuildControls(state, ui);
-      } else if (target.id === 'bed-material') {
-        ui.bedMaterial = target.value === 'wood' || target.value === 'chips' ? target.value : '';
         Render.renderSidePanel(state, ui);
-        var matSelect = byId('bed-material');
-        if (matSelect) {
-          matSelect.focus();
-        }
+        focusOption('plant');
+        return;
       }
+      if (action === 'back-to-crops') {
+        ui.buildCrop = '';
+        ui.buildMethod = '';
+        Render.renderSidePanel(state, ui);
+        focusOption('pick-crop');
+        return;
+      }
+      ui.buildCrop = ds.crop || '';
+      ui.buildMethod = ds.method || '';
+      ui.buildStructure = ds.structure || '';
+      ui.bedMaterial = ds.material === 'wood' || ds.material === 'chips' ? ds.material : '';
+      handleAction(action);
     });
 
     var modal = byId('modal');

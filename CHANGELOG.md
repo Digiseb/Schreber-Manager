@@ -6,6 +6,10 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 
 ### Hinzugefügt
 
+- Strenge Regeln nach BKleingG: Regelbrüche sind nicht mehr wählbar. Die Mittagsruhe (13–15 Uhr) und die Nachtruhe (20–8 Uhr) gelten immer; Bauen, Räumen, Rasenmähen und Heckenschnitt sind nur von 8 bis 13 und von 15 bis 20 Uhr möglich. Es gibt keinen 20-%-Rabatt und keine neuen Verstöße mehr; der Tageslauf startet um 8:00 Uhr.
+- Gewächshaus (2 × 2 Kacheln, 60 €, Gestaltung +3, höchstens eines): Beete direkt daneben dürfen 2 Wochen früher oder später angebaut werden und wachsen 8 % schneller.
+- Direkte Feldauswahl: Ein Klick auf ein Feld zeigt alle in diesem Moment möglichen Aktionen als direkte Knöpfe – abhängig von Feld, Jahreszeit und Tageszeit (z. B. Rasen mähen, Hochbeet, Gewächshaus, Pflanze einsetzen). Erst die Pflanze, dann die Anbauweise; nicht erlaubte oder nicht mögliche Aktionen erscheinen nicht. Die früheren Auswahlfelder und der Baubereich sind entfernt.
+- Regeln-Panel mit Häkchen für § 1 (Nutzung), § 3 (Parzelle und eine Laube), Vereinsregeln und § 5; zehn Anleitungen in allen Sprachen beschreiben die strengen Regeln, das Gewächshaus und die Feldauswahl.
 - Tagesrunde: Jede Spielwoche besteht aus sieben Tagesrunden. Eine Runde läuft in 24 Takten von 0:00 bis 24:00 Uhr. Das Tempo ist einstellbar (1×, 2×, 4×, 8×) und lässt sich pausieren; bei 1× dauert ein Tag 24 Sekunden.
 - Um 24:00 stoppt die Runde automatisch. Bau-, Pflanz- und Gartenaktionen sind gesperrt, bis „Nächste Runde“ den nächsten Tag startet. Nach Tag 7 löst „Nächste Runde“ die Woche auf; nach Woche 52 endet die Saison.
 - Sonnenverlauf: Sonnenaufgang und Sonnenuntergang richten sich nach der Jahreszeit (Frühling 6–20, Sommer 5–21, Herbst 7–19, Winter 8–17 Uhr). Die Oberfläche zeigt Tageszeit, Lichtphase und den Sonnenbogen.
@@ -30,6 +34,9 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 ### Geändert
 
 - Optik: frische grüne Farbpalette, runde Karten und Buttons mit sanfter Tiefe, klebende Kopfzeile mit Verlauf, Startseite mit gezeichneter Gartenszene, Symbole in den HUD-Karten, größere Pflanzensymbole und weichere Kacheln mit Gras- und Bodenstruktur. Die Farben von Kopfzeile und Hauptknöpfen sind dunkler gewählt, damit weiße Schrift gut lesbar bleibt; `theme-color` ist jetzt `#23804b`.
+- Mittagsruhe: Der Schalter auf dem Startbildschirm und in der Rundenleiste ist entfernt; die Rundenleiste zeigt nur noch die festen Ruhezeiten.
+- Hohe Hecke (1,8 m) ist nicht mehr baubar. Vorhandene 1,8-m-Hecken aus alten Spielständen werden gemeldet und können auf 1,2 m zurückgeschnitten werden.
+- Texte: neue Schlüssel für Feldauswahl, Gruppen, Gewächshaus, Fehlercodes und Regeln in allen zehn Sprachen (454 Schlüssel je Sprache).
 - Weniger Text im Seitenpanel: Der Gartenkreislauf zeigt Kompost, Saatgut, Laub, Holz, Häckselgut, Insekten und Vögel als Karten mit Symbol, Wert und Balken; Saatgut erscheint als Chips mit Symbol, Menge und Punkt für „jetzt in Saison“. Lange Erklärungen stehen hinter einem Info-Knopf.
 - Texte: kurze Bezeichnungen für die Vorräte und der Info-Knopf in allen zehn Sprachen (437 Schlüssel je Sprache).
 

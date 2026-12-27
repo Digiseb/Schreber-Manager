@@ -22,13 +22,15 @@ Nach § 3 des Bundeskleingartengesetzes (BKleingG) darf eine Laube höchstens 24
 
 Die Laube und jeder Baum werfen Schatten nach Nordosten. Plane sonnenliebende Kulturen nicht direkt nördlich oder östlich der Laube.
 
-Du entscheidest auch, ob du die Mittagsruhe einhältst. Wenn ja, planst du Lärmarbeiten für den Vormittag. Wenn nein, kosten Lärmarbeiten 20 % weniger, aber jede Lärmarbeit zählt als Verstoß.
+Die Mittagsruhe wird immer eingehalten. Lärmarbeiten (Bauen, Räumen, Rasenmähen, Heckenschneiden) sind nur von 8 bis 13 Uhr und von 15 bis 20 Uhr möglich. Für das Nichteinhalten der Ruhezeiten gibt es keinen Rabatt.
 
 ## 3. Gartenplan: Felder, Sonne und Schatten
 
 Die Parzelle ist ein Raster aus 24 × 16 Kacheln: 24 Spalten und 16 Reihen. Jede Kachel hat 1 m². Die Spalten heißen A bis X, die Reihen 1 bis 16; Kachel A1 liegt oben links. Eine Kachel kann Gras, Beet, Struktur oder Teil der Laube sein.
 
 Auf schmalen Bildschirmen unter 720 px wird der Plan in vier Teilen gezeigt: A–F, G–L, M–R und S–X. Mit den vier Knöpfen über dem Plan wechselst du den Teil. Auf breiteren Bildschirmen sind alle 24 Spalten gleichzeitig sichtbar. Auf schmalen Bildschirmen ist jede Kachel mindestens 44 × 44 Pixel groß; auf breiten Bildschirmen sind die Kacheln kleiner und für Maus oder Finger gedacht.
+
+Klicke oder tippe auf ein Feld, um alle Aktionen zu sehen, die dort in diesem Moment möglich sind – als direkte Knöpfe. Die Liste richtet sich nach dem Feld, der Woche und der Tageszeit: Zum Beispiel Rasen mähen, ein Hochbeet oder Gewächshaus bauen oder eine Pflanze einsetzen, die gerade Saison hat. Zuerst wählst du die Pflanze, dann die Anbauart mit einem weiteren Tipp. Nicht erlaubte oder gerade nicht mögliche Aktionen erscheinen nicht.
 
 Die Sonne steht im Südwesten. Laube und Bäume werfen Schatten nach Norden und Osten. Direkt nördlich eines Hindernisses hat eine Kachel eine oder zwei Schattenstufen; zwei bis vier Kacheln weiter nordöstlich und östlich gibt es leichten Schatten. Der Plan zeigt Schatten mit Schraffur. Schatten senkt den Wasserbedarf aller Kulturen.
 
@@ -39,14 +41,14 @@ Auf Gras kannst du ein Flachbeet (3 €) oder ein Hochbeet (17,5 €) bauen. Ein
 - Apfelbaum: 45 €, Früchte in Woche 38–44, wirft Schatten, Gestaltung +4.
 - Birnbaum: 45 €, Früchte in Woche 37–43, wirft Schatten, Gestaltung +4.
 - Schattenbaum (Linde): 40 €, kein Obst, wirft Schatten, Gestaltung +4.
-- Niedrige Hecke, 1,2 m: 25 €, Gestaltung +2, vom Verein erlaubt.
-- Hohe Hecke, 1,8 m: 38 €, Gestaltung 0, gilt als Verstoß. Du kannst sie gegen Gebühr auf 1,2 m zurückschneiden.
+- Hecke, 1,2 m: 25 €, Gestaltung +2. Höhere Hecken sind nicht erlaubt und lassen sich nicht bauen.
 - Bank: 30 €, Gestaltung +2.
 - Blumenbeet: 18 €, Gestaltung +3, gibt allen angrenzenden Beeten 5 % mehr Ertrag.
 - Kompostplatz: 40 €, Gestaltung +2, liefert jede Woche eine Kompositeinheit (höchstens 10). Nur ein Kompostplatz ist erlaubt.
 - Teich: 70 €, Gestaltung +5.
 - Regentonne: 35 €, speichert 300 L, Gestaltung +1. Nur bei Regenwasser-Versorgung.
 - Wassertank: 90 €, speichert 1000 L, Gestaltung +2. Nur bei Regenwasser-Versorgung.
+- Gewächshaus: 60 €, Gestaltung +3. Beete direkt daneben dürfen 2 Wochen früher oder später angebaut werden und wachsen 8 % schneller. Nur ein Gewächshaus ist erlaubt.
 
 Als Nachbarn gelten die acht umliegenden Felder. Mischkultur und der Bonus des Blumenbeets nutzen diese Nachbarn.
 
@@ -114,11 +116,12 @@ Das Spiel nutzt diese gesetzlichen Regeln aus dem Bundeskleingartengesetz:
 - § 3 BKleingG: Eine Parzelle soll höchstens 400 m² groß sein. Eine Laube darf höchstens 24 m² einschließlich überdachtem Freisitz haben und nicht zum dauernden Wohnen geeignet sein. Die Parzelle hat 384 m² und jeder Laubentyp bleibt unter 24 m².
 - § 5 BKleingG begrenzt die Pacht auf das Vierfache der ortsüblichen landwirtschaftlichen Pacht. Das Spiel berechnet keine Pacht; der Pachtvertrag kommt vom Verein. Frage bei echten Verträgen den Verein oder eine Anwältin.
 
-Der Verein ergänzt eigene Regeln; das sind Spielregeln und keine Zitate aus dem Gesetz:
+Der Verein ergänzt eigene Regeln; das sind Spielregeln und keine Zitate aus dem Gesetz. Das Spiel setzt sie durch: Regelbrüche sind nicht wählbar.
 
 - Mindestens 25 % der Parzelle müssen Anbaufläche sein: Beete und Obstbäume. Das sind mindestens 96 der 384 Felder. Die oft genannte Drittel-Regel steht nicht im BKleingG; sie kann im Pachtvertrag oder in örtlichen Satzungen stehen.
-- Hecken dürfen höchstens 1,2 m hoch sein. Eine 1,8 m hohe Hecke kostet je 4 Regelpunkte und bringt keine Gestaltungspunkte. Du kannst sie auf 1,2 m zurückschneiden; das ist Lärmarbeit.
-- Mittagsruhe von 13 bis 15 Uhr: Lärmarbeiten sind Bauen, Räumen, Versetzen und Heckenschnitt. Wenn du die Ruhezeit einhältst, kosten diese Aktionen den normalen Preis. Wenn du den Ruhemodus ausschaltest, kosten sie 20 % weniger, aber jede zählt 3 Strafpunkte und einen Verstoß.
+- Hecken dürfen höchstens 1,2 m hoch sein. Eine höhere Hecke lässt sich nicht bauen. Alte Spielstände mit einer 1,8-m-Hecke melden das als Problem; du kannst sie auf 1,2 m zurückschneiden.
+- Mittagsruhe von 13 bis 15 Uhr und Nachtruhe von 20 bis 8 Uhr: Lärmarbeiten sind Bauen, Räumen, Rasenmähen und Heckenschnitt. Sie sind nur von 8 bis 13 Uhr und von 15 bis 20 Uhr möglich. Für das Nichteinhalten gibt es keinen Rabatt und keinen Verstoßzähler.
+- Es ist nur ein Gewächshaus erlaubt. Es belegt 2 × 2 Felder (4 m²), gibt 3 Gestaltungspunkte und lässt Beete direkt daneben 2 Wochen früher oder später anbauen; diese Beete wachsen zudem 8 % schneller.
 - Fehlende Anbaufläche kostet beim Wettbewerb 8 Regelpunkte. Gute Kontrollen bringen Gunstpunkte, höchstens 6.
 
 Die Regelpunktzahl startet bei 20 Punkten. Strafpunkte werden abgezogen, Gunstpunkte addiert, höchstens 20 und mindestens 0.

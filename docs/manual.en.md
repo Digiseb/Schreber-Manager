@@ -22,13 +22,15 @@ Under section 3 of the German Allotment Gardens Act (BKleingG), a lodge may have
 
 The lodge and every tree cast shade to the north-east. Plan sun-loving crops away from the north and east side of the lodge.
 
-You also decide whether to respect midday quiet hours. If you do, noisy work is planned for the morning. If you do not, noisy work costs 20 % less, but every noisy action counts as a violation.
+Midday quiet hours are always respected. Noisy work (building, clearing, mowing, cutting the hedge) is possible only from 8 to 13 o'clock and from 15 to 20 o'clock. There is no discount for breaking the quiet hours.
 
 ## 3. The garden plan: fields, sun and shade
 
 The plot is a grid of 24 columns and 16 rows. Every tile is 1 m² (24 × 16 tiles). Columns are named A to X and rows 1 to 16, so tile A1 is at the top left. A tile can be grass, a bed, a structure or part of the lodge.
 
 On narrow screens below 720 px the plan is shown in four parts: A–F, G–L, M–R and S–X. Use the four buttons above the plan to change the part. On wider screens all 24 columns are visible at once. On small screens each tile is at least 44 × 44 pixels; on wide screens the tiles are smaller and made for a mouse or finger.
+
+Click or tap a field to see every action that is possible there at this moment as direct buttons. The list depends on the field, the week and the time of day: for example mow the lawn, build a raised bed or a greenhouse, or plant a crop that is in season. You choose a crop first and then the growing method with one more tap. Actions that are not allowed or not possible right now do not appear.
 
 The sun stands in the south-west. The lodge and all trees cast shade towards the north and east. Directly north of an obstacle a tile has one or two shade levels; two or four tiles further north-east and east have light shade. The plan shows shade with hatching. Shade lowers the water need of all crops.
 
@@ -39,14 +41,14 @@ On grass you can build a flat bed (3 €) or a raised bed (17.5 €). A raised b
 - Apple tree: 45 €, fruit in weeks 38–44, casts shade, design +4.
 - Pear tree: 45 €, fruit in weeks 37–43, casts shade, design +4.
 - Shade tree (linden): 40 €, no fruit, casts shade, design +4.
-- Low hedge, 1.2 m: 25 €, design +2, allowed by the club.
-- Tall hedge, 1.8 m: 38 €, design 0, counts as a violation. You can cut it back to 1.2 m for a fee.
+- Hedge, 1.2 m: 25 €, design +2. Taller hedges are not allowed and cannot be built.
 - Bench: 30 €, design +2.
 - Flower bed: 18 €, design +3, gives 5 % more yield to all neighbouring beds.
 - Compost place: 40 €, design +2, gives one compost unit per week (maximum 10). Only one compost place is allowed.
 - Pond: 70 €, design +5.
 - Rain barrel: 35 €, stores 300 L, design +1. Only with rainwater supply.
 - Water tank: 90 €, stores 1000 L, design +2. Only with rainwater supply.
+- Greenhouse: 60 €, design +3. Beds directly next to it may be planted 2 weeks earlier or later and grow 8 % faster. Only one greenhouse is allowed.
 
 Neighbours are the eight surrounding fields. Mixed culture and the flower bed bonus use these neighbours.
 
@@ -114,11 +116,12 @@ The game uses these legal rules from the Bundeskleingartengesetz:
 - Section 3 BKleingG (§ 3): a plot should be at most 400 m². A lodge may have at most 24 m² including a covered terrace and must not be suitable for permanent living. The plot has 24 × 16 fields and 384 m², and every lodge type stays within 24 m².
 - Section 5 BKleingG (§ 5) limits the rent to four times the local agricultural rent. The game does not calculate rent; the lease is set by the club. Ask the club or a lawyer for real contracts.
 
-The club adds its own rules, which are game rules and not quoted from the law:
+The club adds its own rules, which are game rules and not quoted from the law. The game enforces them: breaking them is not an option.
 
 - At least 25 % of the plot must be productive garden area: beds and fruit trees. That is at least 96 of the 384 fields. The often-mentioned one-third rule is not written in the BKleingG; it can appear in a lease or local bylaws.
-- Hedges may be at most 1.2 m high. A 1.8 m hedge costs 4 compliance points each and gives no design points. You can cut it back to 1.2 m; that is noisy work.
-- Midday quiet from 13 to 15 o'clock: noisy work is building, clearing, moving and hedge cutting. If you respect the quiet hours, these actions cost the normal price. If you switch the quiet mode off, they cost 20 % less but each one adds 3 points of penalty and a violation.
+- Hedges may be at most 1.2 m high. A taller hedge cannot be built. Old saves that contain a 1.8 m hedge show it as an issue; you can cut it back to 1.2 m.
+- Midday quiet from 13 to 15 o'clock and night rest from 20 to 8 o'clock: noisy work is building, clearing, moving, mowing and hedge cutting. It is possible only from 8 to 13 and from 15 to 20 o'clock. There is no discount for breaking these hours and no violation counter.
+- Only one greenhouse is allowed. It covers 2 × 2 fields (4 m²), gives 3 design points and lets beds directly next to it be planted 2 weeks earlier or later; those beds also grow 8 % faster.
 - A lack of productive area costs 8 compliance points at the competition. Good inspections add favour points, up to 6.
 
 The compliance score starts at 20 points. Penalties are subtracted and favour points are added, with a maximum of 20 and a minimum of 0.

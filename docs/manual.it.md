@@ -22,13 +22,15 @@ Secondo l'articolo 3 della legge tedesca sui giardini familiari (BKleingG), una 
 
 La casetta e ogni albero fanno ombra verso nord-est. Metti le colture amanti del sole lontano dal lato nord ed est della casetta.
 
-Decidi anche se rispettare il riposo di mezzogiorno. Se lo rispetti, i lavori rumorosi vengono pianificati al mattino. Se non lo rispetti, i lavori rumorosi costano il 20 % in meno, ma ogni azione rumorosa conta come infrazione.
+Il riposo di mezzogiorno viene sempre rispettato. I lavori rumorosi (costruire, sgomberare, tagliare l'erba, potare le siepi) sono possibili solo dalle 8 alle 13 e dalle 15 alle 20. Non c'è alcuno sconto per chi non rispetta le ore di riposo.
 
 ## 3. La pianta del giardino: caselle, sole e ombra
 
 La parcella è una griglia di 24 × 16 caselle: 24 colonne e 16 righe. Ogni casella misura 1 m². Le colonne si chiamano da A a X e le righe da 1 a 16, quindi la casella A1 è in alto a sinistra. Una casella può essere erba, un'aiuola, una struttura o parte della casetta.
 
 Su schermi stretti sotto i 720 px la pianta è mostrata in quattro parti: A–F, G–L, M–R e S–X. Usa i quattro pulsanti sopra la pianta per cambiare parte. Su schermi più larghi sono visibili tutte le 24 colonne insieme. Sugli schermi stretti ogni casella misura almeno 44 × 44 pixel; sugli schermi larghi le caselle sono più piccole e pensate per mouse o dito.
+
+Fai clic o tocca una casella per vedere tutte le azioni possibili in quel momento come pulsanti diretti. L'elenco dipende dalla casella, dalla settimana e dall'ora: per esempio tagliare l'erba, costruire un bancale rialzato o una serra, o piantare una coltura di stagione. Prima scegli la coltura, poi il metodo di coltivazione con un altro tocco. Le azioni vietate o non possibili non compaiono.
 
 Il sole sta a sud-ovest. La casetta e tutti gli alberi fanno ombra verso nord ed est. Direttamente a nord di un ostacolo una casella ha uno o due livelli d'ombra; due o quattro caselle più a nord-est e a est hanno ombra leggera. La pianta mostra l'ombra con tratteggio. L'ombra riduce il fabbisogno d'acqua di tutte le colture.
 
@@ -39,14 +41,14 @@ Sull'erba puoi costruire un'aiuola piatta (3 €) o rialzata (17,5 €). Un'aiuo
 - Melo: 45 €, frutti nelle settimane 38–44, fa ombra, allestimento +4.
 - Pero: 45 €, frutti nelle settimane 37–43, fa ombra, allestimento +4.
 - Albero da ombra (tiglio): 40 €, nessun frutto, fa ombra, allestimento +4.
-- Siepe bassa, 1,2 m: 25 €, allestimento +2, consentita dal club.
-- Siepe alta, 1,8 m: 38 €, allestimento 0, conta come infrazione. Puoi potarla a 1,2 m pagando una tariffa.
+- Siepe, 1,2 m: 25 €, allestimento +2. Le siepi più alte sono vietate e non si possono costruire.
 - Panchina: 30 €, allestimento +2.
 - Aiuola di fiori: 18 €, allestimento +3, dà il 5 % di resa in più a tutte le aiuole vicine.
 - Compostiera: 40 €, allestimento +2, fornisce un'unità di compost a settimana (massimo 10). È consentita una sola compostiera.
 - Stagno: 70 €, allestimento +5.
 - Botta per acqua piovana: 35 €, accumula 300 L, allestimento +1. Solo con fornitura d'acqua piovana.
 - Serbatoio d'acqua: 90 €, accumula 1000 L, allestimento +2. Solo con fornitura d'acqua piovana.
+- Serra: 60 €, allestimento +3. Le aiuole proprio accanto possono essere piantate 2 settimane prima o dopo e crescono l'8 % più in fretta. È consentita una sola serra.
 
 I vicini sono le otto caselle circostanti. La coltura mista e il bonus dell'aiuola di fiori usano questi vicini.
 
@@ -114,11 +116,12 @@ Il gioco applica queste regole di legge della legge tedesca sui giardini familia
 - § 3 BKleingG: una parcella dovrebbe misurare al massimo 400 m². Una casetta può misurare al massimo 24 m² compresa una terrazza coperta e non deve essere adatta all'abitazione permanente. La parcella misura 384 m² e ogni tipo di casetta resta sotto i 24 m².
 - § 5 BKleingG limita l'affitto a quattro volte l'affitto agricolo locale. Il gioco non calcola affitti; il contratto è fissato dal club. Per contratti reali chiedi al club o a un avvocato.
 
-Il club aggiunge proprie regole, che sono regole di gioco e non citazioni della legge:
+Il club aggiunge proprie regole, che sono regole di gioco e non citazioni della legge. Il gioco le applica: non è possibile infrangerle.
 
 - Almeno il 25 % della parcella deve essere superficie produttiva: aiuole e alberi da frutto. Sono almeno 96 delle 384 caselle. La regola del terzo spesso citata non è scritta nel BKleingG; può comparire in un contratto o in statuti locali.
-- Le siepi possono essere alte al massimo 1,2 m. Una siepe di 1,8 m costa 4 punti di conformità ciascuna e non dà punti di allestimento. Puoi potarla a 1,2 m; è un lavoro rumoroso.
-- Riposo di mezzogiorno dalle 13 alle 15: i lavori rumorosi sono costruire, sgomberare, spostare e potare le siepi. Se rispetti le ore di riposo, queste azioni costano il prezzo normale. Se disattivi la modalità riposo, costano il 20 % in meno, ma ognuna aggiunge 3 punti di penalità e un'infrazione.
+- Le siepi possono essere alte al massimo 1,2 m. Una siepe più alta non si può costruire. I vecchi salvataggi con una siepe di 1,8 m la segnalano come problema; puoi potarla a 1,2 m.
+- Riposo di mezzogiorno dalle 13 alle 15 e riposo notturno dalle 20 alle 8: i lavori rumorosi sono costruire, sgomberare, tagliare l'erba e potare le siepi. Sono possibili solo dalle 8 alle 13 e dalle 15 alle 20. Non ci sono sconti né contatore di infrazioni per chi non li rispetta.
+- È consentita una sola serra. Occupa 2 × 2 caselle (4 m²), dà 3 punti di allestimento e permette di piantare le aiuole proprio accanto 2 settimane prima o dopo; quelle aiuole crescono anche l'8 % più in fretta.
 - La mancanza di superficie produttiva costa 8 punti di conformità al concorso. Le buone ispezioni aggiungono punti di favore, fino a 6.
 
 Il punteggio di conformità parte da 20 punti. Le penalità vengono sottratte e i punti di favore aggiunti, con un massimo di 20 e un minimo di 0.

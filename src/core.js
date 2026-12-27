@@ -32,7 +32,10 @@
   var MAX_COMPOST = 10;
   var MAX_PRODUCTIVE_PERCENT = 25;
   var HARVEST_TARGET = 280;
-  var NOISY_DISCOUNT = 0.8;
+  var DAY_START_HOUR = 8;
+  var NOISY_WINDOWS = [[8, 13], [15, 20]];
+  var GREENHOUSE_GROW = 1.08;
+  var GREENHOUSE_WINDOW = 2;
   var HEDGE_PENALTY = 4;
   var QUIET_PENALTY = 3;
   var UNDERUSE_PENALTY = 8;
@@ -145,13 +148,14 @@
     tree_pear: { cost: 45, removeCost: 20, beauty: 4, icon: '🍐', tree: true, harvest: [37, 43], yield: 14, points: 2 },
     tree_shade: { cost: 40, removeCost: 20, beauty: 4, icon: '🌳', tree: true },
     hedge_low: { cost: 25, removeCost: 10, beauty: 2, icon: '🌿' },
-    hedge_tall: { cost: 38, removeCost: 10, beauty: 0, icon: '🌲' },
+    hedge_tall: { cost: 38, removeCost: 10, beauty: 0, icon: '🌲', buildable: false },
     bench: { cost: 30, removeCost: 10, beauty: 2, icon: '🪑' },
     flowerbed: { cost: 18, removeCost: 8, beauty: 3, icon: '🌻' },
     compost: { cost: 40, removeCost: 12, beauty: 2, icon: '♻️' },
     pond: { cost: 70, removeCost: 25, beauty: 5, icon: '🪷' },
     rain_barrel: { cost: 35, removeCost: 10, beauty: 1, icon: '🛢️', capacity: 300, rainOnly: true },
-    water_tank: { cost: 90, removeCost: 20, beauty: 2, icon: '💧', capacity: 1000, rainOnly: true }
+    water_tank: { cost: 90, removeCost: 20, beauty: 2, icon: '💧', capacity: 1000, rainOnly: true },
+    greenhouse: { cost: 60, removeCost: 20, beauty: 3, icon: '🪟' }
   };
 
   var RIVAL_IDS = ['r1', 'r2', 'r3'];
@@ -341,8 +345,8 @@
       garden: { insects: 0, birds: 0 },
       weekRain: 0,
       stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0 },
-      respectQuietHours: opts.respectQuietHours !== false,
-      clock: { day: 1, hour: 0, running: true, speed: DEFAULT_SPEED },
+      respectQuietHours: true,
+      clock: { day: 1, hour: DAY_START_HOUR, running: true, speed: DEFAULT_SPEED },
       history: [],
       finished: false,
       result: null
@@ -643,6 +647,43 @@
     return false;
   }
 
+  // A greenhouse warms the beds directly around it.
+  function nextToGreenhouse(state, idx) {
+    if (!state || !state.grid || !isInt(idx)) {
+      return false;
+    }
+    var c = colOf(idx);
+    var r = rowOf(idx);
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell && cell.kind === 'structure' && cell.structure === 'greenhouse' && isAnchor(i, cell)) {
+        var ac = colOf(i);
+        var ar = rowOf(i);
+        if (c >= ac - 1 && c <= ac + STRUCTURE_SIZE && r >= ar - 1 && r <= ar + STRUCTURE_SIZE) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // Sowing window for a field; beds next to a greenhouse may start two weeks earlier or later.
+  function isInWindowAt(state, idx, cropId) {
+    if (isInWindow(cropId, state.week)) {
+      return true;
+    }
+    var crop = CROPS[cropId];
+    if (!crop || !nextToGreenhouse(state, idx)) {
+      return false;
+    }
+    for (var i = 0; i < crop.windows.length; i += 1) {
+      if (state.week >= crop.windows[i][0] - GREENHOUSE_WINDOW && state.week <= crop.windows[i][1] + GREENHOUSE_WINDOW) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function neighborHasDifferentFamily(state, idx, family) {
     var ns = neighborsOf(idx);
     for (var i = 0; i < ns.length; i += 1) {
@@ -728,11 +769,23 @@
     return Math.max(0.25, round2(crop.baseYield * factor / TILE_DIVISOR));
   }
 
-  function chargeNoisy(state, baseCost) {
-    if (!state.respectQuietHours) {
-      return { cost: round2(baseCost * NOISY_DISCOUNT), violation: true };
+  // Noisy work is always in the morning or late afternoon (midday quiet 13-15,
+  // night rest 20-8). The rules are always respected; there is no discount for breaking them.
+  function isNoisyTime(state) {
+    if (!state || !state.clock || !isFiniteNumber(state.clock.hour)) {
+      return true;
     }
-    return { cost: baseCost, violation: false };
+    var h = state.clock.hour;
+    for (var i = 0; i < NOISY_WINDOWS.length; i += 1) {
+      if (h >= NOISY_WINDOWS[i][0] && h < NOISY_WINDOWS[i][1]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function chargeNoisy(state, baseCost) {
+    return { cost: round2(baseCost), violation: false };
   }
 
   function noisyCost(state, baseCost) {
@@ -749,9 +802,6 @@
 
   function spend(state, cost, noisy) {
     state.budget = round2(state.budget - cost);
-    if (noisy && !state.respectQuietHours) {
-      state.stats.quietViolations += 1;
-    }
   }
 
   // Price of one bed tile, with own wood or wood chips lowering the cost.
@@ -774,6 +824,9 @@
   function buildBed(state, idx, raised, material) {
     if (state.finished) {
       return fail('finished');
+    }
+    if (!isNoisyTime(state)) {
+      return fail('noisyHours');
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'grass') {
@@ -845,6 +898,12 @@
     if (!def) {
       return fail('noStructure');
     }
+    if (def.buildable === false) {
+      return fail('structureNotAllowed');
+    }
+    if (!isNoisyTime(state)) {
+      return fail('noisyHours');
+    }
     if (!cell || cell.kind === 'lodge') {
       return fail('notGrass');
     }
@@ -856,6 +915,9 @@
     }
     if (id === 'compost' && countStructures(state, 'compost') > 0) {
       return fail('oneCompostOnly');
+    }
+    if (id === 'greenhouse' && countStructures(state, 'greenhouse') > 0) {
+      return fail('oneGreenhouseOnly');
     }
     var blockCells = structureCellsAt(colOf(idx), rowOf(idx));
     if (blockCells) {
@@ -918,6 +980,9 @@
     if (state.finished) {
       return fail('finished');
     }
+    if (!isNoisyTime(state)) {
+      return fail('noisyHours');
+    }
     var cell = state.grid[idx];
     if (!cell || cell.kind === 'lodge') {
       return fail('notGrass');
@@ -964,7 +1029,7 @@
     if (!crop) {
       return fail('noCrop');
     }
-    if (!isInWindow(cropId, state.week)) {
+    if (!isInWindowAt(state, idx, cropId)) {
       return fail('outOfSeason');
     }
     if (!methodAllowed(state, idx, cropId, methodId)) {
@@ -1126,6 +1191,9 @@
     if (state.finished) {
       return fail('finished');
     }
+    if (!isNoisyTime(state)) {
+      return fail('noisyHours');
+    }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'structure' || cell.structure !== 'hedge_tall') {
       return fail('notTallHedge');
@@ -1264,6 +1332,9 @@
   function mowLawn(state, idx) {
     if (state.finished) {
       return fail('finished');
+    }
+    if (!isNoisyTime(state)) {
+      return fail('noisyHours');
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'grass' || cell.cover !== 'lawn') {
@@ -1421,8 +1492,8 @@
   }
 
   function setQuietMode(state, respect) {
-    state.respectQuietHours = Boolean(respect);
-    return { ok: true, respectQuietHours: state.respectQuietHours };
+    state.respectQuietHours = true;
+    return { ok: true, respectQuietHours: true };
   }
 
   function isRoundOpen(state) {
@@ -1489,14 +1560,14 @@
         return { ok: true, finished: true, weekResolved: true, report: report, day: state.clock.day, hour: state.clock.hour };
       }
       state.clock.day = 1;
-      state.clock.hour = 0;
+      state.clock.hour = DAY_START_HOUR;
       state.clock.running = true;
-      return { ok: true, finished: false, weekResolved: true, report: report, day: 1, hour: 0 };
+      return { ok: true, finished: false, weekResolved: true, report: report, day: 1, hour: DAY_START_HOUR };
     }
     state.clock.day += 1;
-    state.clock.hour = 0;
+    state.clock.hour = DAY_START_HOUR;
     state.clock.running = true;
-    return { ok: true, finished: false, weekResolved: false, day: state.clock.day, hour: 0 };
+    return { ok: true, finished: false, weekResolved: false, day: state.clock.day, hour: DAY_START_HOUR };
   }
 
   function inspectRules(state) {
@@ -1787,6 +1858,9 @@
         if (cell.raised) {
           rate *= 1.08;
         }
+        if (nextToGreenhouse(state, i)) {
+          rate *= GREENHOUSE_GROW;
+        }
         if (cell.health < 40) {
           rate *= 0.8;
         }
@@ -1999,10 +2073,10 @@
       garden: { insects: 0, birds: 0 },
       weekRain: 0,
       stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0 },
-      respectQuietHours: raw.respectQuietHours !== false,
+      respectQuietHours: true,
       clock: {
         day: clamp(isInt(raw.clock && raw.clock.day) ? raw.clock.day : 1, 1, DAYS_PER_WEEK),
-        hour: clamp(isInt(raw.clock && raw.clock.hour) ? raw.clock.hour : 0, 0, DAY_HOURS),
+        hour: clamp(isInt(raw.clock && raw.clock.hour) ? raw.clock.hour : DAY_START_HOUR, 0, DAY_HOURS),
         running: Boolean(raw.clock && raw.clock.running),
         speed: raw.clock && CLOCK_SPEEDS.indexOf(raw.clock.speed) >= 0 ? raw.clock.speed : DEFAULT_SPEED
       },
@@ -2227,6 +2301,10 @@
     END_WEEK: END_WEEK,
     DAYS_PER_WEEK: DAYS_PER_WEEK,
     DAY_HOURS: DAY_HOURS,
+    DAY_START_HOUR: DAY_START_HOUR,
+    NOISY_WINDOWS: NOISY_WINDOWS,
+    GREENHOUSE_GROW: GREENHOUSE_GROW,
+    GREENHOUSE_WINDOW: GREENHOUSE_WINDOW,
     CLOCK_SPEEDS: CLOCK_SPEEDS,
     DEFAULT_SPEED: DEFAULT_SPEED,
     SUN_TIMES: SUN_TIMES,
@@ -2301,6 +2379,9 @@
     totalCapacity: totalCapacity,
     computeShade: computeShade,
     isInWindow: isInWindow,
+    isInWindowAt: isInWindowAt,
+    nextToGreenhouse: nextToGreenhouse,
+    isNoisyTime: isNoisyTime,
     availableMethods: availableMethods,
     methodAllowed: methodAllowed,
     waterNeedFor: waterNeedFor,
@@ -2309,6 +2390,7 @@
     clearCost: clearCost,
     buildBed: buildBed,
     bedBaseCost: bedBaseCost,
+    countStructures: countStructures,
     buildStructure: buildStructure,
     clearCell: clearCell,
     measureGarden: measureGarden,

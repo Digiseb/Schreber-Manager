@@ -2,7 +2,7 @@
 
 Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
-- **Stand:** Dezember 2026, Roadmap-Punkte 25–31 (Gartenkreislauf, Medaillen, Saatgut und Statistik) umgesetzt; Version 1.0.0.
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–34 (Gartenkreislauf, Medaillen, Saatgut und Statistik, Optik, strenge Regeln nach BKleingG, direkte Feldauswahl) umgesetzt; Version 1.0.0.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee
@@ -39,7 +39,7 @@ Jede freie Gras-Kachel kann eine **Gründecke** tragen. Sie ist kein Bauwerk, be
 | Rasen | 2,00 € | Woche 10–40 | Mähbar ab Woche 2, gibt Kompost; ab Woche 5 blüht er und lockt 0,5 Insekt je Kachel |
 
 - **Säen:** nur auf Gras ohne Gründecke. Auf einer Kachel mit Gründecke meldet das Spiel `error.coverOccupied`; erst „Gründecke entfernen“ (kostenlos) macht den Weg für Beet oder Bauwerk frei.
-- **Mähen:** nur Rasen ab zwei Wochen Wuchshöhe, für 0,50 € (Lärmarbeit: bei Nichteinhaltung der Mittagsruhe 20 % günstiger und ein Verstoß). Die Mahd setzt die Wuchshöhe auf 0 zurück und gibt **1 Kompost**, wenn ein Kompostplatz existiert und Platz im Lager ist. Ohne Platz bleibt der Schnitt auf dem Feld.
+- **Mähen:** nur Rasen ab zwei Wochen Wuchshöhe, für 0,50 €. Mähen ist Lärmarbeit und nur von 8 bis 13 und von 15 bis 20 Uhr möglich. Die Mahd setzt die Wuchshöhe auf 0 zurück und gibt **1 Kompost**, wenn ein Kompostplatz existiert und Platz im Lager ist. Ohne Platz bleibt der Schnitt auf dem Feld.
 - **Blumenwiese mähen** ist nicht erlaubt (`error.notLawn`). Sie wird geräumt, nicht gemäht.
 - **Laubmulch** auf einem Beet zählt nicht zur Gründecke, sondern schützt das Beet (siehe 4.3).
 
@@ -77,7 +77,7 @@ Kompost ist die zentrale Währung des Bodens. Er hebt die Bodenfruchtbarkeit je 
 | Kompostplatz | +1 Einheit pro Woche | Bauwerk vorhanden, Lager nicht voll |
 | Rasen mahden | +1 Einheit | Rasen ab Woche 2, Platz im Lager |
 | Laub kompostieren | +1 Einheit je 4 Laub | Kompostplatz vorhanden, Lager nicht voll |
-| Heckenschnitt (bestehend) | +0,25 Gestaltungspunkt je Kachel | Rückschnitt der hohen Hecke |
+| Heckenschnitt (nur alte Spielstände) | +0,25 Gestaltungspunkt je Kachel | Rückschnitt einer 1,8-m-Hecke auf 1,2 m |
 | Nachbar bringt Kompost (Ereignis) | +2 Einheiten | Zufallsereignis, Lager nicht voll |
 
 Es gibt weiterhin nur **einen** Kompostplatz. Das verhindert, dass der Kompost die Wirtschaft dominiert, und entspricht der kleinen Gartenfläche.
@@ -116,7 +116,7 @@ Es gibt weiterhin nur **einen** Kompostplatz. Das verhindert, dass der Kompost d
 | Flachbeet | 3,00 € | 2,25 € (−25 %) | nicht erlaubt |
 | Hochbeet | 17,50 € | 10,50 € (−40 %) | 12,25 € (−30 %) |
 
-- Der Preisvorteil gilt je Kachel. Lärmregeln wirken auf den bereits ermäßigten Preis.
+- Der Preisvorteil gilt je Kachel. Bauen ist Lärmarbeit und nur von 8 bis 13 und von 15 bis 20 Uhr möglich.
 - Fehlt Material, meldet das Spiel `error.noWood` oder `error.noChips`; Häckselgut für ein Flachbeet wird mit `error.chipsRaisedOnly` abgelehnt.
 - Ein Beet speichert sein Baumaterial (`bedMaterial`) für die Anzeige. Es ändert die Erträge nicht, sondern nur den Baupeis.
 
@@ -168,6 +168,33 @@ Das Ergebnis speichert `result.medals` als Liste aus `id`, `value`, `target` und
 - **Anzeige:** Der Bereich Gartenkreislauf zeigt Saatgutbestand, je Kultur die Menge und ob sie jetzt in Saison ist, dazu die Lagergrenzen (Kompost 10, Material 100, Saatgut 20 je Kultur). Der Bereich Statistik zeigt Ernten, Ernteeinheiten, Erntewert, Saatgut (gespeichert, verbraucht, gekauft, im Vorrat), Kompost, Mahden, Laubkompost, Beete aus eigenem Material und Wasserverbrauch. Das Ergebnisfenster zeigt dieselben Statistikzeilen als Saisonbilanz.
 - **Kein Geld aus dem Nichts:** Eigenes Saatgut senkt nur Kosten; es gibt kein Bargeld aus. Die Startausstattung bleibt 700 € ohne Startsaatgut.
 
+### 6.3 Strenge Regeln nach BKleingG
+
+Das Spiel unterscheidet gesetzliche Regeln (BKleingG) und Vereinsregeln. Beide werden durchgesetzt; es gibt keinen Schalter und keinen Rabatt für einen Regelbruch.
+
+| Bereich | Regel im Spiel | Grundlage |
+| --- | --- | --- |
+| Nutzung | nicht erwerbsmäßige gärtnerische Nutzung für Eigenbedarf und Erholung, kein Verkauf für Gewinn | § 1 BKleingG |
+| Parzelle | 384 m² (24 × 16 Kacheln), unter der Sollgrenze von 400 m² | § 3 Abs. 1 BKleingG |
+| Laube | eine Laube, 8/16/24 m², nicht zum dauernden Wohnen | § 3 Abs. 2 BKleingG |
+| Pacht | nicht berechnet; die Anleitung erklärt die Grenze der ortsüblichen Pacht | § 5 BKleingG |
+| Anbaufläche | mindestens 25 % (96 von 384 Kacheln) produktiv | Vereinsregel (nicht im Gesetz) |
+| Hecke | höchstens 1,2 m; höhere Hecken lassen sich nicht bauen | Vereinsregel |
+| Ruhezeiten | Mittagsruhe 13–15 Uhr, Nachtruhe 20–8 Uhr; Bauen, Räumen, Mähen und Heckenschnitt nur 8–13 und 15–20 Uhr; kein Rabatt, kein Verstoßzähler | Vereinsregel |
+| Gewächshaus | höchstens eines, 2 × 2 Kacheln (4 m²), Gestaltung +3; angrenzende Beete 2 Wochen früher oder später, 8 % schnelleres Wachstum | Vereinsregel |
+
+- **Alte Spielstände:** Eine 1,8-m-Hecke aus früheren Versionen bleibt erhalten, wird als Problem gemeldet und kann auf 1,2 m zurückgeschnitten werden. Der Verstoßzähler bleibt für die Statistik erhalten, löst aber keine neuen Verstöße mehr aus.
+- **Tagesrunde:** Sie startet um 8:00 Uhr, damit Lärmarbeiten sofort möglich sind; die Runde läuft bis 24:00 Uhr.
+- **Keine Abweichung:** Nicht erlaubte Aktionen erscheinen gar nicht erst in der Auswahl. Ein Gewächshaus ist nur einmal baubar; Bäume und Beete direkt daneben folgen der verschobenen Anbauzeit.
+
+### 6.4 Direkte Feldauswahl
+
+Ein Klick oder Tipp auf ein Feld öffnet im Seitenpanel die Liste aller jetzt möglichen Aktionen als direkte Knöpfe, gruppiert nach Bauen, Bauwerke, Säen, Pflanzen und Pflege. Die Liste filtert nach Feldzustand, Jahreszeit (Anbauzeitfenster), Tageszeit (Lärmfenster) und Bestand (z. B. kein zweites Gewächshaus, nur verfügbares Material).
+
+- **Pflanze zuerst:** Ein Klick auf eine Pflanze zeigt nur die erlaubten Anbauweisen mit Preis und einen Knopf „Andere Pflanze wählen“; ein weiterer Klick pflanzt.
+- **Schmale Bildschirme:** Unter 900 px scrollt die Auswahl automatisch ins Seitenpanel, außer beim Klick auf die Laube.
+- **Keine Auswahlfelder:** Die früheren Select-Felder und der Baubereich sind entfernt; die Auswahl besteht aus echten Knöpfen mit mindestens 44 × 44 px und Tastaturfokus.
+
 ## 7. Wirtschaftliche Leitplanken
 
 - **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
@@ -189,6 +216,9 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 29 | Build, Prüfung, Browserprüfung, Vorschau und Veröffentlichung des Gartenkreislaufs | M |
 | 30 | Medaillen für Ertrag, Ökologie und Autarkie: Zähler, Berechnung, Ergebnisanzeige, zehn Sprachen, Anleitungen | M |
 | 31 | Saatgut-Vorrat und eigene Saatgutkosten, Anzeige von Vorräten und Statistiken, zehn Sprachen, Anleitungen | M |
+| 32 | Optik: grüne, rundere Gestaltung, mehr Grafik, weniger Text | M |
+| 33 | Strenge Regeln nach BKleingG: keine Regelbrüche, Lärmfenster, Hecke 1,2 m, Gewächshaus, Anleitungen und Sprachen | L |
+| 34 | Feldklick mit direkter Auswahl aller jetzt möglichen Aktionen | L |
 
 ## 9. Offene Ideen (noch nicht in der Roadmap)
 

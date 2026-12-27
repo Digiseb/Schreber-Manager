@@ -22,13 +22,15 @@ Zgodnie z artykułem 3 niemieckiej ustawy o ogrodach działkowych (BKleingG) alt
 
 Altana i każde drzewo rzucają cień w kierunku północno-wschodnim. Rośliny lubiące słońce umieszczaj z dala od północnej i wschodniej strony altany.
 
-Decydujesz też, czy przestrzegasz ciszy południowej. Jeśli tak, hałaśliwe prace planujesz na przedpołudnie. Jeśli nie, hałaśliwe prace kosztują o 20 % mniej, ale każda hałaśliwa czynność liczy się jako naruszenie.
+Cisza południowa jest zawsze przestrzegana. Hałaśliwe prace (budowanie, usuwanie, koszenie trawy, cięcie żywopłotów) są możliwe tylko od 8 do 13 i od 15 do 20. Za nieprzestrzeganie godzin ciszy nie ma żadnego rabatu.
 
 ## 3. Plan ogrodu: pola, słońce i cień
 
 Działka to siatka 24 × 16 kafelków: 24 kolumny i 16 rzędów. Każdy kafelek ma 1 m². Kolumny noszą nazwy od A do X, a rzędy od 1 do 16, więc kafelek A1 leży w lewym górnym rogu. Kafelek może być trawą, grządką, budowlą lub częścią altany.
 
 Na wąskich ekranach poniżej 720 px plan jest pokazany w czterech częściach: A–F, G–L, M–R i S–X. Użyj czterech przycisków nad planem, aby zmienić część. Na szerszych ekranach widoczne są wszystkie 24 kolumny naraz. Na wąskich ekranach każdy kafelek ma co najmniej 44 × 44 piksele; na szerokich ekranach kafelki są mniejsze i przeznaczone dla myszy lub palca.
+
+Kliknij lub dotknij kafelka, aby zobaczyć wszystkie możliwe w tej chwili działania jako bezpośrednie przyciski. Lista zależy od kafelka, tygodnia i godziny: na przykład skoszenie trawy, budowa grządki podwyższonej lub szklarni albo posadzenie rośliny w sezonie. Najpierw wybierasz roślinę, a potem sposób uprawy jednym kolejnym dotknięciem. Zabronione lub niemożliwe działania się nie pojawiają.
 
 Słońce stoi na południowym zachodzie. Altana i wszystkie drzewa rzucają cień w kierunku północy i wschodu. Bezpośrednio na północ od przeszkody kafelek ma jeden lub dwa poziomy cienia; dwa lub cztery kafelki dalej na północny wschód i wschód panuje lekki cień. Plan pokazuje cień kreskowaniem. Cień zmniejsza zapotrzebowanie na wodę wszystkich roślin.
 
@@ -39,14 +41,14 @@ Na trawie możesz zbudować grządkę płaską (3 €) lub podwyższoną (17,5 �
 - Jabłoń: 45 €, owoce w tygodniach 38–44, daje cień, aranżacja +4.
 - Grusza: 45 €, owoce w tygodniach 37–43, daje cień, aranżacja +4.
 - Drzewo cieniodajne (lipa): 40 €, bez owoców, daje cień, aranżacja +4.
-- Niski żywopłot, 1,2 m: 25 €, aranżacja +2, dozwolony przez klub.
-- Wysoki żywopłot, 1,8 m: 38 €, aranżacja 0, liczy się jako naruszenie. Możesz go przyciąć do 1,2 m za opłatą.
+- Żywopłot, 1,2 m: 25 €, aranżacja +2. Wyższe żywopłoty są zabronione i nie można ich budować.
 - Ławka: 30 €, aranżacja +2.
 - Rabata kwiatowa: 18 €, aranżacja +3, daje o 5 % większy plon wszystkim sąsiednim grządkom.
 - Kompostownik: 40 €, aranżacja +2, daje jedną jednostkę kompostu tygodniowo (najwyżej 10). Dozwolony jest tylko jeden kompostownik.
 - Staw: 70 €, aranżacja +5.
 - Beczka na deszczówkę: 35 €, mieści 300 L, aranżacja +1. Tylko przy zaopatrzeniu w wodę deszczową.
 - Zbiornik na wodę: 90 €, mieści 1000 L, aranżacja +2. Tylko przy zaopatrzeniu w wodę deszczową.
+- Szklarnia: 60 €, aranżacja +3. Grządki bezpośrednio obok można obsadzić 2 tygodnie wcześniej lub później i rosną o 8 % szybciej. Dozwolona jest tylko jedna szklarnia.
 
 Sąsiadami jest osiem otaczających pól. Uprawa współrzędna i bonus rabaty kwiatowej korzystają z tych sąsiadów.
 
@@ -114,11 +116,12 @@ Gra stosuje te przepisy prawne z niemieckiej ustawy o ogrodach działkowych (Bun
 - § 3 BKleingG: działka powinna mieć najwyżej 400 m². Altana może mieć najwyżej 24 m² łącznie z zadaszonym tarasem i nie może nadawać się do stałego zamieszkania. Działka ma 384 m², a każdy typ altany mieści się poniżej 24 m².
 - § 5 BKleingG ogranicza czynsz do czterokrotności lokalnego czynszu rolnego. Gra nie oblicza czynszu; umowę dzierżawy ustala klub. W sprawie prawdziwych umów zapytaj klub lub prawnika.
 
-Klub dodaje własne zasady, które są zasadami gry, a nie cytatami z ustawy:
+Klub dodaje własne zasady, które są zasadami gry, a nie cytatami z ustawy. Gra je egzekwuje: naruszenie nie jest możliwe.
 
 - Co najmniej 25 % działki musi stanowić powierzchnia uprawna: grządki i drzewa owocowe. To co najmniej 96 z 384 pól. Często wspominana zasada jednej trzeciej nie jest zapisana w BKleingG; może występować w umowie dzierżawy lub lokalnym statucie.
-- Żywopłoty mogą mieć najwyżej 1,2 m wysokości. Żywopłot o wysokości 1,8 m kosztuje 4 punkty zgodności każdy i nie daje punktów aranżacji. Możesz go przyciąć do 1,2 m; to hałaśliwa praca.
-- Cisza południowa od 13 do 15: hałaśliwe prace to budowanie, usuwanie, przenoszenie i cięcie żywopłotów. Jeśli przestrzegasz ciszy, te czynności kosztują normalną cenę. Jeśli wyłączysz tryb ciszy, kosztują o 20 % mniej, ale każda dodaje 3 punkty kary i jedno naruszenie.
+- Żywopłoty mogą mieć najwyżej 1,2 m wysokości. Wyższego żywopłotu nie można zbudować. Stare zapisy z żywopłotem 1,8 m zgłaszają to jako problem; możesz go przyciąć do 1,2 m.
+- Cisza południowa od 13 do 15 i cisza nocna od 20 do 8: hałaśliwe prace to budowanie, usuwanie, koszenie trawy i cięcie żywopłotów. Są możliwe tylko od 8 do 13 i od 15 do 20. Za ich nieprzestrzeganie nie ma rabatu ani licznika naruszeń.
+- Dozwolona jest tylko jedna szklarnia. Zajmuje 2 × 2 kafelki (4 m²), daje 3 punkty aranżacji i pozwala sadzić grządki bezpośrednio obok 2 tygodnie wcześniej lub później; te grządki rosną też o 8 % szybciej.
 - Brak powierzchni uprawnej kosztuje 8 punktów zgodności w konkursie. Dobre kontrole dodają punkty przychylności, najwyżej 6.
 
 Wynik zgodności zaczyna się od 20 punktów. Kary są odejmowane, a punkty przychylności dodawane, z maksimum 20 i minimum 0.

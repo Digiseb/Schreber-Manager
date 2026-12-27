@@ -146,16 +146,6 @@
             <button type="button" class="btn btn-secondary" id="btn-rotate-lodge" data-i18n="setup.rotate"></button>
           </fieldset>
 
-          <fieldset class="field-group">
-            <legend data-i18n="setup.quietLegend"></legend>
-            <label class="choice choice-check">
-              <input type="checkbox" id="setup-quiet" name="quiet" checked>
-              <span class="choice-body">
-                <strong data-i18n="setup.quietLabel"></strong>
-                <span class="hint" data-i18n="setup.quietHint"></span>
-              </span>
-            </label>
-          </fieldset>
         </div>
 
         <fieldset class="field-group setup-place">
@@ -268,7 +258,6 @@
           <h2 id="cell-title" data-i18n="field.heading"></h2>
           <div id="cell-info" class="cell-info"></div>
           <div id="cell-actions" class="cell-actions"></div>
-          <div id="build-area" class="build-area"></div>
 
           <section class="cycle" id="cycle-panel" aria-labelledby="cycle-title">
             <h3 id="cycle-title" class="build-title" data-i18n="cycle.title"></h3>
@@ -301,13 +290,13 @@
       </div>
 
       <div class="turn-bar" role="group" data-i18n-aria="turn.label">
-        <button type="button" class="btn btn-quiet quiet-toggle" id="btn-quiet" aria-pressed="true">
+        <div class="quiet-badge" id="quiet-badge">
           <span class="quiet-dot" aria-hidden="true"></span>
           <span class="quiet-text">
             <strong data-i18n="turn.quietLabel"></strong>
             <span id="quiet-state"></span>
           </span>
-        </button>
+        </div>
         <button type="button" class="btn btn-primary btn-large btn-end-week" id="btn-next-round" data-i18n="turn.nextRound" disabled></button>
         <button type="button" class="btn btn-secondary btn-large" id="btn-result" data-i18n="turn.showResult" hidden></button>
       </div>

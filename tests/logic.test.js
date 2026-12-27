@@ -262,7 +262,7 @@ test('Wasseranschluss berechnet Kosten, Regenwasser braucht Speicher', () => {
   assert.ok(rain.water.stored > 0);
 });
 
-test('Vereinsregeln: Anbaufläche, Heckenhöhe und Mittagsruhe', () => {
+test('Vereinsregeln: Anbaufläche und Heckenhöhe, Regelbrüche sind nicht baubar', () => {
   const state = newGame();
   state.budget = 5000;
   let rules = C.inspectRules(state);
@@ -270,7 +270,15 @@ test('Vereinsregeln: Anbaufläche, Heckenhöhe und Mittagsruhe', () => {
   assert.equal(rules.compliance, 12);
 
   const hedge = C.idxOf(0, 0);
-  assert.equal(C.buildStructure(state, hedge, 'hedge_tall').ok, true);
+  assert.equal(C.buildStructure(state, hedge, 'hedge_tall').error, 'structureNotAllowed');
+  assert.equal(state.grid[hedge].kind, 'grass');
+
+  // Alte Stände mit zu hoher Hecke werden gemeldet und lassen sich zurücknehmen.
+  assert.equal(C.buildStructure(state, hedge, 'hedge_low').ok, true);
+  state.grid[hedge].structure = 'hedge_tall';
+  state.grid[C.idxOf(1, 0)].structure = 'hedge_tall';
+  state.grid[C.idxOf(0, 1)].structure = 'hedge_tall';
+  state.grid[C.idxOf(1, 1)].structure = 'hedge_tall';
   rules = C.inspectRules(state);
   assert.ok(rules.issues.some((i) => i.code === 'hedge' && i.count === 1));
   assert.equal(rules.compliance, 8);
@@ -289,34 +297,33 @@ test('Vereinsregeln: Anbaufläche, Heckenhöhe und Mittagsruhe', () => {
   rules = C.inspectRules(state);
   assert.ok(!rules.issues.some((i) => i.code === 'hedge'));
   assert.equal(rules.compliance, 20);
-
-  const other = grassCells(state).find((i) => C.canPlaceStructure(state, i));
-  assert.ok(other !== undefined);
-  assert.equal(C.buildStructure(state, other, 'hedge_tall').ok, true);
-  C.setQuietMode(state, false);
-  const budgetBefore = state.budget;
-  const trimmed = C.trimHedge(state, other);
-  assert.equal(trimmed.ok, true);
-  assert.equal(trimmed.violation, true);
-  assert.equal(trimmed.cost, 12);
-  assert.equal(state.budget, budgetBefore - 12);
-  assert.equal(state.stats.quietViolations, 1);
-  rules = C.inspectRules(state);
-  assert.ok(rules.issues.some((i) => i.code === 'quiet' && i.count === 1));
-  assert.equal(rules.compliance, 17);
 });
 
-test('Mittagsruhe-Rabatt und Fehlerfälle bei Aktionen', () => {
+test('Lärmzeiten: Bauen, Räumen und Mähen nur 8–13 und 15–20 Uhr, kein Rabatt für Regelbruch', () => {
   const state = newGame();
-  C.setQuietMode(state, false);
+  assert.equal(state.clock.hour, C.DAY_START_HOUR);
+  assert.equal(C.isNoisyTime(state), true);
+  assert.equal(C.noisyCost(state, 3), 3);
   const idx = C.idxOf(0, 0);
-  assert.equal(C.noisyCost(state, 3), 2.4);
-  const res = C.buildBed(state, idx, false);
-  assert.equal(res.ok, true);
-  assert.equal(res.cost, 2.4);
-  assert.equal(res.violation, true);
-  assert.equal(state.stats.quietViolations, 1);
-  assert.equal(state.budget, 652.6);
+
+  state.clock.hour = 13;
+  assert.equal(C.isNoisyTime(state), false);
+  assert.equal(C.buildBed(state, idx, false).error, 'noisyHours');
+  assert.equal(C.buildStructure(state, C.idxOf(0, 4), 'bench').error, 'noisyHours');
+  state.clock.hour = 14;
+  assert.equal(C.buildStructure(state, C.idxOf(0, 4), 'bench').error, 'noisyHours');
+  state.clock.hour = 15;
+  assert.equal(C.isNoisyTime(state), true);
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  state.clock.hour = 20;
+  assert.equal(C.isNoisyTime(state), false);
+  assert.equal(C.buildBed(state, C.idxOf(1, 0), false).error, 'noisyHours');
+  assert.equal(C.clearCell(state, idx).error, 'noisyHours');
+  state.clock.hour = 8;
+  assert.equal(C.buildBed(state, C.idxOf(1, 0), false).ok, true);
+  assert.equal(C.setQuietMode(state, false).respectQuietHours, true);
+  assert.equal(state.stats.quietViolations, 0);
+
   assert.equal(C.buildBed(state, idx, false).error, 'notGrass');
   assert.equal(C.buildStructure(state, C.idxOf(0, 4), 'unknown').error, 'noStructure');
   assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
@@ -325,6 +332,40 @@ test('Mittagsruhe-Rabatt und Fehlerfälle bei Aktionen', () => {
   poor.budget = 0;
   assert.equal(C.buildBed(poor, C.idxOf(0, 4), false).error, 'noMoney');
   assert.equal(C.applyCompost(poor, C.idxOf(0, 4)).error, 'notBed');
+});
+
+test('Gewächshaus: höchstens eines, verlängert das Anbauffenster der Nachbarfelder und beschleunigt Wachstum', () => {
+  const state = newGame();
+  const gh = C.idxOf(6, 8);
+  assert.equal(C.buildStructure(state, gh, 'greenhouse').ok, true);
+  assert.equal(C.buildStructure(state, C.idxOf(12, 8), 'greenhouse').error, 'oneGreenhouseOnly');
+  assert.equal(C.nextToGreenhouse(state, C.idxOf(6, 10)), true);
+  assert.equal(C.nextToGreenhouse(state, C.idxOf(0, 4)), false);
+  const bed = C.idxOf(6, 10);
+  const far = C.idxOf(0, 4);
+  assert.equal(C.buildBed(state, bed, false).ok, true);
+  assert.equal(C.buildBed(state, far, false).ok, true);
+
+  // Karotten: Fenster Woche 12–28, mit Gewächshaus schon ab Woche 10.
+  assert.equal(state.week, 10);
+  assert.equal(C.isInWindow('carrot', 10), false);
+  assert.equal(C.isInWindowAt(state, far, 'carrot'), false);
+  assert.equal(C.isInWindowAt(state, bed, 'carrot'), true);
+  assert.equal(C.plantCrop(state, far, 'carrot', 'direct').error, 'outOfSeason');
+  assert.equal(C.plantCrop(state, bed, 'carrot', 'direct').ok, true);
+  // Am Ende des Fensters: Woche 30 mit Gewächshaus, ohne nicht.
+  state.week = 30;
+  assert.equal(C.isInWindowAt(state, bed, 'carrot'), true);
+  assert.equal(C.isInWindowAt(state, far, 'carrot'), false);
+
+  const grow = newGame();
+  assert.equal(C.buildStructure(grow, gh, 'greenhouse').ok, true);
+  assert.equal(C.buildBed(grow, bed, false).ok, true);
+  assert.equal(C.buildBed(grow, far, false).ok, true);
+  assert.equal(C.plantCrop(grow, bed, 'radish', 'direct').ok, true);
+  assert.equal(C.plantCrop(grow, far, 'radish', 'direct').ok, true);
+  C.advanceWeek(grow);
+  assert.ok(grow.grid[bed].growth > grow.grid[far].growth);
 });
 
 test('Wochenablauf, Bericht und Zufallsereignisse sind stabil', () => {
@@ -404,11 +445,11 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', ()
   assert.equal(C.buildBed(state, C.idxOf(0, 0), false).error, 'finished');
 });
 
-test('Tagesrunde läuft in 24 Takten, stoppt um 24:00 und wartet auf die nächste Runde', () => {
+test('Tagesrunde beginnt um 8 Uhr, läuft bis 24:00 und wartet auf die nächste Runde', () => {
   const state = newGame();
-  assert.deepEqual(state.clock, { day: 1, hour: 0, running: true, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(state.clock, { day: 1, hour: C.DAY_START_HOUR, running: true, speed: C.DEFAULT_SPEED });
   assert.equal(C.isRoundOpen(state), true);
-  for (let i = 0; i < 23; i += 1) {
+  for (let i = 0; i < C.DAY_HOURS - C.DAY_START_HOUR - 1; i += 1) {
     const step = C.tickClock(state);
     assert.equal(step.ok, true);
     assert.equal(step.ended, false);
@@ -423,7 +464,7 @@ test('Tagesrunde läuft in 24 Takten, stoppt um 24:00 und wartet auf die nächst
   assert.equal(state.clock.hour, 24);
   assert.equal(C.setClockSpeed(state, 4).error, 'roundClosed');
   assert.equal(C.startNextRound(state).day, 2);
-  assert.equal(state.clock.hour, 0);
+  assert.equal(state.clock.hour, C.DAY_START_HOUR);
   assert.equal(state.clock.day, 2);
   assert.equal(state.clock.running, true);
   assert.equal(C.startNextRound(state).error, 'roundRunning');
@@ -444,9 +485,10 @@ test('Nach Tag 7 löst die nächste Runde die Woche auf, nach Woche 52 die Saiso
   assert.equal(res.ok, true);
   assert.equal(res.weekResolved, true);
   assert.equal(res.day, 1);
+  assert.equal(res.hour, C.DAY_START_HOUR);
   assert.equal(state.week, 11);
   assert.equal(state.clock.day, 1);
-  assert.equal(state.clock.hour, 0);
+  assert.equal(state.clock.hour, C.DAY_START_HOUR);
   assert.equal(state.clock.running, true);
   assert.equal(res.report.resolvedWeek, 10);
   assert.equal(state.history.length, 1);
@@ -524,7 +566,7 @@ test('Normalisieren ergänzt die Tagesuhr für alte Stände und begrenzt sie', (
   const old = JSON.parse(JSON.stringify(raw));
   delete old.clock;
   const migrated = C.normalizeState(old);
-  assert.deepEqual(migrated.clock, { day: 1, hour: 0, running: false, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(migrated.clock, { day: 1, hour: C.DAY_START_HOUR, running: false, speed: C.DEFAULT_SPEED });
   const odd = JSON.parse(JSON.stringify(raw));
   odd.clock = { day: 99, hour: -5, running: 'yes', speed: 7 };
   const fixed = C.normalizeState(odd);
@@ -563,7 +605,7 @@ test('Feinkacheln: Strukturen belegen 2 × 2 Kacheln und alte 12 × 8-Stände we
   }
   assert.equal(C.buildStructure(state, C.idxOf(3, 0), 'compost').ok, true);
   const blocked = C.idxOf(2, 0);
-  assert.equal(C.buildStructure(state, blocked, 'hedge_tall').error, 'noSpace');
+  assert.equal(C.buildStructure(state, blocked, 'bench').error, 'noSpace');
   assert.equal(C.canPlaceStructure(state, blocked), false);
   assert.equal(C.clearCell(state, C.idxOf(1, 1)).ok, true);
   assert.equal(state.grid[anchor].kind, 'grass');

@@ -22,13 +22,15 @@ Según el artículo 3 de la Ley alemana de Jardines Familiares (BKleingG), una c
 
 La caseta y cada árbol dan sombra hacia el nordeste. Coloca los cultivos amantes del sol lejos del lado norte y este de la caseta.
 
-También decides si respetas el descanso del mediodía. Si lo haces, los trabajos ruidosos se planifican por la mañana. Si no, los trabajos ruidosos cuestan un 20 % menos, pero cada acción ruidosa cuenta como infracción.
+El descanso del mediodía siempre se respeta. Los trabajos ruidosos (construir, despejar, cortar el césped, podar setos) solo son posibles de 8 a 13 y de 15 a 20 horas. No hay descuento por incumplir las horas de descanso.
 
 ## 3. El plano del jardín: casillas, sol y sombra
 
 La parcela es una cuadrícula de 24 × 16 casillas: 24 columnas y 16 filas. Cada casilla mide 1 m². Las columnas se llaman A a X y las filas 1 a 16, así que la casilla A1 está arriba a la izquierda. Una casilla puede ser hierba, un bancal, una estructura o parte de la caseta.
 
 En pantallas estrechas de menos de 720 px el plano se muestra en cuatro partes: A–F, G–L, M–R y S–X. Usa los cuatro botones encima del plano para cambiar de parte. En pantallas más anchas se ven las 24 columnas a la vez. En pantallas estrechas cada casilla mide al menos 44 × 44 píxeles; en pantallas anchas las casillas son más pequeñas y están pensadas para ratón o dedo.
+
+Haz clic o toca una casilla para ver todas las acciones posibles en ese momento como botones directos. La lista depende de la casilla, la semana y la hora: por ejemplo cortar el césped, construir un bancal elevado o un invernadero, o plantar un cultivo de temporada. Primero eliges el cultivo y después el método de cultivo con otro toque. Las acciones prohibidas o imposibles no aparecen.
 
 El sol está en el sudoeste. La caseta y todos los árboles dan sombra hacia el norte y el este. Justo al norte de un obstáculo, una casilla tiene uno o dos niveles de sombra; dos o cuatro casillas más al nordeste y al este tienen sombra ligera. El plano muestra la sombra con rayado. La sombra reduce la necesidad de agua de todos los cultivos.
 
@@ -39,14 +41,14 @@ Sobre hierba puedes construir un bancal plano (3 €) o elevado (17,5 €). Un b
 - Manzano: 45 €, fruta en las semanas 38–44, da sombra, diseño +4.
 - Peral: 45 €, fruta en las semanas 37–43, da sombra, diseño +4.
 - Árbol de sombra (tilo): 40 €, sin fruta, da sombra, diseño +4.
-- Seto bajo, 1,2 m: 25 €, diseño +2, permitido por el club.
-- Seto alto, 1,8 m: 38 €, diseño 0, cuenta como infracción. Puedes recortarlo a 1,2 m pagando una tarifa.
+- Seto, 1,2 m: 25 €, diseño +2. Los setos más altos están prohibidos y no se pueden construir.
 - Banco: 30 €, diseño +2.
 - Parterre de flores: 18 €, diseño +3, da un 5 % más de rendimiento a todos los bancales vecinos.
 - Compostero: 40 €, diseño +2, da una unidad de compost por semana (máximo 10). Solo se permite un compostero.
 - Estanque: 70 €, diseño +5.
 - Barril de lluvia: 35 €, almacena 300 L, diseño +1. Solo con suministro de agua de lluvia.
 - Depósito de agua: 90 €, almacena 1000 L, diseño +2. Solo con suministro de agua de lluvia.
+- Invernadero: 60 €, diseño +3. Los bancales justo al lado pueden plantarse 2 semanas antes o después y crecen un 8 % más rápido. Solo se permite un invernadero.
 
 Los vecinos son las ocho casillas de alrededor. El cultivo mixto y la bonificación del parterre de flores usan estos vecinos.
 
@@ -114,11 +116,12 @@ El juego aplica estas reglas legales de la Ley alemana de Jardines Familiares (B
 - § 3 BKleingG: una parcela debe medir como máximo 400 m². Una caseta puede tener como máximo 24 m² incluida una terraza cubierta y no debe ser apta para vivir de forma permanente. La parcela mide 384 m² y cada tipo de caseta se queda por debajo de 24 m².
 - § 5 BKleingG limita el alquiler a cuatro veces el alquiler agrícola local. El juego no calcula alquileres; el contrato lo fija el club. Para contratos reales, pregunta al club o a un abogado.
 
-El club añade sus propias normas, que son reglas de juego y no citas de la ley:
+El club añade sus propias normas, que son reglas de juego y no citas de la ley. El juego las aplica: no es posible incumplirlas.
 
 - Al menos el 25 % de la parcela debe ser superficie productiva: bancales y árboles frutales. Son al menos 96 de las 384 casillas. La regla del tercio que se menciona a menudo no está escrita en el BKleingG; puede aparecer en un contrato o en estatutos locales.
-- Los setos pueden medir como máximo 1,2 m de alto. Un seto de 1,8 m cuesta 4 puntos de cumplimiento cada uno y no da puntos de diseño. Puedes recortarlo a 1,2 m; es un trabajo ruidoso.
-- Descanso del mediodía de 13 a 15 horas: los trabajos ruidosos son construir, despejar, mover y cortar setos. Si respetas las horas de descanso, estas acciones cuestan el precio normal. Si desactivas el modo de descanso, cuestan un 20 % menos, pero cada una añade 3 puntos de penalización y una infracción.
+- Los setos pueden medir como máximo 1,2 m de alto. Un seto más alto no se puede construir. Las partidas antiguas con un seto de 1,8 m lo muestran como problema; puedes recortarlo a 1,2 m.
+- Descanso del mediodía de 13 a 15 horas y descanso nocturno de 20 a 8 horas: los trabajos ruidosos son construir, despejar, cortar el césped y cortar setos. Solo son posibles de 8 a 13 y de 15 a 20 horas. No hay descuento ni contador de infracciones por incumplirlas.
+- Solo se permite un invernadero. Ocupa 2 × 2 casillas (4 m²), da 3 puntos de diseño y permite plantar los bancales justo al lado 2 semanas antes o después; esos bancales también crecen un 8 % más rápido.
 - La falta de superficie productiva cuesta 8 puntos de cumplimiento en el concurso. Las buenas inspecciones añaden puntos de favor, hasta 6.
 
 La puntuación de cumplimiento empieza en 20 puntos. Se restan las penalizaciones y se suman los puntos de favor, con un máximo de 20 y un mínimo de 0.

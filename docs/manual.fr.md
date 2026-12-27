@@ -22,13 +22,15 @@ Selon l'article 3 de la loi allemande sur les jardins familiaux (BKleingG), une 
 
 La cabane et chaque arbre font de l'ombre vers le nord-est. Placez les cultures aimant le soleil à l'écart du côté nord et est de la cabane.
 
-Vous décidez aussi de respecter ou non le repos de midi. Si oui, les travaux bruyants sont prévus le matin. Sinon, les travaux bruyants coûtent 20 % de moins, mais chaque action bruyante compte comme une infraction.
+Le repos de midi est toujours respecté. Les travaux bruyants (construire, dégager, tondre, tailler les haies) ne sont possibles que de 8 à 13 heures et de 15 à 20 heures. Il n'y a aucune réduction pour non-respect des heures de repos.
 
 ## 3. Le plan du jardin : cases, soleil et ombre
 
 La parcelle est une grille de 24 × 16 cases : 24 colonnes et 16 rangées. Chaque case mesure 1 m². Les colonnes vont de A à X et les rangées de 1 à 16 ; la case A1 se trouve en haut à gauche. Une case peut être de l'herbe, une plate-bande, une structure ou une partie de la cabane.
 
 Sur les écrans étroits de moins de 720 px, le plan est affiché en quatre parties : A–F, G–L, M–R et S–X. Utilisez les quatre boutons au-dessus du plan pour changer de partie. Sur les écrans plus larges, les 24 colonnes sont visibles en même temps. Sur les écrans étroits, chaque case mesure au moins 44 × 44 pixels ; sur les grands écrans, les cases sont plus petites et conçues pour la souris ou le doigt.
+
+Cliquez ou touchez une case pour voir toutes les actions possibles à cet instant, sous forme de boutons directs. La liste dépend de la case, de la semaine et de l'heure : par exemple tondre la pelouse, construire une planche surélevée ou une serre, ou planter une culture de saison. Vous choisissez d'abord la culture, puis le mode de culture d'un autre toucher. Les actions interdites ou impossibles n'apparaissent pas.
 
 Le soleil se trouve au sud-ouest. La cabane et tous les arbres font de l'ombre vers le nord et l'est. Directement au nord d'un obstacle, une case a un ou deux niveaux d'ombre ; deux à quatre cases plus au nord-est et à l'est ont une ombre légère. Le plan montre l'ombre par des hachures. L'ombre réduit le besoin en eau de toutes les cultures.
 
@@ -39,14 +41,14 @@ Sur l'herbe, vous pouvez construire une plate-bande plate (3 €) ou surélevée
 - Pommier : 45 €, fruits aux semaines 38–44, fait de l'ombre, aménagement +4.
 - Poirier : 45 €, fruits aux semaines 37–43, fait de l'ombre, aménagement +4.
 - Arbre d'ombrage (tilleul) : 40 €, pas de fruits, fait de l'ombre, aménagement +4.
-- Haie basse, 1,2 m : 25 €, aménagement +2, autorisée par le club.
-- Haie haute, 1,8 m : 38 €, aménagement 0, compte comme une infraction. Vous pouvez la tailler à 1,2 m contre un frais.
+- Haie, 1,2 m : 25 €, aménagement +2. Les haies plus hautes sont interdites et ne peuvent pas être construites.
 - Banc : 30 €, aménagement +2.
 - Parterre de fleurs : 18 €, aménagement +3, donne 5 % de rendement en plus à toutes les planches voisines.
 - Emplacement de compost : 40 €, aménagement +2, fournit une unité de compost par semaine (10 au maximum). Un seul emplacement de compost est autorisé.
 - Mare : 70 €, aménagement +5.
 - Fût à eau de pluie : 35 €, stocke 300 L, aménagement +1. Uniquement avec l'approvisionnement en eau de pluie.
 - Cuve d'eau : 90 €, stocke 1000 L, aménagement +2. Uniquement avec l'approvisionnement en eau de pluie.
+- Serre : 60 €, aménagement +3. Les planches juste à côté peuvent être plantées 2 semaines plus tôt ou plus tard et poussent 8 % plus vite. Une seule serre est autorisée.
 
 Les voisins sont les huit cases environnantes. La culture mixte et le bonus du parterre de fleurs utilisent ces voisins.
 
@@ -114,11 +116,12 @@ Le jeu applique ces règles légales de la loi allemande sur les jardins familia
 - § 3 BKleingG : une parcelle devrait mesurer au maximum 400 m². Une cabane ne doit pas dépasser 24 m², terrasse couverte comprise, et ne doit pas convenir à une habitation permanente. La parcelle mesure 384 m² et chaque type de cabane reste sous 24 m².
 - § 5 BKleingG limite le loyer à quatre fois le loyer agricole local. Le jeu ne calcule pas de loyer ; le bail est fixé par le club. Pour un vrai contrat, demandez au club ou à un avocat.
 
-Le club ajoute ses propres règles, qui sont des règles de jeu et non des citations de la loi :
+Le club ajoute ses propres règles, qui sont des règles de jeu et non des citations de la loi. Le jeu les applique : il est impossible de les enfreindre.
 
 - Au moins 25 % de la parcelle doit être une surface productive : planches et arbres fruitiers. Cela fait au moins 96 des 384 cases. La règle du tiers souvent évoquée n'est pas écrite dans le BKleingG ; elle peut figurer dans un bail ou des statuts locaux.
-- Les haies peuvent mesurer au maximum 1,2 m de haut. Une haie de 1,8 m coûte 4 points de conformité chacune et ne donne aucun point d'aménagement. Vous pouvez la tailler à 1,2 m ; c'est un travail bruyant.
-- Repos de midi de 13 à 15 heures : les travaux bruyants sont construire, dégager, déplacer et tailler les haies. Si vous respectez les heures de repos, ces actions coûtent le prix normal. Si vous désactivez le mode repos, elles coûtent 20 % de moins, mais chacune ajoute 3 points de pénalité et une infraction.
+- Les haies peuvent mesurer au maximum 1,2 m de haut. Une haie plus haute ne peut pas être construite. Les anciennes sauvegardes avec une haie de 1,8 m la signalent comme problème ; vous pouvez la tailler à 1,2 m.
+- Repos de midi de 13 à 15 heures et repos nocturne de 20 à 8 heures : les travaux bruyants sont construire, dégager, tondre et tailler les haies. Ils ne sont possibles que de 8 à 13 heures et de 15 à 20 heures. Aucune réduction et aucun compteur d'infractions pour non-respect.
+- Une seule serre est autorisée. Elle occupe 2 × 2 cases (4 m²), donne 3 points d'aménagement et permet aux planches juste à côté d'être plantées 2 semaines plus tôt ou plus tard ; ces planches poussent aussi 8 % plus vite.
 - Un manque de surface productive coûte 8 points de conformité au concours. Les bonnes inspections ajoutent des points de faveur, jusqu'à 6.
 
 Le score de conformité commence à 20 points. Les pénalités sont soustraites et les points de faveur ajoutés, avec un maximum de 20 et un minimum de 0.

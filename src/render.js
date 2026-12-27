@@ -354,14 +354,19 @@
       return;
     }
     clear(summary);
-    summary.appendChild(el('p', 'info-line', t('rules.parcel', { area: I18n.formatNumber(Core.PARCEL_AREA) })));
-    summary.appendChild(el('p', 'info-line', t('rules.lodge', { area: I18n.formatNumber(state.lodge.area) })));
-    summary.appendChild(el('p', 'info-line', t('rules.productive', { percent: rules.productivePercent, need: Core.MIN_PRODUCTIVE_PERCENT })));
+    summary.appendChild(el('h3', 'opt-group-title', t('rules.legalTitle')));
+    summary.appendChild(el('p', 'info-line info-ok', '✓ ' + t('rules.checkUse')));
+    summary.appendChild(el('p', 'info-line info-ok', '✓ ' + t('rules.parcel', { area: I18n.formatNumber(Core.PARCEL_AREA) })));
+    summary.appendChild(el('p', 'info-line info-ok', '✓ ' + t('rules.lodge', { area: I18n.formatNumber(state.lodge.area) })));
+    summary.appendChild(el('h3', 'opt-group-title', t('rules.heading')));
+    var productiveOk = rules.productivePercent >= Core.MIN_PRODUCTIVE_PERCENT;
+    summary.appendChild(el('p', 'info-line ' + (productiveOk ? 'info-ok' : 'info-warn'), (productiveOk ? '✓ ' : '! ') + t('rules.productive', { percent: rules.productivePercent, need: Core.MIN_PRODUCTIVE_PERCENT })));
+    var hedgeOk = rules.tallHedges === 0;
+    summary.appendChild(el('p', 'info-line ' + (hedgeOk ? 'info-ok' : 'info-warn'), (hedgeOk ? '✓ ' : '! ') + (hedgeOk ? t('rules.hedgeRule') : t('rules.hedge', { count: rules.tallHedges }))));
     if (state.stats.quietViolations > 0) {
-      summary.appendChild(el('p', 'info-line info-warn', t('rules.quiet', { count: state.stats.quietViolations })));
-    }
-    if (rules.tallHedges > 0) {
-      summary.appendChild(el('p', 'info-line info-warn', t('rules.hedge', { count: rules.tallHedges })));
+      summary.appendChild(el('p', 'info-line info-warn', '! ' + t('rules.quiet', { count: state.stats.quietViolations })));
+    } else {
+      summary.appendChild(el('p', 'info-line info-ok', '✓ ' + t('turn.quietLabel') + ': ' + t('turn.quietOn')));
     }
     clear(issuesList);
     if (rules.issues.length === 0) {
@@ -511,262 +516,290 @@
     return btn;
   }
 
-  function renderActions(state, idx, ui) {
-    var bedMaterial = ui ? ui.bedMaterial : '';
-    var actions = document.getElementById('cell-actions');
-    clear(actions);
+  function money(value) {
+    return I18n.formatMoney(value);
+  }
+
+  function optionBtn(icon, label, action, opts) {
+    var o = opts || {};
+    var btn = el('button', 'btn option-btn' + (o.primary ? ' btn-primary' : ' btn-secondary') + (o.quiet ? ' btn-quiet' : ''));
+    btn.type = 'button';
+    btn.dataset.action = action;
+    if (o.id) {
+      btn.id = o.id;
+    }
+    if (o.dataset) {
+      for (var key in o.dataset) {
+        if (Object.prototype.hasOwnProperty.call(o.dataset, key)) {
+          btn.dataset[key] = o.dataset[key];
+        }
+      }
+    }
+    var ico = el('span', 'option-icon', icon);
+    ico.setAttribute('aria-hidden', 'true');
+    btn.appendChild(ico);
+    btn.appendChild(el('span', 'option-label', label));
+    return btn;
+  }
+
+  // Renders every action that is possible on this field right now as a direct
+  // button: filtered by season/week and by the permitted hours for noisy work.
+  function renderFieldOptions(state, idx, ui) {
+    var box = document.getElementById('cell-actions');
+    if (!box) {
+      return;
+    }
+    clear(box);
     if (idx === null) {
       return;
     }
+    box.setAttribute('aria-label', t('field.actions'));
     if (state.finished) {
-      actions.appendChild(el('p', 'hint', t('error.finished')));
+      box.appendChild(el('p', 'hint opt-hint', t('error.finished')));
       return;
     }
     if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
-      actions.appendChild(el('p', 'hint', t('error.roundClosed')));
+      box.appendChild(el('p', 'hint opt-hint', t('error.roundClosed')));
       return;
     }
     var cell = state.grid[idx];
+    if (cell.kind === 'lodge') {
+      return;
+    }
     var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
-    actions.setAttribute('aria-label', t('field.actions'));
+    var week = state.week;
+    var noisyOk = Core.isNoisyTime(state);
+    var mats = state.materials || { leaves: 0, wood: 0, chips: 0 };
+    var added = 0;
+
+    function addGroup(titleKey, items) {
+      if (!items || items.length === 0) {
+        return;
+      }
+      var group = el('div', 'opt-group');
+      group.appendChild(el('h3', 'opt-group-title', t(titleKey)));
+      var list = el('div', 'opt-list');
+      for (var i = 0; i < items.length; i += 1) {
+        var it = items[i];
+        list.appendChild(optionBtn(it.icon, it.label, it.action, it));
+        added += 1;
+      }
+      group.appendChild(list);
+      box.appendChild(group);
+    }
+
+    function hint(text) {
+      box.appendChild(el('p', 'hint opt-hint', text));
+    }
+
     if (cell.kind === 'grass') {
       if (cell.cover === 'meadow') {
-        actions.appendChild(makeButton('btn-clear-cover', 'clear-cover', t('action.clearCover'), 'btn-quiet'));
-        return;
-      }
-      if (cell.cover === 'lawn') {
+        addGroup('group.care', [
+          { icon: '🧹', label: t('action.clearCover'), action: 'clear-cover', quiet: true }
+        ]);
+      } else if (cell.cover === 'lawn') {
+        var lawnItems = [];
         if (cell.coverAge >= Core.LAWN_MOW_WEEKS) {
-          actions.appendChild(makeButton('btn-mow', 'mow', t('action.mow', { cost: I18n.formatMoney(Core.noisyCost(state, Core.MOW_COST)) }), 'btn-primary'));
+          if (noisyOk) {
+            lawnItems.push({ icon: '✂️', label: t('action.mow', { cost: money(Core.noisyCost(state, Core.MOW_COST)) }), action: 'mow', primary: true });
+          }
+        } else {
+          hint(t('error.notGrown'));
         }
-        actions.appendChild(makeButton('btn-clear-cover', 'clear-cover', t('action.clearCover'), 'btn-quiet'));
-        return;
+        lawnItems.push({ icon: '🧹', label: t('action.clearCover'), action: 'clear-cover', quiet: true });
+        addGroup('group.care', lawnItems);
+      } else {
+        if (noisyOk) {
+          var buildItems = [];
+          var flatCost = Core.noisyCost(state, Core.bedBaseCost(false, null));
+          buildItems.push({ icon: '🟫', label: t('action.buildFlat', { cost: money(flatCost) }), action: 'build-flat' });
+          if (mats.wood >= Core.WOOD_PER_BED) {
+            buildItems.push({
+              icon: '🪵',
+              label: t('action.buildFlat', { cost: money(Core.noisyCost(state, Core.bedBaseCost(false, 'wood'))) }) + ' · ' + t('build.material.wood'),
+              action: 'build-flat',
+              dataset: { material: 'wood' }
+            });
+          }
+          buildItems.push({ icon: '🪴', label: t('action.buildRaised', { cost: money(Core.noisyCost(state, Core.bedBaseCost(true, null))) }), action: 'build-raised' });
+          if (mats.wood >= Core.WOOD_PER_BED) {
+            buildItems.push({
+              icon: '🪵',
+              label: t('action.buildRaised', { cost: money(Core.noisyCost(state, Core.bedBaseCost(true, 'wood'))) }) + ' · ' + t('build.material.wood'),
+              action: 'build-raised',
+              dataset: { material: 'wood' }
+            });
+          }
+          if (mats.chips >= Core.CHIPS_PER_RAISED_BED) {
+            buildItems.push({
+              icon: '🪓',
+              label: t('action.buildRaised', { cost: money(Core.noisyCost(state, Core.bedBaseCost(true, 'chips'))) }) + ' · ' + t('build.material.chips'),
+              action: 'build-raised',
+              dataset: { material: 'chips' }
+            });
+          }
+          if (Core.countStructures(state, 'greenhouse') === 0) {
+            var gh = Core.STRUCTURES.greenhouse;
+            buildItems.push({
+              icon: gh.icon,
+              label: t('structure.greenhouse') + ' · ' + money(Core.noisyCost(state, gh.cost)),
+              action: 'build-structure',
+              dataset: { structure: 'greenhouse' }
+            });
+          }
+          addGroup('group.build', buildItems);
+
+          var structItems = [];
+          var sids = Object.keys(Core.STRUCTURES);
+          for (var si = 0; si < sids.length; si += 1) {
+            var sid = sids[si];
+            var sdef = Core.STRUCTURES[sid];
+            if (sid === 'greenhouse' || sdef.buildable === false) {
+              continue;
+            }
+            if (sdef.rainOnly && state.supply !== 'rain') {
+              continue;
+            }
+            if (sid === 'compost' && Core.countStructures(state, 'compost') > 0) {
+              continue;
+            }
+            structItems.push({
+              icon: sdef.icon,
+              label: t('structure.' + sid) + ' · ' + money(Core.noisyCost(state, sdef.cost)),
+              action: 'build-structure',
+              dataset: { structure: sid }
+            });
+          }
+          addGroup('group.structures', structItems);
+        }
+        var sowItems = [];
+        if (week >= 10 && week <= 36) {
+          sowItems.push({ icon: '🌼', label: t('action.sowMeadow', { cost: money(Core.MEADOW_COST) }), action: 'sow-meadow' });
+        }
+        if (week >= 10 && week <= 40) {
+          sowItems.push({ icon: '🌿', label: t('action.sowLawn', { cost: money(Core.LAWN_COST) }), action: 'sow-lawn' });
+        }
+        addGroup('group.sow', sowItems);
       }
-      actions.appendChild(makeButton('btn-sow-meadow', 'sow-meadow', t('action.sowMeadow', { cost: I18n.formatMoney(Core.MEADOW_COST) })));
-      actions.appendChild(makeButton('btn-sow-lawn', 'sow-lawn', t('action.sowLawn', { cost: I18n.formatMoney(Core.LAWN_COST) })));
-      var matLabel = el('label', 'field-label', t('build.material'));
-      matLabel.htmlFor = 'bed-material';
-      actions.appendChild(matLabel);
-      var matSelect = el('select', 'input');
-      matSelect.id = 'bed-material';
-      matSelect.autocomplete = 'off';
-      matSelect.appendChild(selectOption('', t('build.material.none')));
-      matSelect.appendChild(selectOption('wood', t('build.material.wood') + ' · ' + I18n.formatNumber(state.materials.wood)));
-      matSelect.appendChild(selectOption('chips', t('build.material.chips') + ' · ' + I18n.formatNumber(state.materials.chips)));
-      matSelect.value = bedMaterial || '';
-      actions.appendChild(matSelect);
-      actions.appendChild(el('p', 'hint', t('build.materialHint')));
-      var flatBase = Core.bedBaseCost(false, bedMaterial === 'wood' ? 'wood' : null);
-      var flatBtn = makeButton('btn-build-flat', 'build-flat', t('action.buildFlat', { cost: I18n.formatMoney(Core.noisyCost(state, flatBase)) }));
-      if (bedMaterial === 'chips') {
-        flatBtn.disabled = true;
+    } else if (cell.kind === 'bed') {
+      if (!cell.crop && cell.method !== 'green_manure') {
+        var chosen = ui && ui.buildCrop && Core.CROPS[ui.buildCrop] && Core.isInWindowAt(state, idx, ui.buildCrop) ? ui.buildCrop : '';
+        if (chosen) {
+          var methods = Core.availableMethods(state, idx, chosen);
+          var cropDef = Core.CROPS[chosen];
+          var methodItems = [];
+          for (var m = 0; m < methods.length; m += 1) {
+            var mid = methods[m];
+            var own = Core.usesOwnSeed(state, chosen, mid);
+            methodItems.push({
+              icon: own ? '✨' : cropDef.icon,
+              label: t('method.' + mid) + ' · ' + money(Core.plantCostFor(state, chosen, mid)),
+              action: 'plant',
+              dataset: { crop: chosen, method: mid },
+              primary: m === 0
+            });
+          }
+          var cropGroup = el('div', 'opt-group');
+          cropGroup.appendChild(el('h3', 'opt-group-title', t('group.crops')));
+          cropGroup.appendChild(el('p', 'opt-current', cropDef.icon + ' ' + t('crop.' + chosen)));
+          var mlist = el('div', 'opt-list');
+          for (var mi = 0; mi < methodItems.length; mi += 1) {
+            mlist.appendChild(optionBtn(methodItems[mi].icon, methodItems[mi].label, 'plant', methodItems[mi]));
+            added += 1;
+          }
+          cropGroup.appendChild(mlist);
+          var backBtn = optionBtn('↩️', t('field.backToCrops'), 'back-to-crops', { quiet: true });
+          cropGroup.appendChild(backBtn);
+          box.appendChild(cropGroup);
+        } else {
+          var cropItems = [];
+          var cropIds = Object.keys(Core.CROPS);
+          for (var ci = 0; ci < cropIds.length; ci += 1) {
+            var cid = cropIds[ci];
+            if (!Core.isInWindowAt(state, idx, cid)) {
+              continue;
+            }
+            var cMethods = Core.availableMethods(state, idx, cid);
+            if (cMethods.length === 0) {
+              continue;
+            }
+            var best = null;
+            for (var cm = 0; cm < cMethods.length; cm += 1) {
+              var cst = Core.plantCostFor(state, cid, cMethods[cm]);
+              if (best === null || cst < best) {
+                best = cst;
+              }
+            }
+            cropItems.push({
+              icon: Core.CROPS[cid].icon,
+              label: t('crop.' + cid) + ' · ' + money(best),
+              action: 'pick-crop',
+              dataset: { crop: cid }
+            });
+          }
+          if (cropItems.length === 0) {
+            hint(t('field.noCropInSeason'));
+          } else {
+            addGroup('group.crops', cropItems);
+          }
+        }
+        var soilItems = [];
+        if (week >= 10 && week <= 44) {
+          soilItems.push({ icon: '🌱', label: t('action.sowGreen', { cost: money(Core.METHODS.green_manure.cost) }), action: 'sow-green' });
+        }
+        if (state.compost > 0 && cell.fertility < 5) {
+          soilItems.push({ icon: '♻️', label: t('action.compost'), action: 'compost' });
+        }
+        if (!cell.leafMulch && mats.leaves >= 1) {
+          soilItems.push({ icon: '🍂', label: t('action.mulch'), action: 'mulch' });
+        }
+        if (noisyOk) {
+          soilItems.push({ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true });
+        }
+        addGroup('group.care', soilItems);
+      } else {
+        var careItems = [];
+        if (cell.method === 'green_manure') {
+          if (cell.growth >= 8) {
+            careItems.push({ icon: '🌿', label: t('action.digIn'), action: 'dig-in', primary: true });
+          }
+        } else if (cell.crop && Core.isHarvestable(state, idx, shade)) {
+          careItems.push({ icon: Core.CROPS[cell.crop].icon, label: t('action.harvest'), action: 'harvest', primary: true });
+        }
+        if (state.compost > 0 && cell.fertility < 5) {
+          careItems.push({ icon: '♻️', label: t('action.compost'), action: 'compost' });
+        }
+        if (cell.method !== 'green_manure' && !cell.leafMulch && mats.leaves >= 1) {
+          careItems.push({ icon: '🍂', label: t('action.mulch'), action: 'mulch' });
+        }
+        if (noisyOk) {
+          careItems.push({ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true });
+        }
+        addGroup('group.care', careItems);
       }
-      actions.appendChild(flatBtn);
-      var raisedBase = Core.bedBaseCost(true, bedMaterial === 'wood' || bedMaterial === 'chips' ? bedMaterial : null);
-      actions.appendChild(makeButton('btn-build-raised', 'build-raised', t('action.buildRaised', { cost: I18n.formatMoney(Core.noisyCost(state, raisedBase)) })));
-      return;
-    }
-    if (cell.kind === 'bed') {
-      if (cell.method === 'green_manure' && cell.growth >= 8) {
-        actions.appendChild(makeButton('btn-dig-in', 'dig-in', t('action.digIn'), 'btn-primary'));
-      } else if (cell.crop && Core.isHarvestable(state, idx, shade)) {
-        actions.appendChild(makeButton('btn-harvest', 'harvest', t('action.harvest'), 'btn-primary'));
-      }
-      if (state.compost > 0 && cell.fertility < 5) {
-        actions.appendChild(makeButton('btn-compost', 'compost', t('action.compost')));
-      }
-      if (cell.method !== 'green_manure' && !cell.leafMulch && state.materials.leaves >= 1) {
-        actions.appendChild(makeButton('btn-mulch', 'mulch', t('action.mulch')));
-      }
-      actions.appendChild(makeButton('btn-remove', 'remove', t('action.remove', { cost: I18n.formatMoney(Core.clearCost(state, idx)) }), 'btn-quiet'));
-      return;
-    }
-    if (cell.kind === 'structure') {
-      if (cell.structure === 'hedge_tall') {
-        actions.appendChild(makeButton('btn-trim', 'trim', t('action.trimHedge', { cost: I18n.formatMoney(Core.noisyCost(state, 15)) }), 'btn-primary'));
+    } else if (cell.kind === 'structure') {
+      var sItems = [];
+      if (cell.structure === 'hedge_tall' && noisyOk) {
+        sItems.push({ icon: '✂️', label: t('action.trimHedge', { cost: money(Core.noisyCost(state, 15)) }), action: 'trim', primary: true });
       }
       if ((cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx, shade)) {
-        actions.appendChild(makeButton('btn-harvest-tree', 'harvest-tree', t('action.harvestTree'), 'btn-primary'));
+        sItems.push({ icon: '🧺', label: t('action.harvestTree'), action: 'harvest-tree', primary: true });
       }
       var treeDef = Core.STRUCTURES[cell.structure];
-      if (treeDef && treeDef.tree && Core.isPruneWindow(state.week) && !cell.pruned) {
-        actions.appendChild(makeButton('btn-prune', 'prune', t('action.prune')));
+      if (treeDef && treeDef.tree && Core.isPruneWindow(week) && !cell.pruned) {
+        sItems.push({ icon: '🪚', label: t('action.prune'), action: 'prune' });
       }
-      actions.appendChild(makeButton('btn-remove', 'remove', t('action.remove', { cost: I18n.formatMoney(Core.clearCost(state, idx)) }), 'btn-quiet'));
+      if (noisyOk) {
+        sItems.push({ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true });
+      }
+      addGroup('group.care', sItems);
     }
-  }
 
-  function selectOption(value, label, disabled) {
-    var opt = el('option', null, label);
-    opt.value = value;
-    if (disabled) {
-      opt.disabled = true;
+    if (added === 0) {
+      hint(t('field.noneNow'));
     }
-    return opt;
-  }
-
-  function syncBuildControls(state, ui) {
-    var cropSelect = document.getElementById('crop-select');
-    var methodSelect = document.getElementById('method-select');
-    var methodDesc = document.getElementById('method-desc');
-    var plantBtn = document.getElementById('btn-plant');
-    var greenBtn = document.getElementById('btn-sow-green');
-    if (cropSelect && methodSelect) {
-      if (ui.buildCrop && (!Core.CROPS[ui.buildCrop] || !Core.isInWindow(ui.buildCrop, state.week))) {
-        ui.buildCrop = '';
-        ui.buildMethod = '';
-      }
-      cropSelect.value = ui.buildCrop || '';
-      clear(methodSelect);
-      if (!ui.buildCrop) {
-        methodSelect.appendChild(selectOption('', t('build.chooseMethod'), true));
-        methodSelect.disabled = true;
-        ui.buildMethod = '';
-        if (methodDesc) {
-          methodDesc.textContent = '';
-        }
-        if (plantBtn) {
-          plantBtn.disabled = true;
-          plantBtn.textContent = t('action.plant', { cost: I18n.formatMoney(0) });
-        }
-      } else {
-        var methods = Core.availableMethods(state, ui.selected, ui.buildCrop);
-        if (methods.indexOf(ui.buildMethod) < 0) {
-          ui.buildMethod = methods.length > 0 ? methods[0] : '';
-        }
-        methodSelect.disabled = methods.length === 0;
-        methodSelect.appendChild(selectOption('', t('build.chooseMethod'), true));
-        for (var m = 0; m < methods.length; m += 1) {
-          methodSelect.appendChild(selectOption(methods[m], t('method.' + methods[m])));
-        }
-        methodSelect.value = ui.buildMethod;
-        if (methodDesc) {
-          var descText = ui.buildMethod ? t('method.desc.' + ui.buildMethod) : t('error.methodNotAllowed');
-          if (ui.buildMethod && Core.usesOwnSeed(state, ui.buildCrop, ui.buildMethod)) {
-            descText += ' ' + t('method.ownSeedCost', { cost: I18n.formatMoney(Core.plantCostFor(state, ui.buildCrop, ui.buildMethod)) });
-          }
-          methodDesc.textContent = descText;
-        }
-        if (plantBtn) {
-          plantBtn.disabled = !ui.buildMethod;
-          var own = ui.buildMethod ? Core.usesOwnSeed(state, ui.buildCrop, ui.buildMethod) : false;
-          var cost = ui.buildMethod ? Core.plantCostFor(state, ui.buildCrop, ui.buildMethod) : 0;
-          plantBtn.textContent = own
-            ? t('action.plantOwnSeed', { cost: I18n.formatMoney(cost) })
-            : t('action.plant', { cost: I18n.formatMoney(cost) });
-        }
-      }
-      if (greenBtn) {
-        greenBtn.textContent = t('build.greenBtn', { cost: I18n.formatMoney(Core.METHODS.green_manure.cost) });
-      }
-    }
-    var structureSelect = document.getElementById('structure-select');
-    var structureDesc = document.getElementById('structure-desc');
-    var structureBtn = document.getElementById('btn-build-structure');
-    if (structureSelect) {
-      var structureOk = Boolean(ui.buildStructure && Core.STRUCTURES[ui.buildStructure]);
-      if (structureOk && Core.STRUCTURES[ui.buildStructure].rainOnly && state.supply !== 'rain') {
-        structureOk = false;
-        ui.buildStructure = '';
-      }
-      structureSelect.value = structureOk ? ui.buildStructure : '';
-      if (structureDesc) {
-        structureDesc.textContent = structureOk ? t('structure.desc.' + ui.buildStructure) : '';
-      }
-      if (structureBtn) {
-        structureBtn.disabled = !structureOk;
-        structureBtn.textContent = t('build.structureBtn', { cost: I18n.formatMoney(structureOk ? Core.noisyCost(state, Core.STRUCTURES[ui.buildStructure].cost) : 0) });
-      }
-    }
-  }
-
-  function renderBuildArea(state, ui) {
-    var area = document.getElementById('build-area');
-    clear(area);
-    if (ui.selected === null || state.finished) {
-      return;
-    }
-    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
-      return;
-    }
-    var cell = state.grid[ui.selected];
-    if (cell.kind === 'grass') {
-      var block = el('div', 'build-block');
-      block.appendChild(el('h3', 'build-title', t('build.structureLegend')));
-      var structLabel = el('label', 'field-label', t('build.structure'));
-      structLabel.htmlFor = 'structure-select';
-      block.appendChild(structLabel);
-      var structSelect = el('select', 'input');
-      structSelect.id = 'structure-select';
-      structSelect.autocomplete = 'off';
-      structSelect.appendChild(selectOption('', t('build.chooseStructure'), true));
-      var ids = Object.keys(Core.STRUCTURES);
-      for (var i = 0; i < ids.length; i += 1) {
-        var sdef = Core.STRUCTURES[ids[i]];
-        if (sdef.rainOnly && state.supply !== 'rain') {
-          continue;
-        }
-        structSelect.appendChild(selectOption(ids[i], t('structure.' + ids[i])));
-      }
-      if (ui.buildStructure && !Core.STRUCTURES[ui.buildStructure]) {
-        ui.buildStructure = '';
-      }
-      if (ui.buildStructure && Core.STRUCTURES[ui.buildStructure].rainOnly && state.supply !== 'rain') {
-        ui.buildStructure = '';
-      }
-      structSelect.value = ui.buildStructure || '';
-      block.appendChild(structSelect);
-      var sdesc = el('p', 'hint');
-      sdesc.id = 'structure-desc';
-      block.appendChild(sdesc);
-      block.appendChild(makeButton('btn-build-structure', 'build-structure', t('build.structureBtn', { cost: I18n.formatMoney(0) })));
-      area.appendChild(block);
-      syncBuildControls(state, ui);
-      return;
-    }
-    if (cell.kind === 'bed' && !cell.crop && !cell.method) {
-      var cropBlock = el('div', 'build-block');
-      cropBlock.appendChild(el('h3', 'build-title', t('field.actions')));
-      var cropLabel = el('label', 'field-label', t('build.crop'));
-      cropLabel.htmlFor = 'crop-select';
-      cropBlock.appendChild(cropLabel);
-      var cropSelect = el('select', 'input');
-      cropSelect.id = 'crop-select';
-      cropSelect.autocomplete = 'off';
-      cropSelect.appendChild(selectOption('', t('build.chooseCrop'), true));
-      var cropIds = Object.keys(Core.CROPS);
-      for (var c = 0; c < cropIds.length; c += 1) {
-        var cid = cropIds[c];
-        var crop = Core.CROPS[cid];
-        var inSeason = Core.isInWindow(cid, state.week);
-        var cropText = t('crop.option', {
-          crop: t('crop.' + cid),
-          family: t('family.' + crop.family),
-          weeks: crop.growWeeks,
-          water: I18n.formatNumber(crop.water / Core.TILE_DIVISOR)
-        });
-        if (!inSeason) {
-          cropText += t('build.notInSeason');
-        }
-        cropText += t('build.seedCount', { count: I18n.formatNumber(Core.seedCount(state, cid)) });
-        cropSelect.appendChild(selectOption(cid, cropText, !inSeason));
-      }
-      cropSelect.value = ui.buildCrop || '';
-      cropBlock.appendChild(cropSelect);
-      var methodLabel = el('label', 'field-label', t('build.method'));
-      methodLabel.htmlFor = 'method-select';
-      cropBlock.appendChild(methodLabel);
-      var methodSelect = el('select', 'input');
-      methodSelect.id = 'method-select';
-      methodSelect.autocomplete = 'off';
-      cropBlock.appendChild(methodSelect);
-      var mdesc = el('p', 'hint');
-      mdesc.id = 'method-desc';
-      cropBlock.appendChild(mdesc);
-      var plantBtn = makeButton('btn-plant', 'plant', t('build.plantBtn', { cost: I18n.formatMoney(0) }), 'btn-primary');
-      cropBlock.appendChild(plantBtn);
-      cropBlock.appendChild(makeButton('btn-sow-green', 'sow-green', t('build.greenBtn', { cost: I18n.formatMoney(Core.METHODS.green_manure.cost) })));
-      area.appendChild(cropBlock);
-      syncBuildControls(state, ui);
+    if (!noisyOk) {
+      hint(t('field.noisyNow'));
     }
   }
 
@@ -931,8 +964,7 @@
   function renderSidePanel(state, ui) {
     var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
     renderInfo(state, ui.selected, shade);
-    renderActions(state, ui.selected, ui);
-    renderBuildArea(state, ui);
+    renderFieldOptions(state, ui.selected, ui);
     renderCycle(state);
     renderStats(state);
   }
@@ -1184,7 +1216,6 @@
     renderHud: renderHud,
     renderRules: renderRules,
     renderSidePanel: renderSidePanel,
-    syncBuildControls: syncBuildControls,
     reportItems: reportItems,
     renderReport: renderReport,
     renderResultBody: renderResultBody

@@ -16,7 +16,7 @@ Parzellen-Profi ist eine eigenständige Kleingarten-Simulation für den Browser.
 
 ### Spielidee
 
-Der Spieler übernimmt eine verwilderte Kleingarten-Parzelle, baut Obst und Gemüse an, hält sich an strenge Vereinsregeln wie Heckenhöhe und Mittagsruhe und versucht, beim jährlichen Gartenwettbewerb den Vereinsvorstand zu überzeugen.
+Der Spieler übernimmt eine verwilderte Kleingarten-Parzelle, baut Obst und Gemüse an, hält die strengen Regeln der Kleingartenordnung nach BKleingG und des Vereins ein – Regelbrüche sind im Spiel nicht wählbar – und versucht, beim jährlichen Gartenwettbewerb den Vereinsvorstand zu überzeugen.
 
 ### Funktionen
 
@@ -24,6 +24,7 @@ Der Spieler übernimmt eine verwilderte Kleingarten-Parzelle, baut Obst und Gem�
 - **Feinkacheln:** Strukturen belegen 2 × 2 Kacheln. Beetkosten, Anbauweisen, Wasserbedarf und Erträge rechnen je Kachel (1 m²); die Rasteransicht zeigt auf schmalen Bildschirmen vier Teile A–F, G–L, M–R und S–X, auf breiten alle 24 Spalten. Alte Spielstände mit 12 × 8-Feldern werden beim Laden auf das feine Raster erweitert.
 - **Jahreszeiten und Wochen:** Saison von Woche 10 bis 52; Frühling 10–21, Sommer 22–35, Herbst 36–47, Winter 48–52 (43 Spielwochen). Jede Woche hat sieben Tagesrunden.
 - **Tagesrunde:** Eine Runde läuft in 24 Takten von 0:00 bis 24:00 Uhr. Tempo 1× bis 8× und Pause sind einstellbar. Um 24:00 stoppt die Runde; „Nächste Runde“ startet den nächsten Tag, nach Tag 7 die nächste Woche. Sonnenaufgang, Lichtphasen und der wandernde Schatten von Laube und Bäumen werden auf dem Gartenplan dargestellt.
+- **Direkte Feldauswahl:** Ein Klick oder Tipp auf ein Feld zeigt alle in diesem Moment möglichen Aktionen als direkte Knöpfe – abhängig vom Feld, der Jahreszeit und der Tageszeit, zum Beispiel Rasen mähen, ein Hochbeet oder Gewächshaus bauen oder eine Pflanze einsetzen. Erst die Pflanze, dann die Anbauweise. Verbotene oder gerade nicht mögliche Aktionen erscheinen nicht.
 - **Gartenkreislauf:** Auf freiem Gras wachsen Blumenwiese (1,50 € je Kachel) und Rasen (2 € je Kachel). Blumenwiese und blühender Rasen locken Insekten an, Insekten und Bäume locken Vögel an. Vögel halten ab 8 Vögeln Schnecken fern und geben bis zu 4 Gestaltungspunkte. Gemähter Rasen gibt Kompost. Im Herbst liefern Bäume Laub für Beetmulch oder Kompost; im Winter liefert Baumschnitt Holz, das Beetbau verbilligt oder zu Häckselgut für Hochbeete wird. Das Spielekonzept steht in [docs/concept.de.md](docs/concept.de.md).
 - **Medaillen:** Am Saisonende gibt es bis zu drei Medaillen: „Höchster Ertrag“ (40 von 40 Erntepunkten), „Ökologischster Garten“ (20 Punkte aus Insekten und Vögeln) und „Autarkie“ (10 von 10 Punkten aus Regenwasser, eigenem Kompost, Beet mit eigenem Holz, Beet mit Häckselgut, Laubmulch und Laubkompost). Das Ergebnisfenster zeigt Wert, Ziel und „Medaille erhalten“ oder „Nicht erreicht“. Medaillen ändern weder Punktzahl noch Preisgeld.
 - **Saatgut und Statistik:** Jede Ernte liefert 2 Saatgut derselben Kultur (höchstens 20 je Kultur). Mit eigenem Saatgut zahlst du beim Anbau nur die Arbeitskosten, z. B. 0,35 € statt 0,75 € bei Direktsaat. Der Gartenkreislauf zeigt Saatgut je Kultur mit Saisonhinweis und die Lagergrenzen; der Bereich Statistik zeigt Ernten, Saatgut, Kompost, Mahden, Laubkompost, Beete aus eigenem Material und Wasserverbrauch. Das Ergebnisfenster zeigt die Saisonbilanz.
@@ -31,8 +32,8 @@ Der Spieler übernimmt eine verwilderte Kleingarten-Parzelle, baut Obst und Gem�
 - **7 Anbauweisen:** Direktsaat, Vorzucht, Reihensaat, Mischkultur, Mulchen, Quadratmeterbeet und Gründüngung. Dazu Flach- und Hochbeet, Kompost, Fruchtfolge und Bodenfruchtbarkeit.
 - **Schatten:** Die Sonne steht im Südwesten. Laube und Bäume werfen Schatten nach Norden und Osten. Sonnenliebende Kulturen verlieren 15 % (leichter Schatten) oder 35 % (starker Schatten) Ertrag.
 - **Wetter und Wasser:** sechs Wetterlagen (sonnig, bewölkt, Regen, Hitzewelle, Sturm, Trockenphase). Wasseranschluss mit Grundgebühr und Verbrauchskosten oder Regenwasser mit Regentonne (300 L) und Tank (1000 L); Regensammlung über die Laubendachfläche.
-- **Strukturen:** Obst- und Schattenbäume, niedrige und hohe Hecke, Bank, Blumenbeet, Kompostplatz, Teich, Regentonne und Wassertank.
-- **Vereinsregeln und BKleingG:** § 1, § 3 und § 5 BKleingG als Grundlage; Mindestanbaufläche, Heckenhöhe, Mittagsruhe, Vorstandskontrollen und Gunstpunkte als Vereinsregeln. Die oft genannte Drittel-Regel wird ausdrücklich als Vereinsregel gekennzeichnet, nicht als Gesetzestext.
+- **Strukturen:** Obst- und Schattenbäume, Hecke (1,2 m), Gewächshaus (nur eines), Bank, Blumenbeet, Kompostplatz, Teich, Regentonne und Wassertank.
+- **Vereinsregeln und BKleingG:** § 1, § 3 und § 5 BKleingG als Grundlage; Mindestanbaufläche 25 %, Hecken höchstens 1,2 m, Mittagsruhe 13–15 Uhr und Nachtruhe 20–8 Uhr (Lärmarbeiten nur 8–13 und 15–20 Uhr), ein Gewächshaus, Vorstandskontrollen und Gunstpunkte als Vereinsregeln. Das Spiel setzt die Regeln durch: Regelbrüche sind nicht wählbar. Die oft genannte Drittel-Regel wird ausdrücklich als Vereinsregel gekennzeichnet, nicht als Gesetzestext. Ein Gewächshaus lässt Beete direkt daneben 2 Wochen früher oder später anbauen und 8 % schneller wachsen.
 - **Wettbewerb:** Nach Woche 52 bewerten Ertrag (40), Gestaltung (20), Pflege (20) und Regeln (20) die Parzelle. Drei KI-Mitbewerber treten an; die Preise sind 120 €, 60 € und 30 €.
 - **Zufallsereignisse:** Nachbarn, Vorstandskontrollen, Schnecken, Stürme und weitere Ereignisse werden im Wochenbericht erklärt.
 - **Spielstände:** Autosave im Browser, bis zu 5 benannte Stände, JSON-Export und -Import mit Strukturprüfung, klaren Fehlermeldungen und Migration alter Stände.
@@ -209,7 +210,7 @@ Vorgesehene Metadaten für das Repository:
 
 ### Game idea
 
-The player takes over a neglected allotment plot, grows fruit and vegetables, follows strict club rules such as hedge height and midday quiet hours, and tries to convince the club board at the annual garden competition.
+The player takes over a neglected allotment plot, grows fruit and vegetables, follows the strict rules of the German allotment garden law (BKleingG) and the club – breaking rules is not an option in the game – and tries to convince the club board at the annual garden competition.
 
 ### Features
 
@@ -220,12 +221,13 @@ The player takes over a neglected allotment plot, grows fruit and vegetables, fo
 - **Fine tiles:** Structures take 2 × 2 tiles. Bed costs, growing methods, water need and yields are calculated per tile (1 m²). On narrow screens the plan shows four parts A–F, G–L, M–R and S–X; on wide screens all 24 columns are visible. Old saves with 12 × 8 fields are expanded to the fine grid when loaded.
 - **Seasons and weeks:** The season runs from week 10 to week 52; spring 10–21, summer 22–35, autumn 36–47, winter 48–52 (43 game weeks). Each week has seven day rounds.
 - **Day round:** A round runs in 24 ticks from 0:00 to 24:00. You can choose a speed from 1× to 8× or pause it. At 24:00 the round stops; "Next round" starts the next day, and after day 7 the next week. Sunrise, light phases and the moving shadows of the lodge and trees are shown on the garden plan.
+- **Direct field selection:** A click or tap on a field shows every action that is possible there at this moment as direct buttons – depending on the field, the season and the time of day, for example mow the lawn, build a raised bed or a greenhouse, or plant a crop. First the crop, then the growing method. Actions that are forbidden or not possible right now do not appear.
 - **15 crops** with their own sowing windows, growth times, water needs, light needs, yields and crop-rotation effects.
 - **7 growing methods:** direct sowing, seedlings, row sowing, mixed culture, mulching, square-foot bed and green manure. Plus flat and raised beds, compost, crop rotation and soil fertility.
 - **Shade:** The sun is in the south-west. Lodge and trees cast shade to the north and east. Sun-loving crops lose 15 % (light shade) or 35 % (deep shade) of their yield.
 - **Weather and water:** six weather types (sunny, cloudy, rain, heatwave, storm, dry spell). Tap water with a base fee and usage cost, or rainwater with a rain barrel (300 L) and tank (1000 L); rain is collected from the lodge roof.
-- **Structures:** fruit and shade trees, low and tall hedge, bench, flower bed, compost place, pond, rain barrel and water tank.
-- **Club rules and BKleingG:** Sections 1, 3 and 5 of the German Allotment Gardens Act (BKleingG) as the legal basis; minimum growing area, hedge height, midday quiet hours, board inspections and goodwill points as club rules. The often-quoted one-third rule is marked as a club rule, not as legal text.
+- **Structures:** fruit and shade trees, hedge (1.2 m), greenhouse (only one), bench, flower bed, compost place, pond, rain barrel and water tank.
+- **Club rules and BKleingG:** Sections 1, 3 and 5 of the German Allotment Gardens Act (BKleingG) as the legal basis; 25 % minimum growing area, hedges at most 1.2 m, midday quiet from 13 to 15 and night rest from 20 to 8 (noisy work only 8–13 and 15–20), one greenhouse, board inspections and goodwill points as club rules. The game enforces the rules: breaking them is not an option. The often-quoted one-third rule is marked as a club rule, not as legal text. A greenhouse lets beds directly next to it be planted 2 weeks earlier or later and grow 8 % faster.
 - **Competition:** After week 52, yield (40), design (20), care (20) and rules (20) score the plot. Three computer competitors take part; prizes are €120, €60 and €30.
 - **Random events:** neighbours, board inspections, slugs, storms and more, explained in the weekly report.
 - **Saves:** autosave in the browser, up to 5 named saves, JSON export and import with structure checks, clear error messages and migration of old saves.

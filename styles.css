@@ -1289,7 +1289,7 @@ main:focus {
   width: 100%;
 }
 
-.quiet-toggle {
+.quiet-badge {
   order: 0;
   width: 100%;
   justify-content: flex-start;
@@ -1299,10 +1299,6 @@ main:focus {
   padding-block: var(--space-2);
 }
 
-.quiet-toggle:hover {
-  background: var(--surface-strong);
-}
-
 .quiet-dot {
   flex: 0 0 auto;
   width: 0.9rem;
@@ -1310,10 +1306,6 @@ main:focus {
   border-radius: var(--radius-pill);
   background: var(--ok);
   box-shadow: 0 0 0 2px var(--surface);
-}
-
-.quiet-toggle[aria-pressed="false"] .quiet-dot {
-  background: var(--danger);
 }
 
 .quiet-text {
@@ -1694,7 +1686,7 @@ main:focus {
     flex: 0 0 auto;
   }
 
-  .quiet-toggle {
+  .quiet-badge {
     order: -1;
     flex: 1 1 14rem;
     width: auto;
@@ -2388,14 +2380,10 @@ body {
   box-shadow: 0 -8px 26px rgba(31, 74, 44, 0.16);
 }
 
-.quiet-toggle {
+.quiet-badge {
   background: #e9f5da;
   border: 1.5px solid #bfe0a6;
   border-radius: 1rem;
-}
-
-.quiet-toggle:hover {
-  background: #dcf0c6;
 }
 
 .btn-end-week {
@@ -2501,5 +2489,98 @@ body {
     width: 1.9rem;
     height: 1.9rem;
     font-size: 1.05rem;
+  }
+}
+
+
+/* Field options: every possible action as one direct button */
+
+.cell-actions {
+  gap: 0.8rem;
+}
+
+.opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.opt-group-title {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #2c6a44;
+}
+
+.opt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cell-actions .option-btn {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.95rem;
+  text-align: start;
+  white-space: normal;
+  line-height: 1.25;
+  font-size: 0.92rem;
+}
+
+.option-btn .option-icon {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  text-align: center;
+  font-size: 1.15rem;
+}
+
+.option-btn .option-label {
+  flex: 1 1 auto;
+}
+
+.cell-actions .option-btn.btn-primary {
+  color: #ffffff;
+}
+
+.cell-actions .option-btn.btn-quiet {
+  background: #fffef8;
+  border: 1.5px solid #bfe0a6;
+  color: #173f2b;
+}
+
+.cell-actions .option-btn.btn-quiet:hover {
+  background: #eef7e2;
+}
+
+.opt-current {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #153f27;
+}
+
+.opt-hint {
+  margin: 0;
+}
+
+.quiet-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .option-btn,
+  .quiet-badge {
+    border-color: CanvasText;
   }
 }

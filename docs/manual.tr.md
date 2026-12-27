@@ -22,13 +22,15 @@ Alman Hobi Bahçeleri Kanunu'nun (BKleingG) 3. maddesine göre bir kulübe, üst
 
 Kulübe ve her ağaç kuzeydoğuya gölge düşürür. Güneş seven bitkileri kulübenin kuzey ve doğu tarafından uzağa planla.
 
-Öğle sessizliğine uyup uymayacağına da karar verirsin. Uyarsan gürültülü işler sabaha planlanır. Uymazsan gürültülü işler %20 daha ucuza gelir, ancak her gürültülü iş bir ihlal sayılır.
+Öğle sessizliğine her zaman uyulur. Gürültülü işler (inşa etmek, alanı boşaltmak, çim biçmek, çit kesmek) yalnızca 8–13 ve 15–20 saatleri arasında yapılabilir. Sessiz saatlere uymamak için indirim yoktur.
 
 ## 3. Bahçe planı: alanlar, güneş ve gölge
 
 Parsel, 24 sütun ve 16 satırdan oluşan bir ızgaradır; yani 24 × 16 karelik bir plandır. Her karenin alanı 1 m²'dir. Sütunlar A'dan X'e, satırlar 1'den 16'ya kadar adlandırılır; A1 karesi sol üsttedir. Bir kare çim, tarh, yapı veya kulübenin bir parçası olabilir.
 
 720 px'ten dar ekranlarda plan dört parçada gösterilir: A–F, G–L, M–R ve S–X. Parçayı değiştirmek için planın üstündeki dört düğmeyi kullan. Daha geniş ekranlarda 24 sütunun tamamı aynı anda görünür. Dar ekranlarda her kare en az 44 × 44 pikseldir; geniş ekranlarda kareler daha küçüktür ve fare ya da parmak için tasarlanmıştır.
+
+Bir alana tıklayınca veya dokununca o anda orada mümkün olan tüm işlemleri doğrudan düğmeler olarak görürsün. Liste alana, haftaya ve saate göre değişir: örneğin çim biçmek, yüksek sebze yatağı veya sera kurmak ya da mevsimlik bir bitki dikmek. Önce bitkiyi, sonra bir dokunuş daha ile ekim yöntemini seçersin. Yasak veya şu an mümkün olmayan işlemler görünmez.
 
 Güneş güneybatıdadır. Kulübe ve bütün ağaçlar kuzeye ve doğuya gölge düşürür. Bir engelin tam kuzeyindeki karenin bir veya iki gölge basamağı vardır; kuzeydoğuda ve doğuda iki ya da dört kare daha ileride hafif gölge vardır. Plan gölgeyi tarama ile gösterir. Gölge, bütün bitkilerin su ihtiyacını azaltır.
 
@@ -39,14 +41,14 @@ Güneş seven bitkiler gölgede ürün kaybeder: hafif gölgede %15, yoğun göl
 - Elma ağacı: 45 €, 38–44. haftalarda meyve, gölge düşürür, tasarım +4.
 - Armut ağacı: 45 €, 37–43. haftalarda meyve, gölge düşürür, tasarım +4.
 - Gölge ağacı (ıhlamur): 40 €, meyve yok, gölge düşürür, tasarım +4.
-- Alçak çit, 1,2 m: 25 €, tasarım +2, dernek tarafından izin verilir.
-- Yüksek çit, 1,8 m: 38 €, tasarım 0, ihlal sayılır. Ücret karşılığında 1,2 m'ye kısaltabilirsin.
+- Çit, 1,2 m: 25 €, tasarım +2. Daha yüksek çitler yasaktır ve kurulamaz.
 - Bank: 30 €, tasarım +2.
 - Çiçek tarhı: 18 €, tasarım +3, komşu bütün tarhlara %5 daha fazla ürün verir.
 - Kompost yeri: 40 €, tasarım +2, her hafta bir birim kompost verir (en fazla 10). Yalnız bir kompost yeri izinlidir.
 - Gölet: 70 €, tasarım +5.
 - Yağmur varili: 35 €, 300 L depolar, tasarım +1. Yalnız yağmur suyu kaynağında.
 - Su tankı: 90 €, 1000 L depolar, tasarım +2. Yalnız yağmur suyu kaynağında.
+- Sera: 60 €, tasarım +3. Hemen yanındaki yataklara 2 hafta daha erken veya daha geç ekim yapılabilir ve %8 daha hızlı büyürler. Yalnız bir sera izinlidir.
 
 Komşu olarak çevredeki sekiz alan sayılır. Karışık ekim ve çiçek tarhı bonusu bu komşuları kullanır.
 
@@ -114,11 +116,12 @@ Oyun, Alman Hobi Bahçeleri Kanunu'ndaki (Bundeskleingartengesetz, BKleingG) şu
 - § 3 BKleingG: Bir parsel en fazla 400 m² olmalıdır. Bir kulübe, üstü kapalı oturma alanı dâhil en fazla 24 m² olabilir ve sürekli oturmaya uygun olmamalıdır. Parsel 384 m²'dir ve her kulübe türü 24 m² sınırı içinde kalır.
 - § 5 BKleingG: Kira, yöresel tarımsal kiranın dört katıyla sınırlıdır. Oyun kira hesaplamaz; kira sözleşmesini dernek belirler. Gerçek sözleşmeler için derneğe veya bir avukata danış.
 
-Dernek kendi kurallarını ekler; bunlar oyun kurallarıdır ve kanundan alıntı değildir:
+Dernek kendi kurallarını ekler; bunlar oyun kurallarıdır ve kanundan alıntı değildir. Oyun bu kuralları uygular: ihlal etmek mümkün değildir.
 
 - Parselin en az %25'i üretken bahçe alanı olmalıdır: tarhlar ve meyve ağaçları. Bu, 384 alanın en az 96'ü demektir. Sık anılan üçte bir kuralı BKleingG'de yazılı değildir; kira sözleşmesinde veya yerel tüzükte yer alabilir.
-- Çitler en fazla 1,2 m yüksekliğinde olabilir. 1,8 m yüksekliğindeki bir çit, her biri için 4 kural puanına mal olur ve tasarım puanı vermez. Onu 1,2 m'ye kısaltabilirsin; bu gürültülü bir iştir.
-- 13 ile 15 arası öğle sessizliği: gürültülü işler inşa etmek, alanı boşaltmak, yerini değiştirmek ve çit kesmektir. Sessiz saatlere uyarsan bu işler normal fiyata gelir. Sessiz modu kapatırsan %20 daha ucuza gelir, ancak her biri 3 ceza puanı ve bir ihlal ekler.
+- Çitler en fazla 1,2 m yüksekliğinde olabilir. Daha yüksek çit kurulamaz. 1,8 m çit içeren eski kayıtlar bunu sorun olarak gösterir; 1,2 m'ye kısaltabilirsin.
+- 13–15 arası öğle sessizliği ve 20–8 arası gece sessizliği: gürültülü işler inşa etmek, alanı boşaltmak, çim biçmek ve çit kesmektir. Yalnızca 8–13 ve 15–20 saatleri arasında yapılabilir. Uymamak için indirim veya ihlal sayacı yoktur.
+- Yalnız bir sera izinlidir. 2 × 2 alan (4 m²) kaplar, 3 tasarım puanı verir ve hemen yanındaki yataklara 2 hafta daha erken veya daha geç ekim yapılmasını sağlar; bu yataklar ayrıca %8 daha hızlı büyür.
 - Üretken alanın az olması yarışmada 8 kural puanına mal olur. İyi denetimler beğeni puanı ekler, en fazla 6.
 
 Kural puanı 20 puanla başlar. Ceza puanları çıkarılır, beğeni puanları eklenir; en fazla 20, en az 0 olur.
