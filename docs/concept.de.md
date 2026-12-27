@@ -195,6 +195,15 @@ Ein Klick oder Tipp auf ein Feld öffnet im Seitenpanel die Liste aller jetzt m�
 - **Schmale Bildschirme:** Unter 900 px scrollt die Auswahl automatisch ins Seitenpanel, außer beim Klick auf die Laube.
 - **Keine Auswahlfelder:** Die früheren Select-Felder und der Baubereich sind entfernt; die Auswahl besteht aus echten Knöpfen mit mindestens 44 × 44 px und Tastaturfokus.
 
+### 6.5 Gartenplan von oben
+
+Der Gartenplan zeigt das Grundstück wie von oben, damit der Spieler den Garten als zusammenhängende Fläche liest und nicht als Sammlung einzelner Kacheln.
+
+- **Rahmen und Fläche:** Ein Holzzaun umschließt das 24 × 16-Raster. Die Kacheln haben keine Fugen und keine runden Ecken mehr; ihre dünnen Grenzen zeigen weiter, welches Feld ein Klick trifft.
+- **Helle Wiese:** Freie Flächen sind eine helle Wiese mit kleinen Blumen und Grasbüscheln. Die Muster sind je Kachel leicht versetzt, damit die Fläche lebendig wirkt. Blumenwiese (gelb) und Rasen (mit Mähstreifen) bleiben eigene Gründecken.
+- **Laubendach:** Die Laube wird als Dach von oben gezeichnet: helle und dunkle Dachfläche, Firstlinie, helle Giebelkanten an den Enden des Firsts, dunkle Traufkanten und ein Schornstein. Der First läuft bei waagerechter Laube quer und bei gedrehter Laube längs. Das Dach ist CSS, keine Bilddatei, und erscheint auch beim Platzieren.
+- **Barrierefreiheit:** Die Laube bleibt ein Knopf mit Beschreibung, Fokusrahmen und Auswahlmarkierung; Schatten, Tagesphasen und die Zeichen für „erntereif“ und „durstig“ bleiben sichtbar.
+
 ## 7. Wirtschaftliche Leitplanken
 
 - **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
@@ -220,6 +229,7 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 33 | Strenge Regeln nach BKleingG: keine Regelbrüche, Lärmfenster, Hecke 1,2 m, Gewächshaus, Anleitungen und Sprachen | L |
 | 34 | Feldklick mit direkter Auswahl aller jetzt möglichen Aktionen | L |
 | 35 | Langsamere Zeit: 1 Sekunde = 1 Spielminute bis 1 Sekunde = 1 Spielstunde | M |
+| 36 | Gartenplan von oben: leichte Wiese, Holzzaun und klares Laubendach | S |
 
 ## 9. Offene Ideen (noch nicht in der Roadmap)
 

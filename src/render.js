@@ -100,9 +100,6 @@
 
   function cellIcon(cell, idx, state) {
     if (cell.kind === 'lodge') {
-      if (state && state.lodge && idx === Core.idxOf(state.lodge.x, state.lodge.y)) {
-        return '🏡';
-      }
       return '';
     }
     if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure]) {
@@ -126,6 +123,61 @@
       return cell.coverAge >= Core.LAWN_FLOWER_WEEKS ? '🍀' : '🌿';
     }
     return '';
+  }
+
+  // Roof seen from above: two slopes, ridge, eaves and a chimney on the sun side.
+  function lodgeRoofClasses(lodge, col, row) {
+    if (!lodge) {
+      return [];
+    }
+    var lx = col - lodge.x;
+    var ly = row - lodge.y;
+    if (lx < 0 || ly < 0 || lx >= lodge.w || ly >= lodge.h) {
+      return [];
+    }
+    var classes = ['cell-roof'];
+    var horizontal = lodge.w >= lodge.h;
+    var size = horizontal ? lodge.h : lodge.w;
+    var pos = horizontal ? ly : lx;
+    var half = Math.floor(size / 2);
+    var sunSide = pos < half;
+    classes.push(horizontal ? 'roof-h' : 'roof-v');
+    classes.push(sunSide ? 'roof-plane-a' : 'roof-plane-b');
+    if (sunSide && pos === half - 1) {
+      classes.push('roof-ridge-a');
+    }
+    if (!sunSide && pos === half) {
+      classes.push('roof-ridge-b');
+    }
+    if (ly === 0) {
+      classes.push('roof-edge-n');
+    }
+    if (ly === lodge.h - 1) {
+      classes.push('roof-edge-s');
+    }
+    if (lx === 0) {
+      classes.push('roof-edge-w');
+    }
+    if (lx === lodge.w - 1) {
+      classes.push('roof-edge-e');
+    }
+    if (horizontal && (lx === 0 || lx === lodge.w - 1)) {
+      classes.push('roof-verge');
+    }
+    if (!horizontal && (ly === 0 || ly === lodge.h - 1)) {
+      classes.push('roof-verge');
+    }
+    if (horizontal && sunSide && lx === Math.max(0, lodge.w - 2) && ly === half - 1) {
+      classes.push('roof-chimney');
+    }
+    if (!horizontal && sunSide && ly === Math.max(0, lodge.h - 2) && lx === half - 1) {
+      classes.push('roof-chimney');
+    }
+    return classes;
+  }
+
+  function grassTone(col, row) {
+    return (col * 3 + row * 5 + ((col * row) % 3)) % 4;
   }
 
   function buildGardenGrid(container) {
@@ -184,8 +236,11 @@
       if (cell.kind === 'structure' && cell.structureAnchor !== null && cell.structureAnchor !== undefined && cell.structureAnchor !== idx) {
         classes.push('cell-structure-part');
       }
-      if (cell.kind === 'lodge') {
-        classes.push('cell-lodge-part');
+      if (cell.kind === 'lodge' && state.lodge) {
+        classes = classes.concat(lodgeRoofClasses(state.lodge, col, Core.rowOf(idx)));
+      }
+      if (cell.kind === 'grass') {
+        classes.push('grass-tone-' + grassTone(col, Core.rowOf(idx)));
       }
       if (cell.kind === 'bed' && cell.raised) {
         classes.push('cell-raised');
@@ -251,8 +306,9 @@
       var classes = ['cell', viewClass(col), 'shade-' + shade[idx]];
       if (isLodge) {
         classes.push('cell-kind-lodge', 'is-footprint');
+        classes = classes.concat(lodgeRoofClasses(state && state.lodge, col, Core.rowOf(idx)));
       } else {
-        classes.push('cell-kind-grass');
+        classes.push('cell-kind-grass', 'grass-tone-' + grassTone(col, Core.rowOf(idx)));
       }
       if (isAnchor) {
         classes.push('is-anchor');
@@ -272,8 +328,7 @@
       btn.setAttribute('aria-label', label);
       btn.setAttribute('aria-pressed', isAnchor ? 'true' : 'false');
       setCellTab(btn, isAnchor || (preview.anchorIdx === null && idx === 0));
-      var lodgeOrigin = state && state.lodge && idx === Core.idxOf(state.lodge.x, state.lodge.y);
-      btn.querySelector('.cell-icon').textContent = isLodge && lodgeOrigin ? '🏡' : '';
+      btn.querySelector('.cell-icon').textContent = '';
       btn.querySelector('.cell-badge').textContent = isAnchor && !preview.valid ? '!' : '';
     }
   }

@@ -33,6 +33,7 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 
 ### Geändert
 
+- Karte von oben: Der Gartenplan zeigt das Grundstück als zusammenhängende Draufsicht mit Holzzaun-Rahmen, heller Wiese (kleine Blumen und Grasbüschel, je Kachel leicht versetzt) und dünnen Beetgrenzen statt einzelner Kacheln. Die Laube zeigt ein klares Dach von oben: zwei Dachflächen in Hell und Dunkel, Firstlinie, helle Giebelkanten, Traufkanten und ein Schornstein. Bei gedrehter Laube verläuft der First längs. Das Dach erscheint auch beim Platzieren auf dem Startbildschirm.
 - Optik: frische grüne Farbpalette, runde Karten und Buttons mit sanfter Tiefe, klebende Kopfzeile mit Verlauf, Startseite mit gezeichneter Gartenszene, Symbole in den HUD-Karten, größere Pflanzensymbole und weichere Kacheln mit Gras- und Bodenstruktur. Die Farben von Kopfzeile und Hauptknöpfen sind dunkler gewählt, damit weiße Schrift gut lesbar bleibt; `theme-color` ist jetzt `#23804b`.
 - Mittagsruhe: Der Schalter auf dem Startbildschirm und in der Rundenleiste ist entfernt; die Rundenleiste zeigt nur noch die festen Ruhezeiten.
 - Hohe Hecke (1,8 m) ist nicht mehr baubar. Vorhandene 1,8-m-Hecken aus alten Spielständen werden gemeldet und können auf 1,2 m zurückgeschnitten werden.
