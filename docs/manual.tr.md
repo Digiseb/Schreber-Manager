@@ -106,7 +106,7 @@ Yağmur toplama: çatı alanı (m²) × yağış (mm) × 0.8 = litre. Çatı ala
 
 Toprak verimliliği 1 ile 5 arasındadır ve 3 ile başlar. Ürün çarpanı 0.75 + 0.1 × verimliliktir; bu yüzden verimlilik 5 temel ürünün %25 fazlasını, verimlilik 1 ise %15 azını verir. Kompost +1, yeşil gübre +2, baklagiller hasattan sonra +1 ekler; ağır besin tüketicileri hasattan sonra 1 eksiltir.
 
-Rastgele olaylar birçok haftanın sonunda gerçekleşir. Komşular sulamaya yardım edebilir, kompost getirebilir veya tohum paylaşabilir. Yönetim kurulu parseli denetler: en az 24 üretken alanı olan temiz bir parsel beğeni puanı kazanır; aksi hâlde yönetim kurulu bir uyarı verir. Sümüklü böcekler, karışık ekimde olmayan veya kadife çiçeğinin yanında bulunmayan bir bitkiye saldırır.
+Rastgele olaylar birçok haftanın sonunda gerçekleşir. Komşular sulamaya yardım edebilir, kompost getirebilir veya tohum paylaşabilir. Yönetim kurulu parseli denetler: en az 128 üretken alanı (üçte bir) olan temiz bir parsel beğeni puanı kazanır; aksi hâlde yönetim kurulu bir uyarı verir. Sümüklü böcekler, karışık ekimde olmayan veya kadife çiçeğinin yanında bulunmayan bir bitkiye saldırır.
 
 ## 6. Dernek kuralları ve BKleingG
 
@@ -118,7 +118,7 @@ Oyun, Alman Hobi Bahçeleri Kanunu'ndaki (Bundeskleingartengesetz, BKleingG) şu
 
 Dernek kendi kurallarını ekler; bunlar oyun kurallarıdır ve kanundan alıntı değildir. Oyun bu kuralları uygular: ihlal etmek mümkün değildir.
 
-- Parselin en az %25'i üretken bahçe alanı olmalıdır: tarhlar ve meyve ağaçları. Bu, 384 alanın en az 96'ü demektir. Sık anılan üçte bir kuralı BKleingG'de yazılı değildir; kira sözleşmesinde veya yerel tüzükte yer alabilir.
+- Parselin en az üçte biri üretken bahçe alanı olmalıdır: tarhlar ve meyve ağaçları. Bu, 384 alanın en az 128'i demektir (%33,3). BKleingG'nin kendisi bir yüzde belirtmez; Federal Yargıtay (17 Haziran 2004 tarihli karar, III ZR 281/03) § 1 BKleingG için kural olarak alanın üçte birini gerekli görür. Kira sözleşmesi veya yerel tüzük farklı düzenleyebilir.
 - Çitler en fazla 1,2 m yüksekliğinde olabilir. Daha yüksek çit kurulamaz. 1,8 m çit içeren eski kayıtlar bunu sorun olarak gösterir; 1,2 m'ye kısaltabilirsin.
 - 13–15 arası öğle sessizliği ve 20–8 arası gece sessizliği: gürültülü işler inşa etmek, alanı boşaltmak, çim biçmek ve çit kesmektir. Yalnızca 8–13 ve 15–20 saatleri arasında yapılabilir. Uymamak için indirim veya ihlal sayacı yoktur.
 - Yalnız bir sera izinlidir. 2 × 2 alan (4 m²) kaplar, 3 tasarım puanı verir ve hemen yanındaki yataklara 2 hafta daha erken veya daha geç ekim yapılmasını sağlar; bu yataklar ayrıca %8 daha hızlı büyür.

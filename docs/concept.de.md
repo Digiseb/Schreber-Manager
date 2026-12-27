@@ -2,7 +2,7 @@
 
 Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
-- **Stand:** Dezember 2026, Roadmap-Punkte 25–37 (Gartenkreislauf, Medaillen, Saatgut und Statistik, Optik, strenge Regeln nach BKleingG, direkte Feldauswahl, langsamere Zeit, Gartenplan von oben, Regentonnen am Regenabfluss) umgesetzt; Version 1.0.0.
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–38 (Gartenkreislauf, Medaillen, Saatgut und Statistik, Optik, strenge Regeln nach BKleingG, direkte Feldauswahl, langsamere Zeit, Gartenplan von oben, Regentonnen am Regenabfluss, Anbauregel ein Drittel nach BGH) umgesetzt; Version 1.0.0.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee
@@ -31,7 +31,7 @@ Der Wochenwechsel bleibt die wirtschaftliche Recheneinheit. Der Tageslauf ist ei
 
 ### 3.1 Gründecke auf freien Kacheln
 
-Jede freie Gras-Kachel kann eine **Gründecke** tragen. Sie ist kein Bauwerk, belegt also keine 2 × 2-Fläche und zählt nicht als produktive Anbaufläche im Sinne der Vereinssatzung.
+Jede freie Gras-Kachel kann eine **Gründecke** tragen. Sie ist kein Bauwerk, belegt also keine 2 × 2-Fläche und zählt nicht als produktive Anbaufläche.
 
 | Gründecke | Saatkosten je Kachel | Saatfenster | Verhalten |
 | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ Das Ergebnis speichert `result.medals` als Liste aus `id`, `value`, `target` und
 
 ### 6.3 Strenge Regeln nach BKleingG
 
-Das Spiel unterscheidet gesetzliche Regeln (BKleingG) und Vereinsregeln. Beide werden durchgesetzt; es gibt keinen Schalter und keinen Rabatt für einen Regelbruch.
+Das Spiel unterscheidet gesetzliche Regeln (BKleingG) und Vereinsregeln. Beide werden durchgesetzt; es gibt keinen Schalter und keinen Rabatt für einen Regelbruch. Die Anbauregel folgt § 1 Abs. 1 Nr. 1 BKleingG in der Auslegung des BGH (Urteil vom 17. Juni 2004, III ZR 281/03): Das Gesetz selbst nennt keine Prozentzahl; der BGH hält den Charakter einer Kleingartenanlage in der Regel für gewahrt, wenn wenigstens ein Drittel der Fläche zum Anbau von Gartenerzeugnissen für den Eigenbedarf genutzt wird. Das Spiel setzt deshalb 128 von 384 Kacheln (33,3 %) an.
 
 | Bereich | Regel im Spiel | Grundlage |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ Das Spiel unterscheidet gesetzliche Regeln (BKleingG) und Vereinsregeln. Beide w
 | Parzelle | 384 m² (24 × 16 Kacheln), unter der Sollgrenze von 400 m² | § 3 Abs. 1 BKleingG |
 | Laube | eine Laube, 8/16/24 m², nicht zum dauernden Wohnen | § 3 Abs. 2 BKleingG |
 | Pacht | nicht berechnet; die Anleitung erklärt die Grenze der ortsüblichen Pacht | § 5 BKleingG |
-| Anbaufläche | mindestens 25 % (96 von 384 Kacheln) produktiv | Vereinsregel (nicht im Gesetz) |
+| Anbaufläche | mindestens ein Drittel (128 von 384 Kacheln, 33,3 %) produktiv | § 1 BKleingG, ausgelegt durch BGH, Urteil vom 17.06.2004 – III ZR 281/03 (das Gesetz nennt keine Prozentzahl) |
 | Hecke | höchstens 1,2 m; höhere Hecken lassen sich nicht bauen | Vereinsregel |
 | Ruhezeiten | Mittagsruhe 13–15 Uhr, Nachtruhe 20–8 Uhr; Bauen, Räumen, Mähen und Heckenschnitt nur 8–13 und 15–20 Uhr; kein Rabatt, kein Verstoßzähler | Vereinsregel |
 | Gewächshaus | höchstens eines, 2 × 2 Kacheln (4 m²), Gestaltung +3; angrenzende Beete 2 Wochen früher oder später, 8 % schnelleres Wachstum | Vereinsregel |
@@ -216,7 +216,7 @@ Der Gartenplan zeigt das Grundstück wie von oben, damit der Spieler den Garten 
 
 - **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
 - **Zeit als Preis:** Wiese braucht zwei Wochen bis zur Blüte, Rasen zwei Wochen bis zur Mahd, Laub gibt es nur im Herbst, Holz nur im Winter. Der Spieler kann nicht alles sofort kaufen.
-- **Fläche als Preis:** Jede Wiese und jeder Rasen belegt Platz, der nicht als Beet zählt. Die 25-%-Regel bleibt dadurch ein echtes Spannungsfeld.
+- **Fläche als Preis:** Jede Wiese und jeder Rasen belegt Platz, der nicht als Beet zählt. Die Drittel-Regel bleibt dadurch ein echtes Spannungsfeld.
 - **Lager als Preis:** Kompost (10) und Material (100 je Stoff) sind begrenzt. Wer zu viel sammelt, muss zuerst verbrauchen.
 - **Anzeige statt Rätsel:** Jede Wirkung steht als Text im Seitenpanel und in der Anleitung. Der Spieler muss keine Zahlen erraten.
 
@@ -239,6 +239,7 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 35 | Langsamere Zeit: 1 Sekunde = 1 Spielminute bis 1 Sekunde = 1 Spielstunde | M |
 | 36 | Gartenplan von oben: leichte Wiese, Holzzaun und klares Laubendach | S |
 | 37 | Regentonnen nur direkt am Regenabfluss der Laube | S |
+| 38 | Anbauregel auf ein Drittel nach § 1 BKleingG und BGH III ZR 281/03 korrigiert | S |
 
 ## 9. Offene Ideen (noch nicht in der Roadmap)
 

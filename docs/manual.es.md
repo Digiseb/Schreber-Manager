@@ -106,7 +106,7 @@ Recogida de lluvia: superficie del tejado en m² × lluvia en mm × 0.8 = litros
 
 La fertilidad del suelo está entre 1 y 5 y empieza en 3. El factor de rendimiento es 0,75 + 0,1 × fertilidad; así, una fertilidad de 5 da un 25 % más que el rendimiento base y una fertilidad de 1 da un 15 % menos. El compost añade 1, el abono verde 2, las legumbres 1 después de la cosecha y las grandes consumidoras quitan 1 después de la cosecha.
 
-Al final de muchas semanas ocurren eventos aleatorios. Los vecinos pueden ayudar con el riego, traer compost o compartir semillas. La junta inspecciona la parcela: una parcela limpia con al menos 24 casillas productivas gana puntos de favor; si no, la junta emite un aviso. Las babosas atacan un cultivo salvo que crezca en cultivo mixto o junto a una caléndula.
+Al final de muchas semanas ocurren eventos aleatorios. Los vecinos pueden ayudar con el riego, traer compost o compartir semillas. La junta inspecciona la parcela: una parcela limpia con al menos 128 casillas productivas (un tercio) gana puntos de favor; si no, la junta emite un aviso. Las babosas atacan un cultivo salvo que crezca en cultivo mixto o junto a una caléndula.
 
 ## 6. Normas del club y BKleingG
 
@@ -118,7 +118,7 @@ El juego aplica estas reglas legales de la Ley alemana de Jardines Familiares (B
 
 El club añade sus propias normas, que son reglas de juego y no citas de la ley. El juego las aplica: no es posible incumplirlas.
 
-- Al menos el 25 % de la parcela debe ser superficie productiva: bancales y árboles frutales. Son al menos 96 de las 384 casillas. La regla del tercio que se menciona a menudo no está escrita en el BKleingG; puede aparecer en un contrato o en estatutos locales.
+- Al menos un tercio de la parcela debe ser superficie productiva: bancales y árboles frutales. Son al menos 128 de las 384 casillas (33,3 %). El BKleingG no fija ningún porcentaje; el Tribunal Federal (sentencia de 17 de junio de 2004, III ZR 281/03) considera normal un tercio de la superficie para el artículo 1 BKleingG. El contrato de arrendamiento o las normas locales pueden disponer otra cosa.
 - Los setos pueden medir como máximo 1,2 m de alto. Un seto más alto no se puede construir. Las partidas antiguas con un seto de 1,8 m lo muestran como problema; puedes recortarlo a 1,2 m.
 - Descanso del mediodía de 13 a 15 horas y descanso nocturno de 20 a 8 horas: los trabajos ruidosos son construir, despejar, cortar el césped y cortar setos. Solo son posibles de 8 a 13 y de 15 a 20 horas. No hay descuento ni contador de infracciones por incumplirlas.
 - Solo se permite un invernadero. Ocupa 2 × 2 casillas (4 m²), da 3 puntos de diseño y permite plantar los bancales justo al lado 2 semanas antes o después; esos bancales también crecen un 8 % más rápido.

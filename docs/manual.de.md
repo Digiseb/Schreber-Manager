@@ -106,7 +106,7 @@ Regensammlung: Dachfläche in m² × Regen in mm × 0.8 = Liter. Die Dachfläche
 
 Die Bodenfruchtbarkeit liegt zwischen 1 und 5 und startet bei 3. Der Ertragsfaktor ist 0,75 + 0,1 × Fruchtbarkeit; Fruchtbarkeit 5 bringt also 25 % mehr als der Basisertrag, Fruchtbarkeit 1 bringt 15 % weniger. Kompost gibt +1, Gründüngung +2, Hülsenfrüchte +1 nach der Ernte und Starkzehrer nehmen 1 nach der Ernte.
 
-Zufallsereignisse passieren am Ende vieler Wochen. Nachbarn helfen beim Gießen, bringen Kompost oder teilen Saatgut. Der Vorstand kontrolliert die Parzelle: Eine saubere Parzelle mit mindestens 24 Anbauflächen bekommt Gunstpunkte; sonst spricht der Vorstand eine Warnung aus. Schnecken fressen an einer Kultur, außer sie steht in Mischkultur oder neben einer Ringelblume.
+Zufallsereignisse passieren am Ende vieler Wochen. Nachbarn helfen beim Gießen, bringen Kompost oder teilen Saatgut. Der Vorstand kontrolliert die Parzelle: Eine saubere Parzelle mit mindestens 128 Anbauflächen (ein Drittel) bekommt Gunstpunkte; sonst spricht der Vorstand eine Warnung aus. Schnecken fressen an einer Kultur, außer sie steht in Mischkultur oder neben einer Ringelblume.
 
 ## 6. Vereinsregeln und BKleingG
 
@@ -118,7 +118,7 @@ Das Spiel nutzt diese gesetzlichen Regeln aus dem Bundeskleingartengesetz:
 
 Der Verein ergänzt eigene Regeln; das sind Spielregeln und keine Zitate aus dem Gesetz. Das Spiel setzt sie durch: Regelbrüche sind nicht wählbar.
 
-- Mindestens 25 % der Parzelle müssen Anbaufläche sein: Beete und Obstbäume. Das sind mindestens 96 der 384 Felder. Die oft genannte Drittel-Regel steht nicht im BKleingG; sie kann im Pachtvertrag oder in örtlichen Satzungen stehen.
+- Mindestens ein Drittel der Parzelle müssen Anbaufläche sein: Beete und Obstbäume. Das sind mindestens 128 der 384 Felder (33,3 %). Das BKleingG selbst nennt keine Prozentzahl; der BGH (Urteil vom 17. Juni 2004, III ZR 281/03) hält in der Regel ein Drittel der Fläche für § 1 BKleingG für nötig. Pachtvertrag oder örtliche Satzung können anderes regeln.
 - Hecken dürfen höchstens 1,2 m hoch sein. Eine höhere Hecke lässt sich nicht bauen. Alte Spielstände mit einer 1,8-m-Hecke melden das als Problem; du kannst sie auf 1,2 m zurückschneiden.
 - Mittagsruhe von 13 bis 15 Uhr und Nachtruhe von 20 bis 8 Uhr: Lärmarbeiten sind Bauen, Räumen, Rasenmähen und Heckenschnitt. Sie sind nur von 8 bis 13 Uhr und von 15 bis 20 Uhr möglich. Für das Nichteinhalten gibt es keinen Rabatt und keinen Verstoßzähler.
 - Es ist nur ein Gewächshaus erlaubt. Es belegt 2 × 2 Felder (4 m²), gibt 3 Gestaltungspunkte und lässt Beete direkt daneben 2 Wochen früher oder später anbauen; diese Beete wachsen zudem 8 % schneller.

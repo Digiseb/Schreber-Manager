@@ -106,7 +106,7 @@ Raccolta della pioggia: superficie del tetto in m² × pioggia in mm × 0.8 = li
 
 La fertilità del suolo è tra 1 e 5 e parte da 3. Il fattore di resa è 0,75 + 0,1 × fertilità; quindi fertilità 5 dà il 25 % in più della resa base e fertilità 1 dà il 15 % in meno. Il compost aggiunge 1, il sovescio 2, le leguminose 1 dopo il raccolto e le forti consumatrici tolgono 1 dopo il raccolto.
 
-Alla fine di molte settimane capitano eventi casuali. I vicini possono aiutare con l'acqua, portare compost o condividere semi. Il comitato ispeziona la parcella: una parcella ordinata con almeno 24 caselle produttive guadagna punti di favore; altrimenti il comitato emette un avviso. Le lumache attaccano una coltura se non cresce in coltura mista o accanto a una calendula.
+Alla fine di molte settimane capitano eventi casuali. I vicini possono aiutare con l'acqua, portare compost o condividere semi. Il comitato ispeziona la parcella: una parcella ordinata con almeno 128 caselle produttive (un terzo) guadagna punti di favore; altrimenti il comitato emette un avviso. Le lumache attaccano una coltura se non cresce in coltura mista o accanto a una calendula.
 
 ## 6. Regole del club e BKleingG
 
@@ -118,7 +118,7 @@ Il gioco applica queste regole di legge della legge tedesca sui giardini familia
 
 Il club aggiunge proprie regole, che sono regole di gioco e non citazioni della legge. Il gioco le applica: non è possibile infrangerle.
 
-- Almeno il 25 % della parcella deve essere superficie produttiva: aiuole e alberi da frutto. Sono almeno 96 delle 384 caselle. La regola del terzo spesso citata non è scritta nel BKleingG; può comparire in un contratto o in statuti locali.
+- Almeno un terzo della parcella deve essere superficie produttiva: aiuole e alberi da frutto. Sono almeno 128 delle 384 caselle (33,3 %). Il BKleingG stesso non indica una percentuale; la Corte federale (sentenza del 17 giugno 2004, III ZR 281/03) ritiene di regola necessario un terzo della superficie per l'articolo 1 BKleingG. Il contratto d'affitto o le norme locali possono stabilire diversamente.
 - Le siepi possono essere alte al massimo 1,2 m. Una siepe più alta non si può costruire. I vecchi salvataggi con una siepe di 1,8 m la segnalano come problema; puoi potarla a 1,2 m.
 - Riposo di mezzogiorno dalle 13 alle 15 e riposo notturno dalle 20 alle 8: i lavori rumorosi sono costruire, sgomberare, tagliare l'erba e potare le siepi. Sono possibili solo dalle 8 alle 13 e dalle 15 alle 20. Non ci sono sconti né contatore di infrazioni per chi non li rispetta.
 - È consentita una sola serra. Occupa 2 × 2 caselle (4 m²), dà 3 punti di allestimento e permette di piantare le aiuole proprio accanto 2 settimane prima o dopo; quelle aiuole crescono anche l'8 % più in fretta.

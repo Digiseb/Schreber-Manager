@@ -32,7 +32,10 @@
   var TAP_PRICE = 0.006;
   var MAX_LODGE_AREA = 24;
   var MAX_COMPOST = 10;
-  var MAX_PRODUCTIVE_PERCENT = 25;
+  // One third of the plot must grow garden produce (BGH, 17 June 2004,
+  // III ZR 281/03 on section 1 BKleingG). The law itself names no percentage.
+  var MIN_PRODUCTIVE_CELLS = Math.ceil(CELL_COUNT / 3);
+  var MIN_PRODUCTIVE_PERCENT = 33.3;
   var HARVEST_TARGET = 280;
   var DAY_START_HOUR = 8;
   var NOISY_WINDOWS = [[8, 13], [15, 20]];
@@ -1648,15 +1651,17 @@
       }
     }
     var share = productive / CELL_COUNT;
-    if (share * 100 < MAX_PRODUCTIVE_PERCENT - 0.0001) {
-      issues.push({ code: 'productive', percent: Math.round(share * 100), need: MAX_PRODUCTIVE_PERCENT });
+    var sharePercent = Math.round(share * 1000) / 10;
+    var tooLittle = productive < MIN_PRODUCTIVE_CELLS;
+    if (tooLittle) {
+      issues.push({ code: 'productive', percent: sharePercent, need: MIN_PRODUCTIVE_PERCENT });
     }
     var penalty = tallHedges * HEDGE_PENALTY + state.stats.quietViolations * QUIET_PENALTY;
-    if (share * 100 < MAX_PRODUCTIVE_PERCENT - 0.0001) {
+    if (tooLittle) {
       penalty += UNDERUSE_PENALTY;
     }
     var compliance = clamp(20 - penalty + Math.min(6, state.stats.praise * 2), 0, 20);
-    return { issues: issues, penalty: penalty, compliance: compliance, productive: productive, productivePercent: Math.round(share * 100), tallHedges: tallHedges };
+    return { issues: issues, penalty: penalty, compliance: compliance, productive: productive, productivePercent: sharePercent, tallHedges: tallHedges };
   }
 
   function designRaw(state) {
@@ -1847,7 +1852,7 @@
     }
     if (chosen === 'board_inspection') {
       var rules = inspectRules(state);
-      if (rules.issues.length === 0 && rules.productive >= 24 && state.stats.praise < 3) {
+      if (rules.issues.length === 0 && rules.productive >= MIN_PRODUCTIVE_CELLS && state.stats.praise < 3) {
         state.stats.praise += 1;
         return { code: 'board_praise', amount: 2 };
       }
@@ -2316,9 +2321,9 @@
         prize: isFiniteNumber(r.prize) ? Math.max(0, Math.round(r.prize)) : 0,
         verdict: r.verdict === 'win' || r.verdict === 'good' || r.verdict === 'weak' ? r.verdict : (rank === 1 ? 'win' : 'good'),
         issues: Array.isArray(r.issues) ? r.issues.filter(function (it) { return it && typeof it.code === 'string'; }).map(function (it) {
-          return { code: it.code, count: isFiniteNumber(it.count) ? Math.round(it.count) : 0, percent: isFiniteNumber(it.percent) ? Math.round(it.percent) : 0 };
+          return { code: it.code, count: isFiniteNumber(it.count) ? Math.round(it.count) : 0, percent: isFiniteNumber(it.percent) ? Math.round(it.percent * 10) / 10 : 0 };
         }) : [],
-        productivePercent: isFiniteNumber(r.productivePercent) ? Math.round(r.productivePercent) : 0,
+        productivePercent: isFiniteNumber(r.productivePercent) ? Math.round(r.productivePercent * 10) / 10 : 0,
         stats: parseResultStats(r.stats)
       };
     }
@@ -2378,7 +2383,8 @@
     TAP_PRICE: TAP_PRICE,
     MAX_LODGE_AREA: MAX_LODGE_AREA,
     MAX_COMPOST: MAX_COMPOST,
-    MIN_PRODUCTIVE_PERCENT: MAX_PRODUCTIVE_PERCENT,
+    MIN_PRODUCTIVE_CELLS: MIN_PRODUCTIVE_CELLS,
+    MIN_PRODUCTIVE_PERCENT: MIN_PRODUCTIVE_PERCENT,
     HARVEST_TARGET: HARVEST_TARGET,
     HEDGE_PENALTY: HEDGE_PENALTY,
     QUIET_PENALTY: QUIET_PENALTY,

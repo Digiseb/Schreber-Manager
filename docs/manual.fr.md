@@ -106,7 +106,7 @@ Collecte de pluie : surface du toit en m² × pluie en mm × 0.8 = litres. La su
 
 La fertilité du sol est comprise entre 1 et 5 et commence à 3. Le facteur de rendement est 0,75 + 0,1 × fertilité ; une fertilité de 5 donne donc 25 % de plus que le rendement de base et une fertilité de 1 donne 15 % de moins. Le compost ajoute 1, l'engrais vert 2, les légumineuses 1 après la récolte et les grandes consommatrices enlèvent 1 après la récolte.
 
-Des événements aléatoires surviennent à la fin de nombreuses semaines. Des voisins peuvent aider à arroser, apporter du compost ou partager des graines. Le comité inspecte la parcelle : une parcelle propre avec au moins 24 cases productives gagne des points de faveur ; sinon, le comité émet un avertissement. Les limaces attaquent une culture sauf si elle pousse en culture mixte ou à côté d'un souci.
+Des événements aléatoires surviennent à la fin de nombreuses semaines. Des voisins peuvent aider à arroser, apporter du compost ou partager des graines. Le comité inspecte la parcelle : une parcelle propre avec au moins 128 cases productives (un tiers) gagne des points de faveur ; sinon, le comité émet un avertissement. Les limaces attaquent une culture sauf si elle pousse en culture mixte ou à côté d'un souci.
 
 ## 6. Règles du club et BKleingG
 
@@ -118,7 +118,7 @@ Le jeu applique ces règles légales de la loi allemande sur les jardins familia
 
 Le club ajoute ses propres règles, qui sont des règles de jeu et non des citations de la loi. Le jeu les applique : il est impossible de les enfreindre.
 
-- Au moins 25 % de la parcelle doit être une surface productive : planches et arbres fruitiers. Cela fait au moins 96 des 384 cases. La règle du tiers souvent évoquée n'est pas écrite dans le BKleingG ; elle peut figurer dans un bail ou des statuts locaux.
+- Au moins un tiers de la parcelle doit être une surface productive : planches et arbres fruitiers. Cela fait au moins 128 des 384 cases (33,3 %). Le BKleingG lui-même ne fixe aucun pourcentage ; la Cour fédérale (arrêt du 17 juin 2004, III ZR 281/03) considère en règle générale qu’un tiers de la surface est nécessaire pour l’article 1 BKleingG. Le bail ou les statuts locaux peuvent en décider autrement.
 - Les haies peuvent mesurer au maximum 1,2 m de haut. Une haie plus haute ne peut pas être construite. Les anciennes sauvegardes avec une haie de 1,8 m la signalent comme problème ; vous pouvez la tailler à 1,2 m.
 - Repos de midi de 13 à 15 heures et repos nocturne de 20 à 8 heures : les travaux bruyants sont construire, dégager, tondre et tailler les haies. Ils ne sont possibles que de 8 à 13 heures et de 15 à 20 heures. Aucune réduction et aucun compteur d'infractions pour non-respect.
 - Une seule serre est autorisée. Elle occupe 2 × 2 cases (4 m²), donne 3 points d'aménagement et permet aux planches juste à côté d'être plantées 2 semaines plus tôt ou plus tard ; ces planches poussent aussi 8 % plus vite.

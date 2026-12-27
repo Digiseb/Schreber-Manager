@@ -403,7 +403,7 @@
     } else {
       setText('hud-rules', t('hud.rulesOk'));
     }
-    setText('hud-rules-detail', t('rules.productive', { percent: rules.productivePercent, need: Core.MIN_PRODUCTIVE_PERCENT }));
+    setText('hud-rules-detail', t('rules.productive', { percent: I18n.formatNumber(rules.productivePercent), need: I18n.formatNumber(Core.MIN_PRODUCTIVE_PERCENT) }));
     renderRules(state);
   }
 
@@ -420,8 +420,8 @@
     summary.appendChild(el('p', 'info-line info-ok', '✓ ' + t('rules.parcel', { area: I18n.formatNumber(Core.PARCEL_AREA) })));
     summary.appendChild(el('p', 'info-line info-ok', '✓ ' + t('rules.lodge', { area: I18n.formatNumber(state.lodge.area) })));
     summary.appendChild(el('h3', 'opt-group-title', t('rules.heading')));
-    var productiveOk = rules.productivePercent >= Core.MIN_PRODUCTIVE_PERCENT;
-    summary.appendChild(el('p', 'info-line ' + (productiveOk ? 'info-ok' : 'info-warn'), (productiveOk ? '✓ ' : '! ') + t('rules.productive', { percent: rules.productivePercent, need: Core.MIN_PRODUCTIVE_PERCENT })));
+    var productiveOk = rules.productive >= Core.MIN_PRODUCTIVE_CELLS;
+    summary.appendChild(el('p', 'info-line ' + (productiveOk ? 'info-ok' : 'info-warn'), (productiveOk ? '✓ ' : '! ') + t('rules.productive', { percent: I18n.formatNumber(rules.productivePercent), need: I18n.formatNumber(Core.MIN_PRODUCTIVE_PERCENT) })));
     var hedgeOk = rules.tallHedges === 0;
     summary.appendChild(el('p', 'info-line ' + (hedgeOk ? 'info-ok' : 'info-warn'), (hedgeOk ? '✓ ' : '! ') + (hedgeOk ? t('rules.hedgeRule') : t('rules.hedge', { count: rules.tallHedges }))));
     if (state.stats.quietViolations > 0) {
@@ -439,7 +439,7 @@
         if (issue.code === 'hedge' || issue.code === 'quiet') {
           text = t('rules.issue.' + issue.code, { count: issue.count });
         } else {
-          text = t('rules.issue.' + issue.code, { percent: issue.percent, need: Core.MIN_PRODUCTIVE_PERCENT });
+          text = t('rules.issue.' + issue.code, { percent: I18n.formatNumber(issue.percent), need: I18n.formatNumber(Core.MIN_PRODUCTIVE_PERCENT) });
         }
         issuesList.appendChild(el('li', 'rule-warn', text));
       }

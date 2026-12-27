@@ -106,7 +106,7 @@ Rain collection: roof area in m² × rain in mm × 0.8 = litres. The roof area i
 
 Soil fertility is between 1 and 5 and starts at 3. The yield factor is 0.75 + 0.1 × fertility, so fertility 5 gives 25 % more than a base yield and fertility 1 gives 15 % less. Compost adds 1, green manure adds 2, legumes add 1 after harvest and heavy feeders take 1 after harvest.
 
-Random events happen at the end of many weeks. Neighbours may help with water, bring compost or share seeds. The board inspects the plot: a clean plot with at least 24 productive fields earns favour points; otherwise the board issues a warning. Slugs attack a crop unless it grows in mixed culture or next to a marigold.
+Random events happen at the end of many weeks. Neighbours may help with water, bring compost or share seeds. The board inspects the plot: a clean plot with at least 128 productive fields (one third) earns favour points; otherwise the board issues a warning. Slugs attack a crop unless it grows in mixed culture or next to a marigold.
 
 ## 6. Club rules and the BKleingG
 
@@ -118,7 +118,7 @@ The game uses these legal rules from the Bundeskleingartengesetz:
 
 The club adds its own rules, which are game rules and not quoted from the law. The game enforces them: breaking them is not an option.
 
-- At least 25 % of the plot must be productive garden area: beds and fruit trees. That is at least 96 of the 384 fields. The often-mentioned one-third rule is not written in the BKleingG; it can appear in a lease or local bylaws.
+- At least one third of the plot must be productive garden area: beds and fruit trees. That is at least 128 of the 384 fields (33.3 %). The BKleingG itself names no percentage; the Federal Court of Justice (BGH, ruling of 17 June 2004, III ZR 281/03) treats one third as the normal case for section 1 BKleingG. The lease or local club rules may set something different.
 - Hedges may be at most 1.2 m high. A taller hedge cannot be built. Old saves that contain a 1.8 m hedge show it as an issue; you can cut it back to 1.2 m.
 - Midday quiet from 13 to 15 o'clock and night rest from 20 to 8 o'clock: noisy work is building, clearing, moving, mowing and hedge cutting. It is possible only from 8 to 13 and from 15 to 20 o'clock. There is no discount for breaking these hours and no violation counter.
 - Only one greenhouse is allowed. It covers 2 × 2 fields (4 m²), gives 3 design points and lets beds directly next to it be planted 2 weeks earlier or later; those beds also grow 8 % faster.

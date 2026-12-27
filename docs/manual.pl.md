@@ -106,7 +106,7 @@ Zbieranie deszczu: powierzchnia dachu w m² × deszcz w mm × 0.8 = litry. Powie
 
 Żyzność gleby wynosi od 1 do 5 i na starcie wynosi 3. Współczynnik plonu to 0,75 + 0,1 × żyzność; żyzność 5 daje więc o 25 % więcej niż plon podstawowy, a żyzność 1 daje o 15 % mniej. Kompost dodaje 1, nawóz zielony 2, rośliny strączkowe 1 po zbiorze, a rośliny żarłoczne zabierają 1 po zbiorze.
 
-Pod koniec wielu tygodni zdarzają się zdarzenia losowe. Sąsiedzi mogą pomóc w podlewaniu, przynieść kompost lub podzielić się nasionami. Zarząd kontroluje działkę: czysta działka z co najmniej 24 polami uprawnymi zdobywa punkty przychylności; w przeciwnym razie zarząd wystawia ostrzeżenie. Ślimaki atakują roślinę, chyba że rośnie w uprawie współrzędnej lub obok nagietka.
+Pod koniec wielu tygodni zdarzają się zdarzenia losowe. Sąsiedzi mogą pomóc w podlewaniu, przynieść kompost lub podzielić się nasionami. Zarząd kontroluje działkę: czysta działka z co najmniej 128 polami uprawnymi (jedna trzecia) zdobywa punkty przychylności; w przeciwnym razie zarząd wystawia ostrzeżenie. Ślimaki atakują roślinę, chyba że rośnie w uprawie współrzędnej lub obok nagietka.
 
 ## 6. Zasady klubu i BKleingG
 
@@ -118,7 +118,7 @@ Gra stosuje te przepisy prawne z niemieckiej ustawy o ogrodach działkowych (Bun
 
 Klub dodaje własne zasady, które są zasadami gry, a nie cytatami z ustawy. Gra je egzekwuje: naruszenie nie jest możliwe.
 
-- Co najmniej 25 % działki musi stanowić powierzchnia uprawna: grządki i drzewa owocowe. To co najmniej 96 z 384 pól. Często wspominana zasada jednej trzeciej nie jest zapisana w BKleingG; może występować w umowie dzierżawy lub lokalnym statucie.
+- Co najmniej jedna trzecia działki musi stanowić powierzchnia uprawna: grządki i drzewa owocowe. To co najmniej 128 z 384 pól (33,3 %). Sama ustawa BKleingG nie podaje procentu; Federalny Trybunał Sprawiedliwości (wyrok z 17 czerwca 2004, III ZR 281/03) uznaje w zasadzie jedną trzecią powierzchni za konieczną dla art. 1 BKleingG. Umowa dzierżawy lub lokalny statut mogą stanowić inaczej.
 - Żywopłoty mogą mieć najwyżej 1,2 m wysokości. Wyższego żywopłotu nie można zbudować. Stare zapisy z żywopłotem 1,8 m zgłaszają to jako problem; możesz go przyciąć do 1,2 m.
 - Cisza południowa od 13 do 15 i cisza nocna od 20 do 8: hałaśliwe prace to budowanie, usuwanie, koszenie trawy i cięcie żywopłotów. Są możliwe tylko od 8 do 13 i od 15 do 20. Za ich nieprzestrzeganie nie ma rabatu ani licznika naruszeń.
 - Dozwolona jest tylko jedna szklarnia. Zajmuje 2 × 2 kafelki (4 m²), daje 3 punkty aranżacji i pozwala sadzić grządki bezpośrednio obok 2 tygodnie wcześniej lub później; te grządki rosną też o 8 % szybciej.

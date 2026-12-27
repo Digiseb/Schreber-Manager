@@ -283,13 +283,25 @@ test('Vereinsregeln: Anbaufläche und Heckenhöhe, Regelbrüche sind nicht bauba
   assert.ok(rules.issues.some((i) => i.code === 'hedge' && i.count === 1));
   assert.equal(rules.compliance, 8);
 
+  assert.equal(C.MIN_PRODUCTIVE_CELLS, 128);
+  assert.equal(C.MIN_PRODUCTIVE_PERCENT, 33.3);
   const cells = grassCells(state);
-  for (let i = 0; i < 96; i += 1) {
+  for (let i = 0; i < 127; i += 1) {
     assert.equal(C.buildBed(state, cells[i], false).ok, true);
   }
   rules = C.inspectRules(state);
+  const under = rules.issues.find((i) => i.code === 'productive');
+  assert.ok(under);
+  assert.equal(under.percent, 33.1);
+  assert.equal(under.need, 33.3);
+  assert.equal(rules.productive, 127);
+  assert.equal(rules.productivePercent, 33.1);
+  assert.equal(rules.compliance, 8);
+  assert.equal(C.buildBed(state, cells[127], false).ok, true);
+  rules = C.inspectRules(state);
   assert.ok(!rules.issues.some((i) => i.code === 'productive'));
-  assert.equal(rules.productivePercent, 25);
+  assert.equal(rules.productive, 128);
+  assert.equal(rules.productivePercent, 33.3);
   assert.equal(rules.compliance, 16);
 
   assert.equal(C.trimHedge(state, hedge).ok, true);
@@ -388,8 +400,8 @@ test('Wochenablauf, Bericht und Zufallsereignisse sind stabil', () => {
 
 test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', () => {
   const state = newGame();
-  const picked = grassCells(state).filter((i) => C.rowOf(i) >= 4).slice(0, 92);
-  assert.equal(picked.length, 92);
+  const picked = grassCells(state).filter((i) => C.rowOf(i) >= 4).slice(0, 124);
+  assert.equal(picked.length, 124);
   for (const idx of picked) {
     assert.equal(C.buildBed(state, idx, false).ok, true);
   }
