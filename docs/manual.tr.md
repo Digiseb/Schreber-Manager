@@ -1,4 +1,4 @@
-# Parzellen-Profi – Kullanım Kılavuzu
+# Schreber-Manager – Kullanım Kılavuzu
 
 Bu kılavuz oyunun kurallarını açıklar. Oyun bir benzetimdir. Hukuki danışmanlığın yerini tutmaz.
 

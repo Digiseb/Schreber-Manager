@@ -1,6 +1,6 @@
 /*!
- * Parzellen-Profi – Spiellogik (ohne DOM, ohne Zeichnen)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Spiellogik (ohne DOM, ohne Zeichnen)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (root) {

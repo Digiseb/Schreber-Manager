@@ -1,6 +1,6 @@
 /*!
- * Parzellen-Profi – Zeichnen und Oberflächenbausteine (nur DOM, keine Spiellogik)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Zeichnen und Oberflächenbausteine (nur DOM, keine Spiellogik)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (root) {

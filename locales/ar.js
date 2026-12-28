@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – arabische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – arabische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('ar', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "محاكاة الحديقة الصغيرة",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "فتح Schreber-Manager على GitHub في علامة تبويب جديدة",
     "app.license": "برنامج حر بموجب GPL-3.0-only",
     "app.version": "الإصدار {version}",
     "nav.help": "الدليل",
@@ -334,7 +337,7 @@
     "saves.deleted": "تم حذف «{name}».",
     "saves.exported": "تم تصدير اللعبة كملف JSON.",
     "saves.imported": "تم استيراد «{name}» وتحميلها.",
-    "saves.importInvalid": "الملف ليس حفظة صالحة لـ Parzellen-Profi.",
+    "saves.importInvalid": "الملف ليس حفظة صالحة لـ Schreber-Manager.",
     "saves.storageError": "الحفظ في هذا المتصفح غير ممكن. تحقق من إعدادات المتصفح.",
     "saves.confirmDelete": "هل تريد حقًا حذف الحفظة «{name}»؟",
     "saves.close": "أغلق",

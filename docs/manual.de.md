@@ -1,4 +1,4 @@
-# Parzellen-Profi – Anleitung
+# Schreber-Manager – Anleitung
 
 Diese Anleitung erklärt die Regeln des Spiels. Das Spiel ist eine Simulation. Es ersetzt keine Rechtsberatung.
 

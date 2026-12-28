@@ -1,7 +1,7 @@
 {
-  "name": "Parzellen-Profi",
-  "short_name": "Parzellen-Profi",
-  "description": "Allotment garden simulation with seasons, weather, water, crop rotation and club rules.",
+  "name": "Schreber-Manager by Digiseb",
+  "short_name": "Schreber-Manager",
+  "description": "Schreber-Manager by Digiseb – allotment garden simulation with seasons, weather, water, crop rotation and club rules.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

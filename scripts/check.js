@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – Prüfskript ohne Zusatzpakete
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Prüfskript ohne Zusatzpakete
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * Aufruf: node scripts/check.js
@@ -455,7 +455,7 @@ function checkLanguages() {
       }
       const head = read('locales/' + code + '.js').slice(0, 400);
       assert(head.indexOf('SPDX-License-Identifier: GPL-3.0-only') >= 0, 'locales/' + code + '.js hat keinen SPDX-Kopf');
-      assert(head.indexOf('Copyright (c) 2026 Parzellen-Profi Contributors') >= 0, 'locales/' + code + '.js hat keinen Copyright-Kopf');
+      assert(head.indexOf('Copyright (c) 2026 Schreber-Manager Contributors') >= 0, 'locales/' + code + '.js hat keinen Copyright-Kopf');
     }
     return '9 Dateien';
   });
@@ -634,7 +634,8 @@ function checkPwaFiles() {
   section('PWA und Icons');
   check('manifest.webmanifest ist gültig', function () {
     const manifest = JSON.parse(read('manifest.webmanifest'));
-    assert(manifest.name === 'Parzellen-Profi', 'manifest.name falsch');
+    assert(manifest.name === 'Schreber-Manager by Digiseb', 'manifest.name falsch');
+    assert(manifest.short_name === 'Schreber-Manager', 'manifest.short_name falsch');
     assert(manifest.start_url === './' && manifest.scope === './', 'manifest muss start_url und scope relativ halten');
     assert(manifest.display === 'standalone', 'manifest.display muss standalone sein');
     const sizes = new Set();
@@ -925,7 +926,7 @@ function checkLicenses() {
       assert(exists(file), file + ' fehlt');
       const head = read(file).slice(0, 700);
       assert(head.indexOf('SPDX-License-Identifier: GPL-3.0-only') >= 0, file + ': SPDX-Kennung fehlt im Kopf');
-      assert(head.indexOf('Copyright (c) 2026 Parzellen-Profi Contributors') >= 0, file + ': Copyright-Zeile fehlt im Kopf');
+      assert(head.indexOf('Copyright (c) 2026 Schreber-Manager Contributors') >= 0, file + ': Copyright-Zeile fehlt im Kopf');
     }
     return files.length + ' Dateien';
   });

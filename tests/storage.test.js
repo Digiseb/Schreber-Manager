@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – Tests für Spielstände, JSON-Austausch und Migration
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Tests für Spielstände, JSON-Austausch und Migration
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 'use strict';
@@ -121,7 +121,7 @@ test('Export und Import als JSON, inklusive Prüfung und Ersetzen', () => {
   C.plantCrop(state, C.idxOf(0, 4), 'radish', 'direct');
   const exported = store.exportJson(state, 'Export');
   assert.equal(exported.ok, true);
-  assert.match(exported.filename, /^parzellen-profi-woche-10\.json$/);
+  assert.match(exported.filename, /^schreber-manager-woche-10\.json$/);
   const parsed = JSON.parse(exported.text);
   assert.equal(parsed.format, S.FORMAT);
   assert.equal(parsed.version, S.SAVE_VERSION);

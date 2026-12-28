@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – japanische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – japanische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('ja', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "市民菜園シミュレーション",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "Schreber-Manager を GitHub で新しいタブで開く",
     "app.license": "GPL-3.0-only に基づく自由ソフトウェア",
     "app.version": "バージョン {version}",
     "nav.help": "説明書",
@@ -334,7 +337,7 @@
     "saves.deleted": "セーブ「{name}」を削除しました。",
     "saves.exported": "ゲームを JSON ファイルとして書き出しました。",
     "saves.imported": "セーブ「{name}」を読み込んで開始しました。",
-    "saves.importInvalid": "このファイルは有効な Parzellen-Profi のセーブではありません。",
+    "saves.importInvalid": "このファイルは有効な Schreber-Manager のセーブではありません。",
     "saves.storageError": "このブラウザでは保存できません。ブラウザの設定を確認してください。",
     "saves.confirmDelete": "セーブ「{name}」を本当に削除しますか？",
     "saves.close": "閉じる",

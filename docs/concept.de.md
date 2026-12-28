@@ -1,13 +1,13 @@
 # Spielekonzept – Der Kleingarten als Kreislauf
 
-Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
+Dieses Dokument beschreibt die Spielidee von Schreber-Manager als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
 - **Stand:** Dezember 2026, Roadmap-Punkte 25–44 umgesetzt. Neu sind das Wetter- und Lichtmodell (Sonnenstunden, Tageslicht, zeitgewichteter Schattenanteil je Feld, drei Lichttypen), die Versorgungs- und Stressmechanik (Teilwassergabe, Nährstoffe, Hitze, Kälte) sowie Anzeige, Berichte, Tests und Dokumentation. Version 1.0.0, Änderungen unter `Unreleased`.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee
 
-Parzellen-Profi ist eine Kleingarten-Simulation, die den Garten nicht als Sammlung einzelner Kulturen zeigt, sondern als **Kreislauf**. Alles, was im Garten wächst, wächst nicht nur für die Ernte, sondern hat eine zweite Aufgabe: Blumen ernähren Insekten, Insekten ernähren Vögel, Vögel fressen Schädlinge, Gras und Laub werden zu Kompost, Kompost wird zu Bodenfruchtbarkeit, Holz wird zu Beetrahmen und Häckselgut.
+Schreber-Manager ist eine Kleingarten-Simulation, die den Garten nicht als Sammlung einzelner Kulturen zeigt, sondern als **Kreislauf**. Alles, was im Garten wächst, wächst nicht nur für die Ernte, sondern hat eine zweite Aufgabe: Blumen ernähren Insekten, Insekten ernähren Vögel, Vögel fressen Schädlinge, Gras und Laub werden zu Kompost, Kompost wird zu Bodenfruchtbarkeit, Holz wird zu Beetrahmen und Häckselgut.
 
 Der Spieler erlebt dadurch drei Dinge gleichzeitig:
 
@@ -295,6 +295,12 @@ Die Laube ist mehr als ein Dach: Sie lässt sich nach dem Platzieren schrittweis
 - **Couch (70 €, 1 Stellplatz):** Schaltet das Ausruhen frei (`toggleRest`). Beim Ausruhen läuft die Zeit weiter, startet langsam („1 s = 1 s“) und darf auf „1 s = 1 Tag“ umgestellt werden. Gartenarbeiten sind währenddessen gesperrt (`error.resting`); jede volle Spielstunde heilt lebende Kulturen um 1 Gesundheit (höchstens 100). Das verbindet die Couch mit Stress, Schnecken und Erholungspausen.
 - **Zusammenspiel:** Mit sechs gekauften Werkzeugen ist eine kleine Laube voll; erst das Werkzeugregal schafft Platz für Saatgutregal, Werkbank oder Couch. Wer alle vier Möbel und alle sechs Werkzeuge will, braucht die mittlere oder große Laube. Der Ausbau konkurriert mit Beet- und Wegefläche auf dem Gartenplan, bringt aber mehr Regen-Dachfläche und Stellplätze.
 
+### 6.15 Name, by Digiseb und GitHub-Link
+
+Das Spiel heißt sichtbar **Schreber-Manager by Digiseb**. Der Name steht im Seitentitel (`<title>` und `document.title`), im Kopfbereich, auf der Startseite, im Fußbereich und im Manifest (Name „Schreber-Manager by Digiseb“, Kurzname „Schreber-Manager“). Die Sprachpakete liefern `app.title` („Schreber-Manager“) und `app.by` („by Digiseb“); der Zusatz wird kleiner neben dem Namen dargestellt (`.brand-by`). Der alte Name „Parzellen-Profi“ kommt in Oberfläche, Code, Doku und Anleitungen nicht mehr vor. Nur der interne Speicherbezeichner `parzellen-profi-save` im Export und der Cache-Präfix des Service Workers bleiben unverändert, damit alte Spielstände und Caches weiter funktionieren.
+
+Der Link zum GitHub-Repository (`https://github.com/Digiseb/Schreber-Manager`) steht immer im Kopfbereich (dort auch auf jedem Bildschirm sichtbar, weil der Kopfbereich am oberen Rand haftet) und im Fußbereich. Er öffnet ein neues Fenster mit `target="_blank"` und `rel="noopener noreferrer"`; der Linktext `app.github` („GitHub“) und die Beschriftung `app.githubLabel` für Screenreader kommen aus den Sprachpaketen. Der Fußbereich zeigt außerdem `app.copyright` („© 2026 Schreber-Manager by Digiseb“), die Lizenz und die Version. Auf schmalen Bildschirmen (bis 719 px) bekommt der Fußbereich zusätzlichen Abstand, damit er über der festen Rundenleiste lesbar bleibt. Für automatische Prüfungen und Tests wird `document.title` über `src/app.js` gesetzt; das Manifest wird in `scripts/check.js` auf Name und Kurznamen geprüft.
+
 ## 7. Wetter, Licht und Versorgung
 
 Dieser Abschnitt ist die verbindliche Beschreibung der Spielmechanik. Die Werte stehen in `src/core.js`; PRÜFUNG und Anzeige müssen dieselben Werte verwenden.
@@ -475,6 +481,7 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 59 | Beetabdeckungen (Schutznetz, Schutzplane), Schneckeninvasion mit Maßnahmen, positive und negative Zufallsereignisse, Spätfrost mit Baumkalk | L |
 | 60 | Spieldatum neben der Uhrzeit: Beginn am 1. Januar, Arbeitsjahre ohne Jahrtausendzahlen, zehn Sprachen | S |
 | 61 | Laube ausbauen (Schuppen bis 24 m²), Stellplätze für Werkzeuge, Innenraum mit Werkzeugregal, Saatgutregal, Werkbank und Couch zum Ausruhen | L |
+| 62 | Name „Schreber-Manager by Digiseb“, GitHub-Link immer in Kopf- und Fußbereich | S |
 
 ## 11. Offene Ideen (noch nicht in der Roadmap)
 
@@ -495,4 +502,4 @@ Diese Ideen sind bewusst nicht umgesetzt. Sie kommen in den Backlog, wenn der Nu
 - Jeder neue Roadmap-Punkt bekommt hier einen Abschnitt oder einen Eintrag in der Roadmap-Tabelle und in `BACKLOG.md`.
 - Wird eine Zahl geändert, werden `src/core.js`, diese Tabelle, die zehn Anleitungen und die Tests im selben Punkt geändert.
 - Nicht geprüfte oder nur geplante Teile stehen ausdrücklich unter „Offene Ideen“ und nicht in der Roadmap.
-- Das Dokument folgt der Lizenz des Projekts: GPL-3.0-only, Copyright (c) 2026 Parzellen-Profi Contributors.
+- Das Dokument folgt der Lizenz des Projekts: GPL-3.0-only, Copyright (c) 2026 Schreber-Manager Contributors.

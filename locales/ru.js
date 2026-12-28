@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – russische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – russische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('ru', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "Симулятор садового участка",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "Открыть Schreber-Manager на GitHub в новой вкладке",
     "app.license": "Свободное ПО под лицензией GPL-3.0-only",
     "app.version": "Версия {version}",
     "nav.help": "Руководство",
@@ -334,7 +337,7 @@
     "saves.deleted": "Сохранение «{name}» удалено.",
     "saves.exported": "Игра экспортирована в файл JSON.",
     "saves.imported": "Сохранение «{name}» импортировано и загружено.",
-    "saves.importInvalid": "Файл не является допустимым сохранением Parzellen-Profi.",
+    "saves.importInvalid": "Файл не является допустимым сохранением Schreber-Manager.",
     "saves.storageError": "Сохранение в этом браузере невозможно. Проверьте настройки браузера.",
     "saves.confirmDelete": "Действительно удалить сохранение «{name}»?",
     "saves.close": "Закрыть",

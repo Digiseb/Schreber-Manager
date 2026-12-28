@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – französische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – französische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('fr', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "Simulation de jardin familial",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "Ouvrir Schreber-Manager sur GitHub dans un nouvel onglet",
     "app.license": "Logiciel libre sous GPL-3.0-only",
     "app.version": "Version {version}",
     "nav.help": "Manuel",
@@ -334,7 +337,7 @@
     "saves.deleted": "Sauvegarde « {name} » supprimée.",
     "saves.exported": "Partie exportée sous forme de fichier JSON.",
     "saves.imported": "Sauvegarde « {name} » importée et chargée.",
-    "saves.importInvalid": "Le fichier n’est pas une sauvegarde Parzellen-Profi valide.",
+    "saves.importInvalid": "Le fichier n’est pas une sauvegarde Schreber-Manager valide.",
     "saves.storageError": "L’enregistrement dans ce navigateur est impossible. Vérifie les réglages du navigateur.",
     "saves.confirmDelete": "Supprimer vraiment la sauvegarde « {name} » ?",
     "saves.close": "Fermer",

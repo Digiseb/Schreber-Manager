@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – kleiner statischer Server (nur Node-Bordmodule)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – kleiner statischer Server (nur Node-Bordmodule)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * Aufruf: node server.js       (Port über PORT änderbar, Standard 3000)
@@ -131,7 +131,7 @@ function start() {
   const host = process.env.HOST || '0.0.0.0';
   const server = createServer();
   server.listen(port, host, function () {
-    process.stdout.write('Parzellen-Profi läuft auf http://localhost:' + port + '\n');
+    process.stdout.write('Schreber-Manager läuft auf http://localhost:' + port + '\n');
   });
   return server;
 }

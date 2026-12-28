@@ -1,4 +1,4 @@
-# Parzellen-Profi – Manuel
+# Schreber-Manager – Manuel
 
 Ce manuel explique les règles du jeu. Le jeu est une simulation. Il ne remplace pas un conseil juridique.
 

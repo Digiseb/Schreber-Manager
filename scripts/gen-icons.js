@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – erzeugt die PWA-Icons als PNG ohne Zusatzpakete
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – erzeugt die PWA-Icons als PNG ohne Zusatzpakete
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * Aufruf: node scripts/gen-icons.js

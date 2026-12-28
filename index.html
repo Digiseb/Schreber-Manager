@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  Parzellen-Profi – Startseite (alle sichtbaren Texte kommen aus den Sprachpaketen)
-  Copyright (c) 2026 Parzellen-Profi Contributors
+  Schreber-Manager – Startseite (alle sichtbaren Texte kommen aus den Sprachpaketen)
+  Copyright (c) 2026 Schreber-Manager Contributors
   SPDX-License-Identifier: GPL-3.0-only
 -->
 <html lang="en" dir="ltr">
@@ -9,9 +9,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#23804b">
-  <meta name="description" content="Parzellen-Profi – allotment garden simulation">
+  <meta name="description" content="Schreber-Manager by Digiseb – allotment garden simulation">
   <meta name="app-version" content="1.0.0">
-  <title>Parzellen-Profi</title>
+  <title>Schreber-Manager by Digiseb</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -28,7 +28,7 @@
         <path d="M9 27h22M9 21h22M9 15h22M15 9v22M25 9v22" stroke="#fffdf7" stroke-width="1.6" fill="none" opacity="0.55"></path>
         <path d="M13 25c4-1 7-5 8-10 4 3 5 8 1 11-3 2-7 1-9-1z" fill="#fffdf7"></path>
       </svg>
-      <p class="brand-name" data-i18n="app.title"></p>
+      <p class="brand-name"><span data-i18n="app.title"></span> <span class="brand-by" data-i18n="app.by"></span></p>
     </div>
     <div class="header-tools">
       <button type="button" class="btn btn-quiet header-btn" id="btn-saves-top" hidden>
@@ -39,6 +39,10 @@
         <span aria-hidden="true">📖</span>
         <span data-i18n="nav.help"></span>
       </button>
+      <a class="btn btn-quiet header-btn header-link" id="link-github-top" href="https://github.com/Digiseb/Schreber-Manager" target="_blank" rel="noopener noreferrer" data-i18n-aria="app.githubLabel">
+        <span aria-hidden="true">🔗</span>
+        <span data-i18n="app.github"></span>
+      </a>
       <label class="sr-only" for="lang-select-top" data-i18n="nav.language"></label>
       <select id="lang-select-top" class="lang-select" autocomplete="off"></select>
     </div>
@@ -82,7 +86,7 @@
           <circle cx="560" cy="137" r="4" fill="#ffd447"></circle>
         </svg>
         <p class="eyebrow" data-i18n="app.kicker"></p>
-        <h1 id="start-title" data-i18n="app.title"></h1>
+        <h1 id="start-title"><span data-i18n="app.title"></span> <span class="brand-by" data-i18n="app.by"></span></h1>
         <p class="lead" data-i18n="start.lead"></p>
         <p class="goal" data-i18n="start.goal"></p>
         <div class="hero-actions">
@@ -397,6 +401,8 @@
 
   <footer class="site-footer">
     <span data-i18n="app.copyright"></span>
+    <span aria-hidden="true">·</span>
+    <a class="footer-link" href="https://github.com/Digiseb/Schreber-Manager" target="_blank" rel="noopener noreferrer" data-i18n-aria="app.githubLabel"><span data-i18n="app.github"></span></a>
     <span aria-hidden="true">·</span>
     <span data-i18n="app.license"></span>
     <span aria-hidden="true">·</span>

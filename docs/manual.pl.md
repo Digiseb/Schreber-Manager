@@ -1,4 +1,4 @@
-# Parzellen-Profi – Podręcznik
+# Schreber-Manager – Podręcznik
 
 Ten podręcznik wyjaśnia zasady gry. Gra jest symulacją. Nie zastępuje porady prawnej.
 

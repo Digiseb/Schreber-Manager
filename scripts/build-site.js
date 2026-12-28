@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – baut das Upload-Verzeichnis für Freebuff Sites
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – baut das Upload-Verzeichnis für Freebuff Sites
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * Kopiert nur die öffentlichen Dateien nach site-dist/ und baut vorher

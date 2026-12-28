@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – Tests der Spiellogik (ohne DOM)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Tests der Spiellogik (ohne DOM)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 'use strict';

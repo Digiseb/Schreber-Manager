@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – zentrales Erscheinungsbild
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – zentrales Erscheinungsbild
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 :root {
@@ -218,6 +218,14 @@ button {
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
   line-height: 1.1;
+}
+
+.brand-by {
+  font-size: 0.64em;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.86;
+  white-space: nowrap;
 }
 
 .header-tools {
@@ -1360,6 +1368,12 @@ main:focus {
   text-align: center;
 }
 
+.footer-link {
+  color: var(--primary);
+  font-weight: var(--weight-bold);
+  text-underline-offset: 0.15em;
+}
+
 /* Modal */
 
 .modal {
@@ -1641,6 +1655,11 @@ main:focus {
     border-inline: 0;
     border-bottom: 0;
     padding-inline: var(--header-pad);
+  }
+
+  /* Keep the footer (copyright, GitHub link) readable above the fixed turn bar. */
+  body:has(#screen-game:not([hidden])) .site-footer {
+    padding-bottom: calc(var(--turn-bar-space) + 4rem + env(safe-area-inset-bottom, 0px));
   }
 
   .status-message {

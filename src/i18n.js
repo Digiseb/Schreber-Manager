@@ -1,6 +1,6 @@
 /*!
- * Parzellen-Profi – Sprachen und Textbausteine (Englisch als Grundsprache)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Sprachen und Textbausteine (Englisch als Grundsprache)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (root) {
@@ -20,9 +20,12 @@
   ];
 
   var EN = {
-    'app.title': 'Parzellen-Profi',
+    'app.title': 'Schreber-Manager',
     'app.kicker': 'Allotment garden simulation',
-    'app.copyright': '© 2026 Parzellen-Profi Contributors',
+    'app.by': 'by Digiseb',
+    'app.copyright': '© 2026 Schreber-Manager by Digiseb',
+    'app.github': 'GitHub',
+    'app.githubLabel': 'Open Schreber-Manager on GitHub in a new tab',
     'app.license': 'Free software under GPL-3.0-only',
     'app.version': 'Version {version}',
     'nav.help': 'Manual',
@@ -358,7 +361,7 @@
     'saves.deleted': 'Save “{name}” deleted.',
     'saves.exported': 'Game exported as a JSON file.',
     'saves.imported': 'Save “{name}” imported and loaded.',
-    'saves.importInvalid': 'The file is not a valid Parzellen-Profi save.',
+    'saves.importInvalid': 'The file is not a valid Schreber-Manager save.',
     'saves.storageError': 'Saving in this browser is not possible. Check the browser settings.',
     'saves.confirmDelete': 'Really delete the save “{name}”?',
     'saves.close': 'Close',
@@ -712,9 +715,12 @@
   };
 
   var DE = {
-    'app.title': 'Parzellen-Profi',
+    'app.title': 'Schreber-Manager',
     'app.kicker': 'Kleingarten-Simulation',
-    'app.copyright': '© 2026 Parzellen-Profi Contributors',
+    'app.by': 'by Digiseb',
+    'app.copyright': '© 2026 Schreber-Manager by Digiseb',
+    'app.github': 'GitHub',
+    'app.githubLabel': 'Schreber-Manager auf GitHub in einem neuen Tab öffnen',
     'app.license': 'Freie Software unter GPL-3.0-only',
     'app.version': 'Version {version}',
     'nav.help': 'Anleitung',
@@ -1050,7 +1056,7 @@
     'saves.deleted': 'Stand „{name}“ gelöscht.',
     'saves.exported': 'Spielstand als JSON-Datei exportiert.',
     'saves.imported': 'Stand „{name}“ importiert und geladen.',
-    'saves.importInvalid': 'Die Datei ist kein gültiger Parzellen-Profi-Spielstand.',
+    'saves.importInvalid': 'Die Datei ist kein gültiger Schreber-Manager-Spielstand.',
     'saves.storageError': 'Speichern im Browser nicht möglich. Prüfe die Browser-Einstellungen.',
     'saves.confirmDelete': 'Stand „{name}“ wirklich löschen?',
     'saves.close': 'Schließen',

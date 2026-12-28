@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – polnische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – polnische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('pl', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "Symulacja ogrodu działkowego",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "Otwórz Schreber-Manager na GitHub w nowej karcie",
     "app.license": "Wolne oprogramowanie na licencji GPL-3.0-only",
     "app.version": "Wersja {version}",
     "nav.help": "Instrukcja",
@@ -334,7 +337,7 @@
     "saves.deleted": "Zapis „{name}” został usunięty.",
     "saves.exported": "Gra została wyeksportowana jako plik JSON.",
     "saves.imported": "Zapis „{name}” został zaimportowany i wczytany.",
-    "saves.importInvalid": "Plik nie jest prawidłowym zapisem Parzellen-Profi.",
+    "saves.importInvalid": "Plik nie jest prawidłowym zapisem Schreber-Manager.",
     "saves.storageError": "Zapis w tej przeglądarce jest niemożliwy. Sprawdź ustawienia przeglądarki.",
     "saves.confirmDelete": "Naprawdę usunąć zapis „{name}”?",
     "saves.close": "Zamknij",

@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – Build ohne Zusatzpakete
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Build ohne Zusatzpakete
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * bündelt die Browser-Skripte in dist/game.min.js, entfernt Kommentare und

@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – Worker für Freebuff Sites (nur öffentliche Dateien, sichere Kopfzeilen)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Worker für Freebuff Sites (nur öffentliche Dateien, sichere Kopfzeilen)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 'use strict';

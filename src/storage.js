@@ -1,6 +1,6 @@
 /*!
- * Parzellen-Profi – Speichern, Laden, Migration und JSON-Austausch
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Speichern, Laden, Migration und JSON-Austausch
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (root) {
@@ -376,7 +376,7 @@
       if (!cleanState) {
         return { ok: false, error: 'storage' };
       }
-      var cleanName = normalizeName(name, true) || 'Parzellen-Profi';
+      var cleanName = normalizeName(name, true) || 'Schreber-Manager';
       var env = {
         format: FORMAT,
         version: SAVE_VERSION,
@@ -385,7 +385,7 @@
         savedAt: nowIso(clock()),
         state: cleanState
       };
-      return { ok: true, text: JSON.stringify(env, null, 2), filename: 'parzellen-profi-woche-' + cleanState.week + '.json' };
+      return { ok: true, text: JSON.stringify(env, null, 2), filename: 'schreber-manager-woche-' + cleanState.week + '.json' };
     }
 
     return {

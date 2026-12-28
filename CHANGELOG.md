@@ -1,6 +1,6 @@
 # Changelog
 
-Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen folgen [Semantischer Versionierung](https://semver.org/lang/de/).
+Alle wesentlichen Änderungen an Schreber-Manager stehen in dieser Datei. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen folgen [Semantischer Versionierung](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
@@ -68,6 +68,7 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 - Texte: neue Schlüssel für Feldauswahl, Gruppen, Gewächshaus, Fehlercodes und Regeln in allen zehn Sprachen (454 Schlüssel je Sprache).
 - Weniger Text im Seitenpanel: Der Gartenkreislauf zeigt Kompost, Saatgut, Laub, Holz, Häckselgut, Insekten und Vögel als Karten mit Symbol, Wert und Balken; Saatgut erscheint als Chips mit Symbol, Menge und Punkt für „jetzt in Saison“. Lange Erklärungen stehen hinter einem Info-Knopf.
 - Texte: kurze Bezeichnungen für die Vorräte und der Info-Knopf in allen zehn Sprachen (437 Schlüssel je Sprache).
+- Name und Herkunft: Das Spiel heißt jetzt überall „Schreber-Manager by Digiseb“. Der Name steht im Seitentitel, im Kopfbereich, auf der Startseite, im Fußbereich, im Manifest (Kurzname „Schreber-Manager“) und in allen zehn Sprachpaketen; der alte Name „Parzellen-Profi“ ist aus Oberfläche, Code, Doku und Anleitungen entfernt. Der Link zum GitHub-Repository (https://github.com/Digiseb/Schreber-Manager) steht immer im Kopfbereich und im Fußbereich und öffnet ein neues Fenster; auf schmalen Bildschirmen bleibt der Fußbereich über der festen Rundenleiste lesbar. Neue Texte `app.by`, `app.github`, `app.githubLabel` in zehn Sprachen, `app.copyright` lautet „© 2026 Schreber-Manager by Digiseb“.
 - Aufgeräumt nach der Durchsicht der letzten Punkte (Laube, Datum, Schutznetze, Schnecken, Ereignisse, Spätfrost): eine gemeinsame Hilfe für die Beetabdeckung statt doppelter Listen, doppelte Flächenangabe in der Feldinfo entfernt (Schlüssel `info.area` gestrichen), toter Zweig in `gameDate` entfernt, Liste der Laubenmöbel aus `LODGE_ITEMS` abgeleitet, neue Laubenkacheln nur noch als `lodge` markiert, Vogelzahl in der Wochenauflösung einmal berechnet, klarer Name `sheltered` statt `frostShielded`. Das Spielverhalten bleibt gleich.
 
 ### Behoben
@@ -80,7 +81,7 @@ Alle wesentlichen Änderungen an Parzellen-Profi stehen in dieser Datei. Das For
 
 ## [1.0.0] – 2026-12-24
 
-Erste vollständige Fassung von Parzellen-Profi (Schreber-Manager).
+Erste vollständige Fassung von Schreber-Manager (früher Parzellen-Profi).
 
 ### Hinzugefügt
 

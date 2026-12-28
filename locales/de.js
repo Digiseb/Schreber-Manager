@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – deutsche Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – deutsche Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('de', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "Kleingarten-Simulation",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "Schreber-Manager auf GitHub in einem neuen Tab öffnen",
     "app.license": "Freie Software unter GPL-3.0-only",
     "app.version": "Version {version}",
     "nav.help": "Anleitung",
@@ -344,7 +347,7 @@
     "saves.deleted": "Stand „{name}“ gelöscht.",
     "saves.exported": "Spielstand als JSON-Datei exportiert.",
     "saves.imported": "Stand „{name}“ importiert und geladen.",
-    "saves.importInvalid": "Die Datei ist kein gültiger Parzellen-Profi-Spielstand.",
+    "saves.importInvalid": "Die Datei ist kein gültiger Schreber-Manager-Spielstand.",
     "saves.storageError": "Speichern im Browser nicht möglich. Prüfe die Browser-Einstellungen.",
     "saves.confirmDelete": "Stand „{name}“ wirklich löschen?",
     "saves.close": "Schließen",

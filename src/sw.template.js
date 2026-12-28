@@ -1,6 +1,6 @@
 /*
- * Parzellen-Profi – Service Worker (Vorlage; der Build setzt Version und Dateiliste ein)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Service Worker (Vorlage; der Build setzt Version und Dateiliste ein)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 'use strict';

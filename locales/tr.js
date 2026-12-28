@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – türkische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – türkische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('tr', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "Hobi bahçesi simülasyonu",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "Schreber-Manager'ı GitHub'da yeni sekmede aç",
     "app.license": "GPL-3.0-only altında özgür yazılım",
     "app.version": "Sürüm {version}",
     "nav.help": "Kılavuz",
@@ -334,7 +337,7 @@
     "saves.deleted": "“{name}” kaydı silindi.",
     "saves.exported": "Oyun JSON dosyası olarak dışa aktarıldı.",
     "saves.imported": "“{name}” kaydı içe aktarıldı ve yüklendi.",
-    "saves.importInvalid": "Dosya geçerli bir Parzellen-Profi kaydı değil.",
+    "saves.importInvalid": "Dosya geçerli bir Schreber-Manager kaydı değil.",
     "saves.storageError": "Bu tarayıcıda kaydetmek mümkün değil. Tarayıcı ayarlarını kontrol et.",
     "saves.confirmDelete": "“{name}” kaydı gerçekten silinsin mi?",
     "saves.close": "Kapat",

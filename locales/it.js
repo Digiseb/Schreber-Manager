@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – italienische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – italienische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('it', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "Simulazione di orto urbano",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "Apri Schreber-Manager su GitHub in una nuova scheda",
     "app.license": "Software libero con licenza GPL-3.0-only",
     "app.version": "Versione {version}",
     "nav.help": "Manuale",
@@ -334,7 +337,7 @@
     "saves.deleted": "Salvataggio «{name}» eliminato.",
     "saves.exported": "Partita esportata come file JSON.",
     "saves.imported": "Salvataggio «{name}» importato e caricato.",
-    "saves.importInvalid": "Il file non è un salvataggio valido di Parzellen-Profi.",
+    "saves.importInvalid": "Il file non è un salvataggio valido di Schreber-Manager.",
     "saves.storageError": "Non è possibile salvare in questo browser. Controlla le impostazioni del browser.",
     "saves.confirmDelete": "Eliminare davvero il salvataggio «{name}»?",
     "saves.close": "Chiudi",

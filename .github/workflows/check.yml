@@ -1,5 +1,5 @@
-# Parzellen-Profi – GitHub-Action: Prüfskript und Node-Tests bei jedem Push
-# Copyright (c) 2026 Parzellen-Profi Contributors
+# Schreber-Manager – GitHub-Action: Prüfskript und Node-Tests bei jedem Push
+# Copyright (c) 2026 Schreber-Manager Contributors
 # SPDX-License-Identifier: GPL-3.0-only
 name: Prüfung
 

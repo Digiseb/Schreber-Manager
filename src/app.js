@@ -1,6 +1,6 @@
 /*!
- * Parzellen-Profi – Eingabe, Ablauf und Verbindung der Module
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – Eingabe, Ablauf und Verbindung der Module
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (root) {
@@ -327,7 +327,7 @@
   }
 
   function applyI18n() {
-    document.title = t('app.title');
+    document.title = t('app.title') + ' ' + t('app.by');
     var textNodes = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < textNodes.length; i += 1) {
       textNodes[i].textContent = t(textNodes[i].dataset.i18n);

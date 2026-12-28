@@ -1,6 +1,6 @@
-# Parzellen-Profi (Schreber-Manager)
+# Schreber-Manager by Digiseb
 
-Parzellen-Profi ist eine eigenständige Kleingarten-Simulation für den Browser. Du übernimmst eine verwilderte Parzelle, baust Beete, Laube und Strukturen, achtest auf Schatten, Wasser, Fruchtfolge und Vereinsregeln und stellst dich am Saisonende dem Gartenwettbewerb. Das Spiel läuft als reine HTML5/CSS/JavaScript-PWA ohne Backend, ohne Konto und ohne Fremdquellen.
+Schreber-Manager ist eine eigenständige Kleingarten-Simulation für den Browser. Du übernimmst eine verwilderte Parzelle, baust Beete, Laube und Strukturen, achtest auf Schatten, Wasser, Fruchtfolge und Vereinsregeln und stellst dich am Saisonende dem Gartenwettbewerb. Das Spiel läuft als reine HTML5/CSS/JavaScript-PWA ohne Backend, ohne Konto und ohne Fremdquellen.
 
 **Deutsch** · [English](#english)
 
@@ -191,8 +191,8 @@ Englisch und Deutsch wurden im Projekt gepflegt. Die Übersetzungen für Franzö
 ### Lizenz und Urheberrecht
 
 - Lizenz: **GPL-3.0-only** (GNU General Public License, Version 3). Der vollständige Text steht in [LICENSE](LICENSE).
-- Urheberrecht: © 2026 Parzellen-Profi Contributors.
-- Jede Quelldatei trägt einen kurzen Kopf mit Zweck, Rechteinhaber und SPDX-Kennung. Die Oberfläche zeigt Urheberrecht, Lizenz und Version im Fußbereich.
+- Urheberrecht: © 2026 Schreber-Manager by Digiseb.
+- Jede Quelldatei trägt einen kurzen Kopf mit Zweck, Rechteinhaber und SPDX-Kennung. Die Oberfläche zeigt Urheberrecht, Lizenz, Version und den Link zum GitHub-Repository im Fußbereich; der GitHub-Link steht auch im Kopfbereich.
 - Fremde Inhalte wurden nicht übernommen: keine Musik, keine fremden Bilder, keine fremden Schriften, keine fremden Namen. Icons sind eigene Inline-SVGs oder werden über die Systemschrift des Betriebssystems als Emoji dargestellt.
 - Wer das Spiel oder geänderte Fassungen weitergibt oder öffentlich betreibt, muss die GPL-Bedingungen einhalten, insbesondere den Quellcode unter derselben Lizenz verfügbar machen.
 - Das Spiel ist eine Simulation und ersetzt keine Rechtsberatung. Für einen echten Garten gelten Gesetz, Pachtvertrag und örtliche Vereinssatzung.
@@ -209,8 +209,8 @@ Repository: <https://github.com/Digiseb/Schreber-Manager>
 
 Vorgesehene Metadaten für das Repository:
 
-- **Beschreibung (DE):** Parzellen-Profi – Kleingarten-Simulation als Browser-PWA mit Jahreszeiten, Wetter, Wasser, Anbauweisen und BKleingG-Regeln.
-- **Beschreibung (EN):** Parzellen-Profi – allotment garden simulation as a browser PWA with seasons, weather, water, growing methods and German allotment law rules.
+- **Beschreibung (DE):** Schreber-Manager – Kleingarten-Simulation als Browser-PWA mit Jahreszeiten, Wetter, Wasser, Anbauweisen und BKleingG-Regeln.
+- **Beschreibung (EN):** Schreber-Manager – allotment garden simulation as a browser PWA with seasons, weather, water, growing methods and German allotment law rules.
 - **Homepage:** `https://digiseb.github.io/Schreber-Manager/` (sobald GitHub Pages aktiviert ist)
 - **Themen (Topics):** `allotment-garden`, `kleingarten`, `schrebergarten`, `gardening`, `simulation-game`, `browser-game`, `pwa`, `html5`, `javascript`, `i18n`, `gpl-3-0`
 
@@ -390,8 +390,8 @@ English and German are maintained in the project. The translations for French, S
 ### License and copyright
 
 - License: **GPL-3.0-only** (GNU General Public License, version 3). The full text is in [LICENSE](LICENSE).
-- Copyright: © 2026 Parzellen-Profi Contributors.
-- Every source file has a short header with purpose, copyright holder and SPDX identifier. The UI shows copyright, license and version in the footer.
+- Copyright: © 2026 Schreber-Manager by Digiseb.
+- Every source file has a short header with purpose, copyright holder and SPDX identifier. The UI shows copyright, license, version and the GitHub repository link in the footer; the GitHub link is also in the header.
 - No third-party content was used: no music, no foreign images, no foreign fonts, no foreign names. Icons are own inline SVGs or system emojis rendered by the operating system font.
 - Anyone who distributes the game or modified versions, or runs it publicly, must follow the GPL terms, in particular making the source code available under the same license.
 - The game is a simulation and not legal advice. For a real garden, the law, lease contract and local club statutes apply.
@@ -408,7 +408,7 @@ Repository: <https://github.com/Digiseb/Schreber-Manager>
 
 Intended repository metadata:
 
-- **Description (DE):** Parzellen-Profi – Kleingarten-Simulation als Browser-PWA mit Jahreszeiten, Wetter, Wasser, Anbauweisen und BKleingG-Regeln.
-- **Description (EN):** Parzellen-Profi – allotment garden simulation as a browser PWA with seasons, weather, water, growing methods and German allotment law rules.
+- **Description (DE):** Schreber-Manager – Kleingarten-Simulation als Browser-PWA mit Jahreszeiten, Wetter, Wasser, Anbauweisen und BKleingG-Regeln.
+- **Description (EN):** Schreber-Manager – allotment garden simulation as a browser PWA with seasons, weather, water, growing methods and German allotment law rules.
 - **Homepage:** `https://digiseb.github.io/Schreber-Manager/` (once GitHub Pages is enabled)
 - **Topics:** `allotment-garden`, `kleingarten`, `schrebergarten`, `gardening`, `simulation-game`, `browser-game`, `pwa`, `html5`, `javascript`, `i18n`, `gpl-3-0`

@@ -1,14 +1,17 @@
 /*!
- * Parzellen-Profi – spanische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
- * Copyright (c) 2026 Parzellen-Profi Contributors
+ * Schreber-Manager – spanische Übersetzungen (nur Texte, Schlüssel wie in src/i18n.js)
+ * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 (function (SM) {
   'use strict';
   SM.I18n.registerLocale('es', {
-    "app.title": "Parzellen-Profi",
+    "app.title": "Schreber-Manager",
     "app.kicker": "Simulación de huerto urbano",
-    "app.copyright": "© 2026 Parzellen-Profi Contributors",
+    "app.by": "by Digiseb",
+    "app.copyright": "© 2026 Schreber-Manager by Digiseb",
+    "app.github": "GitHub",
+    "app.githubLabel": "Abrir Schreber-Manager en GitHub en una pestaña nueva",
     "app.license": "Software libre bajo GPL-3.0-only",
     "app.version": "Versión {version}",
     "nav.help": "Manual",
@@ -334,7 +337,7 @@
     "saves.deleted": "Partida «{name}» borrada.",
     "saves.exported": "Partida exportada como archivo JSON.",
     "saves.imported": "Partida «{name}» importada y cargada.",
-    "saves.importInvalid": "El archivo no es una partida válida de Parzellen-Profi.",
+    "saves.importInvalid": "El archivo no es una partida válida de Schreber-Manager.",
     "saves.storageError": "No se puede guardar en este navegador. Revisa la configuración del navegador.",
     "saves.confirmDelete": "¿Borrar de verdad la partida «{name}»?",
     "saves.close": "Cerrar",
