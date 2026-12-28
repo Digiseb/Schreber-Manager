@@ -25,11 +25,18 @@
   var DAY_HOURS = 24;
   var DAY_MINUTES = DAY_HOURS * 60;
   var DAY_SECONDS = DAY_MINUTES * 60;
-  // Speed = game seconds per real second: real time (1 s = 1 s) or one day per second.
+  // Speed = game seconds per real second: real time, one minute, one hour or one day.
   var SPEED_REALTIME = 1;
+  var SPEED_MINUTE = 60;
+  var SPEED_HOUR = 3600;
   var SPEED_DAY = DAY_SECONDS;
-  var CLOCK_SPEEDS = [SPEED_REALTIME, SPEED_DAY];
+  var CLOCK_SPEEDS = [SPEED_REALTIME, SPEED_MINUTE, SPEED_HOUR, SPEED_DAY];
   var DEFAULT_SPEED = SPEED_REALTIME;
+  var SPEED_TEXT_KEYS = {};
+  SPEED_TEXT_KEYS[SPEED_REALTIME] = 'sun.speedRealtime';
+  SPEED_TEXT_KEYS[SPEED_MINUTE] = 'sun.speedMinute';
+  SPEED_TEXT_KEYS[SPEED_HOUR] = 'sun.speedHour';
+  SPEED_TEXT_KEYS[SPEED_DAY] = 'sun.speedDay';
   var START_BUDGET = 700;
   var BUDGET_PERIOD_WEEKS = 4;
   var BUDGET_PRESETS = {
@@ -50,6 +57,7 @@
   var MIN_PRODUCTIVE_PERCENT = 33.3;
   var HARVEST_TARGET = 280;
   var DAY_START_HOUR = 8;
+  var FIRST_WEEK_GOAL_KEYS = ['bed', 'plant', 'water', 'day', 'week'];
   var NOISY_WINDOWS = [[8, 13], [15, 20]];
   var GREENHOUSE_GROW = 1.08;
   var GREENHOUSE_WINDOW = 2;
@@ -426,7 +434,8 @@
   // Floor slots used now, optionally with one more tool or one more item.
   function lodgeUsedSlots(state, extraTool, extraItem) {
     var interior = lodgeInterior(state);
-    var owned = ownedToolIds(state).length + (extraTool || 0);
+    var spares = state && Array.isArray(state.spares) ? state.spares.length : 0;
+    var owned = ownedToolIds(state).length + spares + (extraTool || 0);
     var items = 0;
     var rack = Boolean(interior.toolRack);
     for (var i = 0; i < LODGE_ITEM_IDS.length; i += 1) {
@@ -521,7 +530,9 @@
     kohlrabi: { family: 'brassica', growWeeks: 9, windows: [[13, 26]], baseYield: 8, points: 2, water: 15, light: 'sun', heat: 'mid', direct: false, seedling: true, heavyFeeder: true, icon: '🥦' },
     pumpkin: { family: 'fruiting', growWeeks: 16, windows: [[19, 24]], baseYield: 16, points: 3, water: 26, light: 'sun', heat: 'high', direct: false, seedling: true, heavyFeeder: true, icon: '🎃' },
     herbs: { family: 'herb', growWeeks: 6, windows: [[15, 28]], baseYield: 6, points: 3, water: 8, light: 'partial', heat: 'mid', direct: true, seedling: true, heavyFeeder: false, icon: '🌿' },
-    marigold: { family: 'flower', growWeeks: 8, windows: [[15, 28]], baseYield: 5, points: 2, water: 10, light: 'partial', heat: 'high', direct: true, seedling: true, heavyFeeder: false, icon: '🌼' }
+    marigold: { family: 'flower', growWeeks: 8, windows: [[15, 28]], baseYield: 5, points: 2, water: 10, light: 'partial', heat: 'high', direct: true, seedling: true, heavyFeeder: false, icon: '🌼' },
+    physalis: { family: 'fruiting', growWeeks: 11, windows: [[15, 24]], baseYield: 10, points: 3, water: 18, light: 'sun', heat: 'high', direct: false, seedling: true, heavyFeeder: true, icon: '🟠', special: true, seedPrice: 1.2 },
+    chili: { family: 'fruiting', growWeeks: 10, windows: [[17, 25]], baseYield: 8, points: 3, water: 16, light: 'sun', heat: 'high', direct: false, seedling: true, heavyFeeder: true, icon: '🌶️', special: true, seedPrice: 1.2 }
   };
 
   var GREEN_MANURE_WEEKS = 8;
@@ -769,6 +780,62 @@
     };
   }
 
+  function emptyFirstWeekDone() {
+    return { bed: false, plant: false, water: false, day: false, week: false };
+  }
+
+  function emptyFirstWeek(active, startWeek) {
+    return {
+      active: Boolean(active),
+      skipped: false,
+      completed: false,
+      startWeek: isInt(startWeek) ? startWeek : START_WEEK,
+      done: emptyFirstWeekDone()
+    };
+  }
+
+  function firstWeekMark(state, key) {
+    var fw = state && state.firstWeek;
+    if (!fw || !fw.active || !fw.done || !Object.prototype.hasOwnProperty.call(fw.done, key)) {
+      return;
+    }
+    fw.done[key] = true;
+  }
+
+  function firstWeekStatus(state) {
+    var fw = state && state.firstWeek;
+    if (!fw || !fw.active) {
+      return null;
+    }
+    var done = fw.done || {};
+    var goals = [];
+    var doneCount = 0;
+    for (var i = 0; i < FIRST_WEEK_GOAL_KEYS.length; i += 1) {
+      var key = FIRST_WEEK_GOAL_KEYS[i];
+      var isDone = Boolean(done[key]);
+      if (isDone) {
+        doneCount += 1;
+      }
+      goals.push({ key: key, done: isDone });
+    }
+    return {
+      startWeek: fw.startWeek,
+      goals: goals,
+      doneCount: doneCount,
+      total: goals.length,
+      complete: doneCount === goals.length
+    };
+  }
+
+  function skipFirstWeekGuide(state) {
+    if (!state || !state.firstWeek || !state.firstWeek.active) {
+      return fail('unknown');
+    }
+    state.firstWeek.active = false;
+    state.firstWeek.skipped = true;
+    return { ok: true, kind: 'firstWeekSkipped' };
+  }
+
   function createGame(options) {
     var opts = options || {};
     var kind = LODGES[opts.lodgeKind] ? opts.lodgeKind : 'medium';
@@ -802,6 +869,7 @@
       year: 1,
       mode: opts.mode === 'campaign' ? 'campaign' : 'free',
       campaign: null,
+      firstWeek: emptyFirstWeek(opts.mode !== 'campaign' && opts.firstWeekGuide !== false, startWeek),
       budget: plan.start,
       budgetPlan: plan,
       supply: supply,
@@ -812,19 +880,25 @@
       compost: 0,
       materials: { leaves: 0, wood: 0, chips: 0 },
       seeds: {},
+      produce: {},
+      spares: [],
+      classifieds: generateClassifieds(seed, startWeek),
       garden: { insects: 0, birds: 0 },
       snails: 0,
       weekRain: 0,
-      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0 },
+      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0, spentTotal: 0, spentWater: 0, spentGarden: 0 },
       tools: emptyTools(),
       respectQuietHours: true,
       clock: { day: 1, hour: DAY_START_HOUR, minute: 0, second: 0, running: true, speed: DEFAULT_SPEED },
       history: [],
+      chronicle: [],
       finished: false,
       result: null
     };
     if (supply === 'tap') {
       state.budget = round2(state.budget - TAP_FEE);
+      state.stats.spentWater = round2(state.stats.spentWater + TAP_FEE);
+      state.stats.spentTotal = round2(state.stats.spentTotal + TAP_FEE);
     }
     state.weekRain = collectRain(state);
     var firstMeasure = measureGarden(state);
@@ -997,6 +1071,9 @@
       monthlyBudget: sc.budget.monthly
     });
     state.budget = round2(sc.budget.start);
+    state.stats.spentTotal = 0;
+    state.stats.spentWater = 0;
+    state.stats.spentGarden = 0;
     state.campaign = { id: id, done: false, success: false };
     state.weather = weatherFor(state.seed, state.startWeek);
     prepareCampaignGrid(state);
@@ -1636,6 +1713,65 @@
     return false;
   }
 
+  var PLANTING_HORIZON = 4;
+
+  // Crops in their sowing window now, crops that start within the next weeks,
+  // and fruit trees that can be planted at any time.
+  function plantingCalendar(state) {
+    var week = state && isInt(state.week) ? state.week : START_WEEK;
+    var now = [];
+    var soon = [];
+    var ids = Object.keys(CROPS);
+    for (var i = 0; i < ids.length; i += 1) {
+      var id = ids[i];
+      var crop = CROPS[id];
+      if (crop.special) {
+        continue;
+      }
+      var actions = [];
+      if (crop.direct) {
+        actions.push('direct');
+      }
+      if (crop.seedling) {
+        actions.push('seedling');
+      }
+      if (isInWindow(id, week)) {
+        now.push({ kind: 'crop', id: id, icon: crop.icon, actions: actions, harvestIn: crop.growWeeks });
+        continue;
+      }
+      var nextStart = null;
+      var nextWeeks = null;
+      for (var w = 0; w < crop.windows.length; w += 1) {
+        var start = crop.windows[w][0];
+        var diff = (start - week + 52) % 52;
+        if (diff > 0 && (nextWeeks === null || diff < nextWeeks)) {
+          nextWeeks = diff;
+          nextStart = start;
+        }
+      }
+      if (nextWeeks !== null && nextWeeks <= PLANTING_HORIZON) {
+        soon.push({ kind: 'crop', id: id, icon: crop.icon, actions: actions, startWeek: nextStart, weeksUntil: nextWeeks, harvestIn: nextWeeks + crop.growWeeks });
+      }
+    }
+    var trees = ['tree_apple', 'tree_pear'];
+    for (var k = 0; k < trees.length; k += 1) {
+      var treeId = trees[k];
+      var tree = STRUCTURES[treeId];
+      if (!tree || !tree.harvest) {
+        continue;
+      }
+      var treeHarvestIn = (week >= tree.harvest[0] && week <= tree.harvest[1]) ? 0 : (tree.harvest[0] - week + 52) % 52;
+      now.push({ kind: 'tree', id: treeId, icon: tree.icon, actions: ['tree'], harvestFrom: tree.harvest[0], harvestIn: treeHarvestIn });
+    }
+    soon.sort(function (a, b) {
+      if (a.weeksUntil !== b.weeksUntil) {
+        return a.weeksUntil - b.weeksUntil;
+      }
+      return ids.indexOf(a.id) - ids.indexOf(b.id);
+    });
+    return { week: week, horizon: PLANTING_HORIZON, now: now, soon: soon };
+  }
+
   // Crops that like warmth do better inside the greenhouse; cool crops do worse.
   function greenhouseAffinity(cropId) {
     var crop = CROPS[cropId];
@@ -1930,7 +2066,12 @@
   }
 
   function spend(state, cost, noisy) {
-    state.budget = round2(state.budget - cost);
+    var amount = round2(Math.max(0, isFiniteNumber(cost) ? cost : 0));
+    state.budget = round2(state.budget - amount);
+    if (state.stats) {
+      state.stats.spentGarden = round2((state.stats.spentGarden || 0) + amount);
+      state.stats.spentTotal = round2((state.stats.spentTotal || 0) + amount);
+    }
   }
 
   // Price of one bed tile, with own wood or wood chips lowering the cost.
@@ -2016,6 +2157,7 @@
     cell.leafMulch = false;
     cell.bedMaterial = mat;
     cell.pruned = false;
+    firstWeekMark(state, 'bed');
     var bedBroke = wearTools(state, raised ? ['spade', 'wheelbarrow'] : ['spade']);
     return { ok: true, kind: 'bed', raised: Boolean(raised), material: mat, cost: charge.cost, violation: charge.violation, toolBroke: bedBroke };
   }
@@ -2305,11 +2447,14 @@
       cost = round2(rest * TAP_PRICE);
       state.water.cost = round2(state.water.cost + cost);
       state.budget = Math.max(0, round2(state.budget - cost));
+      state.stats.spentWater = round2((state.stats.spentWater || 0) + cost);
+      state.stats.spentTotal = round2((state.stats.spentTotal || 0) + cost);
     }
     cell.manualWater = state.week;
     cell.manualWaterAmount = need;
     cell.health = Math.min(100, cell.health + 8);
     cell.stress = 0;
+    firstWeekMark(state, 'water');
     return { ok: true, kind: 'watered', liters: need, fromRain: round2(rain), fromTap: rest, cost: cost };
   }
 
@@ -2708,6 +2853,7 @@
     cell.growth = 0;
     cell.health = 100;
     cell.stress = 0;
+    firstWeekMark(state, 'plant');
     var warning = cell.lastFamily === crop.family ? 'rotation' : null;
     return { ok: true, kind: 'planted', crop: cropId, method: methodId, cost: cost, ownSeed: ownSeed, warning: warning, toolBroke: wearTools(state, ['rake']) };
   }
@@ -2744,6 +2890,7 @@
     cell.growth = 0;
     cell.health = 100;
     cell.stress = 0;
+    firstWeekMark(state, 'plant');
     return { ok: true, kind: 'greenManure', cost: cost, toolBroke: wearTools(state, ['rake']) };
   }
 
@@ -2787,6 +2934,8 @@
       state.stats.harvestValue = round2(state.stats.harvestValue + points);
       state.stats.harvests += 1;
       var harvestedCropId = cell.crop;
+      var produceStock = produceOf(state);
+      produceStock[harvestedCropId] = clamp(round2((produceStock[harvestedCropId] || 0) + units), 0, 999);
       var seedStock = seedsOf(state);
       var seedsBefore = seedCount(state, harvestedCropId);
       var seedsAdded = Math.min(SEEDS_PER_HARVEST, seedCapacity(state) - seedsBefore);
@@ -2835,6 +2984,8 @@
       state.stats.harvestUnits = round2(state.stats.harvestUnits + treeUnits);
       state.stats.harvestValue = round2(state.stats.harvestValue + treePoints);
       state.stats.harvests += 1;
+      var treeProduce = produceOf(state);
+      treeProduce[treeCell.structure] = clamp(round2((treeProduce[treeCell.structure] || 0) + treeUnits), 0, 999);
       return { ok: true, kind: 'treeHarvest', structure: treeCell.structure, units: treeUnits, points: treePoints };
     }
     return fail('notMature');
@@ -2954,6 +3105,308 @@
       return round2(method.cost - (method.seedCost || 0));
     }
     return method.cost;
+  }
+
+  // Seed price in the plant market: crops sown directly cost the direct seed
+  // share, seedling crops cost the seedling seed share. Special plants cost
+  // their own price and are sold only on classifieds.
+  function seedPrice(cropId) {
+    var crop = CROPS[cropId];
+    if (!crop) {
+      return 0;
+    }
+    if (isFiniteNumber(crop.seedPrice)) {
+      return round2(crop.seedPrice);
+    }
+    return round2(crop.direct ? METHODS.direct.seedCost : METHODS.seedling.seedCost);
+  }
+
+  function buySeed(state, cropId) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var crop = CROPS[cropId];
+    if (!crop || crop.special) {
+      return fail('noCrop');
+    }
+    var count = seedCount(state, cropId);
+    if (count >= seedCapacity(state)) {
+      return fail('seedStorageFull');
+    }
+    var cost = seedPrice(cropId);
+    if (!canAfford(state, cost)) {
+      return fail('noMoney');
+    }
+    spend(state, cost, false);
+    seedsOf(state)[cropId] = count + 1;
+    state.stats.seedsBought = (state.stats.seedsBought || 0) + 1;
+    return { ok: true, kind: 'seed', crop: cropId, count: count + 1, cost: cost };
+  }
+
+  var MAX_SPARE_TOOLS = 12;
+
+  function produceOf(state) {
+    if (!state.produce || typeof state.produce !== 'object') {
+      state.produce = {};
+    }
+    return state.produce;
+  }
+
+  function sparesOf(state) {
+    if (!Array.isArray(state.spares)) {
+      state.spares = [];
+    }
+    return state.spares;
+  }
+
+  function producePrice(itemId) {
+    if (CROPS[itemId]) {
+      return round2(CROPS[itemId].points * 0.5);
+    }
+    if (itemId === 'tree_apple' || itemId === 'tree_pear') {
+      return 1.5;
+    }
+    return 0;
+  }
+
+  function seedSellPrice(cropId) {
+    return round2(seedPrice(cropId) * 0.5);
+  }
+
+  function toolSalePrice(toolId, condition, quality) {
+    var def = TOOLS[toolId];
+    if (!def) {
+      return 0;
+    }
+    var base = quality === 'new' ? def.newCost : def.usedCost;
+    var cond = clamp(isFiniteNumber(condition) ? condition : 0, 0, 100);
+    return Math.max(0.5, round2(base * (0.25 + 0.75 * cond / 100) * 0.45));
+  }
+
+  function generateClassifieds(seed, week) {
+    var listings = [];
+    var toolIds = Object.keys(TOOLS);
+    for (var i = toolIds.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(rand(seed, week * 41 + 7200, i + 1) * (i + 1));
+      var tmp = toolIds[i];
+      toolIds[i] = toolIds[j];
+      toolIds[j] = tmp;
+    }
+    var toolCount = 2 + Math.floor(rand(seed, week * 43 + 7300, 1) * 3);
+    if (toolCount > toolIds.length) {
+      toolCount = toolIds.length;
+    }
+    var serial = 0;
+    for (var t = 0; t < toolCount; t += 1) {
+      var toolId = toolIds[t];
+      var def = TOOLS[toolId];
+      var roll = rand(seed, week * 37 + 7100, t * 3 + 1);
+      var condition = clamp(Math.round(6 + Math.pow(roll, 1.7) * 64), 5, 70);
+      var price = Math.max(1, round2(def.usedCost * (0.25 + 0.75 * condition / 100) * (0.55 + rand(seed, week * 47 + 7400, t + 1) * 0.25)));
+      serial += 1;
+      listings.push({ id: 'c' + week + '-' + serial, type: 'tool', tool: toolId, condition: condition, price: price, sold: false });
+    }
+    var specialIds = [];
+    var cropIds = Object.keys(CROPS);
+    for (var c = 0; c < cropIds.length; c += 1) {
+      if (CROPS[cropIds[c]].special) {
+        specialIds.push(cropIds[c]);
+      }
+    }
+    if (specialIds.length) {
+      var plantCount = 1 + Math.floor(rand(seed, week * 53 + 7500, 1) * 2);
+      if (plantCount > specialIds.length) {
+        plantCount = specialIds.length;
+      }
+      for (var p = 0; p < plantCount; p += 1) {
+        var specialId = specialIds[(p + Math.floor(rand(seed, week * 59 + 7600, p + 1) * specialIds.length)) % specialIds.length];
+        var quantity = 1 + Math.floor(rand(seed, week * 61 + 7700, p + 1) * 2);
+        var unit = round2(0.8 + rand(seed, week * 67 + 7800, p + 1) * 0.25);
+        serial += 1;
+        listings.push({ id: 'c' + week + '-' + serial, type: 'plant', crop: specialId, quantity: quantity, price: round2(unit * quantity), sold: false });
+      }
+    }
+    return { week: week, listings: listings };
+  }
+
+  function ensureClassifieds(state) {
+    if (!state) {
+      return null;
+    }
+    if (!state.classifieds || state.classifieds.week !== state.week || !Array.isArray(state.classifieds.listings) || !state.classifieds.listings.length) {
+      state.classifieds = generateClassifieds(state.seed, state.week);
+    }
+    return state.classifieds;
+  }
+
+  function normalizeClassifieds(raw, seed, week) {
+    if (!raw || raw.week !== week || !Array.isArray(raw.listings)) {
+      return generateClassifieds(seed, week);
+    }
+    var list = [];
+    var seen = {};
+    for (var i = 0; i < raw.listings.length; i += 1) {
+      var l = raw.listings[i];
+      if (!l || typeof l !== 'object' || typeof l.id !== 'string' || !l.id || seen[l.id]) {
+        continue;
+      }
+      if (!isFiniteNumber(l.price) || l.price <= 0) {
+        continue;
+      }
+      if (l.type === 'tool' && TOOLS[l.tool] && isFiniteNumber(l.condition)) {
+        seen[l.id] = true;
+        list.push({ id: l.id, type: 'tool', tool: l.tool, condition: clamp(round2(l.condition), 1, 100), price: round2(l.price), sold: Boolean(l.sold) });
+      } else if (l.type === 'plant' && CROPS[l.crop] && CROPS[l.crop].special) {
+        seen[l.id] = true;
+        list.push({ id: l.id, type: 'plant', crop: l.crop, quantity: clamp(isFiniteNumber(l.quantity) ? Math.round(l.quantity) : 1, 1, 5), price: round2(l.price), sold: Boolean(l.sold) });
+      }
+    }
+    if (!list.length) {
+      return generateClassifieds(seed, week);
+    }
+    return { week: week, listings: list };
+  }
+
+  function findClassified(state, listingId) {
+    ensureClassifieds(state);
+    var list = state.classifieds.listings;
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].id === listingId) {
+        return list[i];
+      }
+    }
+    return null;
+  }
+
+  function buyClassified(state, listingId) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var listing = findClassified(state, listingId);
+    if (!listing || listing.sold) {
+      return fail('listingGone');
+    }
+    if (listing.type === 'tool') {
+      var def = TOOLS[listing.tool];
+      if (!def) {
+        return fail('unknown');
+      }
+      if (lodgeUsedSlots(state, 1, 0) > lodgeFloorSlots(state)) {
+        return fail('noLodgeSpace');
+      }
+      if (!canAfford(state, listing.price)) {
+        return fail('noMoney');
+      }
+      spend(state, listing.price, false);
+      if (!state.tools) {
+        state.tools = emptyTools();
+      }
+      var current = state.tools[listing.tool];
+      var duplicate = Boolean(current && current.owned);
+      if (!duplicate) {
+        state.tools[listing.tool] = { owned: true, condition: listing.condition, quality: 'used', broken: false };
+      } else {
+        sparesOf(state).push({ id: listing.tool, condition: listing.condition });
+      }
+      listing.sold = true;
+      return { ok: true, kind: 'classifiedTool', tool: listing.tool, condition: listing.condition, quality: 'used', cost: listing.price, duplicate: duplicate };
+    }
+    if (listing.type === 'plant') {
+      var crop = CROPS[listing.crop];
+      if (!crop || !crop.special) {
+        return fail('unknown');
+      }
+      var have = seedCount(state, listing.crop);
+      var capacity = seedCapacity(state);
+      var qty = listing.quantity || 1;
+      if (have + qty > capacity) {
+        return fail('seedStorageFull');
+      }
+      if (!canAfford(state, listing.price)) {
+        return fail('noMoney');
+      }
+      spend(state, listing.price, false);
+      seedsOf(state)[listing.crop] = have + qty;
+      state.stats.seedsBought = (state.stats.seedsBought || 0) + qty;
+      listing.sold = true;
+      return { ok: true, kind: 'classifiedPlant', crop: listing.crop, count: qty, cost: listing.price, seedStock: have + qty };
+    }
+    return fail('unknown');
+  }
+
+  function sellTool(state, toolId, spareIndex) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (typeof spareIndex === 'number' && isInt(spareIndex) && spareIndex >= 0) {
+      var spares = sparesOf(state);
+      if (spareIndex >= spares.length) {
+        return fail('nothingToSell');
+      }
+      var spare = spares[spareIndex];
+      var spareCost = toolSalePrice(spare.id, spare.condition, 'used');
+      spares.splice(spareIndex, 1);
+      state.budget = round2(state.budget + spareCost);
+      return { ok: true, kind: 'soldTool', tool: spare.id, cost: spareCost, condition: spare.condition };
+    }
+    var def = TOOLS[toolId];
+    var ts = state.tools && state.tools[toolId];
+    if (!def || !ts || !ts.owned) {
+      return fail('nothingToSell');
+    }
+    var condition = ts.condition;
+    var cost = toolSalePrice(toolId, condition, ts.quality);
+    ts.owned = false;
+    ts.condition = 0;
+    ts.quality = null;
+    ts.broken = false;
+    state.budget = round2(state.budget + cost);
+    return { ok: true, kind: 'soldTool', tool: toolId, cost: cost, condition: condition };
+  }
+
+  function sellSeed(state, cropId) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!CROPS[cropId]) {
+      return fail('unknown');
+    }
+    var have = seedCount(state, cropId);
+    if (have < 1) {
+      return fail('nothingToSell');
+    }
+    var cost = seedSellPrice(cropId);
+    var left = have - 1;
+    if (left > 0) {
+      seedsOf(state)[cropId] = left;
+    } else {
+      delete seedsOf(state)[cropId];
+    }
+    state.budget = round2(state.budget + cost);
+    return { ok: true, kind: 'soldSeed', crop: cropId, cost: cost, count: left };
+  }
+
+  function sellProduce(state, cropId) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!CROPS[cropId] && cropId !== 'tree_apple' && cropId !== 'tree_pear') {
+      return fail('unknown');
+    }
+    var produce = produceOf(state);
+    var units = isFiniteNumber(produce[cropId]) ? produce[cropId] : 0;
+    if (units <= 0) {
+      return fail('nothingToSell');
+    }
+    var cost = round2(producePrice(cropId) * units);
+    delete produce[cropId];
+    state.budget = round2(state.budget + cost);
+    return { ok: true, kind: 'soldProduce', crop: cropId, units: round2(units), cost: cost };
   }
 
   // Insects come from blooming meadow, flowering lawn, flower beds and the pond.
@@ -3308,6 +3761,9 @@
     if (state.lodge && state.lodge.resting) {
       applyRestHeal(state, speed);
     }
+    if (daysPassed > 0) {
+      firstWeekMark(state, 'day');
+    }
     if (daysPassed > 0 && newDay > DAYS_PER_WEEK) {
       weekResolved = true;
       state.clock.day = 1;
@@ -3352,6 +3808,10 @@
       finished: false,
       campaign: null
     };
+  }
+
+  function speedTextKey(speed) {
+    return SPEED_TEXT_KEYS[speed] || SPEED_TEXT_KEYS[DEFAULT_SPEED];
   }
 
   function setClockSpeed(state, speed) {
@@ -3523,7 +3983,10 @@
       chipBeds: stats.chipBeds || 0,
       mulchedBeds: stats.mulchedBeds || 0,
       waterUsed: round2((state.water && state.water.used) || 0),
-      waterCost: round2((state.water && state.water.cost) || 0)
+      waterCost: round2((state.water && state.water.cost) || 0),
+      spentTotal: round2((state.stats && state.stats.spentTotal) || 0),
+      spentWater: round2((state.stats && state.stats.spentWater) || 0),
+      spentGarden: round2((state.stats && state.stats.spentGarden) || 0)
     };
   }
 
@@ -3534,11 +3997,100 @@
     for (var i = 0; i < ints.length; i += 1) {
       out[ints[i]] = isFiniteNumber(src[ints[i]]) ? Math.max(0, Math.round(src[ints[i]])) : 0;
     }
-    var floats = ['harvestUnits', 'harvestValue', 'waterUsed', 'waterCost'];
+    var floats = ['harvestUnits', 'harvestValue', 'waterUsed', 'waterCost', 'spentTotal', 'spentWater', 'spentGarden'];
     for (var j = 0; j < floats.length; j += 1) {
       out[floats[j]] = isFiniteNumber(src[floats[j]]) ? round2(Math.max(0, src[floats[j]])) : 0;
     }
     return out;
+  }
+
+  function buildChronicleEntry(state, result) {
+    var stats = result && result.stats ? result.stats : statsSnapshot(state);
+    var medals = result && Array.isArray(result.medals) ? result.medals : [];
+    return {
+      year: isInt(state.year) && state.year >= 1 ? state.year : 1,
+      startWeek: isInt(state.startWeek) ? state.startWeek : START_WEEK,
+      endWeek: isInt(state.week) ? state.week : END_WEEK,
+      score: result && isFiniteNumber(result.total) ? clamp(Math.round(result.total), 0, 100) : 0,
+      rank: result && isFiniteNumber(result.rank) ? clamp(Math.round(result.rank), 1, 4) : 4,
+      prize: result && isFiniteNumber(result.prize) ? Math.max(0, Math.round(result.prize)) : 0,
+      verdict: result && (result.verdict === 'win' || result.verdict === 'good' || result.verdict === 'weak') ? result.verdict : 'good',
+      harvests: stats.harvests || 0,
+      harvestUnits: round2(stats.harvestUnits || 0),
+      harvestValue: round2(stats.harvestValue || 0),
+      expensesTotal: round2(stats.spentTotal || 0),
+      expensesWater: round2(stats.spentWater || 0),
+      expensesGarden: round2(stats.spentGarden || 0),
+      budgetEnd: round2(state.budget || 0),
+      medals: medals.map(function (m) {
+        return { id: m.id, value: round2(m.value || 0), target: round2(m.target || 0), earned: Boolean(m.earned) };
+      }),
+      cycle: {
+        compostApplied: stats.compostApplied || 0,
+        mowings: stats.mowings || 0,
+        leavesComposted: stats.leavesComposted || 0,
+        woodBeds: stats.woodBeds || 0,
+        chipBeds: stats.chipBeds || 0,
+        mulchedBeds: stats.mulchedBeds || 0,
+        seedsSaved: stats.seedsSaved || 0,
+        seedsUsed: stats.seedsUsed || 0,
+        seedsBought: stats.seedsBought || 0,
+        seedStock: stats.seedStock || 0,
+        waterUsed: round2(stats.waterUsed || 0)
+      }
+    };
+  }
+
+  function parseChronicleEntry(raw) {
+    if (!raw || typeof raw !== 'object' || !isInt(raw.year) || raw.year < 1 || raw.year > 9999) {
+      return null;
+    }
+    function intVal(value) {
+      return isFiniteNumber(value) ? Math.max(0, Math.round(value)) : 0;
+    }
+    function numVal(value) {
+      return isFiniteNumber(value) ? round2(Math.max(0, value)) : 0;
+    }
+    var medals = [];
+    if (Array.isArray(raw.medals)) {
+      for (var m = 0; m < raw.medals.length && m < MEDAL_IDS.length; m += 1) {
+        var rm = raw.medals[m];
+        if (rm && MEDAL_IDS.includes(rm.id)) {
+          medals.push({ id: rm.id, value: numVal(rm.value), target: numVal(rm.target), earned: Boolean(rm.earned) });
+        }
+      }
+    }
+    var cyc = raw.cycle && typeof raw.cycle === 'object' ? raw.cycle : {};
+    return {
+      year: raw.year,
+      startWeek: isInt(raw.startWeek) ? clamp(raw.startWeek, START_WEEK, END_WEEK) : START_WEEK,
+      endWeek: isInt(raw.endWeek) ? clamp(raw.endWeek, START_WEEK, END_WEEK) : END_WEEK,
+      score: isFiniteNumber(raw.score) ? clamp(Math.round(raw.score), 0, 100) : 0,
+      rank: isFiniteNumber(raw.rank) ? clamp(Math.round(raw.rank), 1, 4) : 4,
+      prize: isFiniteNumber(raw.prize) ? Math.max(0, Math.round(raw.prize)) : 0,
+      verdict: raw.verdict === 'win' || raw.verdict === 'good' || raw.verdict === 'weak' ? raw.verdict : 'good',
+      harvests: intVal(raw.harvests),
+      harvestUnits: numVal(raw.harvestUnits),
+      harvestValue: numVal(raw.harvestValue),
+      expensesTotal: numVal(raw.expensesTotal),
+      expensesWater: numVal(raw.expensesWater),
+      expensesGarden: numVal(raw.expensesGarden),
+      budgetEnd: isFiniteNumber(raw.budgetEnd) ? round2(raw.budgetEnd) : 0,
+      medals: medals,
+      cycle: {
+        compostApplied: intVal(cyc.compostApplied),
+        mowings: intVal(cyc.mowings),
+        leavesComposted: intVal(cyc.leavesComposted),
+        woodBeds: intVal(cyc.woodBeds),
+        chipBeds: intVal(cyc.chipBeds),
+        mulchedBeds: intVal(cyc.mulchedBeds),
+        seedsSaved: intVal(cyc.seedsSaved),
+        seedsUsed: intVal(cyc.seedsUsed),
+        seedsBought: intVal(cyc.seedsBought),
+        seedStock: intVal(cyc.seedStock),
+        waterUsed: numVal(cyc.waterUsed)
+      }
+    };
   }
 
   function finishSeason(state) {
@@ -3554,6 +4106,7 @@
     state.budget = round2(state.budget + prize);
     var verdict = rank === 1 ? 'win' : (parts.total >= 55 ? 'good' : 'weak');
     state.result = {
+      year: isInt(state.year) && state.year >= 1 ? state.year : 1,
       total: parts.total,
       harvest: parts.harvest,
       design: parts.design,
@@ -3570,6 +4123,21 @@
       medals: computeMedals(state, parts),
       stats: statsSnapshot(state)
     };
+    if (!Array.isArray(state.chronicle)) {
+      state.chronicle = [];
+    }
+    var entry = buildChronicleEntry(state, state.result);
+    var replaced = false;
+    for (var c = 0; c < state.chronicle.length; c += 1) {
+      if (state.chronicle[c].year === entry.year) {
+        state.chronicle[c] = entry;
+        replaced = true;
+        break;
+      }
+    }
+    if (!replaced) {
+      state.chronicle.push(entry);
+    }
     state.finished = true;
     return state.result;
   }
@@ -3917,6 +4485,8 @@
       waterCost = round2(waterCost);
       state.water.cost = round2(state.water.cost + waterCost);
       state.budget = round2(state.budget - waterCost);
+      state.stats.spentWater = round2((state.stats.spentWater || 0) + waterCost);
+      state.stats.spentTotal = round2((state.stats.spentTotal || 0) + waterCost);
       if (state.budget < 0) {
         state.budget = 0;
       }
@@ -3935,6 +4505,7 @@
       return fail('finished');
     }
     var resolvedWeek = state.week;
+    var firstWeekResult = null;
     var resolvedWeather = weatherSnapshot(state.weather);
     var cropResult = resolveCrops(state);
     var gardenResult = resolveGarden(state);
@@ -3962,6 +4533,18 @@
     if (state.history.length > 60) {
       state.history.shift();
     }
+    if (state.firstWeek && state.firstWeek.active && resolvedWeek >= state.firstWeek.startWeek) {
+      firstWeekMark(state, 'week');
+      var allFirstWeekDone = true;
+      for (var fw = 0; fw < FIRST_WEEK_GOAL_KEYS.length; fw += 1) {
+        if (!state.firstWeek.done[FIRST_WEEK_GOAL_KEYS[fw]]) {
+          allFirstWeekDone = false;
+        }
+      }
+      state.firstWeek.completed = allFirstWeekDone;
+      state.firstWeek.active = false;
+      firstWeekResult = { completed: allFirstWeekDone };
+    }
     var campaignEnd = evaluateCampaign(state, resolvedWeek);
     if (campaignEnd) {
       var campaignResult = finishCampaign(state, campaignEnd);
@@ -3983,6 +4566,7 @@
         newWeek: resolvedWeek,
         newWeather: resolvedWeather,
         monthlyGrant: 0,
+        firstWeek: firstWeekResult,
         campaign: campaignResult.campaign,
         result: campaignResult
       };
@@ -4007,11 +4591,13 @@
         newWeek: resolvedWeek,
         newWeather: resolvedWeather,
         monthlyGrant: 0,
+        firstWeek: firstWeekResult,
         result: result
       };
     }
     state.week += 1;
     state.weather = weatherFor(state.seed, state.week);
+    state.classifieds = generateClassifieds(state.seed, state.week);
     var rainCollected = collectRain(state);
     state.weekRain = rainCollected;
     var monthlyGrant = 0;
@@ -4036,7 +4622,8 @@
       birds: gardenResult.birds,
       newWeek: state.week,
       newWeather: weatherSnapshot(state.weather),
-      monthlyGrant: monthlyGrant
+      monthlyGrant: monthlyGrant,
+      firstWeek: firstWeekResult
     };
   }
 
@@ -4136,6 +4723,18 @@
     var startWeek = isInt(raw.startWeek) ? Math.min(clamp(raw.startWeek, START_WEEK, END_WEEK), raw.week) : START_WEEK;
     var campaignDef = raw.campaign && typeof raw.campaign === 'object' && CAMPAIGNS[raw.campaign.id] ? CAMPAIGNS[raw.campaign.id] : null;
     var campaign = campaignDef ? { id: campaignDef.id, done: Boolean(raw.campaign.done), success: Boolean(raw.campaign.success) } : null;
+    var firstWeekRaw = raw.firstWeek && typeof raw.firstWeek === 'object' ? raw.firstWeek : null;
+    var firstWeek = emptyFirstWeek(false, startWeek);
+    if (firstWeekRaw) {
+      firstWeek.active = Boolean(firstWeekRaw.active) && !campaign;
+      firstWeek.skipped = Boolean(firstWeekRaw.skipped);
+      firstWeek.completed = Boolean(firstWeekRaw.completed);
+      firstWeek.startWeek = isInt(firstWeekRaw.startWeek) ? clamp(firstWeekRaw.startWeek, START_WEEK, END_WEEK) : startWeek;
+      var firstWeekDoneRaw = firstWeekRaw.done && typeof firstWeekRaw.done === 'object' ? firstWeekRaw.done : {};
+      for (var fwi = 0; fwi < FIRST_WEEK_GOAL_KEYS.length; fwi += 1) {
+        firstWeek.done[FIRST_WEEK_GOAL_KEYS[fwi]] = Boolean(firstWeekDoneRaw[FIRST_WEEK_GOAL_KEYS[fwi]]);
+      }
+    }
     var interior = normalizeInterior(lodge.interior);
     var base = {
       version: 1,
@@ -4145,6 +4744,7 @@
       year: isInt(raw.year) && raw.year >= 1 ? raw.year : 1,
       mode: campaign ? 'campaign' : 'free',
       campaign: campaign,
+      firstWeek: firstWeek,
       budget: round2(raw.budget),
       budgetPlan: normalizeBudgetPlan(raw.budgetPlan),
       supply: raw.supply,
@@ -4155,10 +4755,12 @@
       compost: clamp(isFiniteNumber(raw.compost) ? Math.floor(raw.compost) : 0, 0, MAX_COMPOST),
       materials: { leaves: 0, wood: 0, chips: 0 },
       seeds: {},
+      produce: {},
+      spares: [],
       garden: { insects: 0, birds: 0 },
       snails: 0,
       weekRain: 0,
-      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0 },
+      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0, spentTotal: 0, spentWater: 0, spentGarden: 0 },
       tools: raw.tools && typeof raw.tools === 'object' ? emptyTools() : starterTools('used'),
       respectQuietHours: true,
       clock: {
@@ -4170,9 +4772,11 @@
         speed: raw.clock && CLOCK_SPEEDS.indexOf(raw.clock.speed) >= 0 ? raw.clock.speed : DEFAULT_SPEED
       },
       history: [],
+      chronicle: [],
       finished: Boolean(raw.finished),
       result: null
     };
+    base.classifieds = normalizeClassifieds(raw.classifieds, base.seed, base.week);
     var w = raw.weather;
     if (w && WEATHER[w.type] && isFiniteNumber(w.rain) && isFiniteNumber(w.temp)) {
       var computed = weatherFor(Math.floor(raw.seed), raw.week);
@@ -4207,6 +4811,24 @@
         }
       }
     }
+    if (raw.produce && typeof raw.produce === 'object') {
+      var produceKeys = Object.keys(raw.produce);
+      for (var pi = 0; pi < produceKeys.length; pi += 1) {
+        var pk = produceKeys[pi];
+        var pv = raw.produce[pk];
+        if ((CROPS[pk] || pk === 'tree_apple' || pk === 'tree_pear') && isFiniteNumber(pv) && pv > 0) {
+          base.produce[pk] = clamp(round2(pv), 0, 999);
+        }
+      }
+    }
+    if (Array.isArray(raw.spares)) {
+      for (var spi = 0; spi < raw.spares.length && base.spares.length < MAX_SPARE_TOOLS; spi += 1) {
+        var spare = raw.spares[spi];
+        if (spare && TOOLS[spare.id] && isFiniteNumber(spare.condition)) {
+          base.spares.push({ id: spare.id, condition: clamp(round2(spare.condition), 1, 100) });
+        }
+      }
+    }
     if (raw.stats && typeof raw.stats === 'object') {
       var stats = raw.stats;
       base.stats.harvestValue = isFiniteNumber(stats.harvestValue) ? round2(Math.max(0, stats.harvestValue)) : 0;
@@ -4228,6 +4850,9 @@
       base.stats.seedsSaved = isFiniteNumber(stats.seedsSaved) ? Math.max(0, Math.round(stats.seedsSaved)) : 0;
       base.stats.seedsUsed = isFiniteNumber(stats.seedsUsed) ? Math.max(0, Math.round(stats.seedsUsed)) : 0;
       base.stats.seedsBought = isFiniteNumber(stats.seedsBought) ? Math.max(0, Math.round(stats.seedsBought)) : 0;
+      base.stats.spentTotal = isFiniteNumber(stats.spentTotal) ? round2(Math.max(0, stats.spentTotal)) : 0;
+      base.stats.spentWater = isFiniteNumber(stats.spentWater) ? round2(Math.max(0, stats.spentWater)) : 0;
+      base.stats.spentGarden = isFiniteNumber(stats.spentGarden) ? round2(Math.max(0, stats.spentGarden)) : 0;
     }
     var validCropIds = Object.keys(CROPS);
     for (var i = 0; i < CELL_COUNT; i += 1) {
@@ -4401,6 +5026,7 @@
         }
       }
       base.result = {
+        year: isInt(r.year) && r.year >= 1 ? r.year : base.year,
         total: total,
         harvest: isFiniteNumber(r.harvest) ? clamp(Math.round(r.harvest), 0, 40) : 0,
         design: isFiniteNumber(r.design) ? clamp(Math.round(r.design), 0, 20) : 0,
@@ -4431,6 +5057,32 @@
     if (base.result) {
       base.result.medals = computeMedals(base, { harvest: base.result.harvest });
     }
+    if (Array.isArray(raw.chronicle)) {
+      for (var ch = 0; ch < raw.chronicle.length && ch < 60; ch += 1) {
+        var parsedEntry = parseChronicleEntry(raw.chronicle[ch]);
+        if (!parsedEntry) {
+          continue;
+        }
+        var dup = -1;
+        for (var ce = 0; ce < base.chronicle.length; ce += 1) {
+          if (base.chronicle[ce].year === parsedEntry.year) {
+            dup = ce;
+            break;
+          }
+        }
+        if (dup >= 0) {
+          base.chronicle[dup] = parsedEntry;
+        } else {
+          base.chronicle.push(parsedEntry);
+        }
+      }
+    }
+    if (base.result && !base.result.campaign && base.chronicle.length === 0) {
+      var migratedEntry = buildChronicleEntry(base, base.result);
+      migratedEntry.year = base.result.year || base.year;
+      base.chronicle.push(migratedEntry);
+    }
+    base.chronicle.sort(function (a, b) { return a.year - b.year; });
     if (base.finished && !base.result) {
       base.finished = false;
     }
@@ -4470,6 +5122,40 @@
     return base;
   }
 
+  var UNDO_WINDOW_MS = 15000;
+
+  function createUndoEntry(state, now) {
+    if (!state || typeof state !== 'object' || !isFiniteNumber(now)) {
+      return null;
+    }
+    try {
+      return { snapshot: JSON.stringify(state), expiresAt: now + UNDO_WINDOW_MS };
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function undoRemainingSeconds(entry, now) {
+    if (!entry || typeof entry.snapshot !== 'string' || !isFiniteNumber(entry.expiresAt) || !isFiniteNumber(now)) {
+      return 0;
+    }
+    if (now >= entry.expiresAt) {
+      return 0;
+    }
+    return Math.max(1, Math.ceil((entry.expiresAt - now) / 1000));
+  }
+
+  function restoreUndo(entry, now) {
+    if (undoRemainingSeconds(entry, now) <= 0) {
+      return null;
+    }
+    try {
+      return normalizeState(JSON.parse(entry.snapshot));
+    } catch (err) {
+      return null;
+    }
+  }
+
   var api = {
     COLS: COLS,
     ROWS: ROWS,
@@ -4492,6 +5178,8 @@
     DAY_MINUTES: DAY_MINUTES,
     DAY_SECONDS: DAY_SECONDS,
     SPEED_REALTIME: SPEED_REALTIME,
+    SPEED_MINUTE: SPEED_MINUTE,
+    SPEED_HOUR: SPEED_HOUR,
     SPEED_DAY: SPEED_DAY,
     DAY_START_HOUR: DAY_START_HOUR,
     NOISY_WINDOWS: NOISY_WINDOWS,
@@ -4530,6 +5218,9 @@
     CUSTOM_MONTHLY_MAX: CUSTOM_MONTHLY_MAX,
     CAMPAIGN_IDS: CAMPAIGN_IDS,
     CAMPAIGNS: CAMPAIGNS,
+    FIRST_WEEK_GOAL_KEYS: FIRST_WEEK_GOAL_KEYS,
+    firstWeekStatus: firstWeekStatus,
+    skipFirstWeekGuide: skipFirstWeekGuide,
     TAP_FEE: TAP_FEE,
     TAP_PRICE: TAP_PRICE,
     MAX_LODGE_AREA: MAX_LODGE_AREA,
@@ -4608,6 +5299,7 @@
     sunInfo: sunInfo,
     tickClock: tickClock,
     setClockSpeed: setClockSpeed,
+    speedTextKey: speedTextKey,
     pauseClock: pauseClock,
     isGameRunning: isGameRunning,
     weatherFor: weatherFor,
@@ -4635,6 +5327,8 @@
     weatherSnapshot: weatherSnapshot,
     isInWindow: isInWindow,
     isInWindowAt: isInWindowAt,
+    plantingCalendar: plantingCalendar,
+    PLANTING_HORIZON: PLANTING_HORIZON,
     nextToGreenhouse: nextToGreenhouse,
     isNoisyTime: isNoisyTime,
     isWorkTime: isWorkTime,
@@ -4671,6 +5365,20 @@
     totalSeeds: totalSeeds,
     usesOwnSeed: usesOwnSeed,
     plantCostFor: plantCostFor,
+    seedPrice: seedPrice,
+    buySeed: buySeed,
+    generateClassifieds: generateClassifieds,
+    ensureClassifieds: ensureClassifieds,
+    buyClassified: buyClassified,
+    sellTool: sellTool,
+    sellSeed: sellSeed,
+    sellProduce: sellProduce,
+    toolSalePrice: toolSalePrice,
+    seedSellPrice: seedSellPrice,
+    producePrice: producePrice,
+    produceOf: produceOf,
+    sparesOf: sparesOf,
+    MAX_SPARE_TOOLS: MAX_SPARE_TOOLS,
     sowCover: sowCover,
     mowLawn: mowLawn,
     clearCover: clearCover,
@@ -4693,7 +5401,12 @@
     rivalScores: rivalScores,
     advanceWeek: advanceWeek,
     isHarvestable: isHarvestable,
-    normalizeState: normalizeState
+    normalizeState: normalizeState,
+    UNDO_WINDOW_MS: UNDO_WINDOW_MS,
+    buildChronicleEntry: buildChronicleEntry,
+    createUndoEntry: createUndoEntry,
+    undoRemainingSeconds: undoRemainingSeconds,
+    restoreUndo: restoreUndo
   };
 
   if (typeof module !== 'undefined' && module.exports) {

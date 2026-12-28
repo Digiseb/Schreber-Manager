@@ -709,12 +709,18 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', ()
   assert.equal(C.buildBed(state, C.idxOf(0, 0), false).error, 'finished');
 });
 
-test('Uhr läuft in Echtzeit, mit einem Tag pro Sekunde oder pausiert; Aktionen nur beim Laufen', () => {
+test('Uhr läuft in Echtzeit, mit Minute, Stunde oder Tag pro Sekunde und pausiert; Aktionen nur beim Laufen', () => {
   const state = newGame();
   assert.deepEqual(state.clock, { day: 1, hour: C.DAY_START_HOUR, minute: 0, second: 0, running: true, speed: C.DEFAULT_SPEED });
-  assert.deepEqual(C.CLOCK_SPEEDS, [C.SPEED_REALTIME, C.SPEED_DAY]);
+  assert.deepEqual(C.CLOCK_SPEEDS, [C.SPEED_REALTIME, C.SPEED_MINUTE, C.SPEED_HOUR, C.SPEED_DAY]);
   assert.equal(C.SPEED_REALTIME, 1);
+  assert.equal(C.SPEED_MINUTE, 60);
+  assert.equal(C.SPEED_HOUR, 3600);
   assert.equal(C.SPEED_DAY, 86400);
+  assert.equal(C.speedTextKey(C.SPEED_REALTIME), 'sun.speedRealtime');
+  assert.equal(C.speedTextKey(C.SPEED_MINUTE), 'sun.speedMinute');
+  assert.equal(C.speedTextKey(C.SPEED_HOUR), 'sun.speedHour');
+  assert.equal(C.speedTextKey(C.SPEED_DAY), 'sun.speedDay');
   assert.equal(C.DAY_SECONDS, 86400);
   assert.equal(C.DAY_MINUTES, 1440);
   assert.equal(C.isGameRunning(state), true);
@@ -750,6 +756,22 @@ test('Uhr läuft in Echtzeit, mit einem Tag pro Sekunde oder pausiert; Aktionen 
   assert.equal(state.clock.day, 2);
   assert.equal(state.clock.hour, 8);
   assert.equal(state.clock.minute, 1);
+  assert.equal(state.clock.second, 0);
+
+  // One game minute per real second.
+  assert.equal(C.setClockSpeed(state, C.SPEED_MINUTE).speed, 60);
+  const minuteStep = C.tickClock(state);
+  assert.equal(minuteStep.dayEnded, false);
+  assert.equal(state.clock.hour, 8);
+  assert.equal(state.clock.minute, 2);
+  assert.equal(state.clock.second, 0);
+
+  // One game hour per real second.
+  assert.equal(C.setClockSpeed(state, C.SPEED_HOUR).speed, 3600);
+  const hourStep = C.tickClock(state);
+  assert.equal(hourStep.dayEnded, false);
+  assert.equal(state.clock.hour, 9);
+  assert.equal(state.clock.minute, 2);
   assert.equal(state.clock.second, 0);
 
   assert.equal(C.setClockSpeed(state, 99).speed, C.DEFAULT_SPEED);
@@ -880,9 +902,15 @@ test('Normalisieren ergänzt die Tagesuhr für alte Stände und begrenzt sie', (
   const fixed = C.normalizeState(odd);
   assert.deepEqual(fixed.clock, { day: C.DAYS_PER_WEEK, hour: 0, minute: 59, second: 0, running: true, speed: C.DEFAULT_SPEED });
   const closed = JSON.parse(JSON.stringify(raw));
-  closed.clock = { day: 7, hour: 24, minute: 0, running: false, speed: 60 };
+  closed.clock = { day: 7, hour: 24, minute: 0, running: false, speed: 30 };
   const closedFixed = C.normalizeState(closed);
   assert.deepEqual(closedFixed.clock, { day: C.DAYS_PER_WEEK, hour: 23, minute: 0, second: 0, running: false, speed: C.DEFAULT_SPEED });
+  const minuteRaw = JSON.parse(JSON.stringify(raw));
+  minuteRaw.clock.speed = C.SPEED_MINUTE;
+  assert.equal(C.normalizeState(minuteRaw).clock.speed, 60);
+  const hourRaw = JSON.parse(JSON.stringify(raw));
+  hourRaw.clock.speed = C.SPEED_HOUR;
+  assert.equal(C.normalizeState(hourRaw).clock.speed, 3600);
 });
 
 test('Normalisieren stellt gültige Stände wieder her und lehnt Unsinn ab', () => {
@@ -1389,6 +1417,228 @@ test('Saatgut: Ernten liefern Saatgut, eigenes Saatgut senkt die Anbaukosten', (
   assert.equal(reloaded.result.stats.seedStock, 3);
   assert.equal(reloaded.result.stats.seedsSaved, 5);
   assert.equal(reloaded.seeds.radish, 3);
+});
+
+test('Pflanzenmarkt: Saatgut kaufen, Lager füllen und auf dem Beet anpflanzen', () => {
+  const state = newGame();
+  assert.equal(C.seedPrice('radish'), 0.4);
+  assert.equal(C.seedPrice('carrot'), 0.4);
+  assert.equal(C.seedPrice('tomato'), 1.5);
+  assert.equal(C.seedPrice('unknown'), 0);
+  C.pauseClock(state);
+  assert.equal(C.buySeed(state, 'radish').error, 'paused');
+  C.setClockSpeed(state, C.SPEED_REALTIME);
+  const before = state.budget;
+  const bought = C.buySeed(state, 'radish');
+  assert.equal(bought.ok, true);
+  assert.equal(bought.kind, 'seed');
+  assert.equal(bought.cost, 0.4);
+  assert.equal(bought.count, 1);
+  assert.equal(C.seedCount(state, 'radish'), 1);
+  assert.equal(state.budget, Math.round((before - 0.4) * 100) / 100);
+  assert.equal(state.stats.seedsBought, 1);
+  const bed = C.idxOf(0, 4);
+  assert.equal(C.buildBed(state, bed, false).ok, true);
+  const planted = C.plantCrop(state, bed, 'radish', 'direct');
+  assert.equal(planted.ok, true);
+  assert.equal(planted.ownSeed, true);
+  assert.equal(planted.cost, 0.35);
+  assert.equal(C.seedCount(state, 'radish'), 0);
+  assert.equal(state.stats.seedsUsed, 1);
+  assert.equal(state.stats.seedsBought, 1);
+  const tomato = C.buySeed(state, 'tomato');
+  assert.equal(tomato.ok, true);
+  assert.equal(tomato.cost, 1.5);
+  assert.equal(C.seedCount(state, 'tomato'), 1);
+  state.seeds.tomato = C.seedCapacity(state);
+  assert.equal(C.buySeed(state, 'tomato').error, 'seedStorageFull');
+  assert.equal(C.buySeed(state, 'unknown').error, 'noCrop');
+  state.budget = 0;
+  state.seeds.tomato = 0;
+  assert.equal(C.buySeed(state, 'tomato').error, 'noMoney');
+});
+
+test('Kleinanzeigen: Angebote sind zufällig, deterministisch und wechseln pro Woche', () => {
+  const a = C.generateClassifieds(42, 10);
+  const b = C.generateClassifieds(42, 10);
+  assert.deepEqual(a, b);
+  assert.equal(a.week, 10);
+  assert.ok(a.listings.length >= 3 && a.listings.length <= 6);
+  const tools = a.listings.filter(l => l.type === 'tool');
+  const plants = a.listings.filter(l => l.type === 'plant');
+  assert.ok(tools.length >= 2);
+  assert.ok(plants.length >= 1);
+  for (const l of tools) {
+    assert.ok(C.TOOLS[l.tool]);
+    assert.ok(l.condition >= 5 && l.condition <= 70);
+    assert.ok(l.price >= 1 && l.price < C.TOOLS[l.tool].newCost);
+    assert.equal(l.sold, false);
+  }
+  for (const l of plants) {
+    assert.equal(C.CROPS[l.crop].special, true);
+    assert.ok(l.quantity >= 1 && l.quantity <= 2);
+    assert.ok(l.price > 0);
+  }
+  assert.deepEqual(Object.keys(C.CROPS).filter(id => C.CROPS[id].special).sort(), ['chili', 'physalis']);
+  assert.equal(C.seedPrice('physalis'), 1.2);
+  assert.equal(C.seedPrice('radish'), 0.4);
+  const nextWeek = C.generateClassifieds(42, 11);
+  assert.notDeepEqual(nextWeek.listings, a.listings);
+  assert.equal(nextWeek.week, 11);
+  const fresh = newGame();
+  assert.deepEqual(fresh.classifieds, C.generateClassifieds(42, 10));
+  const startBudget = fresh.budget;
+  assert.equal(C.buySeed(fresh, 'physalis').error, 'noCrop');
+  const beforeWeek = fresh.classifieds;
+  C.advanceWeek(fresh);
+  assert.equal(fresh.week, 11);
+  assert.equal(fresh.classifieds.week, 11);
+  assert.notDeepEqual(fresh.classifieds, beforeWeek);
+  assert.equal(fresh.budget >= startBudget, true);
+});
+
+test('Kleinanzeigen kaufen: Gerät als Ersatz oder Erstausstattung, Spezialpflanze ins Saatgut', () => {
+  const state = newGame();
+  C.pauseClock(state);
+  const paused = C.buyClassified(state, state.classifieds.listings[0].id);
+  assert.equal(paused.error, 'paused');
+  C.setClockSpeed(state, C.SPEED_REALTIME);
+  const toolListing = state.classifieds.listings.find(l => l.type === 'tool');
+  const budgetBefore = state.budget;
+  const toolBuy = C.buyClassified(state, toolListing.id);
+  assert.equal(toolBuy.ok, true);
+  assert.equal(toolBuy.kind, 'classifiedTool');
+  assert.equal(toolBuy.duplicate, true);
+  assert.equal(toolBuy.tool, toolListing.tool);
+  assert.equal(toolBuy.condition, toolListing.condition);
+  assert.equal(toolBuy.cost, toolListing.price);
+  assert.equal(state.budget, Math.round((budgetBefore - toolListing.price) * 100) / 100);
+  assert.equal(state.spares.length, 1);
+  assert.deepEqual(state.spares[0], { id: toolListing.tool, condition: toolListing.condition });
+  assert.equal(toolListing.sold, true);
+  assert.equal(C.buyClassified(state, toolListing.id).error, 'listingGone');
+
+  // Ohne freien Stellplatz lehnt der Kauf ab.
+  const small = newGame({ lodgeKind: 'small' });
+  C.setClockSpeed(small, C.SPEED_REALTIME);
+  const smallListing = small.classifieds.listings.find(l => l.type === 'tool');
+  assert.equal(C.buyClassified(small, smallListing.id).error, 'noLodgeSpace');
+
+  // Spezialpflanze kaufen und im Beet anziehen.
+  const plantState = newGame();
+  C.setClockSpeed(plantState, C.SPEED_REALTIME);
+  plantState.week = 17;
+  plantState.classifieds = C.generateClassifieds(plantState.seed, 17);
+  const plantListing = plantState.classifieds.listings.find(l => l.type === 'plant');
+  const plantBudget = plantState.budget;
+  const plantBuy = C.buyClassified(plantState, plantListing.id);
+  assert.equal(plantBuy.ok, true);
+  assert.equal(plantBuy.kind, 'classifiedPlant');
+  assert.equal(plantBuy.crop, plantListing.crop);
+  assert.equal(plantBuy.count, plantListing.quantity);
+  assert.equal(C.seedCount(plantState, plantListing.crop), plantListing.quantity);
+  assert.equal(plantState.stats.seedsBought, plantListing.quantity);
+  assert.equal(plantState.budget, Math.round((plantBudget - plantListing.price) * 100) / 100);
+  assert.equal(plantListing.sold, true);
+  const bed = C.idxOf(0, 4);
+  assert.equal(C.buildBed(plantState, bed, false).ok, true);
+  const planted = C.plantCrop(plantState, bed, plantListing.crop, 'seedling');
+  assert.equal(planted.ok, true);
+  assert.equal(planted.ownSeed, true);
+  assert.equal(C.seedCount(plantState, plantListing.crop), plantListing.quantity - 1);
+
+  // Volles Saatgutlager und fehlendes Geld.
+  const full = newGame();
+  C.setClockSpeed(full, C.SPEED_REALTIME);
+  full.week = 17;
+  full.classifieds = C.generateClassifieds(full.seed, 17);
+  const fullListing = full.classifieds.listings.find(l => l.type === 'plant');
+  full.seeds[fullListing.crop] = C.seedCapacity(full);
+  assert.equal(C.buyClassified(full, fullListing.id).error, 'seedStorageFull');
+  const poor = newGame();
+  C.setClockSpeed(poor, C.SPEED_REALTIME);
+  poor.budget = 0;
+  const poorListing = poor.classifieds.listings.find(l => l.type === 'tool');
+  assert.equal(C.buyClassified(poor, poorListing.id).error, 'noMoney');
+});
+
+test('Kleinanzeigen verkaufen: Geräte, Ersatzgeräte, Saatgut und Ernte bringen Geld', () => {
+  const state = newGame();
+  assert.equal(C.harvest(state, C.idxOf(0, 4)).ok, false);
+  let budget = state.budget;
+  const spadePrice = C.toolSalePrice('spade', 100, 'new');
+  assert.ok(spadePrice > 0);
+  const soldSpade = C.sellTool(state, 'spade', null);
+  assert.equal(soldSpade.ok, true);
+  assert.equal(soldSpade.kind, 'soldTool');
+  assert.equal(soldSpade.cost, spadePrice);
+  assert.equal(state.budget, Math.round((budget + spadePrice) * 100) / 100);
+  assert.equal(state.tools.spade.owned, false);
+  assert.equal(C.sellTool(state, 'spade', null).error, 'nothingToSell');
+
+  state.spares.push({ id: 'rake', condition: 20 });
+  budget = state.budget;
+  const sparePrice = C.toolSalePrice('rake', 20, 'used');
+  const soldSpare = C.sellTool(state, null, 0);
+  assert.equal(soldSpare.ok, true);
+  assert.equal(soldSpare.cost, sparePrice);
+  assert.equal(state.budget, Math.round((budget + sparePrice) * 100) / 100);
+  assert.equal(state.spares.length, 0);
+  assert.equal(C.sellTool(state, null, 0).error, 'nothingToSell');
+
+  state.seeds.radish = 2;
+  budget = state.budget;
+  const seedPrice = C.seedSellPrice('radish');
+  const soldSeed = C.sellSeed(state, 'radish');
+  assert.equal(soldSeed.ok, true);
+  assert.equal(soldSeed.cost, seedPrice);
+  assert.equal(soldSeed.count, 1);
+  assert.equal(C.seedCount(state, 'radish'), 1);
+  assert.equal(state.budget, Math.round((budget + seedPrice) * 100) / 100);
+  assert.equal(C.sellSeed(state, 'radish').ok, true);
+  assert.equal(C.sellSeed(state, 'radish').error, 'nothingToSell');
+
+  // Ernte landet im Lager und lässt sich verkaufen.
+  state.tools.spade = { owned: true, condition: 100, quality: 'new', broken: false };
+  state.tools.rake = { owned: true, condition: 100, quality: 'new', broken: false };
+  const bed = C.idxOf(0, 4);
+  assert.equal(C.buildBed(state, bed, false).ok, true);
+  assert.equal(C.plantCrop(state, bed, 'radish', 'direct').ok, true);
+  state.grid[bed].growth = C.CROPS.radish.growWeeks;
+  const harvested = C.harvest(state, bed);
+  assert.equal(harvested.ok, true);
+  const units = harvested.units;
+  assert.equal(state.produce.radish, units);
+  budget = state.budget;
+  const produceSale = C.sellProduce(state, 'radish');
+  assert.equal(produceSale.ok, true);
+  assert.equal(produceSale.units, units);
+  assert.equal(produceSale.cost, Math.round(C.producePrice('radish') * units * 100) / 100);
+  assert.equal(state.budget, Math.round((budget + produceSale.cost) * 100) / 100);
+  assert.equal(state.produce.radish, undefined);
+  assert.equal(C.sellProduce(state, 'radish').error, 'nothingToSell');
+
+  // Pause sperrt auch Verkäufe.
+  C.pauseClock(state);
+  assert.equal(C.sellTool(state, 'rake', null).error, 'paused');
+
+  // Speichern erhält Angebote, Ersatzgeräte und Erntelager; alte Stände werden ergänzt.
+  state.spares.push({ id: 'saw', condition: 55 });
+  state.produce.carrot = 3.5;
+  const saved = JSON.parse(JSON.stringify(state));
+  const loaded = C.normalizeState(saved);
+  assert.deepEqual(loaded.classifieds, saved.classifieds);
+  assert.deepEqual(loaded.spares, saved.spares);
+  assert.equal(loaded.produce.carrot, 3.5);
+  const old = JSON.parse(JSON.stringify(state));
+  delete old.classifieds;
+  delete old.spares;
+  delete old.produce;
+  const oldLoaded = C.normalizeState(old);
+  assert.equal(oldLoaded.classifieds.week, oldLoaded.week);
+  assert.ok(oldLoaded.classifieds.listings.length >= 3);
+  assert.deepEqual(oldLoaded.spares, []);
+  assert.deepEqual(oldLoaded.produce, {});
 });
 
 test('Pflanzenzustand: Steckling, Wachstum, Frucht klein und groß, reif, vertrocknet', () => {
@@ -2518,6 +2768,9 @@ test('Laube: Couch erlaubt Ausruhen, heilt Pflanzen und blockiert Arbeit', () =>
   assert.equal(tick.ok, true);
   assert.equal(state.clock.day, 2);
   assert.equal(state.grid[C.idxOf(0, 0)].health, 74);
+  state.clock.speed = C.SPEED_HOUR;
+  assert.equal(C.tickClock(state).ok, true);
+  assert.equal(state.grid[C.idxOf(0, 0)].health, 75);
   const stop = C.toggleRest(state);
   assert.equal(stop.kind, 'restStopped');
   assert.equal(state.lodge.resting, false);
@@ -2568,4 +2821,306 @@ test('Laube: Ausbau mit Schuppen bis 24 m², blockierte Seite und Maximum', () =
   assert.equal(turned.lodge.w, 4);
   assert.equal(turned.lodge.h, 4);
   assert.equal(turned.lodge.area, 16);
+});
+
+test('Erste Woche: neues freies Spiel startet die Führung mit fünf Zielen', () => {
+  const state = newGame();
+  const status = C.firstWeekStatus(state);
+  assert.ok(status);
+  assert.equal(status.total, 5);
+  assert.deepEqual(status.goals.map((goal) => goal.key), ['bed', 'plant', 'water', 'day', 'week']);
+  assert.equal(status.doneCount, 0);
+  assert.equal(status.complete, false);
+  const campaign = C.createCampaignGame('tutorial');
+  assert.equal(C.firstWeekStatus(campaign), null);
+  assert.equal(campaign.firstWeek.active, false);
+});
+
+test('Erste Woche: Ziele werden nacheinander erledigt und die Woche schließt die Führung ab', () => {
+  const state = newGame();
+  const idx = C.idxOf(0, 0);
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  assert.equal(C.firstWeekStatus(state).doneCount, 1);
+  assert.equal(state.firstWeek.done.bed, true);
+  assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
+  assert.equal(C.firstWeekStatus(state).doneCount, 2);
+  assert.equal(state.firstWeek.done.plant, true);
+  assert.equal(C.waterBedByHand(state, idx).ok, true);
+  assert.equal(C.firstWeekStatus(state).doneCount, 3);
+  assert.equal(state.firstWeek.done.water, true);
+  assert.equal(C.setClockSpeed(state, C.SPEED_DAY).ok, true);
+  let tick = C.tickClock(state);
+  assert.equal(tick.ok, true);
+  assert.equal(state.clock.day, 2);
+  assert.equal(C.firstWeekStatus(state).doneCount, 4);
+  assert.equal(state.firstWeek.done.day, true);
+  let report = tick;
+  for (let i = 0; i < 10 && !report.weekResolved; i += 1) {
+    report = C.tickClock(state);
+  }
+  assert.equal(report.weekResolved, true);
+  assert.deepEqual(report.report.firstWeek, { completed: true });
+  assert.equal(state.week, 11);
+  assert.equal(state.firstWeek.active, false);
+  assert.equal(state.firstWeek.completed, true);
+  assert.equal(state.firstWeek.done.week, true);
+  assert.equal(C.firstWeekStatus(state), null);
+});
+
+test('Erste Woche: Überspringen beendet die Führung ohne Abschluss', () => {
+  const state = newGame();
+  const res = C.skipFirstWeekGuide(state);
+  assert.equal(res.ok, true);
+  assert.equal(state.firstWeek.active, false);
+  assert.equal(state.firstWeek.skipped, true);
+  assert.equal(state.firstWeek.completed, false);
+  assert.equal(C.firstWeekStatus(state), null);
+  assert.equal(C.skipFirstWeekGuide(state).ok, false);
+  C.setClockSpeed(state, C.SPEED_DAY);
+  let report = null;
+  for (let i = 0; i < 12; i += 1) {
+    report = C.tickClock(state);
+    if (report.weekResolved) {
+      break;
+    }
+  }
+  assert.equal(report.weekResolved, true);
+  assert.equal(report.report.firstWeek, null);
+  assert.equal(state.firstWeek.skipped, true);
+  assert.equal(state.firstWeek.completed, false);
+});
+
+test('Erste Woche: ohne alle Ziele endet die Führung zum Wochenwechsel ohne Abschluss', () => {
+  const state = newGame();
+  C.setClockSpeed(state, C.SPEED_DAY);
+  let report = null;
+  for (let i = 0; i < 12; i += 1) {
+    report = C.tickClock(state);
+    if (report.weekResolved) {
+      break;
+    }
+  }
+  assert.equal(report.weekResolved, true);
+  assert.deepEqual(report.report.firstWeek, { completed: false });
+  assert.equal(state.week, 11);
+  assert.equal(state.firstWeek.active, false);
+  assert.equal(state.firstWeek.completed, false);
+  assert.equal(state.firstWeek.done.day, true);
+  assert.equal(state.firstWeek.done.week, true);
+  assert.equal(C.firstWeekStatus(state), null);
+});
+
+test('Erste Woche: Speichern erhält den Fortschritt, alte Stände starten ohne Führung', () => {
+  const state = newGame();
+  const idx = C.idxOf(2, 2);
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
+  const saved = C.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(saved.firstWeek.active, true);
+  assert.equal(saved.firstWeek.completed, false);
+  assert.equal(saved.firstWeek.done.bed, true);
+  assert.equal(saved.firstWeek.done.plant, true);
+  assert.equal(C.firstWeekStatus(saved).doneCount, 2);
+
+  const old = JSON.parse(JSON.stringify(state));
+  delete old.firstWeek;
+  const restored = C.normalizeState(old);
+  assert.equal(restored.firstWeek.active, false);
+  assert.equal(C.firstWeekStatus(restored), null);
+
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.firstWeek = { active: false, skipped: true, completed: false, startWeek: 999, done: { bed: true, plant: 0 } };
+  const normalized = C.normalizeState(raw);
+  assert.equal(normalized.firstWeek.active, false);
+  assert.equal(normalized.firstWeek.skipped, true);
+  assert.equal(normalized.firstWeek.startWeek, C.END_WEEK);
+  assert.equal(normalized.firstWeek.done.bed, true);
+  assert.equal(normalized.firstWeek.done.plant, false);
+  assert.equal(normalized.firstWeek.done.water, false);
+});
+
+test('Rückgängig: Snapshot stellt den Stand vor der letzten Aktion wieder her', () => {
+  const state = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  assert.equal(C.buyTool(state, 'spade', 'new').ok, true);
+  const entry = C.createUndoEntry(state, 10000);
+  assert.ok(entry);
+  assert.equal(typeof entry.snapshot, 'string');
+  const budgetBefore = state.budget;
+  const idx = C.idxOf(0, 0);
+  assert.equal(C.buyTool(state, 'rake', 'new').ok, true);
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  assert.equal(state.grid[idx].kind, 'bed');
+  assert.equal(state.grid[idx].raised, false);
+  assert.equal(state.tools.rake.owned, true);
+  assert.equal(state.firstWeek.done.bed, true);
+  assert.notEqual(state.budget, budgetBefore);
+
+  const restored = C.restoreUndo(entry, 10000);
+  assert.ok(restored);
+  assert.equal(restored.grid[idx].kind, 'grass');
+  assert.equal(restored.budget, budgetBefore);
+  assert.equal(restored.tools.spade.owned, true);
+  assert.equal(restored.tools.rake.owned, false);
+  assert.equal(restored.firstWeek.done.bed, false);
+  assert.equal(C.firstWeekStatus(restored).doneCount, 0);
+  assert.equal(C.buildBed(restored, idx, false).ok, true);
+});
+
+test('Rückgängig: nur bis zum Ablauf der kurzen Frist verfügbar', () => {
+  const state = newGame();
+  const entry = C.createUndoEntry(state, 10000);
+  assert.equal(C.UNDO_WINDOW_MS, 15000);
+  assert.equal(C.undoRemainingSeconds(entry, 10000), 15);
+  assert.equal(C.undoRemainingSeconds(entry, 24999), 1);
+  assert.equal(C.undoRemainingSeconds(entry, 25000), 0);
+  assert.ok(C.restoreUndo(entry, 24999));
+  assert.equal(C.restoreUndo(entry, 25000), null);
+  assert.equal(C.undoRemainingSeconds(null, 10000), 0);
+  assert.equal(C.createUndoEntry(null, 10000), null);
+  assert.equal(C.createUndoEntry(state, NaN), null);
+});
+
+test('Rückgängig: kaputter oder ungültiger Snapshot wird abgelehnt', () => {
+  assert.equal(C.restoreUndo({ snapshot: '{kaputt', expiresAt: 2000 }, 1000), null);
+  assert.equal(C.restoreUndo({ snapshot: JSON.stringify({ version: 1, seed: 1 }), expiresAt: 2000 }, 1000), null);
+  assert.equal(C.restoreUndo(null, 1000), null);
+});
+
+test('Jahresrückblick: Ausgaben werden erfasst und am Jahresende in der Chronik gespeichert', () => {
+  const state = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  assert.equal(state.stats.spentWater, C.TAP_FEE);
+  assert.equal(state.stats.spentGarden, 0);
+  assert.equal(state.stats.spentTotal, C.TAP_FEE);
+  assert.equal(C.buyTool(state, 'spade', 'new').ok, true);
+  assert.equal(state.stats.spentGarden, C.TOOLS.spade.newCost);
+  assert.equal(state.stats.spentTotal, Math.round((C.TAP_FEE + C.TOOLS.spade.newCost) * 100) / 100);
+  state.stats.harvests = 3;
+  state.stats.harvestUnits = 12.5;
+  state.stats.harvestValue = 40;
+  state.stats.compostApplied = 2;
+  state.stats.mowings = 1;
+  state.stats.leavesComposted = 3;
+  state.stats.woodBeds = 1;
+  state.stats.chipBeds = 1;
+  state.stats.mulchedBeds = 1;
+  state.stats.seedsSaved = 4;
+  state.stats.seedsUsed = 2;
+  state.stats.seedsBought = 1;
+  state.week = C.END_WEEK;
+  const result = C.advanceWeek(state);
+  assert.equal(result.ok, true);
+  assert.equal(result.finished, true);
+  assert.equal(state.finished, true);
+  assert.equal(result.result.year, 1);
+  assert.equal(result.result.stats.spentTotal, state.stats.spentTotal);
+  assert.equal(state.chronicle.length, 1);
+  const entry = state.chronicle[0];
+  assert.equal(entry.year, 1);
+  assert.equal(entry.startWeek, C.START_WEEK);
+  assert.equal(entry.endWeek, C.END_WEEK);
+  assert.equal(entry.score, result.result.total);
+  assert.equal(entry.rank, result.result.rank);
+  assert.equal(entry.harvests, 3);
+  assert.equal(entry.harvestUnits, 12.5);
+  assert.equal(entry.harvestValue, 40);
+  assert.equal(entry.expensesWater, C.TAP_FEE);
+  assert.equal(entry.expensesGarden, C.TOOLS.spade.newCost);
+  assert.equal(entry.expensesTotal, state.stats.spentTotal);
+  assert.equal(entry.budgetEnd, state.budget);
+  assert.equal(entry.medals.length, 3);
+  assert.equal(entry.cycle.compostApplied, 2);
+  assert.equal(entry.cycle.mowings, 1);
+  assert.equal(entry.cycle.leavesComposted, 3);
+  assert.equal(entry.cycle.woodBeds, 1);
+  assert.equal(entry.cycle.chipBeds, 1);
+  assert.equal(entry.cycle.mulchedBeds, 1);
+  assert.equal(entry.cycle.seedsSaved, 4);
+  assert.equal(entry.cycle.seedsUsed, 2);
+  assert.equal(entry.cycle.seedsBought, 1);
+  assert.equal(entry.cycle.seedStock, C.totalSeeds(state));
+  assert.equal(entry.cycle.waterUsed, state.water.used);
+});
+
+test('Gartenchronik: mehrere Jahre bleiben erhalten, alte Stände werden ergänzt', () => {
+  const state = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  state.week = C.END_WEEK;
+  C.advanceWeek(state);
+  assert.equal(state.chronicle.length, 1);
+  const second = C.buildChronicleEntry(state, state.result);
+  second.year = 2;
+  second.score = 80;
+  second.harvestUnits = 25;
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.chronicle = [second, { year: 0 }, { year: 3, score: 55, harvestUnits: 7, expensesTotal: 12, expensesWater: 3, expensesGarden: 9, medals: [{ id: 'eco', value: 20, target: 20, earned: true }], cycle: { compostApplied: 4 } }, second];
+  const loaded = C.normalizeState(raw);
+  assert.ok(loaded);
+  assert.equal(loaded.chronicle.length, 2);
+  assert.deepEqual(loaded.chronicle.map(function (item) { return item.year; }), [2, 3]);
+  assert.equal(loaded.chronicle[0].score, 80);
+  assert.equal(loaded.chronicle[1].harvestUnits, 7);
+  assert.equal(loaded.chronicle[1].expensesTotal, 12);
+  assert.equal(loaded.chronicle[1].medals.length, 1);
+  assert.equal(loaded.chronicle[1].medals[0].earned, true);
+  assert.equal(loaded.chronicle[1].cycle.compostApplied, 4);
+  assert.equal(loaded.chronicle[1].expensesGarden, 9);
+
+  const old = JSON.parse(JSON.stringify(state));
+  delete old.chronicle;
+  const migrated = C.normalizeState(old);
+  assert.ok(migrated);
+  assert.equal(migrated.chronicle.length, 1);
+  assert.equal(migrated.chronicle[0].year, migrated.result.year);
+  assert.equal(migrated.chronicle[0].score, migrated.result.total);
+  assert.equal(migrated.chronicle[0].harvests, migrated.result.stats.harvests);
+  assert.equal(migrated.chronicle[0].expensesTotal, migrated.result.stats.spentTotal);
+
+  const active = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  const activeLoaded = C.normalizeState(JSON.parse(JSON.stringify(active)));
+  assert.equal(activeLoaded.chronicle.length, 0);
+  assert.equal(activeLoaded.finished, false);
+});
+
+test('Pflanzkalender: aktuelle Fenster, kommende Starts und Obstbäume', () => {
+  const week12 = C.plantingCalendar({ week: 12 });
+  assert.equal(week12.week, 12);
+  assert.equal(week12.horizon, 4);
+  assert.deepEqual(week12.now.map(function (item) { return item.id; }), ['radish', 'lettuce', 'spinach', 'carrot', 'potato', 'pea', 'onion', 'tree_apple', 'tree_pear']);
+  const radish = week12.now.find(function (item) { return item.id === 'radish'; });
+  const lettuce = week12.now.find(function (item) { return item.id === 'lettuce'; });
+  const onion = week12.now.find(function (item) { return item.id === 'onion'; });
+  const apple = week12.now.find(function (item) { return item.id === 'tree_apple'; });
+  assert.deepEqual(radish.actions, ['direct']);
+  assert.deepEqual(lettuce.actions, ['direct', 'seedling']);
+  assert.deepEqual(onion.actions, ['seedling']);
+  assert.deepEqual(apple.actions, ['tree']);
+  assert.equal(apple.harvestFrom, 38);
+  assert.equal(apple.harvestIn, 26);
+  assert.equal(apple.icon, C.STRUCTURES.tree_apple.icon);
+  assert.deepEqual(radish.actions, ['direct']);
+  assert.equal(radish.harvestIn, 4);
+  assert.equal(lettuce.harvestIn, 6);
+  assert.equal(onion.harvestIn, 16);
+  assert.deepEqual(week12.soon.map(function (item) { return item.id; }), ['kohlrabi', 'herbs', 'marigold', 'tomato']);
+  assert.equal(week12.soon[0].startWeek, 13);
+  assert.equal(week12.soon[0].weeksUntil, 1);
+  assert.equal(week12.soon[0].harvestIn, 10);
+  assert.deepEqual(week12.soon[0].actions, ['seedling']);
+  const soonTomato = week12.soon.find(function (item) { return item.id === 'tomato'; });
+  assert.equal(soonTomato.harvestIn, 16);
+  const week32 = C.plantingCalendar({ week: 32 });
+  const soonSpinach = week32.soon.find(function (item) { return item.id === 'spinach'; });
+  assert.ok(soonSpinach);
+  assert.equal(soonSpinach.startWeek, 34);
+  assert.equal(soonSpinach.weeksUntil, 2);
+  assert.equal(soonSpinach.harvestIn, 9);
+  const week37 = C.plantingCalendar({ week: 37 });
+  assert.equal(week37.now.find(function (item) { return item.id === 'tree_apple'; }).harvestIn, 1);
+  const week40 = C.plantingCalendar({ week: 40 });
+  assert.equal(week40.now.find(function (item) { return item.id === 'tree_apple'; }).harvestIn, 0);
+  assert.equal(week40.now.find(function (item) { return item.id === 'tree_pear'; }).harvestIn, 0);
+  const week52 = C.plantingCalendar({ week: 52 });
+  assert.deepEqual(week52.now.map(function (item) { return item.id; }), ['tree_apple', 'tree_pear']);
+  assert.equal(week52.now[0].harvestIn, 38);
+  assert.equal(week52.now[1].harvestIn, 37);
+  assert.equal(week52.soon.length, 0);
 });

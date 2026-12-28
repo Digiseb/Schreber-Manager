@@ -175,7 +175,8 @@
     lettuce: 'leafy', spinach: 'leafy',
     tomato: 'fruiting', bush_bean: 'fruiting',
     cucumber: 'vining', zucchini: 'vining', pea: 'vining', pumpkin: 'vining',
-    herbs: 'herb', marigold: 'flower', green_manure: 'flower'
+    herbs: 'herb', marigold: 'flower', green_manure: 'flower',
+    physalis: 'fruiting', chili: 'fruiting'
   };
 
   function plantLeaf(svg, cx, cy, rx, ry, deg, shade) {
@@ -1000,6 +1001,41 @@
       tip = t('campaign.scenario.' + status.id + '.tip');
     }
     setText('campaign-panel-tip', tip);
+  }
+
+  function renderFirstWeekPanel(state) {
+    var panel = document.getElementById('first-week-panel');
+    if (!panel) {
+      return;
+    }
+    var status = Core.firstWeekStatus(state);
+    if (!status) {
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    setText('first-week-progress', t('firstWeek.progress', {
+      done: I18n.formatNumber(status.doneCount),
+      total: I18n.formatNumber(status.total)
+    }));
+    var list = document.getElementById('first-week-goals');
+    var nextGoal = null;
+    if (list) {
+      clear(list);
+      for (var i = 0; i < status.goals.length; i += 1) {
+        var goal = status.goals[i];
+        if (!goal.done && !nextGoal) {
+          nextGoal = goal;
+        }
+        var item = el('li', 'campaign-goal first-week-goal ' + (goal.done ? 'goal-done' : 'goal-open'));
+        var check = el('span', 'goal-check', goal.done ? '✓' : '○');
+        check.setAttribute('aria-hidden', 'true');
+        item.appendChild(check);
+        item.appendChild(el('span', 'goal-text', t('firstWeek.goal.' + goal.key)));
+        list.appendChild(item);
+      }
+    }
+    setText('first-week-tip', nextGoal ? t('firstWeek.tip.' + nextGoal.key) : '');
   }
 
   function renderHud(state) {
@@ -1893,6 +1929,236 @@
     }
   }
 
+  function renderPlantShop(state) {
+    var box = document.getElementById('plant-shop');
+    if (!box) {
+      return;
+    }
+    clear(box);
+    if (!state) {
+      return;
+    }
+    var running = state.clock && state.clock.running && !state.finished;
+    var cropIds = Object.keys(Core.CROPS);
+    var capacity = Core.seedCapacity(state);
+    for (var i = 0; i < cropIds.length; i += 1) {
+      var cropId = cropIds[i];
+      var cropDef = Core.CROPS[cropId];
+      if (cropDef.special) {
+        continue;
+      }
+      var stock = Core.seedCount(state, cropId);
+      var price = Core.seedPrice(cropId);
+      var inSeason = Core.isInWindow(cropId, state.week);
+      var card = el('article', 'plant-shop-card');
+      var head = el('div', 'plant-shop-head');
+      var ico = el('span', 'plant-shop-icon', cropDef.icon);
+      ico.setAttribute('aria-hidden', 'true');
+      head.appendChild(ico);
+      head.appendChild(el('h3', 'plant-shop-name', t('crop.' + cropId)));
+      card.appendChild(head);
+      var meta = el('div', 'plant-shop-meta');
+      meta.appendChild(el('span', 'plant-shop-tag' + (inSeason ? ' is-now' : ''), t(inSeason ? 'cycle.seedNow' : 'cycle.seedLater')));
+      meta.appendChild(el('span', 'plant-shop-stock', t('plantShop.stock', { count: I18n.formatNumber(stock), max: I18n.formatNumber(capacity) })));
+      card.appendChild(meta);
+      var btn = el('button', 'btn btn-primary btn-small plant-shop-buy', stock >= capacity ? t('plantShop.full') : t('plantShop.buy', { cost: money(price) }));
+      btn.type = 'button';
+      btn.dataset.seedBuy = cropId;
+      btn.disabled = !running || stock >= capacity;
+      btn.setAttribute('aria-label', stock >= capacity
+        ? t('crop.' + cropId) + ' – ' + t('plantShop.full')
+        : t('plantShop.buyAria', { crop: t('crop.' + cropId), cost: money(price) }));
+      card.appendChild(btn);
+      box.appendChild(card);
+    }
+  }
+
+  function classifiedProduceName(itemId) {
+    if (itemId === 'tree_apple' || itemId === 'tree_pear') {
+      return t('structure.' + itemId);
+    }
+    return t('crop.' + itemId);
+  }
+
+  function renderClassifieds(state) {
+    var listBox = document.getElementById('classified-list');
+    var sellBox = document.getElementById('classified-sell');
+    if (!listBox || !sellBox || !state) {
+      return;
+    }
+    clear(listBox);
+    clear(sellBox);
+    var running = state.clock && state.clock.running && !state.finished;
+    var data = Core.ensureClassifieds(state);
+    var active = [];
+    for (var i = 0; i < data.listings.length; i += 1) {
+      if (!data.listings[i].sold) {
+        active.push(data.listings[i]);
+      }
+    }
+    if (!active.length) {
+      listBox.appendChild(el('p', 'hint classified-empty', t('classifieds.emptyOffers')));
+    }
+    for (var a = 0; a < active.length; a += 1) {
+      var listing = active[a];
+      var isTool = listing.type === 'tool';
+      var def = isTool ? Core.TOOLS[listing.tool] : null;
+      var cropDef = isTool ? null : Core.CROPS[listing.crop];
+      if ((isTool && !def) || (!isTool && !cropDef)) {
+        continue;
+      }
+      var itemName = isTool ? t('tool.' + listing.tool) : t('crop.' + listing.crop);
+      var card = el('article', 'classified-card' + (isTool ? ' classified-card-tool' : ' classified-card-plant'));
+      var head = el('div', 'classified-head');
+      var ico = el('span', 'classified-icon', isTool ? def.icon : cropDef.icon);
+      ico.setAttribute('aria-hidden', 'true');
+      head.appendChild(ico);
+      head.appendChild(el('h3', 'classified-name', itemName));
+      card.appendChild(head);
+      var meta = el('div', 'classified-meta');
+      if (isTool) {
+        var worn = listing.condition < 30;
+        meta.appendChild(el('span', 'classified-tag' + (worn ? ' is-worn' : ''), worn ? t('classifieds.worn') : t('tool.quality.used')));
+        meta.appendChild(el('span', 'classified-sub', t('tool.condition', { percent: I18n.formatNumber(listing.condition) })));
+      } else {
+        meta.appendChild(el('span', 'classified-tag is-special', t('classifieds.plantTag')));
+        meta.appendChild(el('span', 'classified-sub', t('classifieds.seedCount', { count: I18n.formatNumber(listing.quantity || 1) })));
+      }
+      card.appendChild(meta);
+      var buy = el('button', 'btn btn-primary btn-small classified-buy', t('plantShop.buy', { cost: money(listing.price) }));
+      buy.type = 'button';
+      buy.dataset.classifiedBuy = listing.id;
+      buy.disabled = !running;
+      buy.setAttribute('aria-label', t('classifieds.buyAria', { item: itemName, cost: money(listing.price) }));
+      card.appendChild(buy);
+      listBox.appendChild(card);
+    }
+
+    var sellCount = 0;
+    var toolGroup = el('div', 'classified-sell-group');
+    toolGroup.appendChild(el('h4', 'classified-sell-title', t('tools.title')));
+    var toolRows = 0;
+    if (state.tools) {
+      var toolIds = Object.keys(state.tools);
+      for (var ti = 0; ti < toolIds.length; ti += 1) {
+        var tid = toolIds[ti];
+        var ts = state.tools[tid];
+        if (!ts || !ts.owned || !Core.TOOLS[tid]) {
+          continue;
+        }
+        var tPrice = Core.toolSalePrice(tid, ts.condition, ts.quality);
+        var tName = t('tool.' + tid);
+        var tRow = el('div', 'sell-row');
+        var tMain = el('div', 'sell-row-main');
+        tMain.appendChild(el('span', 'sell-row-name', tName));
+        tMain.appendChild(el('span', 'sell-row-sub', t('tool.condition', { percent: I18n.formatNumber(ts.condition) })));
+        tRow.appendChild(tMain);
+        var tAct = el('div', 'sell-row-actions');
+        var tBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellTool', { tool: tName, cost: money(tPrice) }));
+        tBtn.type = 'button';
+        tBtn.dataset.sellTool = tid;
+        tBtn.disabled = !running;
+        tAct.appendChild(tBtn);
+        tRow.appendChild(tAct);
+        toolGroup.appendChild(tRow);
+        toolRows += 1;
+      }
+    }
+    var spares = Core.sparesOf(state);
+    for (var si = 0; si < spares.length; si += 1) {
+      var spare = spares[si];
+      if (!Core.TOOLS[spare.id]) {
+        continue;
+      }
+      var sName = t('tool.' + spare.id);
+      var sPrice = Core.toolSalePrice(spare.id, spare.condition, 'used');
+      var sRow = el('div', 'sell-row');
+      var sMain = el('div', 'sell-row-main');
+      sMain.appendChild(el('span', 'sell-row-name', t('classifieds.spareName', { tool: sName })));
+      sMain.appendChild(el('span', 'sell-row-sub', t('tool.condition', { percent: I18n.formatNumber(spare.condition) })));
+      sRow.appendChild(sMain);
+      var sAct = el('div', 'sell-row-actions');
+      var sBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellSpare', { tool: sName, cost: money(sPrice) }));
+      sBtn.type = 'button';
+      sBtn.dataset.sellSpare = String(si);
+      sBtn.disabled = !running;
+      sAct.appendChild(sBtn);
+      sRow.appendChild(sAct);
+      toolGroup.appendChild(sRow);
+      toolRows += 1;
+    }
+    if (toolRows > 0) {
+      sellBox.appendChild(toolGroup);
+      sellCount += toolRows;
+    }
+
+    var seedGroup = el('div', 'classified-sell-group');
+    seedGroup.appendChild(el('h4', 'classified-sell-title', t('classifieds.sellSeeds')));
+    var seedRows = 0;
+    var seedIds = Object.keys(state.seeds || {});
+    for (var sdi = 0; sdi < seedIds.length; sdi += 1) {
+      var cid = seedIds[sdi];
+      var count = Core.seedCount(state, cid);
+      if (count < 1 || !Core.CROPS[cid]) {
+        continue;
+      }
+      var seedRow = el('div', 'sell-row');
+      var seedMain = el('div', 'sell-row-main');
+      seedMain.appendChild(el('span', 'sell-row-name', t('crop.' + cid)));
+      seedMain.appendChild(el('span', 'sell-row-sub', t('classifieds.seedStock', { count: I18n.formatNumber(count) })));
+      seedRow.appendChild(seedMain);
+      var seedAct = el('div', 'sell-row-actions');
+      var seedBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellSeed', { cost: money(Core.seedSellPrice(cid)) }));
+      seedBtn.type = 'button';
+      seedBtn.dataset.sellSeed = cid;
+      seedBtn.disabled = !running;
+      seedAct.appendChild(seedBtn);
+      seedRow.appendChild(seedAct);
+      seedGroup.appendChild(seedRow);
+      seedRows += 1;
+    }
+    if (seedRows > 0) {
+      sellBox.appendChild(seedGroup);
+      sellCount += seedRows;
+    }
+
+    var produce = Core.produceOf(state);
+    var produceIds = Object.keys(produce);
+    var produceGroup = el('div', 'classified-sell-group');
+    produceGroup.appendChild(el('h4', 'classified-sell-title', t('classifieds.sellProduce')));
+    var produceRows = 0;
+    for (var pi = 0; pi < produceIds.length; pi += 1) {
+      var pid = produceIds[pi];
+      var units = produce[pid];
+      var unitPrice = Core.producePrice(pid);
+      if (typeof units !== 'number' || !isFinite(units) || units <= 0 || unitPrice <= 0) {
+        continue;
+      }
+      var total = Math.round(unitPrice * units * 100) / 100;
+      var pRow = el('div', 'sell-row');
+      var pMain = el('div', 'sell-row-main');
+      pMain.appendChild(el('span', 'sell-row-name', classifiedProduceName(pid)));
+      pMain.appendChild(el('span', 'sell-row-sub', t('classifieds.produceStock', { units: I18n.formatNumber(units) })));
+      pRow.appendChild(pMain);
+      var pAct = el('div', 'sell-row-actions');
+      var pBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellProduceAll', { cost: money(total) }));
+      pBtn.type = 'button';
+      pBtn.dataset.sellProduce = pid;
+      pBtn.disabled = !running;
+      pAct.appendChild(pBtn);
+      pRow.appendChild(pAct);
+      produceGroup.appendChild(pRow);
+      produceRows += 1;
+    }
+    if (produceRows > 0) {
+      sellBox.appendChild(produceGroup);
+      sellCount += produceRows;
+    }
+    if (sellCount === 0) {
+      sellBox.appendChild(el('p', 'hint classified-empty', t('classifieds.emptySell')));
+    }
+  }
+
   function lodgeButton(id, label, action, disabled) {
     var btn = el('button', 'btn btn-secondary', label);
     btn.type = 'button';
@@ -1940,6 +2206,71 @@
     }
   }
 
+  function plantingItem(item) {
+    var li = el('li', 'planting-item planting-item-' + item.kind);
+    var icon = el('span', 'planting-icon', item.icon);
+    icon.setAttribute('aria-hidden', 'true');
+    li.appendChild(icon);
+    var main = el('div', 'planting-main');
+    main.appendChild(el('span', 'planting-name', item.kind === 'tree' ? t('structure.' + item.id) : t('crop.' + item.id)));
+    var badges = el('span', 'planting-badges');
+    for (var i = 0; i < item.actions.length; i += 1) {
+      var action = item.actions[i];
+      badges.appendChild(el('span', 'planting-badge planting-badge-' + action, t('calendar.' + action)));
+    }
+    main.appendChild(badges);
+    li.appendChild(main);
+    var times = el('div', 'planting-times');
+    if (item.kind === 'tree' && item.harvestFrom) {
+      times.appendChild(el('span', 'planting-when planting-when-tree', t('calendar.harvestFrom', { week: item.harvestFrom })));
+    } else if (item.startWeek) {
+      times.appendChild(el('span', 'planting-when planting-when-soon', t('calendar.fromWeek', { week: item.startWeek })));
+    }
+    var harvestText;
+    if (item.harvestIn === 0) {
+      harvestText = t('calendar.harvestNow');
+    } else if (item.harvestIn === 1) {
+      harvestText = t('calendar.harvestInOne', { weeks: 1 });
+    } else {
+      harvestText = t('calendar.harvestIn', { weeks: item.harvestIn });
+    }
+    times.appendChild(el('span', 'planting-when planting-when-harvest', harvestText));
+    li.appendChild(times);
+    return li;
+  }
+
+  function plantingGroup(titleKey, hintKey, items, emptyKey, emptyParams) {
+    var group = el('section', 'planting-group');
+    var title = el('h3', 'planting-group-title');
+    title.appendChild(el('span', null, t(titleKey)));
+    title.appendChild(el('span', 'planting-count', String(items.length)));
+    group.appendChild(title);
+    if (hintKey) {
+      group.appendChild(el('p', 'planting-group-hint', t(hintKey)));
+    }
+    if (items.length === 0) {
+      group.appendChild(el('p', 'planting-empty hint', t(emptyKey, emptyParams)));
+      return group;
+    }
+    var list = el('ul', 'planting-items');
+    for (var i = 0; i < items.length; i += 1) {
+      list.appendChild(plantingItem(items[i]));
+    }
+    group.appendChild(list);
+    return group;
+  }
+
+  function renderPlantingCalendar(container, state) {
+    if (!container) {
+      return;
+    }
+    clear(container);
+    var calendar = Core.plantingCalendar(state);
+    setText('planting-week', t('calendar.week', { week: calendar.week }));
+    container.appendChild(plantingGroup('calendar.now', null, calendar.now, 'calendar.nowEmpty'));
+    container.appendChild(plantingGroup('calendar.soon', 'calendar.soonHint', calendar.soon, 'calendar.soonEmpty', { weeks: calendar.horizon }));
+  }
+
   function renderSidePanel(state, ui, profile) {
     var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
     var lightProfile = profile || Core.fieldLight(state);
@@ -1949,6 +2280,8 @@
     renderCycle(state);
     renderLodge(state);
     renderTools(state);
+    renderPlantShop(state);
+    renderClassifieds(state);
     renderStats(state);
   }
 
@@ -2064,7 +2397,40 @@
     return items;
   }
 
-  function renderResultBody(result) {
+  function fallbackYearReview(result) {
+    var stats = result.stats || {};
+    return {
+      year: result.year || 1,
+      startWeek: Core.START_WEEK,
+      endWeek: Core.END_WEEK,
+      score: result.total || 0,
+      rank: result.rank || 4,
+      prize: result.prize || 0,
+      harvests: stats.harvests || 0,
+      harvestUnits: stats.harvestUnits || 0,
+      harvestValue: stats.harvestValue || 0,
+      expensesTotal: stats.spentTotal || 0,
+      expensesWater: stats.spentWater || 0,
+      expensesGarden: stats.spentGarden || 0,
+      budgetEnd: 0,
+      medals: Array.isArray(result.medals) ? result.medals : [],
+      cycle: {
+        compostApplied: stats.compostApplied || 0,
+        mowings: stats.mowings || 0,
+        leavesComposted: stats.leavesComposted || 0,
+        woodBeds: stats.woodBeds || 0,
+        chipBeds: stats.chipBeds || 0,
+        mulchedBeds: stats.mulchedBeds || 0,
+        seedsSaved: stats.seedsSaved || 0,
+        seedsUsed: stats.seedsUsed || 0,
+        seedsBought: stats.seedsBought || 0,
+        seedStock: stats.seedStock || 0,
+        waterUsed: stats.waterUsed || 0
+      }
+    };
+  }
+
+  function renderResultBody(result, chronicle) {
     var fragment = document.createDocumentFragment();
     if (result.campaign && Core.CAMPAIGNS[result.campaign.id]) {
       var camp = result.campaign;
@@ -2103,9 +2469,80 @@
       list.appendChild(el('li', null, t('result.breakdown.' + parts[i], { points: I18n.formatNumber(value) })));
     }
     fragment.appendChild(list);
+    var entries = Array.isArray(chronicle) ? chronicle.filter(function (entry) {
+      return entry && typeof entry === 'object' && isFiniteNumber(entry.year);
+    }).slice().sort(function (a, b) { return a.year - b.year; }) : [];
+    var review = null;
+    for (var cr = entries.length - 1; cr >= 0; cr -= 1) {
+      if (entries[cr].year === result.year) {
+        review = entries[cr];
+        break;
+      }
+    }
+    if (!review && entries.length > 0) {
+      review = entries[entries.length - 1];
+    }
+    if (!review) {
+      review = fallbackYearReview(result);
+    }
+    var reviewCyc = review.cycle || {};
+    fragment.appendChild(el('h3', 'result-subtitle year-review-title', t('yearReview.title')));
+    fragment.appendChild(el('p', 'year-review-sub', t('yearReview.subtitle', {
+      year: I18n.formatNumber(review.year),
+      from: I18n.formatNumber(review.startWeek),
+      to: I18n.formatNumber(review.endWeek)
+    })));
+    var reviewGrid = el('div', 'year-review-grid');
+    var harvestCard = el('div', 'year-review-card');
+    harvestCard.appendChild(el('h4', 'year-review-card-title', t('yearReview.harvestTitle')));
+    harvestCard.appendChild(el('p', null, t('yearReview.harvestLine', {
+      harvests: I18n.formatNumber(review.harvests),
+      units: I18n.formatNumber(review.harvestUnits),
+      value: I18n.formatNumber(review.harvestValue)
+    })));
+    reviewGrid.appendChild(harvestCard);
+    var expensesCard = el('div', 'year-review-card');
+    expensesCard.appendChild(el('h4', 'year-review-card-title', t('yearReview.expensesTitle')));
+    expensesCard.appendChild(el('p', null, t('yearReview.expensesLine', {
+      total: money(review.expensesTotal),
+      water: money(review.expensesWater),
+      garden: money(review.expensesGarden)
+    })));
+    expensesCard.appendChild(el('p', 'hint', t('yearReview.budgetEnd', { budget: money(review.budgetEnd) })));
+    reviewGrid.appendChild(expensesCard);
+    var cycleCard = el('div', 'year-review-card year-review-card-wide');
+    cycleCard.appendChild(el('h4', 'year-review-card-title', t('yearReview.cycleTitle')));
+    cycleCard.appendChild(el('p', null, t('yearReview.cycleCompost', {
+      count: I18n.formatNumber(reviewCyc.compostApplied),
+      leaves: I18n.formatNumber(reviewCyc.leavesComposted),
+      mowings: I18n.formatNumber(reviewCyc.mowings)
+    })));
+    cycleCard.appendChild(el('p', null, t('yearReview.cycleBeds', {
+      wood: I18n.formatNumber(reviewCyc.woodBeds),
+      chips: I18n.formatNumber(reviewCyc.chipBeds),
+      mulched: I18n.formatNumber(reviewCyc.mulchedBeds)
+    })));
+    cycleCard.appendChild(el('p', null, t('yearReview.cycleSeeds', {
+      saved: I18n.formatNumber(reviewCyc.seedsSaved),
+      used: I18n.formatNumber(reviewCyc.seedsUsed),
+      bought: I18n.formatNumber(reviewCyc.seedsBought),
+      stock: I18n.formatNumber(reviewCyc.seedStock)
+    })));
+    cycleCard.appendChild(el('p', null, t('yearReview.cycleWater', { liters: I18n.formatNumber(reviewCyc.waterUsed) })));
+    reviewGrid.appendChild(cycleCard);
+    fragment.appendChild(reviewGrid);
     fragment.appendChild(el('h3', 'result-subtitle', t('result.medalsTitle')));
+    var medals = Array.isArray(review.medals) ? review.medals : [];
+    var earnedMedals = medals.filter(function (medal) { return medal && medal.earned; });
+    var medalSummary = earnedMedals.length > 0
+      ? t('yearReview.medalsLine', {
+        earned: I18n.formatNumber(earnedMedals.length),
+        total: I18n.formatNumber(medals.length),
+        names: earnedMedals.map(function (medal) { return t('result.medal.' + medal.id); }).join(', ')
+      })
+      : t('yearReview.medalsNone');
+    fragment.appendChild(el('p', 'year-review-medals-summary', medalSummary));
     var medalList = el('ul', 'result-medals');
-    var medals = Array.isArray(result.medals) ? result.medals : [];
     for (var md = 0; md < medals.length; md += 1) {
       var medal = medals[md];
       var earned = Boolean(medal.earned);
@@ -2121,6 +2558,30 @@
       medalList.appendChild(medalItem);
     }
     fragment.appendChild(medalList);
+    fragment.appendChild(el('h3', 'result-subtitle year-review-title', t('yearReview.chronicleTitle')));
+    var chronicleList = el('ol', 'result-chronicle');
+    var chronicleEntries = entries.length > 0 ? entries : [review];
+    for (var ce = 0; ce < chronicleEntries.length; ce += 1) {
+      var chronEntry = chronicleEntries[ce];
+      var chronMedals = 0;
+      if (Array.isArray(chronEntry.medals)) {
+        for (var cm = 0; cm < chronEntry.medals.length; cm += 1) {
+          if (chronEntry.medals[cm] && chronEntry.medals[cm].earned) {
+            chronMedals += 1;
+          }
+        }
+      }
+      var chronClass = chronEntry.year === review.year ? 'chronicle-current' : null;
+      chronicleList.appendChild(el('li', chronClass, t('yearReview.chronicleLine', {
+        year: I18n.formatNumber(chronEntry.year),
+        score: I18n.formatNumber(chronEntry.score),
+        rank: I18n.formatNumber(chronEntry.rank),
+        medals: I18n.formatNumber(chronMedals),
+        units: I18n.formatNumber(chronEntry.harvestUnits),
+        expenses: money(chronEntry.expensesTotal)
+      })));
+    }
+    fragment.appendChild(chronicleList);
     fragment.appendChild(el('h3', 'result-subtitle', t('stats.title')));
     var statsList = el('ul', 'result-stats');
     var resultStats = result.stats || {};
@@ -2163,7 +2624,7 @@
   }
 
   function speedLabel(speed) {
-    return speed === Core.SPEED_DAY ? t('sun.speedDay') : t('sun.speedRealtime');
+    return t(Core.speedTextKey(speed));
   }
 
   function ensureSpeedControls(container) {
@@ -2299,8 +2760,12 @@
     gardenLightSummary: gardenLightSummary,
     renderCampaignList: renderCampaignList,
     renderCampaignPanel: renderCampaignPanel,
+    renderFirstWeekPanel: renderFirstWeekPanel,
     renderHud: renderHud,
+    renderPlantingCalendar: renderPlantingCalendar,
     renderRules: renderRules,
+    renderPlantShop: renderPlantShop,
+    renderClassifieds: renderClassifieds,
     renderSidePanel: renderSidePanel,
     reportItems: reportItems,
     renderReport: renderReport,

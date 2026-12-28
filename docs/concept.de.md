@@ -60,7 +60,7 @@ Wirkung:
 
 - **Schnecken:** Ab 8 Vögeln halten die Vögel Schnecken von den Kulturen fern (`event.snail_birds`). Darunter schützen wie bisher Mischkultur, Ringelblumen-Nachbarn und neu Laubmulch.
 - **Gestaltung:** Je 6 Vögel gibt es 1 Gestaltungspunkt, höchstens 4 Punkte. Damit lohnt sich eine blühende Randfläche auch für die Wettbewerbsnote.
-- **Anzeige:** Der Bereich „Gartenkreislauf“ im Seitenpanel zeigt Insekten und Vögel jede Woche sowie die Stoffmengen. Die Feldbeschreibung nennt Art und Alter der Gründecke.
+- **Anzeige:** Der Bereich „Gartenkreislauf“ in der Gartenansicht zeigt Insekten und Vögel jede Woche sowie die Stoffmengen. Die Feldbeschreibung nennt Art und Alter der Gründecke.
 
 ### 3.3 Warum die Vögel nicht alles lösen
 
@@ -184,15 +184,15 @@ Das Spiel unterscheidet gesetzliche Regeln (BKleingG) und Vereinsregeln. Beide w
 | Gewächshaus | höchstens eines, 1 bis 10 Kacheln (1 m² pro Kachel, höchstens 10 m²), 15 € pro Kachel, Gestaltung +3; jede Kachel ein bepflanzbares Hochbeet; Erweitern nur angrenzend; Regen wirkt innen nicht, Sonne bringt bis zu 25 % Wachstum und bis zu 30 % mehr Wasserbedarf; Kulturverträglichkeit; angrenzende Beete 2 Wochen früher oder später, 8 % schnelleres Wachstum | Vereinsregel |
 
 - **Alte Spielstände:** Eine 1,8-m-Hecke aus früheren Versionen bleibt erhalten, wird als Problem gemeldet und kann auf 1,2 m zurückgeschnitten werden. Der Verstoßzähler bleibt für die Statistik erhalten, löst aber keine neuen Verstöße mehr aus.
-- **Tempo und Spielzeit:** Das Spiel startet an Tag 1 um 8:00 Uhr mit „1 s = 1 s“; eine reale Sekunde ist eine Spielsekunde. Mit „1 s = 1 Tag“ springt die Uhr je reale Sekunde um einen ganzen Tag weiter, die Tageszeit bleibt gleich (z. B. 8:00). „Pause“ hält die Uhr an. Bau-, Pflanz- und Gartenaktionen sind nur möglich, solange das Spiel läuft und die Tageszeit die Aktion erlaubt; die Oberfläche nennt den Grund bei Pause. Nach Tag 7 löst die Uhr automatisch die Woche mit `advanceWeek` auf; nach Woche 52 endet die Saison. Die Uhr zeigt Tag, Stunde, Minute und Sekunde. Geladene und importierte Stände starten pausiert.
+- **Tempo und Spielzeit:** Das Spiel startet an Tag 1 um 8:00 Uhr mit „1 s = 1 s“; eine reale Sekunde ist eine Spielsekunde. Mit „1 s = 1 Min.“ bringt jede reale Sekunde eine Spielminute (60 Spielsekunden), mit „1 s = 1 Std.“ eine Spielstunde (3600 Spielsekunden); die Tageszeit läuft entsprechend weiter. Mit „1 s = 1 Tag“ springt die Uhr je reale Sekunde um einen ganzen Tag weiter, die Tageszeit bleibt gleich (z. B. 8:00). „Pause“ hält die Uhr an. Bau-, Pflanz- und Gartenaktionen sind nur möglich, solange das Spiel läuft und die Tageszeit die Aktion erlaubt; die Oberfläche nennt den Grund bei Pause. Nach Tag 7 löst die Uhr automatisch die Woche mit `advanceWeek` auf; nach Woche 52 endet die Saison. Die Uhr zeigt Tag, Stunde, Minute und Sekunde. Geladene und importierte Stände starten pausiert.
 - **Keine Abweichung:** Nicht erlaubte Aktionen erscheinen gar nicht erst in der Auswahl. Ein Gewächshaus ist nur einmal baubar; Bäume und Beete direkt daneben folgen der verschobenen Anbauzeit.
 
 ### 6.4 Direkte Feldauswahl
 
-Ein Klick oder Tipp auf ein Feld öffnet im Seitenpanel die Liste aller jetzt möglichen Aktionen als direkte Knöpfe, gruppiert nach Bauen, Bauwerke, Säen, Pflanzen und Pflege. Die Liste filtert nach Feldzustand, Jahreszeit (Anbauzeitfenster), Tageszeit (Ruhezeiten: Lärmfenster, Mittagsruhe für leise Arbeiten offen) und Bestand (z. B. kein zweites Gewächshaus, nur verfügbares Material).
+Ein Klick oder Tipp auf ein Feld öffnet in der Gartenansicht im Feldpanel die Liste aller jetzt möglichen Aktionen als direkte Knöpfe, gruppiert nach Bauen, Bauwerke, Säen, Pflanzen und Pflege. Die Liste filtert nach Feldzustand, Jahreszeit (Anbauzeitfenster), Tageszeit (Ruhezeiten: Lärmfenster, Mittagsruhe für leise Arbeiten offen) und Bestand (z. B. kein zweites Gewächshaus, nur verfügbares Material).
 
 - **Pflanze zuerst:** Ein Klick auf eine Pflanze zeigt nur die erlaubten Anbauweisen mit Preis und einen Knopf „Andere Pflanze wählen“; ein weiterer Klick pflanzt.
-- **Schmale Bildschirme:** Unter 900 px scrollt die Auswahl automatisch ins Seitenpanel, außer beim Klick auf die Laube.
+- **Schmale Bildschirme:** Unter 900 px scrollt die Seite die Auswahl automatisch ins Feldpanel, außer beim Klick auf die Laube.
 - **Keine Auswahlfelder:** Die früheren Select-Felder und der Baubereich sind entfernt; die Auswahl besteht aus echten Knöpfen mit mindestens 44 × 44 px und Tastaturfokus.
 
 ### 6.5 Gartenplan von oben
@@ -258,7 +258,7 @@ Wege werden auf freiem Gras verlegt: Betonplatten (6 €) und Steinplatten (5 �
 
 ### 6.10 Werkzeuge und Beetkosten
 
-Ein Flachbeet kostet kein Geld mehr: Es wird mit dem Spaten umgegraben. Für bestimmte Arbeiten wird vorher ein Werkzeug gebraucht. Der Spaten gilt für Flach- und Hochbeete, Wege, Erdleitungen und das Räumen von Feldern; die Harke für Anbau, Gründüngung, Wiese und Rasen; die Schubkarre für Hochbeete, Kompost und Mulch; die Heckenschere für den Schnitt der hohen Hecke; die Säge für Baumschnitt und Häckseln; der Rasenmäher fürs Mähen. Fehlt das Werkzeug, lehnt die Aktion mit `toolMissing` ab; ist es kaputt, mit `toolBroken`. Jedes Werkzeug hat einen Zustand von 0 bis 100 %. Jede passende Arbeit senkt ihn langsam: Spaten 0,25, Harke 0,2, Schubkarre 0,3, Heckenschere 0,4, Säge 0,5, Rasenmäher 0,35 Punkte je Einsatz. Neues Werkzeug startet bei 100 %, gebrauchtes bei 40 % und kostet weniger (Spaten 8 statt 18 €, Harke 5 statt 12 €, Schubkarre 16 statt 35 €, Heckenschere 7 statt 15 €, Säge 9 statt 20 €, Rasenmäher 28 statt 60 €). Neues Werkzeug hält damit 2,5-mal so lange wie gebrauchtes; bei 0 % ist es kaputt und muss als neues oder gebrauchtes Werkzeug ersetzt werden. Der Abschnitt „Werkzeug“ im Seitenpanel zeigt Zustand, Qualität und Kaufknöpfe. Ein Werkzeug bricht erst nach der Arbeit, die es erledigt hat; die Meldung nennt den Bruch. Alte Stände ohne Werkzeugfeld erhalten gebrauchtes Werkzeug geschenkt; neue freie Spiele starten ohne Werkzeug, Kampagnen mit neuem Werkzeug.
+Ein Flachbeet kostet kein Geld mehr: Es wird mit dem Spaten umgegraben. Für bestimmte Arbeiten wird vorher ein Werkzeug gebraucht. Der Spaten gilt für Flach- und Hochbeete, Wege, Erdleitungen und das Räumen von Feldern; die Harke für Anbau, Gründüngung, Wiese und Rasen; die Schubkarre für Hochbeete, Kompost und Mulch; die Heckenschere für den Schnitt der hohen Hecke; die Säge für Baumschnitt und Häckseln; der Rasenmäher fürs Mähen. Fehlt das Werkzeug, lehnt die Aktion mit `toolMissing` ab; ist es kaputt, mit `toolBroken`. Jedes Werkzeug hat einen Zustand von 0 bis 100 %. Jede passende Arbeit senkt ihn langsam: Spaten 0,25, Harke 0,2, Schubkarre 0,3, Heckenschere 0,4, Säge 0,5, Rasenmäher 0,35 Punkte je Einsatz. Neues Werkzeug startet bei 100 %, gebrauchtes bei 40 % und kostet weniger (Spaten 8 statt 18 €, Harke 5 statt 12 €, Schubkarre 16 statt 35 €, Heckenschere 7 statt 15 €, Säge 9 statt 20 €, Rasenmäher 28 statt 60 €). Neues Werkzeug hält damit 2,5-mal so lange wie gebrauchtes; bei 0 % ist es kaputt und muss als neues oder gebrauchtes Werkzeug ersetzt werden. Der Bereich „Baumarkt“ zeigt Zustand, Qualität und Kaufknöpfe. Ein Werkzeug bricht erst nach der Arbeit, die es erledigt hat; die Meldung nennt den Bruch. Alte Stände ohne Werkzeugfeld erhalten gebrauchtes Werkzeug geschenkt; neue freie Spiele starten ohne Werkzeug, Kampagnen mit neuem Werkzeug.
 
 ### 6.11 Gewächshaus als bepflanzbares Hochbeet
 
@@ -292,7 +292,7 @@ Die Laube ist mehr als ein Dach: Sie lässt sich nach dem Platzieren schrittweis
 - **Werkzeugregal (45 €, 1 Stellplatz):** Hält bis zu 4 Werkzeuge und gibt deren Bodenplätze frei. Aus 6 Werkzeugen plus Regal werden so 1 + 2 = 3 belegte Plätze statt 6. Die Werkzeugliste zeigt „im Werkzeugregal“ oder „am Boden“.
 - **Saatgutregal (35 €, 1 Stellplatz):** Erhöht die Saatgutlagerung je Kultur um 10 auf höchstens 30 (`seedCapacity`). Die Ernte und alte Spielstände nutzen die erhöhte Grenze.
 - **Werkbank (55 €, 1 Stellplatz):** Werkzeuge verschleißen 25 % langsamer (`wearTools` mit Faktor 0,75). Das verlängert die Lebensdauer neuer und gebrauchter Werkzeuge.
-- **Couch (70 €, 1 Stellplatz):** Schaltet das Ausruhen frei (`toggleRest`). Beim Ausruhen läuft die Zeit weiter, startet langsam („1 s = 1 s“) und darf auf „1 s = 1 Tag“ umgestellt werden. Gartenarbeiten sind währenddessen gesperrt (`error.resting`); jede volle Spielstunde heilt lebende Kulturen um 1 Gesundheit (höchstens 100). Das verbindet die Couch mit Stress, Schnecken und Erholungspausen.
+- **Couch (70 €, 1 Stellplatz):** Schaltet das Ausruhen frei (`toggleRest`). Beim Ausruhen läuft die Zeit weiter, startet langsam („1 s = 1 s“) und darf auf „1 s = 1 Min.“, „1 s = 1 Std.“ oder „1 s = 1 Tag“ umgestellt werden. Gartenarbeiten sind währenddessen gesperrt (`error.resting`); jede volle Spielstunde heilt lebende Kulturen um 1 Gesundheit (höchstens 100). Das verbindet die Couch mit Stress, Schnecken und Erholungspausen.
 - **Zusammenspiel:** Mit sechs gekauften Werkzeugen ist eine kleine Laube voll; erst das Werkzeugregal schafft Platz für Saatgutregal, Werkbank oder Couch. Wer alle vier Möbel und alle sechs Werkzeuge will, braucht die mittlere oder große Laube. Der Ausbau konkurriert mit Beet- und Wegefläche auf dem Gartenplan, bringt aber mehr Regen-Dachfläche und Stellplätze.
 
 ### 6.15 Name, by Digiseb und GitHub-Link
@@ -300,6 +300,56 @@ Die Laube ist mehr als ein Dach: Sie lässt sich nach dem Platzieren schrittweis
 Das Spiel heißt sichtbar **Schreber-Manager by Digiseb**. Der Name steht im Seitentitel (`<title>` und `document.title`), im Kopfbereich, auf der Startseite, im Fußbereich und im Manifest (Name „Schreber-Manager by Digiseb“, Kurzname „Schreber-Manager“). Die Sprachpakete liefern `app.title` („Schreber-Manager“) und `app.by` („by Digiseb“); der Zusatz wird kleiner neben dem Namen dargestellt (`.brand-by`). Der alte Name „Parzellen-Profi“ kommt in Oberfläche, Code, Doku und Anleitungen nicht mehr vor. Nur der interne Speicherbezeichner `parzellen-profi-save` im Export und der Cache-Präfix des Service Workers bleiben unverändert, damit alte Spielstände und Caches weiter funktionieren.
 
 Der Link zum GitHub-Repository (`https://github.com/Digiseb/Schreber-Manager`) steht immer im Kopfbereich (dort auch auf jedem Bildschirm sichtbar, weil der Kopfbereich am oberen Rand haftet) und im Fußbereich. Er öffnet ein neues Fenster mit `target="_blank"` und `rel="noopener noreferrer"`; der Linktext `app.github` („GitHub“) und die Beschriftung `app.githubLabel` für Screenreader kommen aus den Sprachpaketen. Der Fußbereich zeigt außerdem `app.copyright` („© 2026 Schreber-Manager by Digiseb“), die Lizenz und die Version. Auf schmalen Bildschirmen (bis 719 px) bekommt der Fußbereich zusätzlichen Abstand, damit er über der festen Rundenleiste lesbar bleibt. Für automatische Prüfungen und Tests wird `document.title` über `src/app.js` gesetzt; das Manifest wird in `scripts/check.js` auf Name und Kurznamen geprüft.
+
+### 6.16 Updatesicherung: HTML netz-zuerst, Build-Stand und Hinweis
+
+Der Service Worker speichert seinen Cache unter `CACHE_NAME = 'parzellen-profi-' + CACHE_VERSION + '-' + BUILD_STAMP`. `BUILD_STAMP` sind die ersten zwölf Hex-Zeichen eines SHA-256 über `VERSION` und den Inhalt aller 28 vorab gespeicherten Dateien einschließlich `dist/game.min.js`. Damit ändert sich der Cache-Name bei jeder Änderung an einer öffentlichen Datei, auch ohne neue Versionsnummer. `scripts/check.js` prüft Format und Übereinstimmung mit dem aktuellen Build.
+
+HTML-Anfragen (`mode: 'navigate'`, `Accept: text/html`, `/` oder `/index.html`) beantwortet der Service Worker netz-zuerst: Die erfolgreiche Netzantwort wird als `./index.html` gespeichert und ausgeliefert; ohne Netz dient diese gespeicherte Seite als Rückfall, auch für andere Navigationsrouten. Alle übrigen Dateien bleiben cache-first. Der neue Service Worker ruft bei der Installation kein `skipWaiting()` auf, sondern wartet auf die Botschaft `{ type: 'SKIP_WAITING' }`.
+
+`src/app.js` zeigt den Hinweis `#update-banner` im Kopfbereich („Neue Version verfügbar“) mit dem Knopf „Jetzt neu laden“, sobald ein neuer Worker installiert ist und die Seite noch von einem alten Worker kontrolliert wird. Beim Klick sendet die Seite `SKIP_WAITING` und lädt nach `controllerchange` neu. Die Registrierung prüft beim Zurückkehren zur Seite, beim Online-Gehen und alle 30 Minuten auf eine neue `sw.js`. Die Texte `update.available` und `update.reload` stehen in allen zehn Sprachen.
+
+### 6.17 Geführte erste Woche mit Zielen
+
+Neue freie Spiele (`mode: 'free'`) starten mit einer überspringbaren Führung aus fünf kleinen Zielen. Der Fortschritt steht in `state.firstWeek` mit `active`, `skipped`, `completed`, `startWeek` und dem Merkerobjekt `done` für die Schlüssel `bed`, `plant`, `water`, `day` und `week`. Jeder Merker wird nur gesetzt, nie zurückgenommen (Latch): Beet bauen setzt `bed`, Direktsaat, Vorzucht, Reihensaat, Mischkultur, Mulch, Quadratmeterbeet, Gründüngung und Obstbaum setzen `plant`, Handgießen setzt `water`, ein vergangener Spieltag setzt `day`, und der erste Wochenwechsel setzt `week`.
+
+Das Panel `#first-week-panel` über dem Garten zeigt Fortschritt, Ziele mit Häkchen und einen Tipp zum nächsten offenen Ziel. „Führung überspringen“ beendet die Führung jederzeit ohne Abschluss (`skipFirstWeekGuide`). Beim ersten Wochenwechsel schließt die Führung automatisch; `completed` wird nur gesetzt, wenn zu diesem Zeitpunkt alle fünf Ziele erfüllt sind. Danach spielt das Spiel frei weiter. Kampagnen und alte Spielstände ohne `firstWeek` starten inaktiv; ein aktiver Stand wird gespeichert und nach dem Laden fortgesetzt. Die Texte `firstWeek.*` stehen in allen zehn Sprachen, die Oberfläche nutzt ausschließlich i18n-Schlüssel.
+
+### 6.18 Fehlklick zurücknehmen: Rückgängig für die letzte Aktion
+
+Nach jeder erfolgreichen Aktion legt die Oberfläche einen Snapshot des Standes vor der Aktion im Arbeitsspeicher ab (`createUndoEntry`, 15 Sekunden gültig). Die Rundenleiste zeigt dann „Rückgängig (… s)“ mit Countdown. Ein Klick stellt den Stand wieder her (`restoreUndo`) und speichert ihn als Autosave; laufendes Tempo und Pause-Zustand bleiben erhalten. Es gibt nur einen Platz für die letzte Aktion: Jede neue Aktion ersetzt den vorherigen Stand. Ein neuer Tag oder Wochenwechsel, ein neues Spiel, Laden/Import und Ablauf der 15 Sekunden löschen ihn. Der Snapshot wird nicht in Spielständen oder im localStorage gespeichert. Tempo- und Pausenwahl sind keine rückgängig machenden Aktionen.
+
+### 6.19 Jahresrückblick und Gartenchronik
+
+Am Jahresende, wenn Woche 52 aufgelöst wird, legt `finishSeason` zusätzlich zum Wettbewerbsergebnis einen Eintrag in `state.chronicle` an. Der Eintrag enthält Jahr, Start- und Endwoche, Punkte, Platz, Preisgeld, Ernte (Ernten, Einheiten, Erntewert), Medaillen mit Wert und Ziel, Ausgaben (gesamt, Wasser, Garten), Budget am Jahresende und den Stoffkreislauf (Kompost, Laubkompost, Mahdungen, Beete aus Holz und Häckselgut, Mulch, Saatgut und Wasser). Pro Jahr gibt es genau einen Eintrag; ein erneuter Abschluss desselben Jahres ersetzt ihn. Die Chronik wird in `state.chronicle` gespeichert, in `normalizeState` geprüft, nach Jahr sortiert und für alte abgeschlossene Spielstände ohne Chronik aus dem Ergebnis ergänzt. Sie bleibt über mehrere Jahre erhalten.
+
+Die Ausgaben werden in `state.stats` als `spentTotal`, `spentWater` und `spentGarden` mitgeführt: Die Wasseranschluss-Grundgebühr, Handgießen und Wochenwasser zählen zu Wasser, alle übrigen Ausgaben über `spend` (Beete, Wege, Strukturen, Werkzeuge, Saatgut, Laube) zum Garten. Das Ergebnisfenster zeigt den Jahresrückblick im Abschnitt `Jahresrückblick` und die Chronik als `Gartenchronik`, jeweils aus dem Chronik-Eintrag des Jahres; alte Ergebnisse ohne Eintrag nutzen einen Rückfall aus `result.stats`. Die Texte `yearReview.*` stehen in allen zehn Sprachen.
+
+### 6.20 Breitbild-Layout und Pflanzkalender
+
+Für Monitore im 16:9-Format nutzt die Spielansicht auf breiten Bildschirmen die volle Breite bis 118 rem. Der Kopfbereich wird kompakter: die Spielüberschrift ist nur noch für Screenreader vorhanden, Führungs- und Kampagnenleisten liegen in einem flachen Raster, die HUD-Karten sind niedriger, und die Tagesleiste ordnet Kopfdaten, Sonnenbogen und Tempo-Auswahl nebeneinander an. Ab 1560 px stehen in der Gartenansicht Gartenplan, Feldpanel und Pflanzkalender in drei Spalten; zwischen 1100 und 1559 px stehen Gartenplan und Feldpanel nebeneinander, der Pflanzkalender folgt darunter über die volle Breite mit „Jetzt“ und „Bald“ nebeneinander. Unter 1100 px stehen alle Bereiche in normaler Reihenfolge. Kein Bereich haftet beim Scrollen oder scrollt in einem eigenen Kasten; die Seite scrollt normal.
+
+Der Pflanzkalender (`Core.plantingCalendar(state)`) zeigt für die aktuelle Woche alle Kulturen aus `CROPS`, deren Saatfenster gilt, mit den zutreffenden Aktionen `direct` (Aussäen) und `seedling` (Vorziehen). Dazu kommen Kulturen, deren nächstes Fenster in den nächsten vier Wochen beginnt (`PLANTING_HORIZON = 4`, mit Startwoche), und die Obstbäume `tree_apple` und `tree_pear`, die jederzeit gepflanzt werden können und deren Erntebeginn aus `STRUCTURES` stammt. Jeder Eintrag enthält `harvestIn`: die Zahl der Wochen ab der aktuellen Woche bis zur möglichen Ernte. Bei Kulturen im aktuellen Fenster sind das ihre Wachstumswochen (`growWeeks`), bei bald startenden Kulturen Startwochen plus Wachstumswochen und bei Obstbäumen die Wochen bis zum Beginn des Erntefensters (0, wenn das Fenster gerade läuft). Die Darstellung nutzt `renderPlantingCalendar`, zeigt die Erntewochen als eigene Marke in der Zeitspalte mit Einzahl- und Sofort-Text (`calendar.harvestIn`, `calendar.harvestInOne`, `calendar.harvestNow`) und die Texte `calendar.*` in zehn Sprachen. Beete direkt am Gewächshaus haben wie bisher ein um zwei Wochen verschobenes Fenster; ein Hinweis im Kalender nennt das.
+
+### 6.21 Hauptansichten und Shop-System
+
+Die rechte Seitenspalte mit innen scrollenden Panels ist entfernt. Stattdessen zeigt das Hauptspielfeld über der Tab-Leiste `#game-tabs` fünf Hauptansichten, die ohne Seitenwechsel sofort umschalten: **Garten** (`#view-garden`) mit Gartenplan, Feldpanel, Pflanzkalender, Gartenkreislauf und den Details Statistik und Regeln; **Laube** (`#view-lodge`) mit Ausbau, Stellplätzen und Möbeln; **Baumarkt** (`#view-market`) mit dem Werkzeugangebot; **Pflanzenmarkt** (`#view-plants`) mit Saatgut für alle 15 regulären Kulturen; **Kleinanzeigen** (`#view-classifieds`) mit wöchentlichen Zufallsangeboten und Verkauf (siehe 6.22). Die Tabs sind `role="tab"`-Knöpfe mit `aria-selected`, die Ansichten `role="tabpanel"`; Pfeiltasten, Pos1 und Ende wechseln die Ansicht.
+
+Im Pflanzenmarkt (`renderPlantShop`) zeigt jede Karte Symbol, Name, Saisonhinweis, Lagerstand („Im Lager: x / 20“) und einen Kaufknopf. Der Kern berechnet den Saatgutpreis mit `seedPrice(cropId)`: 0,40 € bei Kulturen mit Direktsaat (`crop.direct`), sonst 1,50 €. `buySeed(state, cropId)` prüft laufendes Spiel (`paused`), bekannte Kultur (`noCrop`), freien Lagerplatz (`seedStorageFull`) und Budget (`noMoney`), bucht die Kosten wie andere Gartenausgaben, erhöht `state.seeds[cropId]` und `state.stats.seedsBought` und meldet `kind: 'seed'`. Das gekaufte Saatgut liegt im selben Lager wie geerntetes Saatgut; beim Anbau verbraucht `plantCrop` automatisch ein Saatgut und senkt die Pflanzkosten auf die Arbeitskosten.
+
+Die Ansichten scrollen nur mit der Seite; es gibt kein Haften und kein eigenes Scrollfeld. Ab 1100 px teilen sich Gartenplan und Feldpanel die Breite, darunter folgen Pflanzkalender und Gartenkreislauf/Details; ab 1560 px stehen Gartenplan, Feldpanel und Pflanzkalender in drei Spalten. Die Texte `mainView.*`, `plantShop.*`, `status.boughtSeed` und `error.seedStorageFull` stehen in zehn Sprachen.
+
+### 6.22 Kleinanzeigen-Markt
+
+Der fünfte Tab **Kleinanzeigen** (`#view-classifieds`) zeigt jede Woche ein neues Zufallsangebot und Verkaufslisten für eigene Waren. Die Angebote werden deterministisch aus `state.seed` und `state.week` erzeugt (`generateClassifieds`, Zufallsstrom `rand`) und in `state.classifieds = { week, listings }` gespeichert; beim Wochenwechsel entsteht ein neuer Satz, alte Stände bekommen ihn beim Laden ergänzt (`normalizeState`). Jede Woche gibt es 2–4 gebrauchte Werkzeuge und 1–2 Spezialpflanzen.
+
+**Werkzeuge:** Jedes Angebot hat einen Zustand von 5 bis 70 % (meist stark abgenutzt, Marke `classifieds.worn` unter 30 %) und einen Preis `max(1, round2(newCost * (0.25 + 0.75 * Zustand/100) * (0.55 + rand * 0.25)))`, also deutlich unter dem Neupreis, bei starkem Verschleiß sehr günstig. `buyClassified(state, listingId)` prüft laufendes Spiel (`paused`), vorhandenes Angebot (`listingGone`), Budget (`noMoney`) und Platz in der Laube (`noLodgeSpace`). Ist das Werkzeug noch nicht vorhanden, wird es als eigenes Werkzeug mit dem Angebotszustand eingetragen; sonst landet es als Ersatzgerät in `state.spares` (`{ id, condition }`, höchstens 12) und belegt einen Lauben-Stellplatz (`lodgeUsedSlots`). Gekaufte Angebote werden als `sold: true` markiert.
+
+**Spezialpflanzen:** Die Kulturen `physalis` (Andenbeere) und `chili` (Chili) sind mit `special: true` markiert, kosten 1,20 € Saatgut je Einheit, haben eigene Fenster (15–24 bzw. 17–25) und wachsen nur mit Vorzucht. `buySeed`, der Pflanzenmarkt und der Pflanzkalender überspringen Spezialkulturen; ihr Saatgut gibt es nur über die Kleinanzeigen, wo 1–2 Saatgut für 0,80–1,05 € je Einheit angeboten werden. Gekauftes Saatgut liegt im normalen Saatgutlager und kann wie gewohnt angebaut werden.
+
+**Verkauf:** `sellTool(state, toolId, spareIndex)` verkauft ein eigenes Werkzeug (`45 %` des Neupreises bei Qualität „neu“, `25 %` bei „gebraucht“, multipliziert mit dem Zustand) oder ein Ersatzgerät aus `state.spares`; `sellSeed(state, cropId)` verkauft 1 Saatgut für die Hälfte des Saatgutpreises; `sellProduce(state, cropId)` verkauft das gesamte Erntelager der Kultur (`state.produce`), das jede Ernte füllt (Gemüse `points * 0,50 €` je Einheit, Obst 1,50 € je Einheit). Erlöse gehen direkt auf `state.budget`; Verkäufe ohne Ware melden `nothingToSell`, pausierte Spiele `paused`. Käufe und Verkäufe nutzen die Rücksetzfunktion.
+
+Die Ansicht nutzt die Texte `mainView.classifieds`, `classifieds.*`, `status.*`, `crop.physalis`, `crop.chili`, `error.listingGone` und `error.nothingToSell` in zehn Sprachen.
 
 ## 7. Wetter, Licht und Versorgung
 
@@ -436,7 +486,7 @@ Das Kampagnenfeld über dem Garten zeigt Nummer, Titel, Schwierigkeit, Frist, Zi
 - **Zeit als Preis:** Wiese braucht zwei Wochen bis zur Blüte, Rasen zwei Wochen bis zur Mahd, Laub gibt es nur im Herbst, Holz nur im Winter. Der Spieler kann nicht alles sofort kaufen.
 - **Fläche als Preis:** Jede Wiese und jeder Rasen belegt Platz, der nicht als Beet zählt. Die Drittel-Regel bleibt dadurch ein echtes Spannungsfeld.
 - **Lager als Preis:** Kompost (10) und Material (100 je Stoff) sind begrenzt. Wer zu viel sammelt, muss zuerst verbrauchen.
-- **Anzeige statt Rätsel:** Jede Wirkung steht als Text im Seitenpanel und in der Anleitung. Der Spieler muss keine Zahlen erraten.
+- **Anzeige statt Rätsel:** Jede Wirkung steht als Text in der Gartenansicht und in der Anleitung. Der Spieler muss keine Zahlen erraten.
 
 ## 10. Roadmap
 
@@ -482,6 +532,14 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 60 | Spieldatum neben der Uhrzeit: Beginn am 1. Januar, Arbeitsjahre ohne Jahrtausendzahlen, zehn Sprachen | S |
 | 61 | Laube ausbauen (Schuppen bis 24 m²), Stellplätze für Werkzeuge, Innenraum mit Werkzeugregal, Saatgutregal, Werkbank und Couch zum Ausruhen | L |
 | 62 | Name „Schreber-Manager by Digiseb“, GitHub-Link immer in Kopf- und Fußbereich | S |
+| 63 | Updates sicher ausliefern: HTML netz-zuerst, Cache-Name mit Build-Stand, Hinweis „Neue Version verfügbar“ mit Neuladen | M |
+| 64 | Geführte erste Woche: überspringbare Führung mit fünf kleinen Zielen und Erklärung in zehn Sprachen, für freie Spiele | M |
+| 65 | Fehlklick zurücknehmen: Rückgängig-Knopf für die letzte Aktion, 15 Sekunden nur im Arbeitsspeicher, zehn Sprachen | S |
+| 66 | Jahresrückblick und Gartenchronik: Zusammenfassung über Ernte, Medaillen, Ausgaben und Stoffkreislauf, Chronik je Jahr | M |
+| 67 | Breitbild-Layout für 16:9 und immer sichtbarer Pflanzkalender mit Aussaat, Vorzucht, Obst und kommenden Starts | M |
+| 68 | Tempo-Stufen „1 s = 1 Min.“ und „1 s = 1 Std.“ wieder einbauen, neben „1 s = 1 s“ und „1 s = 1 Tag“ | S |
+| 69 | Hauptansichten Garten, Laube, Baumarkt und Pflanzenmarkt mit Saatgutkauf, ohne internes Scrollen an der Seitenleiste | M |
+| 70 | Kleinanzeigen-Markt: wöchentliche Zufallsangebote für gebrauchte Werkzeuge und Spezialpflanzen, Verkauf von Werkzeugen, Saatgut und Ernte | M |
 
 ## 11. Offene Ideen (noch nicht in der Roadmap)
 

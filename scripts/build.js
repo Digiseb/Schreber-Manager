@@ -4,11 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * bündelt die Browser-Skripte in dist/game.min.js, entfernt Kommentare und
- * überflüssige Leerzeichen und schreibt die Cache-Version aus VERSION in sw.js.
+ * überflüssige Leerzeichen und schreibt Version und Build-Stand in sw.js.
  * Aufruf: node scripts/build.js
  */
 'use strict';
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -236,32 +237,55 @@ function precacheList(base) {
   return list;
 }
 
-function buildServiceWorker(root) {
+function resolvePrecacheFile(item) {
+  return item === './' ? 'index.html' : item.replace(/^\.\//, '');
+}
+
+function computeBuildStamp(base, version, list, bundle) {
+  const hash = crypto.createHash('sha256');
+  hash.update('version:' + version + '\n');
+  for (const item of list) {
+    const rel = resolvePrecacheFile(item);
+    hash.update(rel + '\n');
+    if (rel === 'dist/game.min.js' && typeof bundle === 'string') {
+      hash.update(bundle);
+    } else {
+      hash.update(fs.readFileSync(path.join(base, rel)));
+    }
+    hash.update('\n');
+  }
+  return hash.digest('hex').slice(0, 12);
+}
+
+function buildServiceWorker(root, js) {
   const base = root || ROOT;
   const version = readVersion(base);
   const template = fs.readFileSync(path.join(base, 'src', 'sw.template.js'), 'utf8');
   const list = precacheList(base);
+  const bundle = typeof js === 'string' ? js : buildBundle(base);
+  const buildStamp = computeBuildStamp(base, version, list, bundle);
   const sw = template
     .replace('__CACHE_VERSION__', JSON.stringify(version))
+    .replace('__BUILD_STAMP__', JSON.stringify(buildStamp))
     .replace('__PRECACHE__', JSON.stringify(list));
-  return { version, sw, precache: list };
+  return { version, buildStamp, sw, precache: list };
 }
 
 function buildAll(options) {
   const opts = options || {};
   const base = opts.root || ROOT;
   const js = buildBundle(base);
-  const built = buildServiceWorker(base);
+  const built = buildServiceWorker(base, js);
   if (opts.write !== false) {
     fs.writeFileSync(path.join(base, 'dist', 'game.min.js'), js);
     fs.writeFileSync(path.join(base, 'sw.js'), built.sw);
   }
-  return { version: built.version, js, sw: built.sw, precache: built.precache };
+  return { version: built.version, buildStamp: built.buildStamp, js, sw: built.sw, precache: built.precache };
 }
 
 if (require.main === module) {
   const result = buildAll({ write: true });
-  process.stdout.write('Build fertig: Version ' + result.version + ', dist/game.min.js ' + Buffer.byteLength(result.js) + ' Bytes, ' + result.precache.length + ' Dateien im Cache.\n');
+  process.stdout.write('Build fertig: Version ' + result.version + ', Stand ' + result.buildStamp + ', dist/game.min.js ' + Buffer.byteLength(result.js) + ' Bytes, ' + result.precache.length + ' Dateien im Cache.\n');
 }
 
-module.exports = { BUNDLE_FILES, LANGS, readVersion, minifyJs, buildBundle, precacheList, buildServiceWorker, buildAll };
+module.exports = { BUNDLE_FILES, LANGS, readVersion, minifyJs, buildBundle, precacheList, computeBuildStamp, buildServiceWorker, buildAll };

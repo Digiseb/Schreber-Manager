@@ -278,7 +278,7 @@ function dynamicKeys(Core) {
   add('season.', Core.SEASONS);
   add('weather.', Object.keys(Core.WEATHER));
   add('sun.phase.', Core.SUN_PHASES);
-  add('error.', ['notGrass', 'noMoney', 'noSpace', 'notBed', 'bedOccupied', 'noCrop', 'outOfSeason', 'methodNotAllowed', 'methodNeedsNeighbor', 'notMature', 'noStructure', 'rainOnly', 'oneCompostOnly', 'noCompost', 'fertilityMax', 'notTallHedge', 'notHarvestable', 'finished', 'invalidLodge', 'saveFull', 'storage', 'importInvalid', 'importVersion', 'importRead', 'loadFailed', 'roundClosed', 'roundRunning', 'unknown', 'coverOccupied', 'noCover', 'notLawn', 'notGrown', 'noWood', 'noChips', 'noLeaves', 'chipsRaisedOnly', 'notTree', 'pruneSeason', 'alreadyPruned', 'alreadyMulched', 'noCompostPlace', 'compostFull', 'noisyHours', 'oneGreenhouseOnly', 'greenhouseMax', 'greenhouseNotAdjacent', 'structureNotAllowed', 'rainBarrelDownpipe', 'alreadyWatered', 'sprinklerNeedsWater', 'noWaterConnection', 'noWater', 'sealedLimit', 'leisureLimit', 'toolMissing', 'toolBroken', 'toolAlreadyOwned', 'restHours', 'alreadyCovered', 'noBedCover', 'alreadyWhitewashed', 'noFruitThisYear', 'noSnails', 'lodgeMaxArea', 'lodgeExpandBlocked', 'noLodgeSpace', 'itemOwned', 'noSofa', 'resting']);
+  add('error.', ['notGrass', 'noMoney', 'noSpace', 'notBed', 'bedOccupied', 'noCrop', 'outOfSeason', 'methodNotAllowed', 'methodNeedsNeighbor', 'notMature', 'noStructure', 'rainOnly', 'oneCompostOnly', 'noCompost', 'fertilityMax', 'notTallHedge', 'notHarvestable', 'finished', 'invalidLodge', 'saveFull', 'storage', 'importInvalid', 'importVersion', 'importRead', 'loadFailed', 'roundClosed', 'roundRunning', 'unknown', 'coverOccupied', 'noCover', 'notLawn', 'notGrown', 'noWood', 'noChips', 'noLeaves', 'chipsRaisedOnly', 'notTree', 'pruneSeason', 'alreadyPruned', 'alreadyMulched', 'noCompostPlace', 'compostFull', 'noisyHours', 'oneGreenhouseOnly', 'greenhouseMax', 'greenhouseNotAdjacent', 'structureNotAllowed', 'rainBarrelDownpipe', 'alreadyWatered', 'sprinklerNeedsWater', 'noWaterConnection', 'noWater', 'sealedLimit', 'leisureLimit', 'toolMissing', 'toolBroken', 'toolAlreadyOwned', 'restHours', 'alreadyCovered', 'noBedCover', 'alreadyWhitewashed', 'noFruitThisYear', 'noSnails', 'lodgeMaxArea', 'lodgeExpandBlocked', 'noLodgeSpace', 'itemOwned', 'noSofa', 'resting', 'seedStorageFull', 'listingGone', 'nothingToSell']);
   add('event.', ['neighbor_water', 'neighbor_seed_gift', 'neighbor_compost', 'board_praise', 'board_warning', 'snail_mitigated', 'snail_birds', 'snail_damage', 'storm_damage', 'crop_died', 'light_low', 'light_high', 'heat_stress', 'cold_stress']);
   add('light.short.', Core.LIGHT_PROFILES);
   add('info.lightPref.', Core.LIGHT_PROFILES);
@@ -295,6 +295,8 @@ function dynamicKeys(Core) {
   add('campaign.goal.', ['beds', 'harvests', 'design', 'productive', 'tallHedges', 'withered', 'alive', 'insects', 'waterShortageWeeks']);
   add('campaign.result.', ['subtitle', 'success', 'failure']);
   add('campaign.tip.tutorial.', ['build', 'plant', 'grow', 'harvest']);
+  add('firstWeek.goal.', Core.FIRST_WEEK_GOAL_KEYS);
+  add('firstWeek.tip.', Core.FIRST_WEEK_GOAL_KEYS);
   const scenarioKeys = [];
   for (const id of Core.CAMPAIGN_IDS) {
     scenarioKeys.push(id + '.title', id + '.desc', id + '.tip');
@@ -502,8 +504,20 @@ function checkHtmlAndCode(en) {
     assert(missing.length === 0, 'Fehlende englische Schlüssel: ' + missing.join(', '));
     return all.length + ' Schlüssel geprüft';
   });
+  check('Update-Hinweis ist im HTML vorbereitet', function () {
+    const html = read('index.html');
+    assert(/id="update-banner"[^>]*role="status"[^>]*hidden/.test(html), 'Update-Banner fehlt oder ist anfangs nicht versteckt');
+    assert(/data-i18n="update\.available"/.test(html), 'Text update.available fehlt im Banner');
+    assert(/id="btn-update-reload"[^>]*data-i18n="update\.reload"/.test(html), 'Neu-laden-Knopf update.reload fehlt');
+    return 'Banner mit Knopf';
+  });
+  check('Rückgängig-Knopf ist im HTML vorbereitet', function () {
+    const html = read('index.html');
+    assert(/id="btn-undo"[^>]*data-i18n="undo\.action"[^>]*hidden/.test(html), 'Rückgängig-Knopf fehlt oder ist anfangs nicht versteckt');
+    return 'Knopf im Rundenfeld';
+  });
   check('Englische Texte nutzen nur bekannte Platzhalternamen', function () {
-    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time', 'age', 'compost', 'leaves', 'wood', 'chips', 'insects', 'birds', 'value', 'target', 'harvests', 'saved', 'used', 'bought', 'total', 'applied', 'mowings', 'composted', 'woodBeds', 'chipBeds', 'mulched', 'maxCompost', 'maxMaterial', 'seeds', 'sunHours', 'daylight', 'shadePercent', 'start', 'monthly', 'difficulty', 'number', 'title', 'done', 'path', 'type', 'grow', 'sealed', 'leisure', 'tool', 'quality', 'cover', 'day', 'month', 'year', 'item', 'desc', 'slots']);
+    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time', 'age', 'compost', 'leaves', 'wood', 'chips', 'insects', 'birds', 'value', 'target', 'harvests', 'saved', 'used', 'bought', 'total', 'applied', 'mowings', 'composted', 'woodBeds', 'chipBeds', 'mulched', 'maxCompost', 'maxMaterial', 'seeds', 'sunHours', 'daylight', 'shadePercent', 'start', 'monthly', 'difficulty', 'number', 'title', 'done', 'path', 'type', 'grow', 'sealed', 'leisure', 'tool', 'quality', 'cover', 'day', 'month', 'year', 'item', 'desc', 'slots', 'expenses', 'garden', 'stock', 'names', 'medals', 'earned', 'budget']);
     for (const key of Object.keys(en)) {
       for (const form of valueForms(en[key])) {
         for (const name of placeholderNames(form)) {
@@ -693,6 +707,7 @@ function createServiceWorkerSandbox(swSource) {
   const ORIGIN = 'https://example.test';
   const cachesMap = new Map();
   let online = true;
+  let skipWaitingCalls = 0;
   const consoleErrors = [];
   class FakeResponse {
     constructor(body, init) {
@@ -770,7 +785,7 @@ function createServiceWorkerSandbox(swSource) {
       error: function () { consoleErrors.push(Array.prototype.join.call(arguments, ' ')); },
       warn: function () { consoleErrors.push(Array.prototype.join.call(arguments, ' ')); }
     },
-    skipWaiting: async function () { return undefined; },
+    skipWaiting: async function () { skipWaitingCalls += 1; return undefined; },
     clients: { claim: async function () { return undefined; } },
     addEventListener: function (type, handler) {
       handlers[type] = handler;
@@ -786,7 +801,8 @@ function createServiceWorkerSandbox(swSource) {
     consoleErrors,
     FakeResponse,
     setOnline: function (value) { online = value; },
-    cacheName: function (version) { return 'parzellen-profi-' + version; }
+    getSkipWaitingCalls: function () { return skipWaitingCalls; },
+    cacheName: function (version, stamp) { return 'parzellen-profi-' + version + '-' + stamp; }
   };
 }
 
@@ -815,14 +831,21 @@ async function checkServiceWorker() {
   } catch (err) {
     version = '';
   }
-  await checkAsync('sw.js trägt die Cache-Version aus VERSION und listet vorhandene Dateien', async function () {
+  await checkAsync('sw.js trägt Cache-Version, Build-Stand und listet vorhandene Dateien', async function () {
     const swSource = read('sw.js');
     const match = /var CACHE_VERSION = ("(?:[^"\\]|\\.)*");/.exec(swSource);
     assert(match, 'CACHE_VERSION nicht in sw.js gefunden');
     const cacheVersion = JSON.parse(match[1]);
     assert(cacheVersion === version, 'Cache-Version ' + cacheVersion + ' passt nicht zu VERSION ' + version);
+    const stampMatch = /var BUILD_STAMP = ("(?:[^"\\]|\\.)*");/.exec(swSource);
+    assert(stampMatch, 'BUILD_STAMP nicht in sw.js gefunden');
+    const buildStamp = JSON.parse(stampMatch[1]);
+    assert(/^[0-9a-f]{12}$/.test(buildStamp), 'Build-Stand hat ein ungültiges Format: ' + buildStamp);
+    assert(/var CACHE_PREFIX = 'parzellen-profi-';/.test(swSource), 'CACHE_PREFIX fehlt in sw.js');
+    assert(/var CACHE_NAME = CACHE_PREFIX \+ CACHE_VERSION \+ '-' \+ BUILD_STAMP;/.test(swSource), 'CACHE_NAME enthält nicht Version und Build-Stand');
     const built = build.buildServiceWorker(ROOT);
-    assert(swSource === built.sw, 'sw.js entspricht nicht der Vorlage mit aktueller Versionsnummer');
+    assert(built.buildStamp === buildStamp, 'Build-Stand ' + buildStamp + ' passt nicht zum aktuellen Build ' + built.buildStamp);
+    assert(swSource === built.sw, 'sw.js entspricht nicht der Vorlage mit aktuellem Build-Stand');
     const listMatch = /var PRECACHE = (\[[\s\S]*?\]);/.exec(swSource);
     assert(listMatch, 'PRECACHE nicht in sw.js gefunden');
     const list = JSON.parse(listMatch[1]);
@@ -834,29 +857,41 @@ async function checkServiceWorker() {
     for (const rel of expectedPrecache()) {
       assert(files.indexOf(rel) >= 0, 'Precache enthält ' + rel + ' nicht');
     }
-    return list.length + ' Dateien, Version ' + cacheVersion;
+    return list.length + ' Dateien, Version ' + cacheVersion + ', Stand ' + buildStamp;
   });
   await checkAsync('Service Worker: Installation, Alterung und Antworten erfolgreich', async function () {
     const swSource = read('sw.js');
     const list = JSON.parse(/var PRECACHE = (\[[\s\S]*?\]);/.exec(swSource)[1]);
+    const stamp = JSON.parse(/var BUILD_STAMP = ("(?:[^"\\]|\\.)*");/.exec(swSource)[1]);
     const sandbox = createServiceWorkerSandbox(swSource);
     sandbox.cachesMap.set('parzellen-profi-0.0.1', new Map());
-    assert(typeof sandbox.handlers.install === 'function' && typeof sandbox.handlers.activate === 'function' && typeof sandbox.handlers.fetch === 'function', 'Service-Worker-Ereignisse fehlen');
+    assert(typeof sandbox.handlers.install === 'function' && typeof sandbox.handlers.activate === 'function' && typeof sandbox.handlers.fetch === 'function' && typeof sandbox.handlers.message === 'function', 'Service-Worker-Ereignisse fehlen');
     let waited = null;
     sandbox.handlers.install({ waitUntil: function (promise) { waited = promise; } });
     await waited;
-    const cacheName = sandbox.cacheName(version);
+    const cacheName = sandbox.cacheName(version, stamp);
     assert(sandbox.cachesMap.has(cacheName), 'Installation hat den Cache ' + cacheName + ' nicht angelegt');
     assert(sandbox.cachesMap.get(cacheName).size === list.length, 'Cache enthält ' + sandbox.cachesMap.get(cacheName).size + ' statt ' + list.length + ' Einträge');
+    assert(sandbox.getSkipWaitingCalls() === 0, 'Neuer Service Worker darf nicht von selbst uebernehmen, bevor der Nutzer neu laden will');
+    sandbox.handlers.message({ data: { type: 'SKIP_WAITING' } });
+    await Promise.resolve();
+    assert(sandbox.getSkipWaitingCalls() === 1, 'SKIP_WAITING-Botschaft schaltet den neuen Service Worker nicht frei');
     waited = null;
     sandbox.handlers.activate({ waitUntil: function (promise) { waited = promise; } });
     await waited;
     assert(!sandbox.cachesMap.has('parzellen-profi-0.0.1'), 'Alter Cache wurde nicht gelöscht');
     assert(sandbox.cachesMap.has(cacheName), 'Aktueller Cache fehlt nach Activation');
 
-    sandbox.setOnline(false);
+    sandbox.setOnline(true);
     let response = await dispatchFetch(sandbox, { method: 'GET', url: sandbox.ORIGIN + '/index.html', mode: 'navigate' });
+    assert(response && response.ok && response.status === 200, 'Online-Antwort für index.html ist nicht erfolgreich');
+    assert(response.body === 'network:' + sandbox.ORIGIN + '/index.html', 'HTML muss zuerst aus dem Netz kommen, erhalten: ' + response.body);
+    assert(sandbox.cachesMap.get(cacheName).get('/index.html').body === response.body, 'Netz-HTML wurde nicht im Cache abgelegt');
+
+    sandbox.setOnline(false);
+    response = await dispatchFetch(sandbox, { method: 'GET', url: sandbox.ORIGIN + '/index.html', mode: 'navigate' });
     assert(response && response.ok && response.status === 200, 'Offline-Antwort für index.html ist nicht erfolgreich');
+    assert(response.body === 'network:' + sandbox.ORIGIN + '/index.html', 'Offline muss die zuletzt aus dem Netz geladene HTML-Seite liefern');
     response = await dispatchFetch(sandbox, { method: 'GET', url: sandbox.ORIGIN + '/eine/andere/route', mode: 'navigate' });
     assert(response && response.ok && response.status === 200, 'Offline-Rückfall auf index.html funktioniert nicht');
     response = await dispatchFetch(sandbox, { method: 'GET', url: sandbox.ORIGIN + '/nicht-im-cache.js', mode: 'cors' });
@@ -872,7 +907,7 @@ async function checkServiceWorker() {
     assert(response && response.ok, 'Online-Anfrage ohne Cache ist fehlgeschlagen');
     assert(sandbox.cachesMap.get(cacheName).has('/extra.js'), 'Online-Antwort wurde nicht in den Cache gelegt');
     assert(sandbox.consoleErrors.length === 0, 'Konsolenfehler im Service Worker: ' + sandbox.consoleErrors.join(' | '));
-    return 'Cache ' + cacheName + ', ' + list.length + ' Einträge, Offline-Rückfall ok';
+    return 'Cache ' + cacheName + ', ' + list.length + ' Einträge, HTML netz-zuerst, Offline-Rückfall ok';
   });
 }
 

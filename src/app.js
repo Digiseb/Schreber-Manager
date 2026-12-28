@@ -21,9 +21,16 @@
   var announceTimer = null;
   var tickTimer = null;
   var tickSinceSave = 0;
+  var undoEntry = null;
+  var undoTimer = null;
+  var swRegistration = null;
+  var swWaitingWorker = null;
+  var swReloading = false;
+  var swUpdateTimer = null;
   var ui = {
     selected: null,
     view: 0,
+    mainView: 'garden',
     setupView: 0,
     buildCrop: '',
     buildMethod: '',
@@ -167,11 +174,18 @@
     if (!res.ok) {
       return;
     }
+    if (res.dayEnded) {
+      clearUndo();
+    }
     if (res.weekResolved && res.report) {
       ui.lastReport = res.report;
       resetBuild();
       refreshGame();
-      commit(Render.reportItems(res.report).join(' '));
+      var reportText = Render.reportItems(res.report).join(' ');
+      if (res.report.firstWeek) {
+        reportText += ' ' + t(res.report.firstWeek.completed ? 'firstWeek.allDone' : 'firstWeek.ended');
+      }
+      commit(reportText);
       tickSinceSave = 0;
       autosave();
       if (res.finished || state.finished) {
@@ -187,9 +201,9 @@
     } else {
       Render.refreshGameGrid(byId('garden-grid'), state, ui);
       Render.renderSunPanel(state);
-      var side = document.querySelector('.side-panel');
+      var gameViews = document.querySelector('.game-views');
       var active = document.activeElement;
-      if (!side || !active || !side.contains(active)) {
+      if (!gameViews || !active || !gameViews.contains(active)) {
         Render.renderSidePanel(state, ui);
       }
     }
@@ -208,7 +222,7 @@
   }
 
   function speedLabel(speed) {
-    return speed === Core.SPEED_DAY ? t('sun.speedDay') : t('sun.speedRealtime');
+    return t(Core.speedTextKey(speed));
   }
 
   function handleSpeedChoice(value) {
@@ -263,6 +277,81 @@
     }
     setStatus(msg);
     announce(msg);
+  }
+
+  function stopUndoTimer() {
+    if (undoTimer) {
+      root.clearInterval(undoTimer);
+      undoTimer = null;
+    }
+  }
+
+  function renderUndoButton() {
+    var btn = byId('btn-undo');
+    if (!btn) {
+      return;
+    }
+    if (!undoEntry || !state || state.finished || screen !== 'game') {
+      btn.hidden = true;
+      btn.disabled = true;
+      btn.textContent = t('undo.action');
+      btn.setAttribute('aria-label', t('undo.action'));
+      return;
+    }
+    var seconds = Core.undoRemainingSeconds(undoEntry, Date.now());
+    if (seconds <= 0) {
+      undoEntry = null;
+      stopUndoTimer();
+      btn.hidden = true;
+      btn.disabled = true;
+      btn.textContent = t('undo.action');
+      btn.setAttribute('aria-label', t('undo.action'));
+      return;
+    }
+    btn.hidden = false;
+    btn.disabled = false;
+    btn.textContent = t('undo.button', { seconds: I18n.formatNumber(seconds) });
+    btn.setAttribute('aria-label', t('undo.label', { seconds: I18n.formatNumber(seconds) }));
+  }
+
+  function clearUndo() {
+    undoEntry = null;
+    stopUndoTimer();
+    renderUndoButton();
+  }
+
+  function captureUndo() {
+    return state ? Core.createUndoEntry(state, Date.now()) : null;
+  }
+
+  function armUndo(entry) {
+    if (!entry) {
+      clearUndo();
+      return;
+    }
+    undoEntry = entry;
+    stopUndoTimer();
+    undoTimer = root.setInterval(renderUndoButton, 500);
+    renderUndoButton();
+  }
+
+  function handleUndo() {
+    if (!undoEntry || !state || state.finished) {
+      return;
+    }
+    var restored = Core.restoreUndo(undoEntry, Date.now());
+    clearUndo();
+    if (!restored) {
+      return;
+    }
+    restored.clock.running = Boolean(state.clock && state.clock.running) && !restored.finished;
+    if (state.clock && restored.clock) {
+      restored.clock.speed = state.clock.speed;
+    }
+    state = restored;
+    resetBuild();
+    refreshGame();
+    commit(t('undo.done'));
   }
 
   function focusHeading(id) {
@@ -390,6 +479,7 @@
     I18n.setLanguage(wanted).then(function (actual) {
       syncLangSelects(actual);
       applyI18n();
+      renderUndoButton();
       if (screen === 'game' && state) {
         refreshGame();
       } else if (screen === 'setup') {
@@ -611,7 +701,9 @@
     Render.refreshGameGrid(byId('garden-grid'), state, ui, lightProfile);
     Render.setViewButtons(byId('view-toggle').querySelectorAll('button[data-view]'), ui.view);
     Render.renderHud(state);
+    Render.renderPlantingCalendar(byId('planting-list'), state);
     Render.renderCampaignPanel(state);
+    Render.renderFirstWeekPanel(state);
     Render.renderSidePanel(state, ui, lightProfile);
     var summary = byId('garden-summary');
     if (summary) {
@@ -623,6 +715,7 @@
     }
     Render.renderReport(byId('week-report'), ui.lastReport);
     Render.renderSunPanel(state);
+    switchMainView(ui.mainView);
     var resultBtn = byId('btn-result');
     if (resultBtn) {
       resultBtn.hidden = !state.finished;
@@ -646,9 +739,11 @@
     state.clock.running = Boolean(autoStart) && !state.finished;
     ui.selected = null;
     ui.view = 0;
+    ui.mainView = 'garden';
     ui.lastReport = null;
     resetBuild();
     showScreen('game', false);
+    clearUndo();
     Render.buildGardenGrid(byId('garden-grid'));
     refreshGame();
     commit(message);
@@ -683,6 +778,28 @@
         }
       } catch (err) {
         // Scrolling to the choices is only a comfort feature.
+      }
+    }
+  }
+
+  var MAIN_VIEWS = ['garden', 'lodge', 'market', 'plants', 'classifieds'];
+
+  function switchMainView(view) {
+    if (!state) {
+      return;
+    }
+    var wanted = MAIN_VIEWS.indexOf(view) >= 0 ? view : 'garden';
+    ui.mainView = wanted;
+    var tabs = document.querySelectorAll('#game-tabs button[data-main-view]');
+    for (var i = 0; i < tabs.length; i += 1) {
+      var selected = tabs[i].dataset.mainView === wanted;
+      tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
+      tabs[i].tabIndex = selected ? 0 : -1;
+    }
+    for (var v = 0; v < MAIN_VIEWS.length; v += 1) {
+      var panel = byId('view-' + MAIN_VIEWS[v]);
+      if (panel) {
+        panel.hidden = MAIN_VIEWS[v] !== wanted;
       }
     }
   }
@@ -764,6 +881,19 @@
     var msg;
     if (res.kind === 'tool') {
       msg = t('status.boughtTool', { tool: t('tool.' + res.tool), quality: t('tool.quality.' + res.quality), percent: I18n.formatNumber(res.condition) });
+    } else if (res.kind === 'seed') {
+      msg = t('status.boughtSeed', { crop: t('crop.' + res.crop), cost: I18n.formatMoney(res.cost), count: I18n.formatNumber(res.count) });
+    } else if (res.kind === 'classifiedTool') {
+      msg = t('status.boughtClassifiedTool', { tool: t('tool.' + res.tool), quality: t('tool.quality.' + res.quality), percent: I18n.formatNumber(res.condition) });
+    } else if (res.kind === 'classifiedPlant') {
+      msg = t('status.boughtClassifiedPlant', { crop: t('crop.' + res.crop), count: I18n.formatNumber(res.count), cost: I18n.formatMoney(res.cost), stock: I18n.formatNumber(res.seedStock) });
+    } else if (res.kind === 'soldTool') {
+      msg = t('status.soldTool', { tool: t('tool.' + res.tool), cost: I18n.formatMoney(res.cost) });
+    } else if (res.kind === 'soldSeed') {
+      msg = t('status.soldSeed', { crop: t('crop.' + res.crop), cost: I18n.formatMoney(res.cost) });
+    } else if (res.kind === 'soldProduce') {
+      var soldCropName = res.crop === 'tree_apple' || res.crop === 'tree_pear' ? t('structure.' + res.crop) : t('crop.' + res.crop);
+      msg = t('status.soldProduce', { crop: soldCropName, units: I18n.formatNumber(res.units), cost: I18n.formatMoney(res.cost) });
     } else if (res.kind === 'bed') {
       msg = t('status.builtBed', { bed: t(res.raised ? 'bed.raised' : 'bed.flat'), cell: cell });
     } else if (res.kind === 'structure') {
@@ -853,6 +983,7 @@
       return;
     }
     var idx = ui.selected;
+    var undoDraft = captureUndo();
     var res = null;
     if (action === 'build-flat') {
       res = Core.buildBed(state, idx, false, ui.bedMaterial || null);
@@ -915,6 +1046,7 @@
       return;
     }
     var msg = successMessage(res, idx);
+    armUndo(undoDraft);
     resetBuild();
     refreshGame();
     commit(msg);
@@ -931,6 +1063,7 @@
       announce(closedText);
       return;
     }
+    var undoDraft = captureUndo();
     var res = null;
     if (action === 'expand') {
       res = Core.expandLodge(state);
@@ -949,6 +1082,7 @@
       return;
     }
     var msg = successMessage(res, ui.selected === null ? 0 : ui.selected);
+    armUndo(undoDraft);
     refreshGame();
     commit(msg);
   }
@@ -974,6 +1108,7 @@
       announce(closedText);
       return;
     }
+    var undoDraft = captureUndo();
     var res = null;
     if (action === 'chip-wood') {
       res = Core.chipWood(state);
@@ -994,6 +1129,7 @@
       return;
     }
     var msg = successMessage(res, ui.selected === null ? 0 : ui.selected);
+    armUndo(undoDraft);
     refreshGame();
     commit(msg);
     focusCycle();
@@ -1055,7 +1191,7 @@
     recordCampaignResult();
     var title = state.result.campaign ? t('campaign.resultTitle') : t('result.title');
     openModal(title, t('result.close'), 'result');
-    byId('modal-body').appendChild(Render.renderResultBody(state.result));
+    byId('modal-body').appendChild(Render.renderResultBody(state.result, state.chronicle));
   }
 
   function loadManualText(code) {
@@ -1362,6 +1498,23 @@
       refreshContinueButton();
     });
     byId('btn-result').addEventListener('click', openResultModal);
+    byId('btn-undo').addEventListener('click', handleUndo);
+    var firstWeekSkip = byId('btn-first-week-skip');
+    if (firstWeekSkip) {
+      firstWeekSkip.addEventListener('click', function () {
+        if (!state || state.finished) {
+          return;
+        }
+        var undoDraft = captureUndo();
+        var skipped = Core.skipFirstWeekGuide(state);
+        if (!skipped.ok) {
+          return;
+        }
+        armUndo(undoDraft);
+        refreshGame();
+        commit(t('firstWeek.skipped'));
+      });
+    }
     var speedControls = byId('speed-controls');
     speedControls.addEventListener('click', function (event) {
       var btn = event.target.closest ? event.target.closest('button[data-speed]') : null;
@@ -1464,8 +1617,34 @@
       });
     }
 
-    var sidePanel = document.querySelector('.side-panel');
-    sidePanel.addEventListener('click', function (event) {
+    var mainTabs = byId('game-tabs');
+    if (mainTabs) {
+      var tabButtons = mainTabs.querySelectorAll('button[data-main-view]');
+      for (var mt = 0; mt < tabButtons.length; mt += 1) {
+        tabButtons[mt].addEventListener('click', function (event) {
+          switchMainView(event.currentTarget.dataset.mainView);
+        });
+      }
+      mainTabs.addEventListener('keydown', function (event) {
+        var key = event.key;
+        if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') {
+          return;
+        }
+        var list = Array.prototype.slice.call(mainTabs.querySelectorAll('button[data-main-view]'));
+        var current = list.indexOf(document.activeElement);
+        if (current < 0) {
+          return;
+        }
+        event.preventDefault();
+        var next = key === 'Home' ? 0 : (key === 'End' ? list.length - 1 : current + (key === 'ArrowRight' ? 1 : -1));
+        next = (next + list.length) % list.length;
+        list[next].focus();
+        switchMainView(list[next].dataset.mainView);
+      });
+    }
+
+    var gameViewBox = byId('game-views');
+    gameViewBox.addEventListener('click', function (event) {
       var lodgeBtn = event.target.closest ? event.target.closest('button[data-lodge-action]') : null;
       if (lodgeBtn && !lodgeBtn.disabled) {
         handleLodgeAction(lodgeBtn.dataset.lodgeAction);
@@ -1473,6 +1652,7 @@
       }
       var toolBtn = event.target.closest ? event.target.closest('button[data-tool-buy]') : null;
       if (toolBtn && !toolBtn.disabled && state) {
+        var undoDraft = captureUndo();
         var buyRes = Core.buyTool(state, toolBtn.dataset.toolBuy, toolBtn.dataset.toolQuality);
         if (!buyRes.ok) {
           var buyErr = t('error.' + buyRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: buyRes.tool ? t('tool.' + buyRes.tool) : '' });
@@ -1481,8 +1661,53 @@
           return;
         }
         var buyMsg = successMessage(buyRes, ui.selected === null ? 0 : ui.selected);
+        armUndo(undoDraft);
         refreshGame();
         commit(buyMsg);
+        return;
+      }
+      var seedBtn = event.target.closest ? event.target.closest('button[data-seed-buy]') : null;
+      if (seedBtn && !seedBtn.disabled && state) {
+        var seedUndo = captureUndo();
+        var seedRes = Core.buySeed(state, seedBtn.dataset.seedBuy);
+        if (!seedRes.ok) {
+          var seedErr = t('error.' + seedRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: '', crop: t('crop.' + seedBtn.dataset.seedBuy) });
+          setStatus(seedErr);
+          announce(seedErr);
+          return;
+        }
+        var seedMsg = successMessage(seedRes, ui.selected === null ? 0 : ui.selected);
+        armUndo(seedUndo);
+        refreshGame();
+        commit(seedMsg);
+        return;
+      }
+      var classifiedBtn = event.target.closest ? event.target.closest('button[data-classified-buy], button[data-sell-tool], button[data-sell-spare], button[data-sell-seed], button[data-sell-produce]') : null;
+      if (classifiedBtn && !classifiedBtn.disabled && state) {
+        var classifiedUndo = captureUndo();
+        var cds = classifiedBtn.dataset;
+        var classifiedRes;
+        if (cds.classifiedBuy) {
+          classifiedRes = Core.buyClassified(state, cds.classifiedBuy);
+        } else if (cds.sellTool) {
+          classifiedRes = Core.sellTool(state, cds.sellTool, null);
+        } else if (cds.sellSpare !== undefined) {
+          classifiedRes = Core.sellTool(state, null, Number(cds.sellSpare));
+        } else if (cds.sellSeed) {
+          classifiedRes = Core.sellSeed(state, cds.sellSeed);
+        } else {
+          classifiedRes = Core.sellProduce(state, cds.sellProduce);
+        }
+        if (!classifiedRes.ok) {
+          var classifiedErr = t('error.' + classifiedRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: classifiedRes.tool ? t('tool.' + classifiedRes.tool) : '', crop: classifiedRes.crop ? t('crop.' + classifiedRes.crop) : '' });
+          setStatus(classifiedErr);
+          announce(classifiedErr);
+          return;
+        }
+        var classifiedMsg = successMessage(classifiedRes, ui.selected === null ? 0 : ui.selected);
+        armUndo(classifiedUndo);
+        refreshGame();
+        commit(classifiedMsg);
         return;
       }
       var cycleBtn = event.target.closest ? event.target.closest('button[data-cycle-action]') : null;
@@ -1599,12 +1824,83 @@
     });
   }
 
+  function showUpdateBanner(worker) {
+    if (worker) {
+      swWaitingWorker = worker;
+    }
+    var banner = byId('update-banner');
+    if (banner) {
+      banner.hidden = false;
+    }
+  }
+
+  function applyUpdate() {
+    var worker = swWaitingWorker || (swRegistration && swRegistration.waiting);
+    if (!worker) {
+      root.location.reload();
+      return;
+    }
+    swReloading = true;
+    try {
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    } catch (err) {
+      root.location.reload();
+      return;
+    }
+    root.setTimeout(function () {
+      if (swReloading) {
+        root.location.reload();
+      }
+    }, 2000);
+  }
+
+  function watchInstallingWorker(worker) {
+    if (!worker) {
+      return;
+    }
+    worker.addEventListener('statechange', function () {
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+        showUpdateBanner(worker);
+      }
+    });
+  }
+
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) {
       return;
     }
+    var reloadButton = byId('btn-update-reload');
+    if (reloadButton) {
+      reloadButton.addEventListener('click', applyUpdate);
+    }
     try {
-      navigator.serviceWorker.register('sw.js').catch(function () {
+      navigator.serviceWorker.register('sw.js').then(function (registration) {
+        swRegistration = registration;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (swReloading) {
+            swReloading = false;
+            root.location.reload();
+          }
+        });
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          showUpdateBanner(registration.waiting);
+        }
+        watchInstallingWorker(registration.installing);
+        registration.addEventListener('updatefound', function () {
+          watchInstallingWorker(registration.installing);
+        });
+        var checkForUpdate = function () {
+          if (document.visibilityState === 'hidden') {
+            return;
+          }
+          registration.update().catch(function () {
+            // Offline or paused; try again later.
+          });
+        };
+        document.addEventListener('visibilitychange', checkForUpdate);
+        root.addEventListener('online', checkForUpdate);
+        swUpdateTimer = root.setInterval(checkForUpdate, 30 * 60 * 1000);
+      }).catch(function () {
         // Offline mode is optional; the game also runs without a service worker.
       });
     } catch (err) {

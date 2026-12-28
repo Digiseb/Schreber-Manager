@@ -46,6 +46,10 @@
       <label class="sr-only" for="lang-select-top" data-i18n="nav.language"></label>
       <select id="lang-select-top" class="lang-select" autocomplete="off"></select>
     </div>
+    <div id="update-banner" class="update-banner" role="status" hidden>
+      <span data-i18n="update.available"></span>
+      <button type="button" class="btn btn-primary btn-small" id="btn-update-reload" data-i18n="update.reload"></button>
+    </div>
   </header>
 
   <main id="main-content" tabindex="-1">
@@ -227,6 +231,20 @@
     <section id="screen-game" class="screen screen-game" aria-labelledby="game-title" hidden>
       <h1 id="game-title" data-i18n="game.title"></h1>
 
+      <section class="campaign-panel first-week-panel" id="first-week-panel" aria-labelledby="first-week-title" hidden>
+        <div class="campaign-panel-head">
+          <p class="campaign-kicker" data-i18n="firstWeek.kicker"></p>
+          <h2 id="first-week-title" data-i18n="firstWeek.title"></h2>
+          <p id="first-week-progress" class="hint"></p>
+        </div>
+        <ul id="first-week-goals" class="campaign-panel-goals"></ul>
+        <p class="first-week-intro" data-i18n="firstWeek.intro"></p>
+        <div class="first-week-foot">
+          <p id="first-week-tip" class="campaign-tip"></p>
+          <button type="button" class="btn btn-quiet first-week-skip" id="btn-first-week-skip" data-i18n="firstWeek.skip"></button>
+        </div>
+      </section>
+
       <section class="campaign-panel" id="campaign-panel" aria-labelledby="campaign-panel-title" hidden>
         <div class="campaign-panel-head">
           <p class="campaign-kicker" data-i18n="campaign.kicker"></p>
@@ -301,83 +319,144 @@
         <p id="sun-hint" class="hint sun-hint"></p>
       </section>
 
-      <div class="game-layout">
-        <section class="garden-panel" aria-labelledby="garden-title">
-          <div class="panel-head">
-            <h2 id="garden-title" data-i18n="garden.heading"></h2>
-          </div>
-          <div class="half-toggle" id="view-toggle" role="group" data-i18n-aria="garden.legendHalf">
-            <button type="button" class="btn btn-chip" id="view-0" data-view="0" aria-pressed="true" data-i18n="garden.view.af"></button>
-            <button type="button" class="btn btn-chip" id="view-1" data-view="1" aria-pressed="false" data-i18n="garden.view.gl"></button>
-            <button type="button" class="btn btn-chip" id="view-2" data-view="2" aria-pressed="false" data-i18n="garden.view.mr"></button>
-            <button type="button" class="btn btn-chip" id="view-3" data-view="3" aria-pressed="false" data-i18n="garden.view.sx"></button>
-          </div>
-          <div class="plot-frame" id="game-plot-frame">
-            <div id="plot-weather" class="plot-weather" aria-hidden="true" data-weather="sunny" data-phase="morning" data-running="false">
-              <span class="plot-sun-glow"></span>
-              <span class="plot-sun"></span>
-              <span class="plot-cloud plot-cloud-a"></span>
-              <span class="plot-cloud plot-cloud-b"></span>
-              <span class="plot-rain plot-rain-a"></span>
-              <span class="plot-rain plot-rain-b"></span>
-              <span class="plot-haze"></span>
+      <div class="game-area" id="game-area">
+        <nav class="game-tabs" id="game-tabs" role="tablist" aria-labelledby="game-views-label">
+          <span id="game-views-label" class="sr-only" data-i18n="mainView.label"></span>
+          <button type="button" class="btn btn-chip game-tab" id="tab-garden" role="tab" aria-controls="view-garden" aria-selected="true" data-main-view="garden"><span aria-hidden="true">🌱</span> <span data-i18n="mainView.garden"></span></button>
+          <button type="button" class="btn btn-chip game-tab" id="tab-lodge" role="tab" aria-controls="view-lodge" aria-selected="false" tabindex="-1" data-main-view="lodge"><span aria-hidden="true">🏡</span> <span data-i18n="mainView.lodge"></span></button>
+          <button type="button" class="btn btn-chip game-tab" id="tab-market" role="tab" aria-controls="view-market" aria-selected="false" tabindex="-1" data-main-view="market"><span aria-hidden="true">🛠️</span> <span data-i18n="mainView.market"></span></button>
+          <button type="button" class="btn btn-chip game-tab" id="tab-plants" role="tab" aria-controls="view-plants" aria-selected="false" tabindex="-1" data-main-view="plants"><span aria-hidden="true">🌷</span> <span data-i18n="mainView.plants"></span></button>
+          <button type="button" class="btn btn-chip game-tab" id="tab-classifieds" role="tab" aria-controls="view-classifieds" aria-selected="false" tabindex="-1" data-main-view="classifieds"><span aria-hidden="true">📰</span> <span data-i18n="mainView.classifieds"></span></button>
+        </nav>
+
+        <div class="game-views" id="game-views">
+          <section class="game-view" id="view-garden" role="tabpanel" aria-labelledby="tab-garden">
+            <div class="garden-layout">
+              <section class="garden-panel" aria-labelledby="garden-title">
+                <div class="panel-head">
+                  <h2 id="garden-title" data-i18n="garden.heading"></h2>
+                </div>
+                <div class="half-toggle" id="view-toggle" role="group" data-i18n-aria="garden.legendHalf">
+                  <button type="button" class="btn btn-chip" id="view-0" data-view="0" aria-pressed="true" data-i18n="garden.view.af"></button>
+                  <button type="button" class="btn btn-chip" id="view-1" data-view="1" aria-pressed="false" data-i18n="garden.view.gl"></button>
+                  <button type="button" class="btn btn-chip" id="view-2" data-view="2" aria-pressed="false" data-i18n="garden.view.mr"></button>
+                  <button type="button" class="btn btn-chip" id="view-3" data-view="3" aria-pressed="false" data-i18n="garden.view.sx"></button>
+                </div>
+                <div class="plot-frame" id="game-plot-frame">
+                  <div id="plot-weather" class="plot-weather" aria-hidden="true" data-weather="sunny" data-phase="morning" data-running="false">
+                    <span class="plot-sun-glow"></span>
+                    <span class="plot-sun"></span>
+                    <span class="plot-cloud plot-cloud-a"></span>
+                    <span class="plot-cloud plot-cloud-b"></span>
+                    <span class="plot-rain plot-rain-a"></span>
+                    <span class="plot-rain plot-rain-b"></span>
+                    <span class="plot-haze"></span>
+                  </div>
+                  <div id="garden-grid" class="garden-grid" role="group" data-i18n-aria="garden.aria"></div>
+                </div>
+                <p id="garden-summary" class="garden-summary"></p>
+                <p id="garden-light" class="garden-summary garden-light"></p>
+                <details class="legend">
+                  <summary data-i18n="garden.legendTitle"></summary>
+                  <ul class="legend-list">
+                    <li><span class="legend-swatch legend-swatch-shade" aria-hidden="true"></span><span data-i18n="garden.legendShade"></span></li>
+                    <li><span class="legend-symbol" aria-hidden="true">✓</span><span data-i18n="garden.legendReady"></span></li>
+                    <li><span class="legend-symbol legend-symbol-warn" aria-hidden="true">!</span><span data-i18n="garden.legendWarning"></span></li>
+                    <li><span class="legend-symbol legend-symbol-problem" aria-hidden="true">!</span><span data-i18n="garden.legendProblem"></span></li>
+                    <li><span class="legend-symbol" aria-hidden="true">💧</span><span data-i18n="garden.legendWater"></span></li>
+                  </ul>
+                </details>
+              </section>
+
+              <aside class="side-panel field-panel" id="field-panel" aria-labelledby="cell-title">
+                <h2 id="cell-title" data-i18n="field.heading"></h2>
+                <div id="cell-info" class="cell-info"></div>
+                <div id="cell-actions" class="cell-actions"></div>
+              </aside>
+
+              <aside class="planting-panel planting-column" id="planting-panel" aria-labelledby="planting-title">
+                <div class="planting-head">
+                  <h2 id="planting-title" data-i18n="calendar.title"></h2>
+                  <p id="planting-week" class="hint"></p>
+                </div>
+                <div id="planting-list" class="planting-list"></div>
+                <p class="hint planting-hint" data-i18n="calendar.greenhouseHint"></p>
+              </aside>
             </div>
-            <div id="garden-grid" class="garden-grid" role="group" data-i18n-aria="garden.aria"></div>
-          </div>
-          <p id="garden-summary" class="garden-summary"></p>
-          <p id="garden-light" class="garden-summary garden-light"></p>
-          <details class="legend">
-            <summary data-i18n="garden.legendTitle"></summary>
-            <ul class="legend-list">
-              <li><span class="legend-swatch legend-swatch-shade" aria-hidden="true"></span><span data-i18n="garden.legendShade"></span></li>
-              <li><span class="legend-symbol" aria-hidden="true">✓</span><span data-i18n="garden.legendReady"></span></li>
-              <li><span class="legend-symbol legend-symbol-warn" aria-hidden="true">!</span><span data-i18n="garden.legendWarning"></span></li>
-              <li><span class="legend-symbol legend-symbol-problem" aria-hidden="true">!</span><span data-i18n="garden.legendProblem"></span></li>
-              <li><span class="legend-symbol" aria-hidden="true">💧</span><span data-i18n="garden.legendWater"></span></li>
-            </ul>
-          </details>
-        </section>
 
-        <aside class="side-panel" aria-labelledby="cell-title">
-          <h2 id="cell-title" data-i18n="field.heading"></h2>
-          <div id="cell-info" class="cell-info"></div>
-          <div id="cell-actions" class="cell-actions"></div>
+            <div class="garden-extras">
+              <section class="cycle garden-card" id="cycle-panel" aria-labelledby="cycle-title">
+                <h3 id="cycle-title" class="build-title" data-i18n="cycle.title"></h3>
+                <div id="cycle-info" class="cycle-info"></div>
+                <div id="cycle-actions" class="cell-actions"></div>
+              </section>
 
-          <section class="cycle" id="cycle-panel" aria-labelledby="cycle-title">
-            <h3 id="cycle-title" class="build-title" data-i18n="cycle.title"></h3>
-            <div id="cycle-info" class="cycle-info"></div>
-            <div id="cycle-actions" class="cell-actions"></div>
+              <div class="garden-meta">
+                <details class="stats" id="stats-panel">
+                  <summary data-i18n="stats.title"></summary>
+                  <div id="stats-info" class="stats-info"></div>
+                </details>
+
+                <details class="rules" id="rules-details">
+                  <summary data-i18n="rules.heading"></summary>
+                  <div id="rules-summary" class="rules-summary"></div>
+                  <ul id="rules-issues" class="rules-issues"></ul>
+                  <details class="legal">
+                    <summary data-i18n="rules.legalTitle"></summary>
+                    <p data-i18n="rules.bk1"></p>
+                    <p data-i18n="rules.bk3"></p>
+                    <p class="hint" data-i18n="rules.complianceHint"></p>
+                  </details>
+                </details>
+              </div>
+            </div>
           </section>
 
-          <section class="tools lodge-panel" id="lodge-panel" aria-labelledby="lodge-title">
-            <h3 id="lodge-title" class="build-title" data-i18n="lodge.title"></h3>
-            <div id="lodge-info" class="cycle-info"></div>
-            <div id="lodge-actions" class="cell-actions"></div>
+          <section class="game-view" id="view-lodge" role="tabpanel" aria-labelledby="tab-lodge" hidden>
+            <section class="lodge-view" aria-labelledby="lodge-title">
+              <div class="panel-head">
+                <h2 id="lodge-title" data-i18n="lodge.title"></h2>
+              </div>
+              <div class="lodge-layout">
+                <div id="lodge-info" class="cycle-info"></div>
+                <div id="lodge-actions" class="cell-actions lodge-actions"></div>
+              </div>
+            </section>
           </section>
 
-          <section class="tools" id="tool-panel" aria-labelledby="tool-title">
-            <h3 id="tool-title" class="build-title" data-i18n="tools.title"></h3>
-            <p class="hint" data-i18n="tools.hint"></p>
-            <div id="tool-info" class="tool-info"></div>
+          <section class="game-view" id="view-market" role="tabpanel" aria-labelledby="tab-market" hidden>
+            <section class="shop-panel" aria-labelledby="market-title">
+              <div class="panel-head">
+                <h2 id="market-title" data-i18n="mainView.market"></h2>
+                <p class="hint" data-i18n="tools.hint"></p>
+              </div>
+              <div id="tool-info" class="tool-info shop-grid"></div>
+            </section>
           </section>
 
-          <details class="stats" id="stats-panel">
-            <summary data-i18n="stats.title"></summary>
-            <div id="stats-info" class="stats-info"></div>
-          </details>
+          <section class="game-view" id="view-plants" role="tabpanel" aria-labelledby="tab-plants" hidden>
+            <section class="shop-panel" aria-labelledby="plants-title">
+              <div class="panel-head">
+                <h2 id="plants-title" data-i18n="mainView.plants"></h2>
+                <p class="hint" data-i18n="plantShop.hint"></p>
+              </div>
+              <div id="plant-shop" class="shop-grid plant-shop"></div>
+            </section>
+          </section>
 
-          <details class="rules" id="rules-details">
-            <summary data-i18n="rules.heading"></summary>
-            <div id="rules-summary" class="rules-summary"></div>
-            <ul id="rules-issues" class="rules-issues"></ul>
-            <details class="legal">
-              <summary data-i18n="rules.legalTitle"></summary>
-              <p data-i18n="rules.bk1"></p>
-              <p data-i18n="rules.bk3"></p>
-              <p class="hint" data-i18n="rules.complianceHint"></p>
-            </details>
-          </details>
-        </aside>
+          <section class="game-view" id="view-classifieds" role="tabpanel" aria-labelledby="tab-classifieds" hidden>
+            <section class="shop-panel" aria-labelledby="classifieds-title">
+              <div class="panel-head">
+                <h2 id="classifieds-title" data-i18n="mainView.classifieds"></h2>
+                <p class="hint" data-i18n="classifieds.hint"></p>
+              </div>
+              <h3 class="classified-section-title" data-i18n="classifieds.offersTitle"></h3>
+              <div id="classified-list" class="classified-grid"></div>
+              <h3 class="classified-section-title classified-section" data-i18n="classifieds.sellTitle"></h3>
+              <div id="classified-sell" class="classified-sell"></div>
+            </section>
+          </section>
+        </div>
       </div>
 
       <div class="report-panel" aria-labelledby="report-title">
@@ -393,6 +472,7 @@
             <span id="quiet-state"></span>
           </span>
         </div>
+        <button type="button" class="btn btn-secondary undo-btn" id="btn-undo" data-i18n="undo.action" hidden></button>
         <button type="button" class="btn btn-secondary btn-large" id="btn-result" data-i18n="turn.showResult" hidden></button>
       </div>
       <p id="status-message" class="status-message"></p>

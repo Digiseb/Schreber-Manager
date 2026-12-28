@@ -1,20 +1,20 @@
 /*
- * Schreber-Manager – Service Worker (Vorlage; der Build setzt Version und Dateiliste ein)
+ * Schreber-Manager – Service Worker (Vorlage; der Build setzt Version, Build-Stand und Dateiliste ein)
  * Copyright (c) 2026 Schreber-Manager Contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 'use strict';
 
 var CACHE_VERSION = __CACHE_VERSION__;
+var BUILD_STAMP = __BUILD_STAMP__;
 var PRECACHE = __PRECACHE__;
-var CACHE_NAME = 'parzellen-profi-' + CACHE_VERSION;
+var CACHE_PREFIX = 'parzellen-profi-';
+var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION + '-' + BUILD_STAMP;
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.addAll(PRECACHE);
-    }).then(function () {
-      return self.skipWaiting();
     })
   );
 });
@@ -23,7 +23,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (key) {
-        return key.indexOf('parzellen-profi-') === 0 && key !== CACHE_NAME;
+        return key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE_NAME;
       }).map(function (key) {
         return caches.delete(key);
       }));
@@ -32,6 +32,61 @@ self.addEventListener('activate', function (event) {
     })
   );
 });
+
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+function isHtmlRequest(request, url) {
+  if (request.mode === 'navigate') {
+    return true;
+  }
+  var accept = request.headers && typeof request.headers.get === 'function' ? (request.headers.get('accept') || '') : '';
+  if (accept.indexOf('text/html') >= 0) {
+    return true;
+  }
+  return url.pathname === '/' || /\/index\.html$/.test(url.pathname);
+}
+
+function networkFirstHtml(request, cache) {
+  return fetch(request).then(function (response) {
+    if (response && response.ok && response.type === 'basic') {
+      cache.put('./index.html', response.clone());
+    }
+    return response;
+  }).catch(function () {
+    return cache.match('./index.html', { ignoreSearch: true }).then(function (cached) {
+      if (cached) {
+        return cached;
+      }
+      return cache.match(request, { ignoreSearch: true }).then(function (byRequest) {
+        if (byRequest) {
+          return byRequest;
+        }
+        return new Response('', { status: 503, statusText: 'Offline' });
+      });
+    });
+  });
+}
+
+function cacheFirst(request, cache) {
+  return cache.match(request, { ignoreSearch: true }).then(function (cached) {
+    if (cached) {
+      return cached;
+    }
+    return fetch(request).then(function (response) {
+      if (response && response.ok && response.type === 'basic') {
+        var copy = response.clone();
+        cache.put(request, copy);
+      }
+      return response;
+    }).catch(function () {
+      return new Response('', { status: 503, statusText: 'Offline' });
+    });
+  });
+}
 
 self.addEventListener('fetch', function (event) {
   var request = event.request;
@@ -44,23 +99,10 @@ self.addEventListener('fetch', function (event) {
   }
   event.respondWith(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.match(request, { ignoreSearch: true }).then(function (cached) {
-        if (cached) {
-          return cached;
-        }
-        return fetch(request).then(function (response) {
-          if (response && response.ok && response.type === 'basic') {
-            var copy = response.clone();
-            cache.put(request, copy);
-          }
-          return response;
-        }).catch(function () {
-          if (request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('', { status: 503, statusText: 'Offline' });
-        });
-      });
+      if (isHtmlRequest(request, url)) {
+        return networkFirstHtml(request, cache);
+      }
+      return cacheFirst(request, cache);
     })
   );
 });

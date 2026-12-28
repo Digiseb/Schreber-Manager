@@ -237,6 +237,23 @@ button {
   min-width: 0;
 }
 
+.update-banner {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid #e8b93a;
+  border-radius: var(--radius-sm);
+  background: #fff8dc;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-align: center;
+}
+
 .header-btn {
   min-height: var(--tap);
 }
@@ -823,15 +840,9 @@ main:focus {
 
 /* Game layout */
 
-.game-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-
 .garden-panel,
 .side-panel,
+.planting-panel,
 .report-panel {
   min-width: 0;
   background: var(--surface);
@@ -1324,6 +1335,14 @@ main:focus {
   padding-block: var(--space-2);
 }
 
+.undo-btn {
+  order: 0;
+  width: 100%;
+  flex: 0 0 auto;
+  border-color: var(--line-strong);
+  color: var(--primary);
+}
+
 .quiet-dot {
   flex: 0 0 auto;
   width: 0.9rem;
@@ -1609,6 +1628,62 @@ main:focus {
   color: var(--muted);
 }
 
+.year-review-title {
+  margin-top: var(--space-5);
+}
+
+.year-review-sub {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.year-review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.year-review-card {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-alt);
+  border: 1.5px solid var(--line);
+  border-radius: 1rem;
+  font-size: var(--text-sm);
+}
+
+.year-review-card p {
+  margin: 0 0 var(--space-1);
+}
+
+.year-review-card-wide {
+  grid-column: 1 / -1;
+}
+
+.year-review-card-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.year-review-medals-summary {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-bold);
+}
+
+.result-chronicle {
+  padding-inline-start: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.result-chronicle .chronicle-current {
+  font-weight: var(--weight-bold);
+}
+
 /* Small screens: show the 24 × 16 grid in four 6-column views with 44 px targets */
 
 @media (max-width: 719px) {
@@ -1660,6 +1735,10 @@ main:focus {
   /* Keep the footer (copyright, GitHub link) readable above the fixed turn bar. */
   body:has(#screen-game:not([hidden])) .site-footer {
     padding-bottom: calc(var(--turn-bar-space) + 4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(#btn-undo:not([hidden])) .site-footer {
+    padding-bottom: calc(var(--turn-bar-space) + 7.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .status-message {
@@ -1728,6 +1807,10 @@ main:focus {
     width: auto;
   }
 
+  .undo-btn {
+    width: auto;
+  }
+
   .garden-panel,
   .side-panel,
   .report-panel {
@@ -1740,23 +1823,6 @@ main:focus {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .game-layout {
-    grid-template-columns: minmax(0, 1fr) 21rem;
-    gap: var(--space-6);
-  }
-
-  .side-panel {
-    position: sticky;
-    top: var(--space-4);
-    max-height: calc(100dvh - var(--space-8));
-    overflow-y: auto;
-  }
-}
-
-@media (min-width: 1360px) {
-  .game-layout {
-    grid-template-columns: minmax(0, 1fr) 23rem;
-  }
 }
 
 /* Reduced motion */
@@ -2511,7 +2577,8 @@ body {
   .seed-chip,
   .turn-bar,
   .modal,
-  .mini-help-body {
+  .mini-help-body,
+  .update-banner {
     border-color: CanvasText;
   }
 }
@@ -3233,6 +3300,43 @@ body {
   font-weight: var(--weight-bold);
 }
 
+.campaign-panel.first-week-panel {
+  border-color: #8fbf73;
+  background: linear-gradient(120deg, #eff9df, #fff8e1);
+}
+
+.first-week-panel .campaign-kicker {
+  color: #1f6b3c;
+}
+
+.first-week-intro {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.first-week-foot {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed #d9c486;
+}
+
+.first-week-foot .campaign-tip {
+  flex: 1 1 240px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.first-week-skip {
+  margin-inline-start: auto;
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
 .campaign-result-goals .goal-done { color: var(--ok); }
 .campaign-result-goals .goal-open { color: var(--danger); }
 
@@ -3326,6 +3430,7 @@ body {
 .sun-panel,
 .garden-panel,
 .side-panel,
+.planting-panel,
 .report-panel,
 .campaign-card,
 .campaign-panel {
@@ -3425,7 +3530,8 @@ body {
   box-shadow: 0 0 0 3px #ffe0d5;
 }
 
-.side-panel {
+.side-panel,
+.planting-panel {
   border-color: #f0d6a8;
   background: linear-gradient(180deg, #fffdf6 0%, #fff8e9 100%);
   box-shadow: inset 0 1px 0 #ffffff, 0 7px 0 rgba(196, 145, 68, 0.14), 0 18px 36px rgba(125, 86, 35, 0.14);
@@ -4645,4 +4751,807 @@ body {
 
 .res-snails .res-fill {
   background: #c98a3d;
+}
+
+/* Planting calendar */
+
+.planting-head {
+  margin-bottom: var(--space-3);
+}
+
+.planting-head h2 {
+  margin: 0 0 var(--space-1);
+  color: #153f27;
+}
+
+.planting-head .hint {
+  margin: 0;
+}
+
+.planting-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.planting-group {
+  padding: var(--space-2) var(--space-3);
+  background: #f6fbf0;
+  border: 1.5px solid #d9ebc7;
+  border-radius: 1rem;
+}
+
+.planting-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #34543c;
+}
+
+.planting-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0.05rem 0.4rem;
+  background: #e3f2d4;
+  color: #1f5b35;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.planting-group-hint {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.planting-items {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.planting-item {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: 0.16rem 0;
+  border-bottom: 1px dashed #d9ebc7;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+
+.planting-item:last-child {
+  border-bottom: 0;
+}
+
+.planting-icon {
+  font-size: 1rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.planting-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.35rem;
+  min-width: 0;
+}
+
+.planting-name {
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+
+.planting-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.18rem;
+}
+
+.planting-badge {
+  padding: 0.04rem 0.34rem;
+  border: 1px solid #b9d3a2;
+  border-radius: var(--radius-pill);
+  background: #fffef8;
+  color: #34543c;
+  font-size: 0.62rem;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+.planting-badge-seedling {
+  border-color: #c7b0e2;
+  background: #f4edfc;
+  color: #5a3486;
+}
+
+.planting-badge-tree {
+  border-color: #e2c896;
+  background: #fff5dd;
+  color: #765016;
+}
+
+.planting-times {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+
+.planting-when {
+  font-size: 0.66rem;
+  line-height: 1.2;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.planting-when-soon,
+.planting-when-harvest {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-bold);
+}
+
+.planting-when-soon {
+  border-color: #e6c883;
+  background: #fff4d6;
+  color: #6b4600;
+}
+
+.planting-when-harvest {
+  border-color: #9ac482;
+  background: #e7f4dc;
+  color: #1f5b35;
+}
+
+.planting-empty {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+}
+
+.planting-hint {
+  margin: var(--space-3) 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+@media (min-width: 640px) {
+  .planting-panel {
+    padding: var(--space-5);
+  }
+}
+
+/* Compact desktop cockpit and always-visible planting calendar */
+
+@media (min-width: 1100px) {
+  main {
+    padding-top: 0.65rem;
+  }
+
+  .screen-game > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .campaign-panel {
+    display: grid;
+    grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1.5fr) minmax(13rem, 0.8fr);
+    align-items: center;
+    gap: 0.35rem 0.9rem;
+    margin-bottom: 0.6rem;
+    padding: 0.5rem 0.8rem;
+  }
+
+  .campaign-panel-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .campaign-panel-goals {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .campaign-panel > .campaign-tip {
+    grid-column: 3;
+    grid-row: 1;
+    flex: none;
+    padding: 0;
+    border: 0;
+    font-size: 0.78rem;
+  }
+
+  .first-week-intro {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .first-week-foot {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .first-week-foot .campaign-tip {
+    flex: none;
+    padding: 0;
+    border: 0;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .first-week-skip {
+    width: 100%;
+    margin: 0;
+  }
+
+  .hud {
+    gap: var(--space-2);
+    margin-bottom: 0.65rem;
+  }
+
+  .stat-card {
+    padding: 0.5rem 0.65rem;
+    padding-inline-end: 2.35rem;
+  }
+
+  .stat-icon {
+    top: 0.35rem;
+    inset-inline-end: 0.35rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 1rem;
+  }
+
+  .stat-label {
+    margin-bottom: 0.05rem;
+    font-size: 0.64rem;
+  }
+
+  .stat-value {
+    font-size: 0.98rem;
+  }
+
+  .stat-sub {
+    margin-top: 0.05rem;
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+
+  .sun-panel {
+    display: grid;
+    grid-template-columns: minmax(9.5rem, auto) minmax(12rem, 1fr) minmax(17rem, auto);
+    align-items: center;
+    gap: 0.3rem 1rem;
+    margin-bottom: 0.65rem;
+    padding: 0.55rem 0.9rem;
+  }
+
+  .sun-head {
+    display: block;
+    margin: 0;
+  }
+
+  .sun-head h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .sun-dayline {
+    font-size: 0.76rem;
+  }
+
+  .sun-when {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    text-align: left;
+  }
+
+  .sun-date {
+    margin: 0;
+    font-size: 0.76rem;
+  }
+
+  .sun-clock {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .sun-track {
+    height: 3.1rem;
+    margin: 0;
+  }
+
+  .sun-disc {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .sun-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  .sun-times {
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+
+  .sun-speed {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .sun-speed .field-label {
+    margin: 0;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .speed-controls {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+
+  .speed-btn {
+    flex: 0 0 auto;
+    min-width: 2.3rem;
+    min-height: 2.1rem;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.76rem;
+  }
+
+  .sun-hint {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    text-align: right;
+  }
+
+  .garden-panel,
+  .side-panel,
+  .planting-panel,
+  .report-panel {
+    padding: 0.9rem 1rem;
+  }
+
+  .panel-head {
+    margin-bottom: 0.5rem;
+  }
+
+  .report-panel {
+    margin-top: 0.9rem;
+  }
+
+}
+
+@media (min-width: 1560px) {
+  main {
+    max-width: 118rem;
+  }
+}
+
+/* Main views: Garden, Lodge, Hardware store and Plant market */
+
+.game-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.game-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0.35rem;
+  border: 2px solid #efd9ad;
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, #fffdf6 0%, #fff6e2 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 5px 0 rgba(185, 137, 69, 0.12), 0 10px 20px rgba(125, 86, 35, 0.08);
+}
+
+.game-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 7rem;
+  gap: 0.35rem;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-weight: var(--weight-bold);
+}
+
+.game-tab[aria-selected="true"] {
+  background: linear-gradient(180deg, #37a15b 0%, #267c45 100%);
+  border-color: #1c6236;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #17512d;
+}
+
+.game-views,
+.game-view {
+  min-width: 0;
+}
+
+.game-view[hidden] {
+  display: none;
+}
+
+.garden-layout,
+.garden-extras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.garden-extras {
+  margin-top: var(--space-5);
+}
+
+.garden-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.garden-meta > details {
+  margin-top: 0;
+}
+
+.garden-card {
+  margin: 0;
+}
+
+.lodge-view,
+.shop-panel {
+  min-width: 0;
+  border: 2px solid #f0d6a8;
+  border-radius: 1.5rem;
+  padding: var(--space-4);
+  background: linear-gradient(180deg, #fffdf6 0%, #fff8e9 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 7px 0 rgba(196, 145, 68, 0.14), 0 18px 36px rgba(125, 86, 35, 0.14);
+}
+
+.lodge-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.shop-panel .panel-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  margin-bottom: var(--space-3);
+}
+
+.shop-panel .panel-head .hint {
+  margin: 0;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.shop-grid .tool-row {
+  height: 100%;
+}
+
+.plant-shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1.5px solid #d9ebc7;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #fffef9 0%, #f6fbf0 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 rgba(93, 144, 73, 0.09), 0 8px 16px rgba(68, 112, 58, 0.06);
+}
+
+.plant-shop-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.plant-shop-icon {
+  flex: 0 0 auto;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.plant-shop-name {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #153f27;
+}
+
+.plant-shop-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.76rem;
+}
+
+.plant-shop-tag {
+  padding: 0.12rem 0.45rem;
+  border: 1px solid #eccb8c;
+  border-radius: 999px;
+  background: #fff0d2;
+  color: #7a4a00;
+}
+
+.plant-shop-tag.is-now {
+  border-color: #9ac482;
+  background: #e7f4dc;
+  color: #1f5b35;
+}
+
+.plant-shop-stock {
+  color: #4d5d4c;
+}
+
+.plant-shop-buy {
+  justify-content: center;
+  width: 100%;
+  margin-top: auto;
+}
+
+@media (min-width: 900px) {
+  .lodge-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .game-area {
+    gap: 0.9rem;
+  }
+
+  .game-tabs {
+    padding: 0.3rem;
+  }
+
+  .game-tab {
+    min-height: 2.15rem;
+    padding: 0.3rem 0.7rem;
+  }
+
+  .garden-layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 0.9rem;
+  }
+
+  .garden-layout > .planting-column {
+    grid-column: 1 / -1;
+  }
+
+  .planting-column .planting-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .garden-extras {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: 0.9rem;
+  }
+
+  .lodge-view,
+  .shop-panel {
+    padding: 0.9rem 1rem;
+  }
+}
+
+@media (min-width: 1560px) {
+  .garden-layout {
+    grid-template-columns: minmax(0, 1fr) 20rem 22rem;
+    gap: 1rem;
+  }
+
+  .garden-layout > .planting-column {
+    grid-column: auto;
+  }
+
+  .planting-column .planting-list {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Classifieds: random offers and selling */
+
+.classified-section-title {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  color: #153f27;
+}
+
+.classified-section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1.5px solid #ecd9b3;
+}
+
+.classified-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.classified-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1.5px solid #e6d3b1;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #fffef9 0%, #fff8ea 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 rgba(196, 145, 68, 0.1), 0 8px 16px rgba(125, 86, 35, 0.06);
+}
+
+.classified-card-plant {
+  border-color: #cfe4b6;
+  background: linear-gradient(180deg, #fffef9 0%, #f4fbe9 100%);
+}
+
+.classified-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.classified-icon {
+  flex: 0 0 auto;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.classified-name {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #153f27;
+}
+
+.classified-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.76rem;
+}
+
+.classified-tag {
+  padding: 0.12rem 0.45rem;
+  border: 1px solid #eccb8c;
+  border-radius: 999px;
+  background: #fff0d2;
+  color: #7a4a00;
+}
+
+.classified-tag.is-worn {
+  border-color: #e0a08e;
+  background: #ffe4da;
+  color: #8a2f1b;
+}
+
+.classified-tag.is-special {
+  border-color: #9ac482;
+  background: #e7f4dc;
+  color: #1f5b35;
+}
+
+.classified-sub {
+  color: #4d5d4c;
+}
+
+.classified-buy {
+  justify-content: center;
+  width: 100%;
+  margin-top: auto;
+}
+
+.classified-empty {
+  margin: 0;
+}
+
+.classified-sell-group {
+  margin-top: var(--space-3);
+}
+
+.classified-sell-group:first-child {
+  margin-top: 0;
+}
+
+.classified-sell-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  color: #6b5a3c;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sell-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1.5px solid #ecd9b3;
+  border-radius: 0.9rem;
+  background: #fffef9;
+}
+
+.sell-row + .sell-row {
+  margin-top: 0.4rem;
+}
+
+.sell-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.sell-row-name {
+  font-size: 0.88rem;
+  font-weight: var(--weight-bold);
+  color: #284832;
+}
+
+.sell-row-sub {
+  font-size: 0.74rem;
+  color: #5b6a55;
+}
+
+.sell-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
