@@ -2,7 +2,7 @@
 
 Dieses Dokument beschreibt die Spielidee von Parzellen-Profi als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
-- **Stand:** Dezember 2026, Roadmap-Punkte 25–39 (Gartenkreislauf, Medaillen, Saatgut und Statistik, Optik, strenge Regeln nach BKleingG, direkte Feldauswahl, langsamere Zeit, Gartenplan von oben, Regentonnen am Regenabfluss, Anbauregel ein Drittel nach BGH, Pflanzenzustand und Pflanzenstatus) umgesetzt; Version 1.0.0.
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–44 umgesetzt. Neu sind das Wetter- und Lichtmodell (Sonnenstunden, Tageslicht, zeitgewichteter Schattenanteil je Feld, drei Lichttypen), die Versorgungs- und Stressmechanik (Teilwassergabe, Nährstoffe, Hitze, Kälte) sowie Anzeige, Berichte, Tests und Dokumentation. Version 1.0.0, Änderungen unter `Unreleased`.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee
@@ -113,12 +113,12 @@ Es gibt weiterhin nur **einen** Kompostplatz. Das verhindert, dass der Kompost d
 
 | Beet | Ohne Material | Mit 1 Holz | Mit 2 Häckselgut |
 | --- | --- | --- | --- |
-| Flachbeet | 3,00 € | 2,25 € (−25 %) | nicht erlaubt |
+| Flachbeet | 0,00 € | nicht nötig | nicht erlaubt |
 | Hochbeet | 17,50 € | 10,50 € (−40 %) | 12,25 € (−30 %) |
 
-- Der Preisvorteil gilt je Kachel. Bauen ist Lärmarbeit und nur von 8 bis 13 und von 15 bis 20 Uhr möglich.
+- Der Preisvorteil gilt je Kachel für Hochbeete. Flachbeete werden mit dem Spaten umgegraben und kosten kein Geld. Bauen ist leise und von 8 bis 20 Uhr möglich, auch in der Mittagsruhe.
 - Fehlt Material, meldet das Spiel `error.noWood` oder `error.noChips`; Häckselgut für ein Flachbeet wird mit `error.chipsRaisedOnly` abgelehnt.
-- Ein Beet speichert sein Baumaterial (`bedMaterial`) für die Anzeige. Es ändert die Erträge nicht, sondern nur den Baupeis.
+- Ein Beet speichert sein Baumaterial (`bedMaterial`) für die Anzeige. Es ändert die Erträge nicht, sondern nur den Baupreis.
 
 ### 5.4 Mengen im Gleichgewicht
 
@@ -180,16 +180,16 @@ Das Spiel unterscheidet gesetzliche Regeln (BKleingG) und Vereinsregeln. Beide w
 | Pacht | nicht berechnet; die Anleitung erklärt die Grenze der ortsüblichen Pacht | § 5 BKleingG |
 | Anbaufläche | mindestens ein Drittel (128 von 384 Kacheln, 33,3 %) produktiv | § 1 BKleingG, ausgelegt durch BGH, Urteil vom 17.06.2004 – III ZR 281/03 (das Gesetz nennt keine Prozentzahl) |
 | Hecke | höchstens 1,2 m; höhere Hecken lassen sich nicht bauen | Vereinsregel |
-| Ruhezeiten | Mittagsruhe 13–15 Uhr, Nachtruhe 20–8 Uhr; Bauen, Räumen, Mähen und Heckenschnitt nur 8–13 und 15–20 Uhr; kein Rabatt, kein Verstoßzähler | Vereinsregel |
-| Gewächshaus | höchstens eines, 2 × 2 Kacheln (4 m²), Gestaltung +3; angrenzende Beete 2 Wochen früher oder später, 8 % schnelleres Wachstum | Vereinsregel |
+| Ruhezeiten | Mittagsruhe 13–15 Uhr, Nachtruhe 20–8 Uhr; leise Arbeiten (Bauen, Pflanzen, Gießen, Räumen, Ernten) 8–20 Uhr, auch in der Mittagsruhe; Lärmarbeiten mit Motor (Mähen, Heckenschnitt, Häckseln) nur 8–13 und 15–20 Uhr; kein Rabatt, kein Verstoßzähler | Vereinsregel |
+| Gewächshaus | höchstens eines, 1 bis 10 Kacheln (1 m² pro Kachel, höchstens 10 m²), 15 € pro Kachel, Gestaltung +3; jede Kachel ein bepflanzbares Hochbeet; Erweitern nur angrenzend; Regen wirkt innen nicht, Sonne bringt bis zu 25 % Wachstum und bis zu 30 % mehr Wasserbedarf; Kulturverträglichkeit; angrenzende Beete 2 Wochen früher oder später, 8 % schnelleres Wachstum | Vereinsregel |
 
 - **Alte Spielstände:** Eine 1,8-m-Hecke aus früheren Versionen bleibt erhalten, wird als Problem gemeldet und kann auf 1,2 m zurückgeschnitten werden. Der Verstoßzähler bleibt für die Statistik erhalten, löst aber keine neuen Verstöße mehr aus.
-- **Tempo und Tagesrunde:** Die Runde startet um 8:00 Uhr, damit Lärmarbeiten sofort möglich sind, und läuft bis 24:00 Uhr. Jede reale Sekunde bringt 1, 5, 15 oder 60 Spielminuten: langsamste Stufe 1 s = 1 Spielminute (ein Tag mit 24 Stunden dauert 24 Minuten), schnellste Stufe 1 s = 1 Spielstunde (ein Tag dauert 24 Sekunden). Standard sind 15 Spielminuten pro Sekunde (96 Sekunden je Tag). Die Uhr zeigt Stunden und Minuten.
+- **Tempo und Spielzeit:** Das Spiel startet an Tag 1 um 8:00 Uhr mit „1 s = 1 s“; eine reale Sekunde ist eine Spielsekunde. Mit „1 s = 1 Tag“ springt die Uhr je reale Sekunde um einen ganzen Tag weiter, die Tageszeit bleibt gleich (z. B. 8:00). „Pause“ hält die Uhr an. Bau-, Pflanz- und Gartenaktionen sind nur möglich, solange das Spiel läuft und die Tageszeit die Aktion erlaubt; die Oberfläche nennt den Grund bei Pause. Nach Tag 7 löst die Uhr automatisch die Woche mit `advanceWeek` auf; nach Woche 52 endet die Saison. Die Uhr zeigt Tag, Stunde, Minute und Sekunde. Geladene und importierte Stände starten pausiert.
 - **Keine Abweichung:** Nicht erlaubte Aktionen erscheinen gar nicht erst in der Auswahl. Ein Gewächshaus ist nur einmal baubar; Bäume und Beete direkt daneben folgen der verschobenen Anbauzeit.
 
 ### 6.4 Direkte Feldauswahl
 
-Ein Klick oder Tipp auf ein Feld öffnet im Seitenpanel die Liste aller jetzt möglichen Aktionen als direkte Knöpfe, gruppiert nach Bauen, Bauwerke, Säen, Pflanzen und Pflege. Die Liste filtert nach Feldzustand, Jahreszeit (Anbauzeitfenster), Tageszeit (Lärmfenster) und Bestand (z. B. kein zweites Gewächshaus, nur verfügbares Material).
+Ein Klick oder Tipp auf ein Feld öffnet im Seitenpanel die Liste aller jetzt möglichen Aktionen als direkte Knöpfe, gruppiert nach Bauen, Bauwerke, Säen, Pflanzen und Pflege. Die Liste filtert nach Feldzustand, Jahreszeit (Anbauzeitfenster), Tageszeit (Ruhezeiten: Lärmfenster, Mittagsruhe für leise Arbeiten offen) und Bestand (z. B. kein zweites Gewächshaus, nur verfügbares Material).
 
 - **Pflanze zuerst:** Ein Klick auf eine Pflanze zeigt nur die erlaubten Anbauweisen mit Preis und einen Knopf „Andere Pflanze wählen“; ein weiterer Klick pflanzt.
 - **Schmale Bildschirme:** Unter 900 px scrollt die Auswahl automatisch ins Seitenpanel, außer beim Klick auf die Laube.
@@ -214,18 +214,18 @@ Der Gartenplan zeigt das Grundstück wie von oben, damit der Spieler den Garten 
 
 ### 6.7 Pflanzenzustand und Pflanzenstatus
 
-Jede Beetkachel mit Pflanze zeigt von oben, wie die Pflanze steht. Die Zeichnung ist ein kleines Inline-SVG, keine Fremdbilder, und nutzt die Fruchtfarbe der Kultur:
+Jede Beetkachel mit Pflanze zeigt von oben, wie die Pflanze steht. Die Zeichnung ist ein pflanzenartspezifisches Inline-SVG, keine Fremdbilder, mit runden Blättern, klaren Farben und eigenen Fruchtfarben je Kultur. Die Pflanzenart folgt der Kultur: Wurzel (Radieschen, Möhre, Kartoffel, Zwiebel, Kohlrabi), Blatt (Salat, Spinat), Frucht (Tomate, Buschbohne), Ranke (Gurke, Zucchini, Erbse, Kürbis), Kraut (Kräuter) und Blüte (Ringelblume, Gründüngung).
 
 | Phase | Anteil der Wachstumswochen | Darstellung |
 | --- | --- | --- |
-| Steckling | unter 20 % | zwei kleine Blätter, kurzer Stängel |
-| Wachstum | 20 % bis unter 55 % | größere Blätter |
-| Fruchtansatz | 55 % bis unter 80 % | Pflanze mit zwei kleinen Früchten |
-| Frucht wächst | 80 % bis unter 100 % | Pflanze mit drei größeren Früchten |
-| Erntereif | ab 100 % | fünf große Früchte, zusätzlich ✓ |
+| Steckling | unter 20 % | zwei bis vier runde Blätter, kurzer Stängel |
+| Wachstum | 20 % bis unter 55 % | mehr und größere Blätter |
+| Fruchtansatz | 55 % bis unter 80 % | Knospen oder kleine Früchte, bei Blütenpflanzen erste Blüten |
+| Frucht wächst | 80 % bis unter 100 % | größere Früchte oder mehr Blüten |
+| Erntereif | ab 100 % | volle Pflanze mit großen Früchten oder Blüten, Glanzstern und ✓ |
 | Vertrocknet | Gesundheit 0 | braune, hängende Blätter und Stängel |
 
-Gründüngung nutzt dieselben Phasen und zeigt statt Früchten gelbe Knospen und Blüten. Unter der Pflanze sitzt ein kleines blaues Wasserzeichen mit dem Wasserbedarf pro Woche (z. B. „💧2,5“; die Feldinfo nennt Liter und Woche ausgeschrieben). Vertrocknete Pflanzen zeigen kein Wasserzeichen.
+Gründüngung und Ringelblume zeigen gelbe bzw. orange Blüten; Wurzeln sitzen als runde Knolle am Boden, Blattkulturen als Rosette. Reife Pflanzen bekommen einen kurzen Glanz. Im Wind wiegen sich die Pflanzen leicht; über blühenden Wiesen, Rasenflächen und Blumen flattern Bienen und Schmetterlinge. Diese Animationen laufen nur bei `prefers-reduced-motion: no-preference`. Auch die Symbole für Blumenwiese und Rasen sind eigene Inline-SVGs (Gras, Klee, Blüten) statt Emoji, ebenso die Pflanzen in der Kulturauswahl und bei den Saatgut-Chips. Unter der Pflanze sitzt ein kleines blaues Wasserzeichen mit dem Wasserbedarf pro Woche (z. B. „💧2,5“; die Feldinfo nennt Liter und Woche ausgeschrieben). Vertrocknete Pflanzen zeigen kein Wasserzeichen.
 
 Ein Ausrufezeichen oben links fasst den Zustand zusammen:
 
@@ -238,7 +238,193 @@ Bei mehreren Meldungen zeigt die Kachel die schwerste Stufe; die Feldinfo listet
 
 Eine Pflanze, deren Gesundheit auf 0 fällt, wird nicht mehr still entfernt. Sie bleibt als vertrocknetes Gerippe auf dem Beet (`withered: true`), wächst nicht weiter, braucht kein Wasser und lässt sich weder ernten noch überpflanzen. Erst „Feld räumen“ entfernt Beet und Gerippe; danach ist das Beet wieder frei. Das gilt auch für Gründüngung. Alte Spielstände kennen das Merkmal nicht und laden mit `withered: false`.
 
-## 7. Wirtschaftliche Leitplanken
+### 6.8 Grafik: Sonniger Storybook-Garten
+
+Die Oberfläche folgt der Richtung „Sonniger Storybook-Garten“: Creme-Hintergrund, sattes Garten-Grün, Korallenrot und Sonnengelb als Akzente. Karten haben 20–24 px Rundung, eine helle Oberkante, weiche farbige Schatten und je Karte eine eigene Akzentfarbe (Wetter gelb, Budget orange, Wasser blau, Garten grün, Bericht sonnig gelb). Kopfzeile und Hauptknöpfe bleiben dunkel genug für weiße Schrift; alle Farben stehen als CSS-Variablen in `styles.css`.
+
+Die Gartenkarte ist die Bühne: Gras hat weiche Farbflecken, helle Lichtinseln und ein leichtes Raster. Beete tragen einen Holzrahmen mit sichtbarer Erde und Schatten, Hochbeete stehen höher. Das Laubendach hat zwei Schindelflächen, einen Grat, helle Traufbretter, Schornstein, Regenrohr und Schlagschatten an Süd- und Ostkante. Das ausgewählte Feld hebt sich an, bekommt einen gelben Leuchtring und ein kleines Vorschau-Plus. Morgen und Abend legen ein warmes Licht über den Rasen, nachts liegt ein kühles Blau auf der Karte; das leistet reines CSS über `data-phase`.
+
+Pflanzen, Bäume, Wiese und Rasen sind eigene Inline-SVGs ohne Emoji (siehe 6.7); Bäume zeigen außerhalb der Erntezeit Blüten und in der Erntezeit Früchte mit Glanz. Animationen (Wiegen, Glanz, Bienen, Schmetterlinge) stehen nur in `prefers-reduced-motion: no-preference`; bei reduzierter Bewegung bleibt die Karte ruhig. `forced-colors` behält Systemränder.
+
+Eine dekorative Wetterebene `#plot-weather` liegt schützend über der Gartenkarte (`aria-hidden`, `pointer-events: none`). Der Sonnenball wandert mit dem Sonnenstand von links nach rechts und sinkt zum Rand hin ab; morgens und abends färben Sonne und Glanz warm, nachts ist die Sonne aus und das kühle Blau bleibt. Bei Bewölkung treiben weiche Wolken, bei Regen und Sturm fallen feine, schräge Regenstreifen, bei Hitze und Trockenheit steigt ein leichtes Flimmern auf. `renderSunPanel` setzt je Aktualisierung `data-weather`, `data-phase` und die Sonnenposition als CSS-Variablen; die Bewegung selbst ist reines CSS. Bei Pause stehen die Animationen still (`animation-play-state: paused`), bei `prefers-reduced-motion: reduce` sind sie aus.
+
+### 6.9 Gießen, Wege und Drittel-Regel
+
+Grundsätzlich wird von Hand gegossen: Der Wochenbedarf jeder Pflanze wird am Wochenende aus dem Regenspeicher und danach aus der Leitung gedeckt. Bei Anschluss wird zuerst gespeichertes Regenwasser verbraucht, erst der Rest kostet Leitungswasser. Der Knopf „Von Hand gießen“ auf einem Beet zieht den Wochenbedarf sofort ab, gibt 8 Gesundheitspunkte und deckt die Woche; danach wird dasselbe Beet nicht doppelt belastet. Regentonnen und Wassertanks sind jetzt bei beiden Wasserquellen erlaubt. Eine Regentonne passt weiterhin nur an den Regenabfluss der Laube; mit Wasseranschluss gesammeltes Regenwasser senkt die Wasserrechnung.
+
+Ein Rasensprenger (2 × 2 Felder, 25 €) bewässert Beete im Umkreis von 2 Feldern und senkt deren Wasserbedarf um 15 %. Er braucht am Rand ein angeschlossenes Netz. Gartenschlauch (3 €) und Erdleitung (6 €) werden Feld für Feld auf freiem Gras verlegt. Das erste Stück muss an die Wasserquelle grenzen (Wasserhahn an der Laube bei Anschluss oder ein Regenspeicher), jedes weitere an ein angeschlossenes Schlauch- oder Rohrfeld. Wird ein mittleres Stück entfernt, verlieren die Felder dahinter den Anschluss; der Rasensprenger bewässert dann nicht mehr. Das Feldinfo zeigt „angeschlossen“ oder „nicht angeschlossen“.
+
+Wege werden auf freiem Gras verlegt: Betonplatten (6 €) und Steinplatten (5 €) sind versiegelt, ein Kiesweg (4 €) ist offen und zählt zur Freizeitfläche. Für die Drittel-Regel gilt: Höchstens ein Drittel der 384 m² (128 Felder) darf versiegelt sein (Laube, Beton- und Steinplatten). Höchstens ein Drittel darf Freizeitfläche sein (Wiese, Rasen, Kiesweg, Bänke, Teich, Blumenbeet, Hecken, Schattenbaum, Kompost, Gewächshaus). Mindestens ein Drittel muss Anbaufläche sein (Beete, Obstbäume, Gewächshaus); diese Regel prüft weiterhin `inspectRules` mit der bisherigen Anbauzählung. Die Bauhandlungen lehnen ein Überschreiten mit `sealedLimit` oder `leisureLimit` ab; alte Stände werden nur gemeldet. Die HUD-Zeile zeigt Anbau, versiegelte Fläche und Freizeitfläche in Prozent.
+
+### 6.10 Werkzeuge und Beetkosten
+
+Ein Flachbeet kostet kein Geld mehr: Es wird mit dem Spaten umgegraben. Für bestimmte Arbeiten wird vorher ein Werkzeug gebraucht. Der Spaten gilt für Flach- und Hochbeete, Wege, Erdleitungen und das Räumen von Feldern; die Harke für Anbau, Gründüngung, Wiese und Rasen; die Schubkarre für Hochbeete, Kompost und Mulch; die Heckenschere für den Schnitt der hohen Hecke; die Säge für Baumschnitt und Häckseln; der Rasenmäher fürs Mähen. Fehlt das Werkzeug, lehnt die Aktion mit `toolMissing` ab; ist es kaputt, mit `toolBroken`. Jedes Werkzeug hat einen Zustand von 0 bis 100 %. Jede passende Arbeit senkt ihn langsam: Spaten 0,25, Harke 0,2, Schubkarre 0,3, Heckenschere 0,4, Säge 0,5, Rasenmäher 0,35 Punkte je Einsatz. Neues Werkzeug startet bei 100 %, gebrauchtes bei 40 % und kostet weniger (Spaten 8 statt 18 €, Harke 5 statt 12 €, Schubkarre 16 statt 35 €, Heckenschere 7 statt 15 €, Säge 9 statt 20 €, Rasenmäher 28 statt 60 €). Neues Werkzeug hält damit 2,5-mal so lange wie gebrauchtes; bei 0 % ist es kaputt und muss als neues oder gebrauchtes Werkzeug ersetzt werden. Der Abschnitt „Werkzeug“ im Seitenpanel zeigt Zustand, Qualität und Kaufknöpfe. Ein Werkzeug bricht erst nach der Arbeit, die es erledigt hat; die Meldung nennt den Bruch. Alte Stände ohne Werkzeugfeld erhalten gebrauchtes Werkzeug geschenkt; neue freie Spiele starten ohne Werkzeug, Kampagnen mit neuem Werkzeug.
+
+### 6.11 Gewächshaus als bepflanzbares Hochbeet
+
+Das Gewächshaus besteht aus 1 bis 10 Kacheln (1 m² pro Kachel, höchstens 10 m²) und kostet 15 € pro Kachel; es gibt weiterhin höchstens eines und einmal 3 Gestaltungspunkte. Die erste Kachel baust du auf freiem Gras, jede weitere Kachel muss orthogonal an eine vorhandene Gewächshaus-Kachel angrenzen und wird über `extendGreenhouse` für 15 € ergänzt. Jede Kachel ist ein bepflanzbares Beet (`kind: 'bed'`, `greenhouse: true`, `raised: true`, `structure: 'greenhouse'`, `structureAnchor`). Du säst, pflanzt, gießt, erntest, kompostierst, mulchst und säst Gründüngung darauf wie auf einem Hochbeet; die Anbauweisen, Fruchtfolge, Nachbarn, Laubmulch, Rasensprenger und Handgießen gelten unverändert. Die Anbauzeit der eigenen Kacheln und der angrenzenden Beete verschiebt sich um 2 Wochen; Beete direkt daneben wachsen außerhalb des Glases weiterhin 8 % schneller. Die eigenen Gewächshaus-Kacheln bekommen diesen Nachbarschaftsbonus nicht doppelt.
+
+- **Regen und Bewölkung:** Innen zählt der Wetterfaktor für den Wasserbedarf nicht (`waterNeedFor` ignoriert `weather.waterMul`). Der Bedarf ist `def.water × method.waterMul / 4 × 1,15 (Glas) × 1,2 (Hochbeet) × (1 + 0,30 × Sonne)`, dazu Laubmulch (20 % weniger) und Rasensprenger (15 % weniger). Auch in Regenwochen musst du also gießen; gespeichertes Regenwasser und Leitungswasser werden wie gewohnt verbraucht. Regen und Wolken geben innen weder Wachstumsbonus noch -malus.
+- **Sonne:** Als Sonnenwoche zählen Wochen mit `sunShare >= 0,7` (sonnig 0,82, Hitze 0,86, Trockenheit 0,80). Die Sonne innen ist `clamp(lightShare, 0, 1)` des Feldes; Schatten von Bäumen oder Laube mindert sie. Der Wasserbedarf steigt um bis zu 30 %, das Wachstum um bis zu 25 %. Die Wachstumsrate innen ist `method.growMul × lightFactor × nutrientGrowth × (1 + 0,25 × Sonne) × Kulturfaktor × 1,08 (Hochbeet)`; der Wetter-Wachstumsfaktor, Sturmschäden und Kältestress werden innen ignoriert. Hitze- und Lichtstress werden weiterhin geprüft.
+- **Kulturen:** Wärmeliebende, fruchtende und Kräuterpflanzen gedeihen besser: `heat: 'high'`, Familie `fruiting`, Kräuter, Buschbohne und Ringelblume mit +15 % Wachstum und +10 % Ertrag. Kühle Kulturen mit `heat: 'low'` (Radieschen, Salat, Spinat, Erbse) wachsen und tragen 10 % weniger. Alle übrigen Kulturen bleiben neutral. Der Ertrag innen ist der Hochbeet-Ertrag (×1,12) mal Kulturfaktor (1,10 / 0,90 / 1,0).
+- **Räumen und alte Stände:** Räumst du eine bepflanzte Gewächshaus-Kachel, wird nur die Pflanze für 2 € entfernt; die Kachel bleibt. Eine leere Kachel entfernst du für 5 €; die übrigen Kacheln bleiben dasselbe Gewächshaus, und der Anker wandert zur ersten verbleibenden Kachel. Erst die letzte Kachel entfernt das Gewächshaus. Alte Spielstände mit Gewächshaus-Struktur werden beim Laden in Gewächshaus-Beete umgewandelt (aus dem alten 2 × 2-Block werden vier Kacheln); unvollständige Blöcke bleiben als kleinere Gewächshäuser erhalten, mehr als 10 Kacheln werden auf 10 gekürzt.
+
+### 6.12 Beetabdeckungen, Schneckeninvasion und Spätfrost
+
+Beete lassen sich mit einem Schutznetz oder einer Schutzplane abdecken (`cell.bedCover`: `null`, `net` oder `tarp`). Die Abdeckung kostet einmalig 6 € (Netz) oder 8 € (Plane), das Entfernen ist kostenlos, braucht kein Werkzeug und ist wie alle Beetarbeiten von 8 bis 20 Uhr erlaubt. Ein Gewächshaus braucht keine zusätzliche Abdeckung. Alte Spielstände ohne diese Felder werden beim Laden auf `null` gesetzt.
+
+- **Schutznetz (`net`):** Hält Kohlschädlinge fern. Das Ereignis `pest_cabbage` (Wochen 14–36, befallt Kohlgewächse der Familie `brassica`) trifft ein Beet mit Netz oder Gewächshaus nicht; stattdessen meldet der Bericht `pest_net` ohne Schaden. Gegen Schnecken, Kälte und Sturm hilft das Netz nicht.
+- **Schutzplane (`tarp`):** Schützt vor Kältestress, Sturmschäden und Schnecken. Regen zählt für den Wasserbedarf nicht (wie im Gewächshaus), einen Sonnenbonus gibt es nicht; der Bedarf ist `def.water × method.waterMul × Schattenfaktor / 4` und muss von Hand gedeckt werden.
+- **Schneckeninvasion:** Ein Zufallsereignis in den Wochen 16–38 (nur wenn `state.snails` 0 ist und Kulturen stehen) setzt `state.snails` auf 2 Wochen. Jede Woche kostet jede ungeschützte Kultur 12 Gesundheitspunkte (`SNAIL_DAMAGE`); geschützt sind Gewächshaus, Plane, Mischkultur, ein Ringelblumen-Nachbar, Laubmulch und mindestens 8 Vögel. Danach sinkt `state.snails` um 1. Maßnahmen bei laufender Invasion: „Schnecken absammeln“ ist kostenlos und senkt `state.snails` um 1; „Schneckenkorn streuen“ kostet 12 € und setzt `state.snails` auf 0. Ohne Invasion melden beide `error.noSnails`.
+- **Weitere Zufallsereignisse:** Das bisherige Einzelereignis `snail` bleibt. Neu sind `ladybugs` (Wochen 14–36: +8 Gesundheit für alle Pflanzen, höchstens 100), `mild_rain` (bei Regenversorgung und freiem Speicher: +bis zu 25 L), `pest_cabbage` / `pest_net` (siehe Netz) und `snail_invasion`. Gezogen wird weiterhin genau ein Ereignis je Woche.
+- **Spätfrost und Kalk:** In Woche 12 kann Spätfrost mit 55 % Wahrscheinlichkeit auftreten (`rand(seed, 1201, 12) < 0,55`). Ein Apfel- oder Birnbaum mit gekalktem Stamm (`whitewashed`) schützt seine Blüten und meldet `frost_protected`. Ein ungekalkter Baum setzt `frostLost` auf alle vier Baumteile, meldet `late_frost` und liefert in diesem Jahr keine Obsternte: `isHarvestable` ist falsch und `harvest` meldet `error.noFruitThisYear`. „Stamm kalken“ kostet 4 €, braucht kein Werkzeug, ist nur bei laufendem Spiel und 8–20 Uhr erlaubt und setzt `whitewashed` auf alle Baumteile; ein bereits gekalkter Baum meldet `error.alreadyWhitewashed`, ein erfrorener `error.noFruitThisYear`, ein anderer Untergrund `error.notTree`.
+
+### 6.13 Spieldatum und Arbeitsjahre
+
+Die Uhr im Sonnenpanel zeigt neben der Uhrzeit immer das aktuelle Spieldatum an (`#sun-date`). Ein neues Gartenjahr beginnt immer am 1. Januar des ersten Arbeitsjahres; jede Spielwoche zählt sieben Tage, jeder Spieltag einen Tag. Die zentrale Funktion `gameDate(state)` berechnet aus `state.startWeek`, `state.week`, `state.clock.day` und `state.year` den Tag im Monat, den Monat und das Arbeitsjahr (ohne Schaltjahre, 365 Tage je Jahr). Die Jahre sind reine Arbeitsjahre („1. Jahr“, „2. Jahr“) und tragen keine Kalender- oder Jahrtausendzahlen. Die Monatsnamen stehen in allen zehn Sprachen als eigene Textschlüssel (`date.month.1` bis `date.month.12`); das Format heißt `date.format` mit den Platzhaltern `{day}`, `{month}` und `{year}`. Ein neues Spiel startet am 1. Januar, 1. Jahr, Tag 1 um 8:00 Uhr.
+
+### 6.14 Laube: Schuppen-Ausbau, Stellplätze und Innenraum
+
+Die Laube ist mehr als ein Dach: Sie lässt sich nach dem Platzieren schrittweise mit einem Schuppen bis auf die vollen 24 m² ausbauen, und ihr Innenraum beeinflusst Werkzeuge, Saatgut und den Tageslauf. Alte Stände ohne Innenraum werden beim Laden mit leeren Möbeln ergänzt.
+
+- **Ausbau:** `expandLodge` erweitert die Laube in 8-m²-Schritten (klein 8 → mittel 16 → groß 24 m²) für je 160 €. Der neue Streifen muss aus freiem Gras ohne Gründecke bestehen; zuerst wird rechts bzw. unten angebaut, sonst links bzw. oben (dabei wandert die Laube mit). Ist beides blockiert, meldet das Spiel `lodgeExpandBlocked`, ab 24 m² `lodgeMaxArea`. Die Kacheln werden echte Laubenkacheln im Gartenplan; Schatten, Dachfläche für Regen und die Drittel-Regel passen sich automatisch an. Ausbau ist leise Arbeit von 8 bis 20 Uhr.
+- **Stellplätze:** Die Laube hat `floor(Fläche / 2) + 2` Boden-Stellplätze (8 m² = 6, 16 m² = 10, 24 m² = 14). Jedes gekaufte Werkzeug belegt 1 Stellplatz, jedes Möbelstück 1 Stellplatz. Ist kein Platz frei, meldet der Werkzeugkauf `noLodgeSpace`. Werkzeuge im Regal belegen keine eigenen Bodenplätze, zählen aber über das Regal (siehe unten).
+- **Werkzeugregal (45 €, 1 Stellplatz):** Hält bis zu 4 Werkzeuge und gibt deren Bodenplätze frei. Aus 6 Werkzeugen plus Regal werden so 1 + 2 = 3 belegte Plätze statt 6. Die Werkzeugliste zeigt „im Werkzeugregal“ oder „am Boden“.
+- **Saatgutregal (35 €, 1 Stellplatz):** Erhöht die Saatgutlagerung je Kultur um 10 auf höchstens 30 (`seedCapacity`). Die Ernte und alte Spielstände nutzen die erhöhte Grenze.
+- **Werkbank (55 €, 1 Stellplatz):** Werkzeuge verschleißen 25 % langsamer (`wearTools` mit Faktor 0,75). Das verlängert die Lebensdauer neuer und gebrauchter Werkzeuge.
+- **Couch (70 €, 1 Stellplatz):** Schaltet das Ausruhen frei (`toggleRest`). Beim Ausruhen läuft die Zeit weiter, startet langsam („1 s = 1 s“) und darf auf „1 s = 1 Tag“ umgestellt werden. Gartenarbeiten sind währenddessen gesperrt (`error.resting`); jede volle Spielstunde heilt lebende Kulturen um 1 Gesundheit (höchstens 100). Das verbindet die Couch mit Stress, Schnecken und Erholungspausen.
+- **Zusammenspiel:** Mit sechs gekauften Werkzeugen ist eine kleine Laube voll; erst das Werkzeugregal schafft Platz für Saatgutregal, Werkbank oder Couch. Wer alle vier Möbel und alle sechs Werkzeuge will, braucht die mittlere oder große Laube. Der Ausbau konkurriert mit Beet- und Wegefläche auf dem Gartenplan, bringt aber mehr Regen-Dachfläche und Stellplätze.
+
+## 7. Wetter, Licht und Versorgung
+
+Dieser Abschnitt ist die verbindliche Beschreibung der Spielmechanik. Die Werte stehen in `src/core.js`; PRÜFUNG und Anzeige müssen dieselben Werte verwenden.
+
+### 7.1 Die Woche als Wetterfenster
+
+Jede Spielwoche hat genau eine Wetterlage. Sie bestimmt Regen, Temperatur, Wachstumsgrundwert und den Anteil des Tageslichts, der als direkte Sonne ankommt.
+
+| Wetter | Wachstum | Wasserbedarf | Sonnenanteil am Tageslicht | Regen (mm) | Basistemperatur |
+| --- | --- | --- | --- | --- | --- |
+| Sonnig | 1,05 | 1,00 | 82 % | 0 | 22 °C |
+| Bewölkt | 0,90 | 0,75 | 32 % | 0 | 17 °C |
+| Regen | 1,00 | 0,35 | 18 % | 8–24 | 15 °C |
+| Hitzewelle | 1,12 | 1,65 | 86 % | 0 | 31 °C |
+| Sturm | 0,85 | 0,40 | 30 % | 15–35 | 16 °C |
+| Trockenphase | 0,95 | 1,30 | 80 % | 0 | 24 °C |
+
+- **Tageslicht:** Frühling 14 h (6–20 Uhr), Sommer 16 h (5–21 Uhr), Herbst 12 h (7–19 Uhr), Winter 9 h (8–17 Uhr).
+- **Sonnenstunden der Woche:** Tageslicht × Sonnenanteil, mit einer deterministischen Schwankung von ±6 Prozentpunkten, auf 0,1 h gerundet. Beispiele: sonnige Frühlingswoche 11,5 h, bewölkte Frühlingswoche 4,5 h, Regenwoche 2,5 h.
+- **Temperatur:** Basistemperatur ± 2,5 °C, auf ganze Grad gerundet.
+- **Regen:** füllt bei Regenwasser den Speicher über die Laubendachfläche (m² × mm × 0,8).
+- Alte Spielstände ohne Sonnenstunden erhalten die Werte beim Laden aus Spielstand-Seed und Woche.
+
+### 7.2 Schattenanteil eines Feldes
+
+Der Schatten wird nicht mehr nur zu einem Zeitpunkt gemessen. Für jedes Feld wird der **Schattenanteil** über den gesamten Tag berechnet:
+
+1. Für jede halbe Stunde von Sonnenaufgang bis Sonnenuntergang wird der momentane Schatten (0 = frei, 1 = Halbschatten, 2 = Schatten) aus Laube und Bäumen bestimmt. Die Schattrichtung folgt der Sonne: morgens nach Westen, mittags nach Norden, abends nach Osten.
+2. Der Schattenanteil ist der Durchschnitt dieser Werte geteilt durch 2. Er liegt zwischen 0 (volle Sonne) und 1 (ganztägig Schatten).
+3. Die Stufe für die Anzeige: 0 bis unter 20 % = volle Sonne, 20 bis unter 55 % = Halbschatten, ab 55 % = Schatten.
+
+Der Schattenanteil ist die zentrale Planungsgröße: Die Laube im Nordwesten des Beets schattet andere Kacheln als im Südosten. Wer Schattenkulturen anbauen will, stellt sie dorthin, wo der Anteil hoch ist; Sonnenkulturen brauchen offene Flächen.
+
+### 7.3 Sonnenanteil des Feldes und Lichtfaktor
+
+- **Sonnenstunden am Feld** = Sonnenstunden der Woche × (1 − 0,9 × Schattenanteil). Schatten lässt 10 % Streulicht durch.
+- **Lichtangebot (Sonnenanteil)** = Sonnenstunden am Feld ÷ Tageslichtlänge. Das ist der Anteil der Tagesstunden mit direkter Sonne am Feld.
+- Der **Lichtfaktor** einer Kultur hängt von ihrem Lichttyp und diesem Angebot ab. Er liegt zwischen 0,45 und 1,00.
+
+| Lichttyp | Kulturen | Wohlfühlbereich | Faktor außerhalb |
+| --- | --- | --- | --- |
+| Sonne (`sun`) | Karotte, Kartoffel, Tomate, Gurke, Zucchini, Buschbohne, Zwiebel, Kohlrabi, Kürbis | ab 68 % Sonnenanteil: 1,00 | −0,9 je fehlendem Anteil, mindestens 0,45 |
+| Mischlicht (`partial`) | Radieschen, Erbse, Kräuter, Ringelblume, Gründüngung | 34–62 %: 1,00 | −0,055 je Prozentpunkt außerhalb, mindestens 0,65 |
+| Schatten (`shade`) | Salat, Spinat | 15–32 %: 1,00 (steigt bis 0 % nicht weiter) | −0,8 je über 32 % liegendem Anteil, mindestens 0,45 |
+
+Wirkung:
+
+- **Ertrag:** Ertragsfaktor × Lichtfaktor (voll).
+- **Wachstum:** Wachstumsrate × (0,60 + 0,40 × Lichtfaktor).
+- **Gesundheit:** Unter Lichtfaktor 0,78 verliert die Pflanze einmal je Woche (0,78 − Lichtfaktor) × 25 Gesundheitspunkte. Das trifft Sonnenkulturen in schattigen oder sehr trüben Wochen und Schattenkulturen in voller Sonne.
+- **Wasser:** Der Lichtfaktor ändert nicht den Wasserbedarf; dafür zählt der Schattenanteil: Faktor = 1 − 0,3 × Schattenanteil (0 % = 1,00; 30 % = 0,91; 60 % = 0,82; 100 % = 0,70).
+
+Beispiel: Ein Feld direkt nördlich der Laube hat 74 % Schatten. In einer sonnigen Frühlingswoche (11,5 h Sonne, 14 h Tageslicht) bleiben 7,6 h für die Berechnung, also 3,8 h Sonnenstunden und 27 % Sonnenanteil. Tomaten erreichen dort nur Faktor 0,63, Salat Faktor 1,00.
+
+### 7.4 Versorgung: Wasser und Nährstoffe
+
+- **Wasser:** Der Wochenbedarf je Beet folgt Kultur, Anbauweise, Wetter, Schattenanteil, Hochbeet und Laubmulch. Bei Anschluss wird immer voll geliefert; die Kosten stehen im Bericht.
+- **Regenwasser:** Reicht der Speicher nicht, wird der verfügbare Anteil geliefert (`Wasseranteil` = geliefert ÷ Bedarf). Das Wachstum zählt dann nur mit `Wasseranteil × 0,85`. Die Gesundheit sinkt um `15 × (1 − Wasseranteil)` Punkte, mindestens um 1. Jeder Mangel zählt als Trockenwoche und erhöht den Stress. Bei 0 % Wasser wächst nichts, die Pflanze verliert 15 Punkte.
+- **Nährstoffe:** Die Bodenfruchtbarkeit beschleunigt das Wachstum mit `0,8 + 0,05 × Fruchtbarkeit` (1 → 0,85; 3 → 0,95; 5 → 1,05). Starkzehrer auf Fruchtbarkeit 1 oder 2 verlieren zusätzlich 10 %. In den Ertrag geht weiterhin `0,75 + 0,1 × Fruchtbarkeit` ein. Kompost, Gründüngung, Leguminosen und Starkzehrer verändern die Fruchtbarkeit wie bisher.
+- **Wasserbedarf und Schatten:** Schatten senkt die Verdunstung; das macht Schattenkulturen und schattige Lagen in Trockenphasen wertvoller.
+
+### 7.5 Wetterstress: Hitze, Kälte, Sturm
+
+- **Hitze:** Ab 28 °C verliert jede Pflanze einmal je Woche Gesundheit: niedrige Wärmeliebe (Salat, Spinat, Radieschen, Erbse) 10, mittlere (Karotte, Kartoffel, Gurke, Zucchini, Buschbohne, Zwiebel, Kohlrabi, Kräuter) 6, hohe (Tomate, Kürbis, Ringelblume) 3 Punkte. Schatten mindert den Schaden um bis zu 60 % (Schattenanteil × 1,1), Laubmulch um weitere 20 %. Das ist der Zielkonflikt beim Licht: Schatten schützt vor Hitze, kostet Sonnenkulturen aber Ertrag.
+- **Kälte:** Unter 8 °C verlieren Fruchtgemüse und Kulturen mit hoher Wärmeliebe 6 Gesundheitspunkte.
+- **Sturm:** Wie bisher verliert eine betroffene Pflanze 12 Punkte, mit Mischkultur 6.
+- **Lichtstress:** Siehe 7.3; unter 0,78 Lichtfaktor sinkt die Gesundheit.
+
+### 7.6 Anzeige und Transparenz
+
+- **Wetter im HUD:** Wetterlage, Temperatur, Regen und Sonnenstunden der Woche.
+- **Gartenzeile:** „Diese Woche X h Sonne · mittlerer Schattenanteil im Garten: Y %“.
+- **Feldinfo:** Sonnenstunden am Feld, Schattenanteil über den Tag und bei einer Kultur der Lichttyp mit aktuellem Ertragsfaktor. Liegt der Faktor unter 0,78, zeigt die Pflanze „Zu wenig Licht“ oder „Zu viel Sonne“. Dieselbe Warnung steht auf der Karte, in der Feldinfo, im Screenreader-Text und im Wochenbericht.
+- **Kulturauswahl:** Jede Kultur trägt Sonne, Mischlicht oder Schatten im Namen.
+- **Wochenbericht:** Sonnenstunden, Tageslicht und Regen der abgelaufenen Woche sowie je eine Zeile für Lichtmangel, zu viel Sonne, Hitzestress und Kältestress mit Feldern und Summe der Gesundheitspunkte. Der Verlauf speichert die Sonnenstunden je Woche.
+- **Barrierefreiheit:** Alle Werte stehen als Text im Feld und im Bericht; Farbe allein trägt keine Information.
+
+### 7.7 Zahlenübersicht
+
+| Größe | Wert |
+| --- | --- |
+| Tageslicht | Frühling 14 h, Sommer 16 h, Herbst 12 h, Winter 9 h |
+| Sonnenanteil Wetter | Sonne 0,82; Hitze 0,86; Trockenphase 0,80; bewölkt 0,32; Sturm 0,30; Regen 0,18 (± 0,06) |
+| Schattenabtastung | alle 0,5 h von Sonnenaufgang bis Sonnenuntergang |
+| Streulicht im Schatten | 10 % (Faktor 1 − 0,9 × Schattenanteil) |
+| Lichtfaktor-Grenzen | 0,45 bis 1,00; Gesundheitsschwelle 0,78 |
+| Wachstum aus Licht | 0,60 + 0,40 × Lichtfaktor |
+| Wasseranteil bei Mangel | Wachstum × Anteil × 0,85; Gesundheit −15 × (1 − Anteil) |
+| Nährstoffe im Wachstum | 0,8 + 0,05 × Fruchtbarkeit; Starkzehrer tief × 0,9 |
+| Hitzestress ab 28 °C | 10 / 6 / 3 Gesundheit; Schatten bis −60 %, Laubmulch −20 % |
+| Kältestress unter 8 °C | 6 Gesundheit für Fruchtgemüse und hohe Wärmeliebe |
+
+### 7.8 Warum diese Dynamik trägt
+
+Kein einzelner Faktor entscheidet. Eine sonnige Woche hilft Tomaten, stresst Salat aber mit Hitze und Licht. Eine Regenwoche schont den Wassertank, nimmt Sonnenkulturen aber Licht. Schatten kühlt und spart Wasser, kostet Sonnenkulturen jedoch Ertrag. Kompost und Fruchtfolge wirken über die Nährstoffe, Regenwasser über den Wasseranteil, Laubmulch über Wasser und Hitze. Der Spieler kann jede Wirkung vorher in der Feldinfo lesen und im Wochenbericht nachprüfen.
+
+## 8. Budget und Kampagne
+
+### 8.1 Budget im freien Spiel
+
+Vor dem Start wählst du eine Voreinstellung oder ein eigenes Budget. Der Zuschuss wird nach dem Wochenwechsel gezahlt, wenn die neue Woche seit dem Start durch vier teilbar ist; er erscheint im Wochenbericht und als Zeile im HUD.
+
+| Voreinstellung | Startbudget | Zuschuss alle 4 Wochen | Charakter |
+| --- | --- | --- | --- |
+| Sparsam (`saving`) | 350 € | +40 € | schwer, knapp |
+| Hobby (`hobby`) | 700 € | +100 € | mittel, Standard |
+| Reich (`rich`) | 1.600 € | +250 € | leicht, viel Spielraum |
+| Eigenes Budget (`custom`) | 0–5.000 € | 0–1.000 € | frei wählbar |
+
+Die Wasseranschluss-Grundgebühr von 45 € wird wie bisher beim Start abgezogen. Alte Spielstände ohne Budgetplan erhalten die Voreinstellung Hobby, alte Saisonstände ohne Startwoche die Woche 10.
+
+### 8.2 Kampagnenmodus
+
+Die Kampagne führt in fünf Szenarien vom ersten Beet bis zu schwierigen Aufgaben. Ein Szenario wird erst frei, wenn das vorige geschafft ist; der Fortschritt liegt im Browser unter `pp.campaign.v1` und wird nicht mit dem Spielstand exportiert.
+
+| Nr. | Szenario | Wochen | Start / Zuschuss | Ziele | Abschluss |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tutorial durch den Garten | 10–16 | 480 € / +80 € | 1 Beet, 1 Ernte | früher Abschluss |
+| 2 | Der verwilderte Garten | 16–26 | 500 € / +60 € | keine hohe Hecke, 33,3 % Anbaufläche, 12 Gestaltung | früher Abschluss |
+| 3 | Der perfekte Garten | 26–34 | 550 € / +100 € | 12 Kulturen am Leben, 0 vertrocknet, 10 Ernten, 0 Trockenwochen | Frist (Halten) |
+| 4 | Der Reihenhausgarten | 20–30 | 800 € / +100 € | keine hohe Hecke, 33,3 % Anbaufläche, 16 Gestaltung, 4 Insekten | früher Abschluss |
+| 5 | Trocken-Sommer | 24–32 | 450 € / +80 € | 5 Ernten, 6 Kulturen am Leben, 0 Trockenwochen | Frist (Halten) |
+
+Der verwilderte Garten startet mit Wiese, Rasen, zwei hohen Hecken, zwei Obstbäumen und vier vertrockneten Beeten. Der perfekte Garten und Trocken-Sommer haben Regenwasser, gefüllte Speicher und vorbereitete Beete; dort zählen Ernte, Wassersparen und das Überleben der Kulturen. Der Reihenhausgarten startet mit Rasen, Bänken und drei hohen Hecken und verlangt zusätzlich Insekten durch Blumen oder Teich.
+
+### 8.3 Anzeige, Abschluss und Fortschritt
+
+Das Kampagnenfeld über dem Garten zeigt Nummer, Titel, Schwierigkeit, Frist, Ziele mit Fortschritt und den nächsten Schritt. Das Tutorial führt dynamisch durch Beetbau, Radieschen, Warten und Ernte. Nach der Wochenauflösung prüft das Spiel die Ziele: Szenarien mit frühem Abschluss enden sofort, Halte-Szenarien erst zur Frist. Das Ergebnisfenster nennt Erfolg oder Fehlschlag, listet alle Ziele und bietet „Nochmal versuchen“ sowie „Zur Kampagne“. Die HUD-Woche zeigt in der Kampagne die Szenariofrist statt Woche 52.
+
+## 9. Wirtschaftliche Leitplanken
 
 - **Kein Geld aus dem Nichts:** Der Kreislauf spart Kosten (Beetbau, Mulch) oder erhöht den Ertrag (Kompost, Mulch, Vogelschutz), er zahlt kein Bargeld aus.
 - **Zeit als Preis:** Wiese braucht zwei Wochen bis zur Blüte, Rasen zwei Wochen bis zur Mahd, Laub gibt es nur im Herbst, Holz nur im Winter. Der Spieler kann nicht alles sofort kaufen.
@@ -246,7 +432,7 @@ Eine Pflanze, deren Gesundheit auf 0 fällt, wird nicht mehr still entfernt. Sie
 - **Lager als Preis:** Kompost (10) und Material (100 je Stoff) sind begrenzt. Wer zu viel sammelt, muss zuerst verbrauchen.
 - **Anzeige statt Rätsel:** Jede Wirkung steht als Text im Seitenpanel und in der Anleitung. Der Spieler muss keine Zahlen erraten.
 
-## 8. Roadmap
+## 10. Roadmap
 
 Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.md`:
 
@@ -267,8 +453,30 @@ Die Roadmap leitet sich aus diesem Konzept ab und steht mit Status in `BACKLOG.m
 | 37 | Regentonnen nur direkt am Regenabfluss der Laube | S |
 | 38 | Anbauregel auf ein Drittel nach § 1 BKleingG und BGH III ZR 281/03 korrigiert | S |
 | 39 | Pflanzenzustand und Pflanzenstatus auf den Feldern: Phasen, Wasserbedarf, oranges und rotes Ausrufezeichen, vertrocknete Pflanzen | M |
+| 40 | Wettermodell mit Sonnenstunden und Tageslicht je Jahreszeit, Speicherung und Migration | M |
+| 41 | Feldlichtprofil: zeitgewichteter Schattenanteil, Sonnenstunden je Feld, Lichttypen für Kulturen, Ertrag und Wachstum | L |
+| 42 | Versorgung und Stress: Teilwassergabe, Nährstoffwachstum, Hitze, Kälte, Gesundheitsfolgen und Bericht | L |
+| 43 | Oberfläche, zehn Sprachen, Anleitungen, Konzept, README, Backlog und Changelog für Licht und Versorgung | L |
+| 44 | Build, Prüfskript, Logik-Tests und Browserprüfung der neuen Dynamik | M |
+| 45 | Budgetmodell mit den Voreinstellungen Sparsam, Hobby und Reich sowie eigenem Start- und Monatsbudget, Monatszuschuss und Migration | M |
+| 46 | Kampagnenmodus mit fünf Szenarien, Freischaltung, Fortschritt, frühem Abschluss und Frist | L |
+| 47 | Oberfläche, zehn Sprachen, Anleitungen, Konzept, README, Backlog und Changelog für Budget und Kampagne | L |
+| 48 | Build, Prüfskript, Logik-Tests und Browserprüfung für Budget und Kampagne | M |
+| 49 | Kontinuierliches Zeitmodell: „1 s = 1 s“, „1 s = 1 Tag“, „Pause“; Aktionen nur bei laufendem Spiel; automatischer Wochenwechsel | L |
+| 50 | Zeitmodell in Oberfläche, zehn Sprachen, Anleitungen und Dokumentation | L |
+| 51 | Build, Prüfskript, Logik-Tests und Browserprüfung für das Zeitmodell | M |
+| 52 | Sonniger Storybook-Garten: Farbpalette und Kartenstil, aufgewertete Gartenkarte, eigene SVG-Pflanzen, Bienen und Schmetterlinge | L |
+| 53 | Wetter- und Tageszeit-Effekte auf der Gartenkarte: wandernde Sonne, Wolken, Regen, warmes Abendlicht, Rücksicht auf reduzierte Bewegung | M |
+| 54 | Gießen strukturieren: Handgießen, Regentonnen auch am Anschluss, Schlauch und Erdleitung von der Quelle zum Rasensprenger, Wege aus drei Materialien und Drittel-Regel | L |
+| 55 | Werkzeuge für Gartenarbeiten: Flachbeet gratis, Werkzeugkauf neu oder gebraucht, langsamer Verschleiß und Bruch | L |
+| 56 | Ruhezeiten trennen: leise Arbeiten auch in der Mittagsruhe, nur Motorarbeit (Mähen, Heckenschnitt, Häckseln) bleibt auf die Lärmfenster beschränkt | M |
+| 57 | Gewächshaus bepflanzbar: vier Hochbeet-Kacheln, Regen ohne Wirkung, Sonnenbonus mit Mehrwasser, Kulturverträglichkeit, Ernten/Räumen und Migration | L |
+| 58 | Gewächshaus flexibel: 1–10 m² Kachel für Kachel (15 €/m²), Erweitern nur angrenzend, Räumen 5 € je leerer Kachel, weiterhin nur ein Gewächshaus | M |
+| 59 | Beetabdeckungen (Schutznetz, Schutzplane), Schneckeninvasion mit Maßnahmen, positive und negative Zufallsereignisse, Spätfrost mit Baumkalk | L |
+| 60 | Spieldatum neben der Uhrzeit: Beginn am 1. Januar, Arbeitsjahre ohne Jahrtausendzahlen, zehn Sprachen | S |
+| 61 | Laube ausbauen (Schuppen bis 24 m²), Stellplätze für Werkzeuge, Innenraum mit Werkzeugregal, Saatgutregal, Werkbank und Couch zum Ausruhen | L |
 
-## 9. Offene Ideen (noch nicht in der Roadmap)
+## 11. Offene Ideen (noch nicht in der Roadmap)
 
 Diese Ideen sind bewusst nicht umgesetzt. Sie kommen in den Backlog, wenn der Nutzer sie möchte oder wenn ein späterer Punkt sie braucht:
 
@@ -282,7 +490,7 @@ Diese Ideen sind bewusst nicht umgesetzt. Sie kommen in den Backlog, wenn der Nu
 - **Saisonale Blütezeiten**: Blumenwiese blüht nur Frühling bis Herbst, nicht im Winter.
 - **Kohlenstoffspeicher**: Kompost und Mulch langfristig als Klimabeitrag im Ergebnisbericht.
 
-## 10. Pflege dieses Dokuments
+## 12. Pflege dieses Dokuments
 
 - Jeder neue Roadmap-Punkt bekommt hier einen Abschnitt oder einen Eintrag in der Roadmap-Tabelle und in `BACKLOG.md`.
 - Wird eine Zahl geändert, werden `src/core.js`, diese Tabelle, die zehn Anleitungen und die Tests im selben Punkt geändert.

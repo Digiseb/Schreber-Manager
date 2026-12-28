@@ -10,7 +10,7 @@ Her hafta ne inşa edeceğine, ne ekeceğine, neye bakım yapacağına ve neyi h
 
 Yarışma dört bölümde toplam 100 puana kadar verir: hasat (40), tasarım (20), bakım ve bitki sağlığı (20) ile dernek kuralları (20).
 
-Her oyun haftasında yedi günlük tur vardır. Bir tur 24 saat sürer ve adımlarla ilerler; hızı sen seçersin veya duraklatırsın. Güneş doğar, gökyüzünde ilerler ve batar; kulübenin ve ağaçların gölgesi plan üzerinde hareket eder. Saat 24:00'te tur durur ve tüm inşa, ekim ve bahçe işlemlerini kilitler. Sonraki günü başlatmak için "Sonraki tur" düğmesine bas. 7. günden sonra "Sonraki tur" haftayı kapatır ve izleyen haftanın 1. gününü başlatır. En yavaş hız 1 saniye = 1 oyun dakikası, en hızlı hız 1 saniye = 1 oyun saatidir.
+Her oyun haftasında yedi oyun günü vardır. Saat gün, saat, dakika ve saniyeyi gösterir; istediğin zaman "Duraklat", "1 sn = 1 sn" veya "1 sn = 1 gün" seçersin. "1 sn = 1 sn" seçiliyken bir gerçek saniye bir oyun saniyesidir; "1 sn = 1 gün" seçiliyken saat her gerçek saniyede bir tam gün ilerler ve günün saati aynı kalır. Yeni oyun 1. günde 8:00'te "1 sn = 1 sn" ile başlar; yüklenen kayıtlar duraklatılmış başlar. Güneş doğar, gökyüzünde ilerler ve batar; kulübenin ve ağaçların gölgesi plan üzerinde hareket eder. İnşa, ekim ve bahçe işlemleri yalnızca oyun çalışırken ve günün saati işleme izin verdiğinde yapılabilir. 7. günden sonra saat haftayı otomatik olarak kapatır ve haftalık rapor görünür; 52. haftadan sonra sezon biter.
 
 ## 2. Yeni oyuna başlama: su ve bahçe kulübesi
 
@@ -23,6 +23,8 @@ Alman Hobi Bahçeleri Kanunu'nun (BKleingG) 3. maddesine göre bir kulübe, üst
 Kulübe ve her ağaç kuzeydoğuya gölge düşürür. Güneş seven bitkileri kulübenin kuzey ve doğu tarafından uzağa planla.
 
 Öğle sessizliğine her zaman uyulur. Gürültülü işler (inşa etmek, alanı boşaltmak, çim biçmek, çit kesmek) yalnızca 8–13 ve 15–20 saatleri arasında yapılabilir. Sessiz saatlere uymamak için indirim yoktur.
+
+Ayrıca bütçeni seçersin: «Tasarruflu» (zor, 350 € başlangıç, her 4 haftada +40 €), «Hobi» (orta, 700 € başlangıç, her 4 haftada +100 €), «Zengin» (kolay, 1600 € başlangıç, her 4 haftada +250 €) veya kendi başlangıç bütçen (0–5000 €) ve ek bütçenle (0–1000 €) «Kendi bütçem». Ödeme her dört haftada gelir ve haftalık raporda görünür.
 
 ## 3. Bahçe planı: alanlar, güneş ve gölge
 
@@ -58,6 +60,8 @@ Bahçe döngüsü: kompost yeri haftada bir birim kompost ekler. Biçilen çim, 
 
 Her yatakta karo, bitkinin evresini – fide, büyüme, ilk meyve, büyüyen meyve, olgun veya kurumuş – ve haftalık su ihtiyacını gösteren küçük bir su işaretini gösterir. Turuncu ünlem işareti eksik besin, çok gölge veya düşük sağlığı bildirir; kırmızı ünlem su eksikliği, ağır hasar veya kurumuş bitki gibi gerçek bir sorunu gösterir. Kurumuş bitki, siz kaldırana kadar yatakta kalır.
 
+
+Işık ve kaynak modeli daha ayrıntılı: her hafta güneş saatlerini ve her yatağın gün içindeki gölge payını gösterir. Güneş payı = güneş saati × (1 − 0,9 × gölge payı). Güneş bitkileri (havuç, patates, domates, salatalık, kabak, taze fasulye, soğan, alabaş, balkabağı) en az %68 güneş ister; karışık ışık bitkileri (turp, bezelye, otlar, kadife çiçeği) %34–62 arasını sever; gölge bitkileri (marul, ıspanak) %0–32 arasını sever ve tam güneşte zarar görür. Işık çarpanı verime tam, büyümeye %60 + değerinin %40’ı kadar yansır. 0,78 altında bitki sağlık kaybeder. Su yetmezse büyüme yalnızca mevcut pay × 0,85 kadar sayılır ve sağlık 15 × (1 − pay) düşer. Verimlilik büyümeyi hızlandırır (0,8 + 0,05 × verimlilik; çok besin isteyenler verimlilik 1 veya 2’de ek %10 kaybeder). 28 °C’den itibaren sıcaklık bitkiye göre 10, 6 veya 3 sağlık puanı alır; gölge hasarı %60’a kadar, malç %20 azaltır. 8 °C altında sıcak seven bitkiler 6 puan kaybeder. Haftalık rapor güneş saatlerini, yağmuru ve ışık azlığı, aşırı güneş, sıcaklık veya soğuktan etkilenen yatakları gösterir.
 ## 4. Yetiştirme: bitkiler, ekim dönemleri ve yöntemler
 
 Her bitkinin bir ekim dönemi ve bir büyüme haftası sayısı vardır. Bir bitki yalnız kendi dönemi içinde ekilebilir. Olgun bir bitkiyi daha sonra hasat edebilirsin; ancak çok uzun süre kalırsa sağlığı yavaşça düşer. Mevsimler: ilkbahar 10–21. haftalar, yaz 22–35. haftalar, sonbahar 36–47. haftalar ve kış 48–52. haftalardır.
@@ -145,9 +149,11 @@ Haftalık rapor neler olduğunu listeler. Bütün önemli sonuçlar ekran okuyuc
 
 Üç başka parsel katılır: Ahrens ailesi, Bay Petrov ve Bayan Yilmaz. Yaklaşık 43 ile 72 puan arasında sonuç alırlar. Birinci olursan 120 €, ikinci olursan 60 €, üçüncü olursan 30 € ödül alırsın. En az 55 puanla takdir kazanırsın; altında yönetim kurulu hâlâ çok iş görür.
 
-Bir hafta ancak 7. günden sonra sonraki turu başlattığında kapanır. Haftalık rapor o zaman görünür. 52. haftadan sonra sezon açıklandığı gibi biter.
+Bir hafta, saat 7. günü geçtiği anda otomatik olarak kapanır. Haftalık rapor o zaman görünür. 52. haftadan sonra sezon açıklandığı gibi otomatik olarak biter.
 
 Sezon sonunda jüri en fazla üç madalya verir. “En yüksek verim” için 40 üzerinden 40 hasat puanı, yani en az 280 puan hasat değeri gerekir. “En ekolojik bahçe” için sezon sonunda böcek ve kuşlardan 20 puan gerekir; 12 çiçekli çayır karesi ve 2 ağaç örneğin 21 verir. “Kendine yeterlilik” en fazla 10 puan toplar: yağmur suyu için 2, kendi kompostunu kullanmak için en fazla 3, kendi odununla yapılan bir tarh için 2, talaşlı bir tarh için 1, yaprak malçı için 1 ve yaprak kompostu için 1; madalya 10 puanın tümünü ister. Sonuç penceresi üç madalyayı değer, hedef ve “Madalya kazanıldı” ya da “Ulaşılamadı” metniyle listeler. Madalyalar puanı ve para ödülünü değiştirmez.
+
+Kampanya modunda beş senaryo var: Bahçede öğretici, Bakımsız bahçe, Kusursuz bahçe, Yenilenen bahçe ve Kurak yaz. Tamamlanan her senaryo sonrakini açar; ilerleme tarayıcıda saklanır. Bahçenin üstündeki kampanya paneli hedefleri, son tarihi ve sonraki adımı gösterir. Tamamlanan hedefler, erken biten senaryoyu hafta değişiminde kapatır; dayanma senaryoları son tarihe kadar sürer. Sonuç penceresi «Tekrar dene» ve «Kampanyaya git» seçeneklerini sunar.
 
 ## 8. Kayıt, dil ve klavye kullanımı
 

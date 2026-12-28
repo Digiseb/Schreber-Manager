@@ -12,6 +12,7 @@
   var Render = root.SM.Render;
 
   var LANG_KEY = 'pp.lang.v1';
+  var CAMPAIGN_KEY = 'pp.campaign.v1';
   var VERSION = '';
   var store = null;
   var state = null;
@@ -19,6 +20,7 @@
   var modalMode = null;
   var announceTimer = null;
   var tickTimer = null;
+  var tickSinceSave = 0;
   var ui = {
     selected: null,
     view: 0,
@@ -26,9 +28,11 @@
     buildCrop: '',
     buildMethod: '',
     buildStructure: '',
+    buildPath: '',
+    buildIrrigation: '',
     bedMaterial: '',
     lastReport: null,
-    setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap' }
+    setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100 }
   };
 
   function byId(id) {
@@ -61,6 +65,31 @@
       root.localStorage.setItem(LANG_KEY, code);
     } catch (err) {
       // Language choice is only a convenience; the game still works.
+    }
+  }
+
+  function readCampaignProgress() {
+    try {
+      var raw = root.localStorage.getItem(CAMPAIGN_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      var done = data && typeof data === 'object' && data.completed && typeof data.completed === 'object' ? data.completed : {};
+      var clean = {};
+      for (var i = 0; i < Core.CAMPAIGN_IDS.length; i += 1) {
+        if (done[Core.CAMPAIGN_IDS[i]]) {
+          clean[Core.CAMPAIGN_IDS[i]] = true;
+        }
+      }
+      return clean;
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function writeCampaignProgress(completed) {
+    try {
+      root.localStorage.setItem(CAMPAIGN_KEY, JSON.stringify({ completed: completed }));
+    } catch (err) {
+      // Campaign progress is a convenience; the scenario still ends normally.
     }
   }
 
@@ -112,7 +141,7 @@
     }
   }
 
-  /* ---------- Day round clock (24 ticks, one day, seven days per week) ---------- */
+  /* ---------- Continuous clock: real time, one day per second or pause ---------- */
 
   function clearTick() {
     if (tickTimer) {
@@ -121,17 +150,12 @@
     }
   }
 
-  function tickDelay(speed) {
-    // Every real second adds the chosen number of game minutes.
-    return 1000;
-  }
-
   function scheduleTick() {
     clearTick();
-    if (!state || state.finished || !state.clock || !state.clock.running || state.clock.hour >= Core.DAY_HOURS) {
+    if (!state || state.finished || !state.clock || !state.clock.running || screen !== 'game') {
       return;
     }
-    tickTimer = root.setTimeout(onClockTick, tickDelay(state.clock.speed));
+    tickTimer = root.setTimeout(onClockTick, 1000);
   }
 
   function onClockTick() {
@@ -143,24 +167,35 @@
     if (!res.ok) {
       return;
     }
-    if (res.ended) {
-      var msg = t('sun.dayEnded', {
-        day: I18n.formatNumber(state.clock.day),
-        days: I18n.formatNumber(Core.DAYS_PER_WEEK)
-      });
+    if (res.weekResolved && res.report) {
+      ui.lastReport = res.report;
       resetBuild();
       refreshGame();
-      commit(msg);
+      commit(Render.reportItems(res.report).join(' '));
+      tickSinceSave = 0;
+      autosave();
+      if (res.finished || state.finished) {
+        openResultModal();
+        return;
+      }
+      scheduleTick();
       return;
     }
-    Render.refreshGameGrid(byId('garden-grid'), state, ui);
-    Render.renderSunPanel(state);
-    var side = document.querySelector('.side-panel');
-    var active = document.activeElement;
-    if (!side || !active || !side.contains(active)) {
-      Render.renderSidePanel(state, ui);
+    if (res.dayEnded) {
+      resetBuild();
+      refreshGame();
+    } else {
+      Render.refreshGameGrid(byId('garden-grid'), state, ui);
+      Render.renderSunPanel(state);
+      var side = document.querySelector('.side-panel');
+      var active = document.activeElement;
+      if (!side || !active || !side.contains(active)) {
+        Render.renderSidePanel(state, ui);
+      }
     }
-    if (state.clock.hour % 6 === 0 && state.clock.minute === 0) {
+    tickSinceSave += 1;
+    if (tickSinceSave >= 30) {
+      tickSinceSave = 0;
       autosave();
     }
     scheduleTick();
@@ -172,6 +207,10 @@
     }
   }
 
+  function speedLabel(speed) {
+    return speed === Core.SPEED_DAY ? t('sun.speedDay') : t('sun.speedRealtime');
+  }
+
   function handleSpeedChoice(value) {
     if (!state || !state.clock || state.finished) {
       return;
@@ -180,14 +219,11 @@
     var msg;
     if (value === 'pause') {
       res = Core.pauseClock(state);
-      msg = t('sun.pausedHint', { time: formatClock(state.clock.hour, state.clock.minute) });
+      msg = t('sun.pausedHint', { time: formatClock(state.clock.hour, state.clock.minute, state.clock.second) });
     } else {
       res = Core.setClockSpeed(state, Number(value));
       if (res.ok) {
-        msg = t('sun.runningHint', {
-          speed: t('sun.speedOption', { speed: I18n.formatNumber(state.clock.speed) }),
-          seconds: I18n.formatNumber(Math.round(Core.DAY_MINUTES / state.clock.speed))
-        });
+        msg = t('sun.runningHint', { speed: speedLabel(state.clock.speed) });
       }
     }
     if (!res || !res.ok) {
@@ -202,41 +238,10 @@
     scheduleTick();
   }
 
-  function handleNextRound() {
-    if (!state || state.finished) {
-      return;
-    }
-    var res = Core.startNextRound(state);
-    if (!res.ok) {
-      var errorText = t('error.' + res.error);
-      setStatus(errorText);
-      announce(errorText);
-      return;
-    }
-    resetBuild();
-    refreshGame();
-    if (res.weekResolved && res.report) {
-      ui.lastReport = res.report;
-      Render.renderReport(byId('week-report'), ui.lastReport);
-    }
-    var msg = t('sun.roundStarted', {
-      day: I18n.formatNumber(state.clock.day),
-      days: I18n.formatNumber(Core.DAYS_PER_WEEK)
-    });
-    if (res.weekResolved && res.report) {
-      msg += ' ' + Render.reportItems(res.report).join(' ');
-    }
-    commit(msg);
-    if (res.finished) {
-      openResultModal();
-      return;
-    }
-    scheduleTick();
-  }
-
-  function formatClock(hour, minute) {
+  function formatClock(hour, minute, second) {
     var m = isFiniteNumber(minute) ? minute : 0;
-    return (hour < 10 ? '0' + hour : String(hour)) + ':' + (m < 10 ? '0' + m : String(m));
+    var s = isFiniteNumber(second) ? second : 0;
+    return (hour < 10 ? '0' + hour : String(hour)) + ':' + (m < 10 ? '0' + m : String(m)) + ':' + (s < 10 ? '0' + s : String(s));
   }
 
   function isFiniteNumber(value) {
@@ -290,6 +295,8 @@
     ui.buildCrop = '';
     ui.buildMethod = '';
     ui.buildStructure = '';
+    ui.buildPath = '';
+    ui.buildIrrigation = '';
     ui.bedMaterial = '';
   }
 
@@ -353,7 +360,7 @@
 
   function showScreen(name, focus) {
     screen = name;
-    var names = ['start', 'setup', 'game'];
+    var names = ['start', 'campaign', 'setup', 'game'];
     for (var i = 0; i < names.length; i += 1) {
       var node = byId('screen-' + names[i]);
       if (node) {
@@ -387,6 +394,8 @@
         refreshGame();
       } else if (screen === 'setup') {
         renderSetup();
+      } else if (screen === 'campaign') {
+        Render.renderCampaignList(byId('campaign-list'), readCampaignProgress());
       } else {
         refreshContinueButton();
       }
@@ -397,14 +406,32 @@
 
   /* ---------- Start and setup ---------- */
 
+  function showCampaign(focus) {
+    showScreen('campaign', focus);
+    Render.renderCampaignList(byId('campaign-list'), readCampaignProgress());
+  }
+
+  function startCampaign(id) {
+    closeModal();
+    var next = Core.createCampaignGame(id);
+    if (!next) {
+      return;
+    }
+    startGameState(next, t('status.campaignStart', { title: t('campaign.scenario.' + id + '.title') }), true);
+  }
+
   function resetSetupForm() {
-    ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap' };
+    ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100 };
     ui.setupView = 0;
     var form = byId('setup-form');
     if (form) {
       var tap = form.querySelector('input[name="supply"][value="tap"]');
       if (tap) {
         tap.checked = true;
+      }
+      var budget = form.querySelector('input[name="budgetPreset"][value="hobby"]');
+      if (budget) {
+        budget.checked = true;
       }
       var lodge = byId('setup-lodge-kind');
       if (lodge) {
@@ -422,6 +449,34 @@
     resetSetupForm();
     showScreen('setup', true);
     renderSetup();
+  }
+
+  function currentSetupBudget() {
+    return Core.budgetPlanFor(ui.setup.budgetPreset, ui.setup.startBudget, ui.setup.monthlyBudget);
+  }
+
+  function updateSetupBudgetUI() {
+    var custom = byId('setup-budget-custom');
+    if (custom) {
+      custom.hidden = ui.setup.budgetPreset !== 'custom';
+    }
+    var startInput = byId('setup-start-budget');
+    if (startInput && document.activeElement !== startInput) {
+      startInput.value = String(ui.setup.startBudget);
+    }
+    var monthlyInput = byId('setup-monthly-budget');
+    if (monthlyInput && document.activeElement !== monthlyInput) {
+      monthlyInput.value = String(ui.setup.monthlyBudget);
+    }
+    var summary = byId('setup-budget-summary');
+    if (summary) {
+      var plan = currentSetupBudget();
+      summary.textContent = t('budget.summary', {
+        start: I18n.formatMoney(plan.start),
+        monthly: I18n.formatMoney(plan.monthly),
+        weeks: I18n.formatNumber(Core.BUDGET_PERIOD_WEEKS)
+      });
+    }
   }
 
   function previewStateForSetup(setup) {
@@ -462,6 +517,11 @@
     if (rain) {
       rain.checked = setup.supply === 'rain';
     }
+    var budgetRadios = form.querySelectorAll('input[name="budgetPreset"]');
+    for (var br = 0; br < budgetRadios.length; br += 1) {
+      budgetRadios[br].checked = budgetRadios[br].value === setup.budgetPreset;
+    }
+    updateSetupBudgetUI();
     var lodgeSelect = byId('setup-lodge-kind');
     if (lodgeSelect) {
       lodgeSelect.value = setup.lodgeKind;
@@ -486,6 +546,7 @@
         ? t('setup.validPlace', { area: I18n.formatNumber(area) })
         : t('setup.invalidPlace');
     }
+    updateSetupBudgetUI();
   }
 
   function showSetupError(text) {
@@ -532,7 +593,10 @@
       lodgeKind: setup.lodgeKind,
       lodgeX: setup.x,
       lodgeY: setup.y,
-      rotated: setup.rotated
+      rotated: setup.rotated,
+      budgetPreset: setup.budgetPreset,
+      startBudget: Number(setup.startBudget),
+      monthlyBudget: Number(setup.monthlyBudget)
     });
     startGameState(next, t('status.newGame', { week: Core.START_WEEK }), true);
   }
@@ -543,21 +607,23 @@
     if (!state) {
       return;
     }
-    Render.refreshGameGrid(byId('garden-grid'), state, ui);
+    var lightProfile = Core.fieldLight(state);
+    Render.refreshGameGrid(byId('garden-grid'), state, ui, lightProfile);
     Render.setViewButtons(byId('view-toggle').querySelectorAll('button[data-view]'), ui.view);
     Render.renderHud(state);
-    Render.renderSidePanel(state, ui);
+    Render.renderCampaignPanel(state);
+    Render.renderSidePanel(state, ui, lightProfile);
     var summary = byId('garden-summary');
     if (summary) {
       summary.textContent = Render.gardenSummary(state);
     }
+    var lightSummary = byId('garden-light');
+    if (lightSummary) {
+      lightSummary.textContent = Render.gardenLightSummary(state, lightProfile);
+    }
     Render.renderReport(byId('week-report'), ui.lastReport);
     Render.renderSunPanel(state);
-    var nextBtn = byId('btn-next-round');
     var resultBtn = byId('btn-result');
-    if (nextBtn) {
-      nextBtn.hidden = state.finished;
-    }
     if (resultBtn) {
       resultBtn.hidden = !state.finished;
     }
@@ -577,7 +643,7 @@
       return false;
     }
     state = normalized;
-    state.clock.running = Boolean(autoStart) && !state.finished && state.clock.hour < Core.DAY_HOURS;
+    state.clock.running = Boolean(autoStart) && !state.finished;
     ui.selected = null;
     ui.view = 0;
     ui.lastReport = null;
@@ -696,10 +762,38 @@
   function successMessage(res, idx) {
     var cell = Core.cellName(idx);
     var msg;
-    if (res.kind === 'bed') {
+    if (res.kind === 'tool') {
+      msg = t('status.boughtTool', { tool: t('tool.' + res.tool), quality: t('tool.quality.' + res.quality), percent: I18n.formatNumber(res.condition) });
+    } else if (res.kind === 'bed') {
       msg = t('status.builtBed', { bed: t(res.raised ? 'bed.raised' : 'bed.flat'), cell: cell });
     } else if (res.kind === 'structure') {
       msg = t('status.builtStructure', { structure: t('structure.' + res.structure), cell: cell });
+    } else if (res.kind === 'greenhouseExtended') {
+      msg = t('status.extendedGreenhouse', { cell: cell });
+    } else if (res.kind === 'bedCover') {
+      msg = t('status.covered', { cell: cell, cover: t('bedCover.' + res.cover) });
+    } else if (res.kind === 'bedCoverRemoved') {
+      msg = t('status.coverRemoved', { cell: cell });
+    } else if (res.kind === 'whitewashed') {
+      msg = t('status.whitewashed', { cell: cell });
+    } else if (res.kind === 'snailsCollected') {
+      msg = t('status.snailsCollected');
+    } else if (res.kind === 'snailPellets') {
+      msg = t('status.snailPellets');
+    } else if (res.kind === 'lodgeExpanded') {
+      msg = t('status.lodgeExpanded', { area: I18n.formatNumber(res.area) });
+    } else if (res.kind === 'lodgeItem') {
+      msg = t('status.boughtLodgeItem', { item: t('lodge.item.' + res.item) });
+    } else if (res.kind === 'restStarted') {
+      msg = t('status.restStarted');
+    } else if (res.kind === 'restStopped') {
+      msg = t('status.restStopped');
+    } else if (res.kind === 'path') {
+      msg = t('status.builtPath', { path: t('path.' + res.path), cell: cell });
+    } else if (res.kind === 'irrigation') {
+      msg = t('status.builtIrrigation', { type: t('irrigation.' + res.irrigation), cell: cell });
+    } else if (res.kind === 'watered') {
+      msg = t('status.watered', { cell: cell, liters: I18n.formatNumber(res.liters) });
     } else if (res.kind === 'planted') {
       var key = res.ownSeed
         ? (res.warning === 'rotation' ? 'status.plantedSeedRotation' : 'status.plantedSeed')
@@ -742,6 +836,9 @@
     if (res.violation) {
       msg += ' ' + t('status.noiseWarning');
     }
+    if (res.toolBroke) {
+      msg += ' ' + t('status.brokeTool', { tool: t('tool.' + res.toolBroke) });
+    }
     return msg;
   }
 
@@ -749,7 +846,7 @@
     if (!state || state.finished || ui.selected === null) {
       return;
     }
-    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+    if (!state.clock || !state.clock.running) {
       var closedText = t('error.roundClosed');
       setStatus(closedText);
       announce(closedText);
@@ -775,6 +872,22 @@
       res = Core.pruneTree(state, idx);
     } else if (action === 'build-structure') {
       res = Core.buildStructure(state, idx, ui.buildStructure);
+    } else if (action === 'extend-greenhouse') {
+      res = Core.extendGreenhouse(state, idx);
+    } else if (action === 'cover-net') {
+      res = Core.applyBedCover(state, idx, 'net');
+    } else if (action === 'cover-tarp') {
+      res = Core.applyBedCover(state, idx, 'tarp');
+    } else if (action === 'remove-cover') {
+      res = Core.removeBedCover(state, idx);
+    } else if (action === 'whitewash') {
+      res = Core.whitewashTree(state, idx);
+    } else if (action === 'lay-path') {
+      res = Core.buildPath(state, idx, ui.buildPath);
+    } else if (action === 'lay-irrigation') {
+      res = Core.buildIrrigation(state, idx, ui.buildIrrigation);
+    } else if (action === 'water') {
+      res = Core.waterBedByHand(state, idx);
     } else if (action === 'plant') {
       res = Core.plantCrop(state, idx, ui.buildCrop, ui.buildMethod);
     } else if (action === 'sow-green') {
@@ -796,7 +909,7 @@
       return;
     }
     if (!res.ok) {
-      var errorText = t('error.' + res.error, { max: store ? store.maxSaves : Storage.MAX_SAVES });
+      var errorText = t('error.' + res.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: res.tool ? t('tool.' + res.tool) : '' });
       setStatus(errorText);
       announce(errorText);
       return;
@@ -806,6 +919,38 @@
     refreshGame();
     commit(msg);
     focusCellIn(byId('garden-grid'), idx);
+  }
+
+  function handleLodgeAction(action) {
+    if (!state || state.finished) {
+      return;
+    }
+    if (action !== 'rest' && (!state.clock || !state.clock.running)) {
+      var closedText = t('error.roundClosed');
+      setStatus(closedText);
+      announce(closedText);
+      return;
+    }
+    var res = null;
+    if (action === 'expand') {
+      res = Core.expandLodge(state);
+    } else if (action === 'rest') {
+      res = Core.toggleRest(state);
+    } else if (action.indexOf('buy-') === 0) {
+      res = Core.buyLodgeItem(state, action.slice(4));
+    }
+    if (!res) {
+      return;
+    }
+    if (!res.ok) {
+      var errorText = t('error.' + res.error, { tool: res.tool ? t('tool.' + res.tool) : '' });
+      setStatus(errorText);
+      announce(errorText);
+      return;
+    }
+    var msg = successMessage(res, ui.selected === null ? 0 : ui.selected);
+    refreshGame();
+    commit(msg);
   }
 
   function focusCycle() {
@@ -823,7 +968,7 @@
     if (!state || state.finished) {
       return;
     }
-    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+    if (!state.clock || !state.clock.running) {
       var closedText = t('error.roundClosed');
       setStatus(closedText);
       announce(closedText);
@@ -834,12 +979,16 @@
       res = Core.chipWood(state);
     } else if (action === 'compost-leaves') {
       res = Core.compostLeaves(state);
+    } else if (action === 'collect-snails') {
+      res = Core.collectSnails(state);
+    } else if (action === 'slug-pellets') {
+      res = Core.spreadSlugPellets(state);
     }
     if (!res) {
       return;
     }
     if (!res.ok) {
-      var errorText = t('error.' + res.error);
+      var errorText = t('error.' + res.error, { tool: res.tool ? t('tool.' + res.tool) : '' });
       setStatus(errorText);
       announce(errorText);
       return;
@@ -888,11 +1037,24 @@
     }
   }
 
+  function recordCampaignResult() {
+    if (!state || !state.result || !state.result.campaign || !state.result.campaign.success) {
+      return;
+    }
+    var completed = readCampaignProgress();
+    if (!completed[state.result.campaign.id]) {
+      completed[state.result.campaign.id] = true;
+      writeCampaignProgress(completed);
+    }
+  }
+
   function openResultModal() {
     if (!state || !state.result) {
       return;
     }
-    openModal(t('result.title'), t('result.close'), 'result');
+    recordCampaignResult();
+    var title = state.result.campaign ? t('campaign.resultTitle') : t('result.title');
+    openModal(title, t('result.close'), 'result');
     byId('modal-body').appendChild(Render.renderResultBody(state.result));
   }
 
@@ -1170,6 +1332,20 @@
 
   function bindEvents() {
     byId('btn-start').addEventListener('click', startNewSetup);
+    byId('btn-campaign').addEventListener('click', function () {
+      showCampaign(true);
+    });
+    byId('btn-campaign-back').addEventListener('click', function () {
+      showScreen('start', true);
+      refreshContinueButton();
+    });
+    byId('campaign-list').addEventListener('click', function (event) {
+      var btn = event.target.closest ? event.target.closest('button[data-campaign-start]') : null;
+      if (!btn || btn.disabled) {
+        return;
+      }
+      startCampaign(btn.dataset.campaignStart);
+    });
     byId('btn-continue').addEventListener('click', function () {
       var current = store.loadCurrent();
       if (current) {
@@ -1186,7 +1362,6 @@
       refreshContinueButton();
     });
     byId('btn-result').addEventListener('click', openResultModal);
-    byId('btn-next-round').addEventListener('click', handleNextRound);
     var speedControls = byId('speed-controls');
     speedControls.addEventListener('click', function (event) {
       var btn = event.target.closest ? event.target.closest('button[data-speed]') : null;
@@ -1214,10 +1389,25 @@
       if (target.name === 'supply') {
         ui.setup.supply = target.value === 'rain' ? 'rain' : 'tap';
         renderSetup();
+      } else if (target.name === 'budgetPreset') {
+        ui.setup.budgetPreset = target.value === 'custom' || Core.BUDGET_PRESETS[target.value] ? target.value : 'hobby';
+        updateSetupBudgetUI();
       } else if (target.id === 'setup-lodge-kind') {
         ui.setup.lodgeKind = Core.LODGES[target.value] ? target.value : 'medium';
         hideSetupError();
         renderSetup();
+      }
+    });
+    setupForm.addEventListener('input', function (event) {
+      var target = event.target;
+      if (target.id === 'setup-start-budget') {
+        var startValue = Number(target.value);
+        ui.setup.startBudget = isFiniteNumber(startValue) ? startValue : 700;
+        updateSetupBudgetUI();
+      } else if (target.id === 'setup-monthly-budget') {
+        var monthlyValue = Number(target.value);
+        ui.setup.monthlyBudget = isFiniteNumber(monthlyValue) ? monthlyValue : 100;
+        updateSetupBudgetUI();
       }
     });
     byId('btn-rotate-lodge').addEventListener('click', function () {
@@ -1276,6 +1466,25 @@
 
     var sidePanel = document.querySelector('.side-panel');
     sidePanel.addEventListener('click', function (event) {
+      var lodgeBtn = event.target.closest ? event.target.closest('button[data-lodge-action]') : null;
+      if (lodgeBtn && !lodgeBtn.disabled) {
+        handleLodgeAction(lodgeBtn.dataset.lodgeAction);
+        return;
+      }
+      var toolBtn = event.target.closest ? event.target.closest('button[data-tool-buy]') : null;
+      if (toolBtn && !toolBtn.disabled && state) {
+        var buyRes = Core.buyTool(state, toolBtn.dataset.toolBuy, toolBtn.dataset.toolQuality);
+        if (!buyRes.ok) {
+          var buyErr = t('error.' + buyRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: buyRes.tool ? t('tool.' + buyRes.tool) : '' });
+          setStatus(buyErr);
+          announce(buyErr);
+          return;
+        }
+        var buyMsg = successMessage(buyRes, ui.selected === null ? 0 : ui.selected);
+        refreshGame();
+        commit(buyMsg);
+        return;
+      }
       var cycleBtn = event.target.closest ? event.target.closest('button[data-cycle-action]') : null;
       if (cycleBtn && !cycleBtn.disabled) {
         handleCycleAction(cycleBtn.dataset.cycleAction);
@@ -1304,6 +1513,8 @@
       ui.buildCrop = ds.crop || '';
       ui.buildMethod = ds.method || '';
       ui.buildStructure = ds.structure || '';
+      ui.buildPath = ds.path || '';
+      ui.buildIrrigation = ds.irrigation || '';
       ui.bedMaterial = ds.material === 'wood' || ds.material === 'chips' ? ds.material : '';
       handleAction(action);
     });
@@ -1323,6 +1534,16 @@
       var target = event.target;
       if (target.closest && target.closest('[data-modal-close]')) {
         closeModal();
+        return;
+      }
+      if (target.closest && target.closest('[data-campaign-back]')) {
+        closeModal();
+        showCampaign(false);
+        return;
+      }
+      var campaignBtn = target.closest ? target.closest('button[data-campaign-start]') : null;
+      if (campaignBtn && !campaignBtn.disabled) {
+        startCampaign(campaignBtn.dataset.campaignStart);
         return;
       }
       var btn = target.closest ? target.closest('button') : null;

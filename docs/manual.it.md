@@ -10,7 +10,7 @@ Ogni settimana decidi cosa costruire, seminare, curare e raccogliere. Poi chiudi
 
 Il concorso assegna fino a 100 punti in quattro parti: raccolto (40), allestimento (20), cura e salute delle piante (20) e regole del club (20).
 
-Ogni settimana di gioco ha sette turni di un giorno. Un turno dura 24 ore e avanza a scatti; scegli la velocità o lo metti in pausa. Il sole sorge, attraversa il cielo e tramonta; le ombre della casetta e degli alberi si spostano sulla mappa. Alle 24:00 il turno si ferma e blocca tutte le azioni di costruzione, semina e giardinaggio. Premi «Turno successivo» per iniziare il giorno dopo. Dopo il giorno 7, «Turno successivo» chiude la settimana e avvia il giorno 1 della settimana seguente. La velocità più lenta fa 1 secondo = 1 minuto di gioco; la più veloce 1 secondo = 1 ora di gioco.
+Ogni settimana di gioco ha sette giorni di gioco. L’orologio mostra giorno, ora, minuto e secondo; in qualsiasi momento scegli «Pausa», «1 s = 1 s» o «1 s = 1 giorno». Con «1 s = 1 s», un secondo reale è un secondo di gioco; con «1 s = 1 giorno», l’orologio avanza di un giorno intero per ogni secondo reale e l’ora del giorno resta la stessa. Una nuova partita inizia il giorno 1 alle 8:00 con «1 s = 1 s»; i salvataggi caricati partono in pausa. Il sole sorge, attraversa il cielo e tramonta; le ombre della casetta e degli alberi si spostano sulla mappa. Le azioni di costruzione, semina e giardinaggio sono possibili solo mentre il gioco è in funzione e l’ora del giorno lo consente. Dopo il giorno 7 l’orologio chiude automaticamente la settimana e compare il rapporto settimanale; dopo la settimana 52 la stagione finisce.
 
 ## 2. Nuova partita: acqua e casetta
 
@@ -23,6 +23,8 @@ Secondo l'articolo 3 della legge tedesca sui giardini familiari (BKleingG), una 
 La casetta e ogni albero fanno ombra verso nord-est. Metti le colture amanti del sole lontano dal lato nord ed est della casetta.
 
 Il riposo di mezzogiorno viene sempre rispettato. I lavori rumorosi (costruire, sgomberare, tagliare l'erba, potare le siepi) sono possibili solo dalle 8 alle 13 e dalle 15 alle 20. Non c'è alcuno sconto per chi non rispetta le ore di riposo.
+
+Scegli anche il budget: «Risparmio» (difficile, 350 € iniziali, +40 € ogni 4 settimane), «Hobby» (medio, 700 € iniziali, +100 € ogni 4 settimane), «Ricco» (facile, 1600 € iniziali, +250 € ogni 4 settimane) o «Budget personale» con budget iniziale (0–5000 €) ed extra (0–1000 €). L’accredito arriva ogni quattro settimane e compare nel resoconto settimanale.
 
 ## 3. La pianta del giardino: caselle, sole e ombra
 
@@ -58,6 +60,8 @@ Il ciclo del giardino: il compostaggio aggiunge un’unità di compost a settima
 
 Su ogni aiuola la casella mostra la fase della pianta – piantina, crescita, primi frutti, frutto in crescita, maturo o disseccato – e un piccolo segno d’acqua con il fabbisogno settimanale. Un punto esclamativo arancione segnala nutrienti mancanti, troppa ombra o salute bassa; uno rosso indica un problema reale come carenza d’acqua, danni gravi o una pianta disseccata. Una pianta disseccata resta nell’aiuola finché non la rimuovi.
 
+
+Modello di luce e risorse più dettagliato: ogni settimana indica ore di sole e la quota di ombra di ogni parcella durante il giorno. Quota di sole = ore di sole × (1 − 0,9 × quota di ombra). Le colture amanti del sole (carota, patata, pomodoro, cetriolo, zucchina, fagiolino, cipolla, cavolo rapa, zucca) vogliono almeno il 68 % di sole; quelle a luce mista (ravanello, pisello, erbe aromatiche, calendula) preferiscono il 34–62 %; quelle da ombra (lattuga, spinacio) preferiscono il 0–32 % e soffrono in pieno sole. Il fattore luce conta per intero nella resa e per il 60 % + 40 % del suo valore nella crescita. Sotto 0,78 la pianta perde salute. Con poca acqua la crescita vale solo la quota disponibile × 0,85 e la salute cala di 15 × (1 − quota). La fertilità accelera la crescita (0,8 + 0,05 × fertilità; le colture esigenti perdono un altro 10 % con fertilità 1 o 2). Da 28 °C il calore toglie 10, 6 o 3 punti salute secondo la coltura; l’ombra riduce il danno fino al 60 %, la pacciamatura del 20 %. Sotto 8 °C le colture freddolose perdono 6 punti. Il rapporto settimanale indica ore di sole, pioggia e parcelle colpite da poca luce, troppo sole, caldo o freddo.
 ## 4. Coltivazione: ortaggi, periodi di semina e metodi
 
 Ogni coltura ha un periodo di semina e un numero di settimane di crescita. Una coltura si può piantare solo nel suo periodo. Una coltura matura si può raccogliere più tardi, ma se resta troppo a lungo la sua salute cala lentamente. Stagioni: primavera settimane 10–21, estate settimane 22–35, autunno settimane 36–47 e inverno settimane 48–52.
@@ -145,9 +149,11 @@ Dopo la settimana 52 la stagione finisce e il risultato del concorso si apre aut
 
 Partecipano altre tre parcelle: la famiglia Ahrens, il signor Petrov e la signora Yilmaz. Ottengono tra circa 43 e 72 punti. Se arrivi primo ricevi 120 € di premio, secondo 60 €, terzo 30 €. Con almeno 55 punti ottieni un riconoscimento; altrimenti il comitato vede ancora molto lavoro da fare.
 
-Una settimana si chiude solo quando avvii il turno successivo dopo il giorno 7. Poi compare il rapporto settimanale. Dopo la settimana 52 la stagione finisce come descritto.
+Una settimana viene chiusa automaticamente appena l’orologio supera il giorno 7. Poi compare il rapporto settimanale. Dopo la settimana 52 la stagione finisce automaticamente come descritto.
 
 A fine stagione la giuria assegna fino a tre medaglie. «Miglior resa» richiede 40 punti di raccolto su 40, cioè un valore di raccolto di almeno 280 punti. «Giardino più ecologico» richiede 20 punti tra insetti e uccelli a fine stagione; 12 riquadri di prato fiorito con 2 alberi danno per esempio 21. «Autosufficienza» raccoglie fino a 10 punti: 2 per l’acqua piovana, fino a 3 per l’uso del proprio compost, 2 per un’aiuola costruita con legno proprio, 1 per un’aiuola con trucioli, 1 per la pacciamatura con foglie e 1 per il compost di foglie; la medaglia richiede tutti i 10 punti. La finestra del risultato elenca le tre medaglie con valore, obiettivo e il testo «Medaglia ottenuta» o «Non raggiunto». Le medaglie non cambiano punteggio né premio.
+
+La campagna ha cinque scenari: Tutorial nell’orto, L’orto selvatico, L’orto perfetto, L’orto rinnovato ed Estate secca. Ogni scenario completato sblocca il successivo; i progressi restano salvati nel browser. Il pannello della campagna sopra l’orto mostra obiettivi, scadenza e passo successivo. Gli obiettivi raggiunti chiudono subito uno scenario a fine anticipata al cambio settimana; gli scenari da mantenere durano fino alla scadenza. La finestra del risultato offre «Riprova» e «Vai alla campagna».
 
 ## 8. Salvataggio, lingua e controllo da tastiera
 

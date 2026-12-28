@@ -52,8 +52,8 @@
     return sunLabel(shade);
   }
 
-  function plantStatusLabel(state, idx, shadeArr) {
-    var status = Core.plantStatus(state, idx, shadeArr);
+  function plantStatusLabel(state, idx, profile, status) {
+    status = status || Core.plantStatus(state, idx, profile);
     if (!status) {
       return '';
     }
@@ -67,7 +67,7 @@
     return ' ' + parts.join('. ') + '.';
   }
 
-  function describeField(state, idx, shadeArr) {
+  function describeField(state, idx, shadeArr, lightProfile, status) {
     var cell = state.grid[idx];
     var shade = shadeArr[idx];
     var sun = sunLabelFor(state, shade);
@@ -81,7 +81,7 @@
         return t('cell.emptyGrass', { cell: cellId, sun: sun });
       }
       var sname = t('structure.' + cell.structure);
-      if (Core.isHarvestable(state, idx, shadeArr)) {
+      if (Core.isHarvestable(state, idx)) {
         return t('cell.treeReady', { cell: cellId, structure: sname, sun: sun });
       }
       if (sdef.tree) {
@@ -89,30 +89,43 @@
       }
       return t('cell.structure', { cell: cellId, structure: sname, sun: sun });
     }
+    if (cell.kind === 'path') {
+      var pdef = Core.PATH_MATERIALS[cell.path];
+      var pname = pdef ? t('path.' + cell.path) : t('cell.path');
+      var sunCap = sun.charAt(0).toUpperCase() + sun.slice(1);
+      return t('cell.path', { cell: cellId, path: pname, sun: sunCap });
+    }
+    if (cell.kind === 'irrigation') {
+      var iname = Core.IRRIGATION_TYPES[cell.irrigation] ? t('irrigation.' + cell.irrigation) : t('cell.irrigation');
+      var sunCap = sun.charAt(0).toUpperCase() + sun.slice(1);
+      return t('cell.irrigation', { cell: cellId, type: iname, sun: sunCap });
+    }
     if (cell.kind === 'bed') {
+      var ghSuffix = (cell.greenhouse ? ' · ' + t('bed.greenhouse') : '') + (cell.bedCover ? ' · ' + t('bedCover.' + cell.bedCover) : '');
       if (cell.method === 'green_manure') {
         if (cell.withered) {
-          return t('cell.withered', { cell: cellId, crop: t('method.green_manure'), sun: sun });
+          return t('cell.withered', { cell: cellId, crop: t('method.green_manure'), sun: sun }) + ghSuffix;
         }
         var gmProgress = Math.min(100, Math.round(cell.growth / 8 * 100));
         var gmText = t(cell.growth >= 8 ? 'cell.greenManureReady' : 'cell.greenManure', { cell: cellId, progress: gmProgress, sun: sun });
-        return gmText + plantStatusLabel(state, idx, shadeArr);
+        return gmText + plantStatusLabel(state, idx, lightProfile, status) + ghSuffix;
       }
       if (cell.crop) {
         if (cell.withered) {
-          return t('cell.withered', { cell: cellId, crop: t('crop.' + cell.crop), sun: sun });
+          return t('cell.withered', { cell: cellId, crop: t('crop.' + cell.crop), sun: sun }) + ghSuffix;
         }
         var crop = Core.CROPS[cell.crop];
         var progress = Math.min(100, Math.round(cell.growth / crop.growWeeks * 100));
         var cropText;
-        if (Core.isHarvestable(state, idx, shadeArr)) {
+        if (Core.isHarvestable(state, idx)) {
           cropText = t('cell.ready', { cell: cellId, crop: t('crop.' + cell.crop), health: Math.round(cell.health), sun: sun });
         } else {
           cropText = t('cell.growing', { cell: cellId, crop: t('crop.' + cell.crop), method: t('method.' + cell.method), progress: progress, health: Math.round(cell.health), sun: sun });
         }
-        return cropText + plantStatusLabel(state, idx, shadeArr);
+        return cropText + plantStatusLabel(state, idx, lightProfile, status) + ghSuffix;
       }
-      return t('cell.emptyBed', { cell: cellId, bedType: t(cell.raised ? 'bed.raised' : 'bed.flat'), sun: sun, fertility: cell.fertility });
+      var bedTypeKey = cell.greenhouse ? 'bed.greenhouse' : (cell.raised ? 'bed.raised' : 'bed.flat');
+      return t('cell.emptyBed', { cell: cellId, bedType: t(bedTypeKey), sun: sun, fertility: cell.fertility }) + (cell.bedCover ? ' · ' + t('bedCover.' + cell.bedCover) : '');
     }
     if (cell.cover === 'meadow') {
       return t('cell.coverMeadow', { cell: cellId, sun: sun });
@@ -127,17 +140,20 @@
     if (cell.kind === 'lodge') {
       return '';
     }
+    if (cell.kind === 'bed' && cell.greenhouse) {
+      if (cell.structureAnchor !== null && cell.structureAnchor !== undefined && cell.structureAnchor !== idx) {
+        return '';
+      }
+      return cell.crop || cell.method ? '' : Core.STRUCTURES.greenhouse.icon;
+    }
     if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure]) {
       if (cell.structureAnchor !== null && cell.structureAnchor !== undefined && cell.structureAnchor !== idx) {
         return '';
       }
+      if (Core.STRUCTURES[cell.structure].tree) {
+        return '';
+      }
       return Core.STRUCTURES[cell.structure].icon;
-    }
-    if (cell.kind === 'grass' && cell.cover === 'meadow') {
-      return cell.coverAge >= Core.MEADOW_BLOOM_WEEKS ? '🌸' : '🌱';
-    }
-    if (cell.kind === 'grass' && cell.cover === 'lawn') {
-      return cell.coverAge >= Core.LAWN_FLOWER_WEEKS ? '🍀' : '🌿';
     }
     return '';
   }
@@ -154,11 +170,19 @@
     return node;
   }
 
-  function plantLeaf(svg, cx, cy, rx, ry, deg) {
+  var PLANT_TYPES = {
+    radish: 'root', carrot: 'root', potato: 'root', onion: 'root', kohlrabi: 'root',
+    lettuce: 'leafy', spinach: 'leafy',
+    tomato: 'fruiting', bush_bean: 'fruiting',
+    cucumber: 'vining', zucchini: 'vining', pea: 'vining', pumpkin: 'vining',
+    herbs: 'herb', marigold: 'flower', green_manure: 'flower'
+  };
+
+  function plantLeaf(svg, cx, cy, rx, ry, deg, shade) {
     svg.appendChild(svgNode('ellipse', {
       cx: cx, cy: cy, rx: rx, ry: ry,
       transform: 'rotate(' + deg + ' ' + cx + ' ' + cy + ')',
-      class: 'plant-leaf'
+      class: 'plant-leaf' + (shade ? ' plant-leaf-' + shade : '')
     }));
   }
 
@@ -166,78 +190,329 @@
     svg.appendChild(svgNode('circle', { cx: cx, cy: cy, r: r, class: blossom ? 'plant-blossom' : 'plant-fruit' }));
   }
 
-  // Drawn plant for one field, seen from above: sprout, growing leaves,
-  // small then bigger fruit, ripe, or a brown withered skeleton.
+  function plantFlower(svg, cx, cy, r) {
+    for (var p = 0; p < 5; p += 1) {
+      var angle = (-90 + p * 72) * Math.PI / 180;
+      svg.appendChild(svgNode('circle', {
+        cx: cx + Math.cos(angle) * r * 0.76,
+        cy: cy + Math.sin(angle) * r * 0.76,
+        r: r * 0.54,
+        class: 'plant-blossom'
+      }));
+    }
+    svg.appendChild(svgNode('circle', { cx: cx, cy: cy, r: r * 0.45, class: 'plant-core' }));
+  }
+
+  function plantGlint(svg) {
+    svg.appendChild(svgNode('path', {
+      d: 'M26.4 3.2 L27.3 5.5 L29.6 6.4 L27.3 7.3 L26.4 9.6 L25.5 7.3 L23.2 6.4 L25.5 5.5 Z',
+      class: 'plant-glint'
+    }));
+  }
+
+  function plantLeafShade(i) {
+    return i % 3 === 0 ? 'light' : (i % 3 === 1 ? null : 'dark');
+  }
+
+  function rootArt(svg, level) {
+    var top = [22, 18, 15, 14, 12.6][level];
+    svg.appendChild(svgNode('path', { d: 'M16 28 L16 ' + top, class: 'plant-stem' }));
+    var leaves = [
+      [11.2, 23.2, 3.4, 2.2, -32],
+      [20.8, 23.2, 3.4, 2.2, 32],
+      [10.4, 18.6, 3.3, 2.1, -42],
+      [21.6, 18.6, 3.3, 2.1, 42],
+      [13.2, 14.6, 2.9, 1.9, -24],
+      [18.8, 14.6, 2.9, 1.9, 24],
+      [16, 12.8, 2.4, 2.1, 90]
+    ];
+    var count = [2, 4, 5, 6, 7][level];
+    for (var i = 0; i < count; i += 1) {
+      plantLeaf(svg, leaves[i][0], leaves[i][1], leaves[i][2], leaves[i][3], leaves[i][4], plantLeafShade(i));
+    }
+    if (level >= 2) {
+      var r = [0, 0, 1.7, 2.4, 3.1][level];
+      plantFruit(svg, 16, 25.4, r, false);
+      if (level >= 3) {
+        plantFruit(svg, 12.9, 26.2, r * 0.72, false);
+      }
+      if (level >= 4) {
+        plantFruit(svg, 19.1, 26.2, r * 0.72, false);
+      }
+    }
+  }
+
+  function leafyArt(svg, level) {
+    var rings = [
+      { n: 3, r: 4.4, rx: 2.9, ry: 2.2 },
+      { n: 5, r: 6.2, rx: 3.4, ry: 2.6 },
+      { n: 6, r: 7.2, rx: 3.6, ry: 2.8 },
+      { n: 8, r: 8, rx: 3.9, ry: 3 },
+      { n: 10, r: 8.6, rx: 4.2, ry: 3.2 }
+    ][level];
+    var cyCenter = 20 - level * 0.35;
+    for (var i = 0; i < rings.n; i += 1) {
+      var angle = (-90 + i * 360 / rings.n) * Math.PI / 180;
+      var cx = 16 + Math.cos(angle) * rings.r;
+      var cy = cyCenter + Math.sin(angle) * rings.r * 0.78;
+      plantLeaf(svg, cx, cy, rings.rx, rings.ry, angle * 180 / Math.PI + 90, plantLeafShade(i));
+    }
+    if (level >= 1) {
+      plantLeaf(svg, 16, cyCenter, 2.3 + level * 0.22, 2 + level * 0.18, 70, 'light');
+      plantLeaf(svg, 16, cyCenter + 0.5, 2.1 + level * 0.2, 1.9 + level * 0.16, -50, null);
+    }
+    if (level >= 2) {
+      plantFruit(svg, 16, cyCenter, [0, 0, 1.4, 2, 2.6][level], false);
+    }
+  }
+
+  function fruitingArt(svg, level) {
+    var top = [22, 15, 12, 11, 9.4][level];
+    svg.appendChild(svgNode('path', { d: 'M16 28 Q14.6 20 16 ' + top, class: 'plant-stem' }));
+    svg.appendChild(svgNode('path', { d: 'M16 22 Q12.6 20 11 19', class: 'plant-stem plant-stem-thin' }));
+    svg.appendChild(svgNode('path', { d: 'M16 22 Q19.4 20 21 19', class: 'plant-stem plant-stem-thin' }));
+    var leaves = [
+      [11.4, 23, 3.3, 2.1, -28],
+      [20.6, 23, 3.3, 2.1, 28],
+      [10.8, 18.4, 3.6, 2.2, -34],
+      [21.2, 18.4, 3.6, 2.2, 34],
+      [12.2, 14.4, 3.2, 2, -30],
+      [19.8, 14.4, 3.2, 2, 30],
+      [15.8, 11.5, 2.5, 2, 80],
+      [13.8, 20.4, 2.2, 1.5, -18],
+      [18.2, 20.4, 2.2, 1.5, 18]
+    ];
+    var count = [2, 4, 5, 7, 9][level];
+    for (var i = 0; i < count; i += 1) {
+      plantLeaf(svg, leaves[i][0], leaves[i][1], leaves[i][2], leaves[i][3], leaves[i][4], plantLeafShade(i));
+    }
+    var spots = [[10.6, 19.6], [21.4, 19.6], [16, 14.2], [11.4, 24.2], [20.6, 24.2]];
+    if (level === 2) {
+      for (var b = 0; b < 2; b += 1) {
+        plantFruit(svg, spots[b][0], spots[b][1], 1.5, true);
+      }
+    } else if (level === 3) {
+      for (var m = 0; m < 3; m += 1) {
+        plantFruit(svg, spots[m][0], spots[m][1], 2.2, false);
+      }
+      plantFruit(svg, 16, 10.6, 1.3, true);
+    } else if (level === 4) {
+      for (var f = 0; f < spots.length; f += 1) {
+        plantFruit(svg, spots[f][0], spots[f][1], f < 3 ? 2.9 : 2.2, false);
+      }
+    }
+  }
+
+  function viningArt(svg, level) {
+    var top = [22, 19, 17, 16, 15][level];
+    svg.appendChild(svgNode('path', { d: 'M16 28 L16 ' + top, class: 'plant-stem' }));
+    svg.appendChild(svgNode('path', { d: 'M16 27 Q9 24 6.4 17.4', class: 'plant-stem' }));
+    svg.appendChild(svgNode('path', { d: 'M16 27 Q23 24 25.6 17.4', class: 'plant-stem' }));
+    var leaves = [
+      [9.6, 21.4, 3.2, 2.1, -36],
+      [22.4, 21.4, 3.2, 2.1, 36],
+      [7.2, 16.8, 3, 2, -50],
+      [24.8, 16.8, 3, 2, 50],
+      [12.6, 15.4, 2.8, 1.9, -28],
+      [19.4, 15.4, 2.8, 1.9, 28],
+      [16, 12.4, 2.6, 2, 80],
+      [11.2, 25.6, 2.4, 1.7, -18],
+      [20.8, 25.6, 2.4, 1.7, 18]
+    ];
+    var count = [2, 4, 5, 7, 9][level];
+    for (var i = 0; i < count; i += 1) {
+      plantLeaf(svg, leaves[i][0], leaves[i][1], leaves[i][2], leaves[i][3], leaves[i][4], plantLeafShade(i));
+    }
+    var spots = [[8.6, 22.8], [23.4, 22.8], [16, 24.2], [12, 26.4], [20, 26.4]];
+    if (level === 2) {
+      for (var b = 0; b < 2; b += 1) {
+        plantFruit(svg, spots[b][0], spots[b][1], 1.5, true);
+      }
+    } else if (level === 3) {
+      for (var m = 0; m < 3; m += 1) {
+        plantFruit(svg, spots[m][0], spots[m][1], 2.3, false);
+      }
+    } else if (level === 4) {
+      for (var f = 0; f < spots.length; f += 1) {
+        plantFruit(svg, spots[f][0], spots[f][1], f < 3 ? 3.1 : 2.4, false);
+      }
+    }
+  }
+
+  function herbArt(svg, level) {
+    svg.appendChild(svgNode('path', { d: 'M16 28 Q13 21 9.8 15.6', class: 'plant-stem' }));
+    svg.appendChild(svgNode('path', { d: 'M16 28 Q19 21 22.2 15.6', class: 'plant-stem' }));
+    svg.appendChild(svgNode('path', { d: 'M16 28 Q15.4 19 16 11.8', class: 'plant-stem' }));
+    var leaves = [
+      [11, 22, 2.5, 1.8, -35], [21, 22, 2.5, 1.8, 35],
+      [13.6, 18, 2.4, 1.7, -25], [18.4, 18, 2.4, 1.7, 25],
+      [16, 15.4, 2.3, 1.8, 80], [9.6, 17.6, 2.2, 1.5, -48],
+      [22.4, 17.6, 2.2, 1.5, 48], [12.2, 24, 2.3, 1.6, -18],
+      [19.8, 24, 2.3, 1.6, 18], [16, 11.6, 2.2, 1.6, 85],
+      [10.4, 13.2, 2, 1.5, -42], [21.6, 13.2, 2, 1.5, 42],
+      [14.2, 9.4, 2, 1.5, -25], [17.8, 9.4, 2, 1.5, 25]
+    ];
+    var count = [4, 7, 9, 11, 14][level];
+    for (var i = 0; i < count; i += 1) {
+      plantLeaf(svg, leaves[i][0], leaves[i][1], leaves[i][2], leaves[i][3], leaves[i][4], plantLeafShade(i));
+    }
+    if (level >= 3) {
+      plantFruit(svg, 13, 12.2, 1.25, false);
+      plantFruit(svg, 19, 12.2, 1.25, false);
+    }
+    if (level >= 4) {
+      plantFruit(svg, 16, 8.4, 1.35, false);
+    }
+  }
+
+  function flowerArt(svg, level) {
+    var top = [22, 16, 13, 12, 10.4][level];
+    svg.appendChild(svgNode('path', { d: 'M16 28 Q15 20 16 ' + top, class: 'plant-stem' }));
+    svg.appendChild(svgNode('path', { d: 'M16 21 Q12 18 10.6 15.8', class: 'plant-stem plant-stem-thin' }));
+    svg.appendChild(svgNode('path', { d: 'M16 21 Q20 18 21.4 15.8', class: 'plant-stem plant-stem-thin' }));
+    var leaves = [
+      [12, 23.4, 3.1, 2, -30], [20, 23.4, 3.1, 2, 30],
+      [11.4, 19, 3.2, 2, -36], [20.6, 19, 3.2, 2, 36],
+      [13, 15.4, 2.8, 1.8, -30], [19, 15.4, 2.8, 1.8, 30]
+    ];
+    var count = [2, 4, 4, 5, 6][level];
+    for (var i = 0; i < count; i += 1) {
+      plantLeaf(svg, leaves[i][0], leaves[i][1], leaves[i][2], leaves[i][3], leaves[i][4], plantLeafShade(i));
+    }
+    if (level === 1) {
+      plantFruit(svg, 16, 13.4, 1.6, true);
+    } else if (level === 2) {
+      plantFlower(svg, 16, 12, 2.2);
+      plantFlower(svg, 11, 15.4, 1.6);
+    } else if (level === 3) {
+      plantFlower(svg, 16, 11, 2.7);
+      plantFlower(svg, 10.4, 14.8, 2);
+      plantFlower(svg, 21.6, 14.8, 2);
+    } else {
+      plantFlower(svg, 16, 9.8, 3.2);
+      plantFlower(svg, 10.2, 14.6, 2.3);
+      plantFlower(svg, 21.8, 14.6, 2.3);
+      plantFlower(svg, 16, 16.4, 1.9);
+    }
+  }
+
+  // Drawn plant for one field, seen from above: crop-specific leaves, round
+  // leaves, small fruit, growing size, ripe glint, or a brown withered skeleton.
   function plantArt(stage, cropId) {
-    var svg = svgNode('svg', { viewBox: '4 4 24 24', 'aria-hidden': 'true', focusable: 'false' });
+    var svg = svgNode('svg', { viewBox: '0 0 32 32', 'aria-hidden': 'true', focusable: 'false' });
+    var type = PLANT_TYPES[cropId] || 'herb';
     var bloom = cropId === 'green_manure';
     if (stage === 'withered') {
       svg.setAttribute('class', 'plant-art plant-withered-art');
-      svg.appendChild(svgNode('path', { d: 'M16 27 Q13 22 10 18', class: 'plant-stem' }));
-      svg.appendChild(svgNode('path', { d: 'M16 27 Q19 22 22 18', class: 'plant-stem' }));
-      plantLeaf(svg, 9.6, 18, 3.4, 1.5, 38);
-      plantLeaf(svg, 22.4, 18, 3.4, 1.5, -38);
-      plantLeaf(svg, 13.4, 23, 2.6, 1.2, 30);
-      plantLeaf(svg, 18.6, 23, 2.6, 1.2, -30);
-      plantFruit(svg, 11, 21, 1.3, false);
-      plantFruit(svg, 21, 21, 1.3, false);
+      svg.appendChild(svgNode('path', { d: 'M16 28 Q13 22 9.8 18', class: 'plant-stem' }));
+      svg.appendChild(svgNode('path', { d: 'M16 28 Q19 22 22.2 18', class: 'plant-stem' }));
+      plantLeaf(svg, 9.4, 18.2, 3.4, 1.6, 42);
+      plantLeaf(svg, 22.6, 18.2, 3.4, 1.6, -42);
+      plantLeaf(svg, 13.2, 23.2, 2.7, 1.3, 30);
+      plantLeaf(svg, 18.8, 23.2, 2.7, 1.3, -30);
+      plantFruit(svg, 11, 21.4, 1.4, false);
+      plantFruit(svg, 21, 21.4, 1.4, false);
       return svg;
     }
-    svg.setAttribute('class', 'plant-art plant-art-' + stage + (bloom ? ' plant-art-bloom' : ''));
-    if (stage === 'seedling') {
-      svg.appendChild(svgNode('path', { d: 'M16 27 L16 21', class: 'plant-stem' }));
-      plantLeaf(svg, 12.8, 21.6, 2.9, 1.7, -28);
-      plantLeaf(svg, 19.2, 21.6, 2.9, 1.7, 28);
-      svg.appendChild(svgNode('circle', { cx: 16, cy: 20, r: 1.5, class: 'plant-leaf' }));
-      return svg;
+    var level = { seedling: 0, growing: 1, fruiting: 2, filling: 3, ripe: 4 }[stage] || 0;
+    svg.setAttribute('class', 'plant-art plant-art-' + stage + ' plant-type-' + type + (bloom ? ' plant-art-bloom' : ''));
+    if (type === 'root') {
+      rootArt(svg, level);
+    } else if (type === 'leafy') {
+      leafyArt(svg, level);
+    } else if (type === 'fruiting') {
+      fruitingArt(svg, level);
+    } else if (type === 'vining') {
+      viningArt(svg, level);
+    } else if (type === 'flower') {
+      flowerArt(svg, level);
+    } else {
+      herbArt(svg, level);
     }
-    if (stage === 'growing') {
-      svg.appendChild(svgNode('path', { d: 'M16 27 L16 13', class: 'plant-stem' }));
-      plantLeaf(svg, 11.6, 21, 3.8, 2, -25);
-      plantLeaf(svg, 20.4, 21, 3.8, 2, 25);
-      plantLeaf(svg, 12.4, 16.4, 3.3, 1.8, -32);
-      plantLeaf(svg, 19.6, 16.4, 3.3, 1.8, 32);
-      svg.appendChild(svgNode('circle', { cx: 16, cy: 12.1, r: 1.7, class: 'plant-leaf' }));
-      return svg;
+    if (stage === 'ripe') {
+      plantGlint(svg);
     }
-    if (stage === 'fruiting') {
-      svg.appendChild(svgNode('path', { d: 'M16 27 L16 12.6', class: 'plant-stem' }));
-      plantLeaf(svg, 11.4, 21, 4, 2.1, -24);
-      plantLeaf(svg, 20.6, 21, 4, 2.1, 24);
-      plantLeaf(svg, 12, 16.2, 3.5, 1.9, -30);
-      plantLeaf(svg, 20, 16.2, 3.5, 1.9, 30);
-      svg.appendChild(svgNode('circle', { cx: 16, cy: 11.4, r: 1.9, class: 'plant-leaf' }));
-      var rSmall = bloom ? 1.5 : 2;
-      plantFruit(svg, 9.8, 15.4, rSmall, bloom);
-      plantFruit(svg, 22.2, 15.4, rSmall, bloom);
-      return svg;
+    return svg;
+  }
+
+  function coverFlower(svg, cx, cy, r, tone) {
+    svg.appendChild(svgNode('circle', { cx: cx, cy: cy, r: r, class: 'cover-petal cover-petal-' + tone }));
+    svg.appendChild(svgNode('circle', { cx: cx, cy: cy, r: r * 0.38, class: 'cover-flower-center' }));
+  }
+
+  // Small drawn cover for meadow and lawn tiles: grass tufts, clover and flowers.
+  function coverArt(cover, blooming) {
+    var svg = svgNode('svg', { viewBox: '0 0 32 32', class: 'cover-art cover-art-' + cover + (blooming ? ' is-blooming' : ''), 'aria-hidden': 'true', focusable: 'false' });
+    var blades = [
+      'M5 27 Q4 21 7 16 Q7 22 8 27 Z',
+      'M12 28 Q11 20 14 14 Q14 21 15 28 Z',
+      'M20 28 Q21 21 19 15 Q23 21 23 28 Z',
+      'M26 27 Q28 21 25 17 Q29 21 29 27 Z'
+    ];
+    for (var b = 0; b < blades.length; b += 1) {
+      svg.appendChild(svgNode('path', { d: blades[b], class: b % 2 === 0 ? 'cover-grass' : 'cover-grass cover-grass-light' }));
     }
-    if (stage === 'filling') {
-      svg.appendChild(svgNode('path', { d: 'M16 27 L16 11.4', class: 'plant-stem' }));
-      plantLeaf(svg, 11, 21.4, 4.2, 2.2, -24);
-      plantLeaf(svg, 21, 21.4, 4.2, 2.2, 24);
-      plantLeaf(svg, 11.4, 16.2, 3.8, 2, -30);
-      plantLeaf(svg, 20.6, 16.2, 3.8, 2, 30);
-      svg.appendChild(svgNode('circle', { cx: 16, cy: 10.4, r: 2.1, class: 'plant-leaf' }));
-      var rMid = bloom ? 2.2 : 3;
-      plantFruit(svg, 9.4, 17.4, rMid, bloom);
-      plantFruit(svg, 22.6, 17.4, rMid, bloom);
-      plantFruit(svg, 16, 13.6, rMid, bloom);
-      return svg;
+    if (cover === 'meadow') {
+      if (blooming) {
+        coverFlower(svg, 8.4, 13, 2.7, 'coral');
+        coverFlower(svg, 16.8, 8.6, 3, 'yellow');
+        coverFlower(svg, 24.2, 13.4, 2.6, 'white');
+        coverFlower(svg, 15.2, 18.4, 2.1, 'coral');
+      } else {
+        coverFlower(svg, 10, 15, 1.7, 'yellow');
+        coverFlower(svg, 22, 16, 1.6, 'white');
+      }
+    } else {
+      svg.appendChild(svgNode('circle', { cx: 9.4, cy: 15.4, r: 2.1, class: 'cover-clover' }));
+      svg.appendChild(svgNode('circle', { cx: 22.4, cy: 15, r: 2, class: 'cover-clover cover-clover-light' }));
+      svg.appendChild(svgNode('circle', { cx: 14.8, cy: 9.8, r: 1.8, class: 'cover-clover' }));
+      if (blooming) {
+        coverFlower(svg, 11, 12.6, 1.6, 'white');
+        coverFlower(svg, 22.8, 10.6, 1.7, 'yellow');
+        coverFlower(svg, 17.6, 19, 1.5, 'white');
+      }
     }
-    // ripe
-    svg.appendChild(svgNode('path', { d: 'M16 27 L16 10.6', class: 'plant-stem' }));
-    plantLeaf(svg, 10.6, 21.6, 4.4, 2.3, -24);
-    plantLeaf(svg, 21.4, 21.6, 4.4, 2.3, 24);
-    plantLeaf(svg, 10.8, 16.2, 4, 2.1, -30);
-    plantLeaf(svg, 21.2, 16.2, 4, 2.1, 30);
-    svg.appendChild(svgNode('circle', { cx: 16, cy: 9.6, r: 2.1, class: 'plant-leaf' }));
-    var rBig = bloom ? 2.7 : 3.8;
-    plantFruit(svg, 8.8, 18, rBig, bloom);
-    plantFruit(svg, 23.2, 18, rBig, bloom);
-    plantFruit(svg, 16, 14.6, rBig, bloom);
-    plantFruit(svg, 12.6, 23.2, rBig * 0.82, bloom);
-    plantFruit(svg, 19.4, 23.2, rBig * 0.82, bloom);
+    return svg;
+  }
+
+  function cropIconNode(cropId) {
+    var wrap = el('span', 'crop-art crop-' + cropId);
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(plantArt('ripe', cropId));
+    return wrap;
+  }
+
+  // Drawn tree for a structure tile: round canopy, trunk, blossoms or fruit.
+  function treeArt(kind, ready) {
+    var svg = svgNode('svg', { viewBox: '0 0 32 32', class: 'tree-art tree-art-' + kind + (ready ? ' is-ready' : ''), 'aria-hidden': 'true', focusable: 'false' });
+    svg.appendChild(svgNode('ellipse', { cx: 16, cy: 28, rx: 8.6, ry: 2.2, class: 'tree-shadow' }));
+    svg.appendChild(svgNode('path', { d: 'M13.8 28 L14.3 21 Q15 19 16 19 Q17 19 17.7 21 L18.2 28 Z', class: 'tree-trunk' }));
+    svg.appendChild(svgNode('circle', { cx: 11.6, cy: 17.6, r: 6.2, class: 'tree-canopy tree-canopy-dark' }));
+    svg.appendChild(svgNode('circle', { cx: 20.4, cy: 17.6, r: 6.2, class: 'tree-canopy tree-canopy-dark' }));
+    svg.appendChild(svgNode('circle', { cx: 16, cy: 13.8, r: 7.2, class: 'tree-canopy' }));
+    svg.appendChild(svgNode('circle', { cx: 16, cy: 19.6, r: 5.8, class: 'tree-canopy' }));
+    svg.appendChild(svgNode('circle', { cx: 12.1, cy: 12.6, r: 3.1, class: 'tree-canopy-light' }));
+    svg.appendChild(svgNode('circle', { cx: 20.3, cy: 14.8, r: 2.6, class: 'tree-canopy-light' }));
+    svg.appendChild(svgNode('circle', { cx: 15.4, cy: 20.8, r: 2.2, class: 'tree-canopy-light' }));
+    if (kind === 'tree_apple' || kind === 'tree_pear') {
+      if (ready) {
+        if (kind === 'tree_apple') {
+          plantFruit(svg, 11.2, 16.8, 2.2, false);
+          plantFruit(svg, 20.6, 18, 2.2, false);
+          plantFruit(svg, 15.4, 22.2, 2, false);
+        } else {
+          svg.appendChild(svgNode('ellipse', { cx: 11.2, cy: 17.4, rx: 1.9, ry: 2.5, class: 'plant-fruit' }));
+          svg.appendChild(svgNode('ellipse', { cx: 20.4, cy: 18.6, rx: 1.9, ry: 2.5, class: 'plant-fruit' }));
+          svg.appendChild(svgNode('ellipse', { cx: 15.6, cy: 22.2, rx: 1.8, ry: 2.3, class: 'plant-fruit' }));
+        }
+        plantGlint(svg);
+      } else {
+        svg.appendChild(svgNode('circle', { cx: 11.8, cy: 16.8, r: 1.5, class: 'tree-blossom' }));
+        svg.appendChild(svgNode('circle', { cx: 20.2, cy: 18.2, r: 1.5, class: 'tree-blossom' }));
+        svg.appendChild(svgNode('circle', { cx: 15.6, cy: 21.8, r: 1.4, class: 'tree-blossom' }));
+        svg.appendChild(svgNode('circle', { cx: 16.2, cy: 11.8, r: 1.3, class: 'tree-blossom' }));
+      }
+    }
     return svg;
   }
 
@@ -314,6 +589,12 @@
       btn.lastChild.setAttribute('aria-hidden', 'true');
       btn.appendChild(el('span', 'cell-plant'));
       btn.lastChild.setAttribute('aria-hidden', 'true');
+      btn.appendChild(el('span', 'cell-preview'));
+      btn.lastChild.setAttribute('aria-hidden', 'true');
+      btn.appendChild(el('span', 'cell-bee'));
+      btn.lastChild.setAttribute('aria-hidden', 'true');
+      btn.appendChild(el('span', 'cell-butterfly'));
+      btn.lastChild.setAttribute('aria-hidden', 'true');
       btn.appendChild(el('span', 'cell-water'));
       btn.lastChild.setAttribute('aria-hidden', 'true');
       btn.appendChild(el('span', 'cell-alert'));
@@ -341,9 +622,10 @@
     btn.tabIndex = focusable ? 0 : -1;
   }
 
-  function refreshGameGrid(container, state, ui) {
+  function refreshGameGrid(container, state, ui, profile) {
     var hour = state.clock ? state.clock.hour : undefined;
     var shade = Core.computeShade(state, hour);
+    var lightProfile = profile || Core.fieldLight(state);
     container.dataset.view = String(ui.view);
     if (state.clock) {
       container.dataset.phase = Core.sunInfo(state, hour).phase;
@@ -354,9 +636,9 @@
       var btn = buttons[idx];
       var cell = state.grid[idx];
       var col = Core.colOf(idx);
-      var ready = cell.kind === 'bed' && Core.isHarvestable(state, idx, shade);
-      var treeReady = cell.kind === 'structure' && (cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx, shade);
-      var status = cell.kind === 'bed' ? Core.plantStatus(state, idx, shade) : null;
+      var ready = cell.kind === 'bed' && Core.isHarvestable(state, idx);
+      var treeReady = cell.kind === 'structure' && (cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx);
+      var status = cell.kind === 'bed' ? Core.plantStatus(state, idx, lightProfile) : null;
       var classes = ['cell', 'cell-kind-' + cell.kind, viewClass(col), 'shade-' + shade[idx]];
       if (cell.kind === 'structure' && cell.structureAnchor !== null && cell.structureAnchor !== undefined && cell.structureAnchor !== idx) {
         classes.push('cell-structure-part');
@@ -370,8 +652,25 @@
           classes.push('barrel-spot');
         }
       }
+      if (cell.kind === 'path') {
+        classes.push('cell-path', 'cell-path-' + cell.path);
+      }
+      if (cell.kind === 'irrigation') {
+        classes.push('cell-irrigation', 'cell-' + cell.irrigation);
+        classes.push(Core.irrigationConnected(state, idx) ? 'is-connected' : 'is-disconnected');
+      }
       if (cell.kind === 'bed' && cell.raised) {
         classes.push('cell-raised');
+      }
+      if (cell.kind === 'bed' && cell.greenhouse) {
+        classes.push('cell-greenhouse');
+        classes.push(cell.structureAnchor === idx ? 'cell-greenhouse-anchor' : 'cell-greenhouse-part');
+      }
+      if (cell.kind === 'bed' && cell.bedCover) {
+        classes.push('cell-bed-cover', 'cell-bed-cover-' + cell.bedCover);
+      }
+      if (cell.kind === 'structure' && cell.whitewashed && Core.STRUCTURES[cell.structure] && Core.STRUCTURES[cell.structure].tree) {
+        classes.push('cell-whitewashed');
       }
       if (cell.kind === 'grass' && cell.cover) {
         classes.push('cell-cover', 'cell-cover-' + cell.cover);
@@ -391,6 +690,9 @@
       if (cell.kind === 'bed' && !cell.crop && !cell.method) {
         classes.push('cell-bed-empty');
       }
+      if (cell.kind === 'bed' && status && (cell.crop === 'marigold' || cell.method === 'green_manure') && (status.stage === 'fruiting' || status.stage === 'filling' || status.stage === 'ripe')) {
+        classes.push('is-blooming');
+      }
       if (status) {
         classes.push('has-plant', 'stage-' + status.stage);
         if (status.level === 'warning') {
@@ -409,15 +711,27 @@
         classes.push('is-tab-start');
       }
       btn.className = classes.join(' ');
-      btn.setAttribute('aria-label', describeField(state, idx, shade));
+      btn.setAttribute('aria-label', describeField(state, idx, shade, lightProfile, status));
       btn.setAttribute('aria-pressed', selected === idx ? 'true' : 'false');
       setCellTab(btn, selected === idx || (selected === null && idx === 0));
       var icon = btn.querySelector('.cell-icon');
       var badge = btn.querySelector('.cell-badge');
       var plantEl = btn.querySelector('.cell-plant');
+      var previewEl = btn.querySelector('.cell-preview');
       var waterEl = btn.querySelector('.cell-water');
       var alertEl = btn.querySelector('.cell-alert');
-      icon.textContent = cellIcon(cell, idx, state);
+      clear(icon);
+      if (cell.kind === 'grass' && cell.cover) {
+        var bloomCover = (cell.cover === 'meadow' && cell.coverAge >= Core.MEADOW_BLOOM_WEEKS) || (cell.cover === 'lawn' && cell.coverAge >= Core.LAWN_FLOWER_WEEKS);
+        icon.appendChild(coverArt(cell.cover, bloomCover));
+      } else if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure] && Core.STRUCTURES[cell.structure].tree && (cell.structureAnchor === null || cell.structureAnchor === undefined || cell.structureAnchor === idx)) {
+        icon.appendChild(treeArt(cell.structure, treeReady));
+      } else {
+        icon.textContent = cellIcon(cell, idx, state);
+      }
+      if (previewEl) {
+        previewEl.textContent = selected === idx ? '+' : '';
+      }
       clear(plantEl);
       if (status) {
         plantEl.appendChild(plantArt(status.stage, cell.crop || 'green_manure'));
@@ -470,8 +784,12 @@
       btn.setAttribute('aria-label', label);
       btn.setAttribute('aria-pressed', isAnchor ? 'true' : 'false');
       setCellTab(btn, isAnchor || (preview.anchorIdx === null && idx === 0));
-      btn.querySelector('.cell-icon').textContent = '';
+      clear(btn.querySelector('.cell-icon'));
       btn.querySelector('.cell-badge').textContent = isAnchor && !preview.valid ? '!' : '';
+      var setupPreview = btn.querySelector('.cell-preview');
+      if (setupPreview) {
+        setupPreview.textContent = isAnchor && preview.valid ? '+' : '';
+      }
     }
   }
 
@@ -510,24 +828,204 @@
       if (cell.kind === 'structure' && Core.STRUCTURES[cell.structure] && Core.STRUCTURES[cell.structure].tree && (cell.structureAnchor === null || cell.structureAnchor === undefined || cell.structureAnchor === i)) {
         trees += 1;
       }
-      if (Core.isHarvestable(state, i, shade)) {
+      if (Core.isHarvestable(state, i)) {
         ready += 1;
       }
     }
     return t('garden.summary', { beds: beds, planted: planted, trees: trees, shaded: shaded, ready: ready });
   }
 
+  // Weekly light overview for the whole plot: sun hours from the weather and
+  // the time-weighted shade share averaged over all garden fields.
+  function gardenLightSummary(state, profile) {
+    profile = profile || Core.fieldLight(state);
+    var sum = 0;
+    var count = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      if (state.grid[i].kind === 'lodge') {
+        continue;
+      }
+      sum += profile.shadeRatio[i];
+      count += 1;
+    }
+    var shadePercent = count > 0 ? Math.round(sum / count * 100) : 0;
+    return t('garden.lightSummary', {
+      sunHours: I18n.formatNumber(profile.sunHours),
+      shadePercent: I18n.formatNumber(shadePercent)
+    });
+  }
+
+  function budgetSummary(plan) {
+    return t('budget.summary', {
+      start: I18n.formatMoney(plan.start),
+      monthly: I18n.formatMoney(plan.monthly),
+      weeks: I18n.formatNumber(Core.BUDGET_PERIOD_WEEKS)
+    });
+  }
+
+  function goalText(goal) {
+    return t('campaign.goal.' + goal.key, { target: I18n.formatNumber(goal.target) });
+  }
+
+  function goalProgress(goal) {
+    if (goal.atMost && goal.target === 0) {
+      return I18n.formatNumber(goal.value);
+    }
+    return t('campaign.goalProgress', {
+      value: I18n.formatNumber(goal.value),
+      target: I18n.formatNumber(goal.target)
+    });
+  }
+
+  function renderCampaignList(container, completed) {
+    if (!container) {
+      return;
+    }
+    clear(container);
+    var doneMap = completed || {};
+    var doneCount = 0;
+    for (var c = 0; c < Core.CAMPAIGN_IDS.length; c += 1) {
+      var id = Core.CAMPAIGN_IDS[c];
+      var sc = Core.CAMPAIGNS[id];
+      var done = Boolean(doneMap[id]);
+      if (done) {
+        doneCount += 1;
+      }
+      var unlocked = c === 0 || Boolean(doneMap[Core.CAMPAIGN_IDS[c - 1]]);
+      var card = el('article', 'campaign-card' + (done ? ' is-done' : '') + (unlocked ? '' : ' is-locked'));
+      card.dataset.scenario = id;
+      var head = el('div', 'campaign-card-head');
+      var num = el('span', 'campaign-number', String(sc.number));
+      num.setAttribute('aria-hidden', 'true');
+      head.appendChild(num);
+      var headText = el('div', 'campaign-card-titles');
+      headText.appendChild(el('p', 'campaign-difficulty difficulty-' + sc.difficulty, t('campaign.difficulty.' + sc.difficulty)));
+      headText.appendChild(el('h2', null, t('campaign.scenario.' + id + '.title')));
+      head.appendChild(headText);
+      if (done) {
+        head.appendChild(el('span', 'campaign-done-badge', t('campaign.completed')));
+      }
+      card.appendChild(head);
+      card.appendChild(el('p', 'campaign-desc', t('campaign.scenario.' + id + '.desc')));
+      card.appendChild(el('p', 'campaign-meta', t('campaign.meta', {
+        start: I18n.formatMoney(sc.budget.start),
+        monthly: I18n.formatMoney(sc.budget.monthly),
+        from: I18n.formatNumber(sc.startWeek),
+        to: I18n.formatNumber(sc.endWeek)
+      })));
+      var goalList = el('ul', 'campaign-card-goals');
+      for (var g = 0; g < sc.goals.length; g += 1) {
+        goalList.appendChild(el('li', null, goalText(sc.goals[g])));
+      }
+      card.appendChild(goalList);
+      var btn = makeButton('campaign-start-' + id, null, unlocked ? t(done ? 'campaign.replay' : 'campaign.start') : t('campaign.locked'), unlocked ? 'btn-primary' : 'btn-quiet');
+      if (unlocked) {
+        btn.dataset.campaignStart = id;
+      } else {
+        btn.disabled = true;
+      }
+      card.appendChild(btn);
+      container.appendChild(card);
+    }
+    setText('campaign-progress', t('campaign.progress', {
+      done: I18n.formatNumber(doneCount),
+      total: I18n.formatNumber(Core.CAMPAIGN_IDS.length)
+    }));
+  }
+
+  function renderCampaignPanel(state) {
+    var panel = document.getElementById('campaign-panel');
+    if (!panel) {
+      return;
+    }
+    var status = Core.campaignStatus(state);
+    if (!status) {
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    setText('campaign-panel-title', t('campaign.panelTitle', {
+      number: I18n.formatNumber(status.number),
+      title: t('campaign.scenario.' + status.id + '.title')
+    }));
+    setText('campaign-panel-meta', t('campaign.panelMeta', {
+      difficulty: t('campaign.difficulty.' + status.difficulty),
+      week: I18n.formatNumber(status.endWeek)
+    }));
+    var list = document.getElementById('campaign-panel-goals');
+    if (list) {
+      clear(list);
+      for (var i = 0; i < status.goals.length; i += 1) {
+        var goal = status.goals[i];
+        var item = el('li', 'campaign-goal ' + (goal.done ? 'goal-done' : 'goal-open'));
+        var check = el('span', 'goal-check', goal.done ? '✓' : '○');
+        check.setAttribute('aria-hidden', 'true');
+        item.appendChild(check);
+        item.appendChild(el('span', 'goal-text', goalText(goal) + ' – ' + goalProgress(goal)));
+        list.appendChild(item);
+      }
+    }
+    var tip = '';
+    if (status.complete && status.earlyFinish) {
+      tip = t('campaign.tip.finish');
+    } else if (status.complete) {
+      tip = t('campaign.tip.hold', { week: I18n.formatNumber(status.endWeek) });
+    } else if (status.id === 'tutorial') {
+      var beds = 0;
+      var planted = 0;
+      var ripe = false;
+      for (var k = 0; k < state.grid.length; k += 1) {
+        var cell = state.grid[k];
+        if (cell.kind !== 'bed') {
+          continue;
+        }
+        beds += 1;
+        if (cell.crop || cell.method === 'green_manure') {
+          planted += 1;
+        }
+        if (cell.crop && !cell.withered && Core.isHarvestable(state, k)) {
+          ripe = true;
+        }
+      }
+      if (beds === 0) {
+        tip = t('campaign.tip.tutorial.build');
+      } else if (planted === 0) {
+        tip = t('campaign.tip.tutorial.plant');
+      } else if (ripe) {
+        tip = t('campaign.tip.tutorial.harvest');
+      } else {
+        tip = t('campaign.tip.tutorial.grow');
+      }
+    } else {
+      tip = t('campaign.scenario.' + status.id + '.tip');
+    }
+    setText('campaign-panel-tip', tip);
+  }
+
   function renderHud(state) {
     var score = Core.scoreState(state);
     var rules = score.rules;
     setText('hud-season', t('season.' + Core.seasonForWeek(state.week)));
-    setText('hud-week', t('hud.week', { week: state.week, max: Core.END_WEEK }));
+    var maxWeek = Core.END_WEEK;
+    if (state.mode === 'campaign' && state.campaign && Core.CAMPAIGNS[state.campaign.id]) {
+      maxWeek = Core.CAMPAIGNS[state.campaign.id].endWeek;
+    }
+    setText('hud-week', t('hud.week', { week: state.week, max: maxWeek }));
     setText('hud-weather', t('weather.' + state.weather.type));
-    setText('hud-weather-detail', t('hud.tempRain', { temp: I18n.formatNumber(state.weather.temp), rain: I18n.formatNumber(state.weather.rain) }));
+    setText('hud-weather-detail', t('hud.tempRain', {
+      temp: I18n.formatNumber(state.weather.temp),
+      rain: I18n.formatNumber(state.weather.rain),
+      sunHours: I18n.formatNumber(state.weather.sunHours)
+    }));
     setText('hud-budget', I18n.formatMoney(state.budget));
+    setText('hud-budget-detail', budgetSummary(state.budgetPlan || Core.budgetPlanFor('hobby')));
     if (state.supply === 'tap') {
       setText('hud-water', t('setup.supplyTap'));
-      setText('hud-water-detail', t('hud.tapDetail', { liters: I18n.formatNumber(state.water.used) }));
+      if (state.water.capacity > 0) {
+        setText('hud-water-detail', t('hud.tapDetailRain', { liters: I18n.formatNumber(state.water.used), stored: I18n.formatNumber(state.water.stored) }));
+      } else {
+        setText('hud-water-detail', t('hud.tapDetail', { liters: I18n.formatNumber(state.water.used) }));
+      }
     } else {
       setText('hud-water', t('hud.rainDetail', { stored: I18n.formatNumber(state.water.stored), capacity: I18n.formatNumber(state.water.capacity) }));
       setText('hud-water-detail', t('setup.supplyRain'));
@@ -539,7 +1037,12 @@
     } else {
       setText('hud-rules', t('hud.rulesOk'));
     }
-    setText('hud-rules-detail', t('rules.productive', { percent: I18n.formatNumber(rules.productivePercent), need: I18n.formatNumber(Core.MIN_PRODUCTIVE_PERCENT) }));
+    var areas = rules.areas || Core.areaShares(state);
+    setText('hud-rules-detail', t('rules.areaLine', {
+      grow: I18n.formatNumber(areas.growingPercent),
+      sealed: I18n.formatNumber(areas.sealedPercent),
+      leisure: I18n.formatNumber(areas.leisurePercent)
+    }));
     renderRules(state);
   }
 
@@ -574,6 +1077,8 @@
         var text;
         if (issue.code === 'hedge' || issue.code === 'quiet') {
           text = t('rules.issue.' + issue.code, { count: issue.count });
+        } else if (issue.code === 'sealed' || issue.code === 'leisure') {
+          text = t('error.' + issue.code + 'Limit');
         } else {
           text = t('rules.issue.' + issue.code, { percent: I18n.formatNumber(issue.percent), need: I18n.formatNumber(Core.MIN_PRODUCTIVE_PERCENT) });
         }
@@ -586,8 +1091,7 @@
     container.appendChild(el('p', 'info-line' + (extraClass ? ' ' + extraClass : ''), text));
   }
 
-  function addPlantStatusLines(container, state, idx, shade) {
-    var status = Core.plantStatus(state, idx, shade);
+  function addPlantStatusLines(container, status) {
     if (!status) {
       return;
     }
@@ -598,7 +1102,7 @@
     }
   }
 
-  function renderInfo(state, idx, shade) {
+  function renderInfo(state, idx, shade, profile, status) {
     var info = document.getElementById('cell-info');
     clear(info);
     if (idx === null) {
@@ -606,8 +1110,42 @@
       return;
     }
     var cell = state.grid[idx];
+    var lightProfile = profile || Core.fieldLight(state);
+    var fieldLight = cell.kind !== 'lodge' ? Core.fieldLightAt(state, idx, lightProfile) : null;
+    if (cell.kind === 'bed') {
+      status = status || Core.plantStatus(state, idx, lightProfile);
+    }
     var sun = sunLabelFor(state, shade[idx]);
-    info.appendChild(el('p', 'info-main', describeField(state, idx, shade)));
+    function addBedWaterInfo(cell) {
+      var connected = Core.isIrrigated(state, idx);
+      if (connected) {
+        addInfoLine(info, t('info.irrigated'), 'info-ok');
+      } else if (cell.manualWater === state.week) {
+        addInfoLine(info, t('info.wateredNow'), 'info-ok');
+      } else {
+        addInfoLine(info, t('info.waterByHand'));
+      }
+    }
+    info.appendChild(el('p', 'info-main', describeField(state, idx, shade, lightProfile, status)));
+    if (cell.kind === 'bed' && cell.bedCover) {
+      addInfoLine(info, t('info.cover.' + cell.bedCover), 'info-ok');
+    }
+    if (cell.kind === 'path') {
+      addInfoLine(info, t(cell.path === 'gravel' ? 'path.desc.gravel' : 'path.desc.concrete'));
+      return;
+    }
+    if (cell.kind === 'irrigation') {
+      var irrOn = Core.irrigationConnected(state, idx);
+      addInfoLine(info, t('irrigation.desc'));
+      addInfoLine(info, t(irrOn ? 'info.irrigationConnected' : 'info.irrigationDisconnected'), irrOn ? 'info-ok' : 'info-warn');
+      return;
+    }
+    if (fieldLight) {
+      addInfoLine(info, t('info.fieldLight', {
+        sunHours: I18n.formatNumber(fieldLight.sunHours),
+        shadePercent: I18n.formatNumber(Math.round(fieldLight.shadeRatio * 100))
+      }));
+    }
     if (cell.kind === 'grass') {
       if (cell.cover === 'meadow') {
         addInfoLine(info, t('info.meadow', { age: I18n.formatNumber(cell.coverAge) }));
@@ -619,9 +1157,8 @@
       return;
     }
     if (cell.kind === 'lodge') {
-      addInfoLine(info, t('info.area', { area: I18n.formatNumber(state.lodge.area) }));
       addInfoLine(info, t('info.lodge', { kind: t('info.lodgeKind.' + state.lodge.kind), area: I18n.formatNumber(state.lodge.area) }));
-      if (state.supply === 'rain') {
+      if (state.supply === 'rain' || state.water.capacity > 0) {
         addInfoLine(info, t('info.waterStore', { stored: I18n.formatNumber(state.water.stored), capacity: I18n.formatNumber(state.water.capacity) }));
       }
       return;
@@ -630,12 +1167,17 @@
       if (cell.withered) {
         addInfoLine(info, t('plant.stage.withered'), 'info-problem');
         addInfoLine(info, '! ' + t('plant.alert.withered'), 'info-problem');
+        if (cell.greenhouse) {
+          addInfoLine(info, t('info.greenhouse') + ' · ' + Core.greenhouseSize(state) + '/' + Core.STRUCTURES.greenhouse.maxTiles + ' m²');
+        }
         return;
       }
       if (!cell.crop && cell.method !== 'green_manure') {
         addInfoLine(info, t('info.fertility', { fertility: cell.fertility }));
         addInfoLine(info, t('info.sun', { sun: sun }));
-        if (cell.raised) {
+        if (cell.greenhouse) {
+          addInfoLine(info, t('info.greenhouse') + ' · ' + Core.greenhouseSize(state) + '/' + Core.STRUCTURES.greenhouse.maxTiles + ' m²');
+        } else if (cell.raised) {
           addInfoLine(info, t('info.raised'));
         }
         if (cell.bedMaterial) {
@@ -650,24 +1192,33 @@
         return;
       }
       if (cell.method === 'green_manure') {
-        addPlantStatusLines(info, state, idx, shade);
+        addPlantStatusLines(info, status);
         addInfoLine(info, t('info.progress', { progress: Math.min(100, Math.round(cell.growth / 8 * 100)) }));
         if (cell.growth >= 8) {
           addInfoLine(info, t('info.ready'), 'info-ok');
         }
         addInfoLine(info, t('info.greenManure'));
-        addInfoLine(info, t('info.waterNeed', { liters: I18n.formatNumber(Core.waterNeedFor(state, idx, state.weather, shade)) }));
+        if (cell.greenhouse) {
+          addInfoLine(info, t('info.greenhouse') + ' · ' + Core.greenhouseSize(state) + '/' + Core.STRUCTURES.greenhouse.maxTiles + ' m²');
+        }
+        addBedWaterInfo(cell);
+        addInfoLine(info, t('info.waterNeed', { liters: I18n.formatNumber(status.waterNeed) }));
         return;
       }
       var crop = Core.CROPS[cell.crop];
-      addPlantStatusLines(info, state, idx, shade);
+      addPlantStatusLines(info, status);
+      addInfoLine(info, t('info.lightPref.' + crop.light, {
+        percent: I18n.formatNumber(Math.round(fieldLight.quality * 100))
+      }), fieldLight.alert ? 'info-warn' : 'info-ok');
       addInfoLine(info, t('info.progress', { progress: Math.min(100, Math.round(cell.growth / crop.growWeeks * 100)) }));
       if (cell.growth >= crop.growWeeks) {
         addInfoLine(info, t('info.ready'), 'info-ok');
       }
       addInfoLine(info, t('info.health', { health: Math.round(cell.health) }));
       addInfoLine(info, t('info.method', { method: t('method.' + cell.method), description: t('method.desc.' + cell.method) }));
-      if (cell.raised) {
+      if (cell.greenhouse) {
+        addInfoLine(info, t('info.greenhouse'));
+      } else if (cell.raised) {
         addInfoLine(info, t('info.raised'));
       }
       if (cell.bedMaterial) {
@@ -676,7 +1227,8 @@
       if (cell.leafMulch) {
         addInfoLine(info, t('info.leafMulch'));
       }
-      addInfoLine(info, t('info.waterNeed', { liters: I18n.formatNumber(Core.waterNeedFor(state, idx, state.weather, shade)) }));
+      addBedWaterInfo(cell);
+      addInfoLine(info, t('info.waterNeed', { liters: I18n.formatNumber(status.waterNeed) }));
       addInfoLine(info, t('info.fertility', { fertility: cell.fertility }));
       if (cell.lastFamily === crop.family) {
         addInfoLine(info, t('info.rotationWarning', { family: t('family.' + crop.family) }), 'info-warn');
@@ -700,7 +1252,12 @@
       }
       if (sdef.tree) {
         if (sdef.harvest) {
-          addInfoLine(info, cell.harvested ? t('info.treeHarvested') : t('info.treeHarvest', { from: sdef.harvest[0], to: sdef.harvest[1] }));
+          if (cell.frostLost) {
+            addInfoLine(info, t('info.frostLost'), 'info-problem');
+          } else {
+            addInfoLine(info, cell.harvested ? t('info.treeHarvested') : t('info.treeHarvest', { from: sdef.harvest[0], to: sdef.harvest[1] }));
+            addInfoLine(info, cell.whitewashed ? t('info.whitewashed') : t('info.notWhitewashed'), cell.whitewashed ? 'info-ok' : 'info-warn');
+          }
         }
         addInfoLine(info, t('info.treeShade'), 'info-warn');
         addInfoLine(info, t('info.treeLeaves'));
@@ -711,9 +1268,13 @@
       if (id === 'compost') {
         addInfoLine(info, t('info.compostBin', { amount: state.compost }));
       }
+      if (id === 'sprinkler') {
+        var sprOn = Core.sprinklerConnected(state, idx);
+        addInfoLine(info, t(sprOn ? 'info.irrigationConnected' : 'info.irrigationDisconnected'), sprOn ? 'info-ok' : 'info-warn');
+      }
       if (sdef.capacity) {
         addInfoLine(info, t('info.structureRain', { capacity: I18n.formatNumber(sdef.capacity) }));
-        if (state.supply === 'rain') {
+        if (state.supply === 'rain' || state.water.capacity > 0) {
           addInfoLine(info, t('info.waterStore', { stored: I18n.formatNumber(state.water.stored), capacity: I18n.formatNumber(state.water.capacity) }));
         }
       }
@@ -751,16 +1312,35 @@
         }
       }
     }
-    var ico = el('span', 'option-icon', icon);
+    var ico = el('span', 'option-icon');
     ico.setAttribute('aria-hidden', 'true');
+    if (icon && icon.nodeType === 1) {
+      ico.appendChild(icon);
+    } else {
+      ico.textContent = icon || '';
+    }
     btn.appendChild(ico);
     btn.appendChild(el('span', 'option-label', label));
     return btn;
   }
 
+  // Bed covers offer the same choices on empty and planted beds.
+  function pushBedCoverItems(list, cell, workOk) {
+    if (!workOk || cell.greenhouse) {
+      return;
+    }
+    if (cell.bedCover) {
+      list.push({ icon: '🧹', label: t('action.removeCover'), action: 'remove-cover', quiet: true });
+      return;
+    }
+    list.push({ icon: Core.BED_COVERS.net.icon, label: t('action.coverBed', { cover: t('bedCover.net'), cost: money(Core.BED_COVERS.net.cost) }), action: 'cover-net', quiet: true });
+    list.push({ icon: Core.BED_COVERS.tarp.icon, label: t('action.coverBed', { cover: t('bedCover.tarp'), cost: money(Core.BED_COVERS.tarp.cost) }), action: 'cover-tarp', quiet: true });
+  }
+
   // Renders every action that is possible on this field right now as a direct
   // button: filtered by season/week and by the permitted hours for noisy work.
-  function renderFieldOptions(state, idx, ui) {
+  function renderFieldOptions(state, idx, ui, profile) {
+    var lightProfile = profile || Core.fieldLight(state);
     var box = document.getElementById('cell-actions');
     if (!box) {
       return;
@@ -774,7 +1354,7 @@
       box.appendChild(el('p', 'hint opt-hint', t('error.finished')));
       return;
     }
-    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+    if (!state.clock || !state.clock.running) {
       box.appendChild(el('p', 'hint opt-hint', t('error.roundClosed')));
       return;
     }
@@ -782,8 +1362,8 @@
     if (cell.kind === 'lodge') {
       return;
     }
-    var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
     var week = state.week;
+    var workOk = Core.isWorkTime(state);
     var noisyOk = Core.isNoisyTime(state);
     var mats = state.materials || { leaves: 0, wood: 0, chips: 0 };
     var added = 0;
@@ -808,6 +1388,11 @@
       box.appendChild(el('p', 'hint opt-hint', text));
     }
 
+    if (!workOk) {
+      hint(t('field.restNow'));
+      return;
+    }
+
     if (cell.kind === 'grass') {
       if (cell.cover === 'meadow') {
         addGroup('group.care', [
@@ -825,11 +1410,11 @@
         lawnItems.push({ icon: '🧹', label: t('action.clearCover'), action: 'clear-cover', quiet: true });
         addGroup('group.care', lawnItems);
       } else {
-        if (noisyOk) {
+        if (workOk) {
           var buildItems = [];
           var flatCost = Core.noisyCost(state, Core.bedBaseCost(false, null));
           buildItems.push({ icon: '🟫', label: t('action.buildFlat', { cost: money(flatCost) }), action: 'build-flat' });
-          if (mats.wood >= Core.WOOD_PER_BED) {
+          if (Core.BED_FLAT_COST > 0 && mats.wood >= Core.WOOD_PER_BED) {
             buildItems.push({
               icon: '🪵',
               label: t('action.buildFlat', { cost: money(Core.noisyCost(state, Core.bedBaseCost(false, 'wood'))) }) + ' · ' + t('build.material.wood'),
@@ -863,6 +1448,14 @@
               dataset: { structure: 'greenhouse' }
             });
           }
+          if (Core.canExtendGreenhouse(state, idx)) {
+            var ghDef = Core.STRUCTURES.greenhouse;
+            buildItems.push({
+              icon: ghDef.icon,
+              label: t('action.extendGreenhouse', { cost: money(Core.noisyCost(state, ghDef.tileCost)) }) + ' · ' + Core.greenhouseSize(state) + '/' + ghDef.maxTiles + ' m²',
+              action: 'extend-greenhouse'
+            });
+          }
           addGroup('group.build', buildItems);
 
           var structItems = [];
@@ -890,6 +1483,32 @@
             });
           }
           addGroup('group.structures', structItems);
+
+          var pathItems = [];
+          var pathIds = Object.keys(Core.PATH_MATERIALS);
+          for (var pi = 0; pi < pathIds.length; pi += 1) {
+            var pid = pathIds[pi];
+            pathItems.push({
+              icon: '🧱',
+              label: t('path.' + pid) + ' · ' + money(Core.noisyCost(state, Core.PATH_MATERIALS[pid].cost)),
+              action: 'lay-path',
+              dataset: { path: pid }
+            });
+          }
+          addGroup('group.paths', pathItems);
+
+          var irrItems = [];
+          var irrIds = Object.keys(Core.IRRIGATION_TYPES);
+          for (var ii = 0; ii < irrIds.length; ii += 1) {
+            var iid = irrIds[ii];
+            irrItems.push({
+              icon: iid === 'hose' ? '🪢' : '⚙️',
+              label: t('irrigation.' + iid) + ' · ' + money(Core.noisyCost(state, Core.IRRIGATION_TYPES[iid].cost)),
+              action: 'lay-irrigation',
+              dataset: { irrigation: iid }
+            });
+          }
+          addGroup('group.irrigation', irrItems);
         }
         var sowItems = [];
         if (week >= 10 && week <= 36) {
@@ -900,9 +1519,19 @@
         }
         addGroup('group.sow', sowItems);
       }
+    } else if (cell.kind === 'path' || cell.kind === 'irrigation') {
+      var wayItems = [];
+      if (workOk) {
+        wayItems.push({ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true });
+      }
+      addGroup('group.care', wayItems);
     } else if (cell.kind === 'bed') {
       if (cell.withered) {
-        addGroup('group.care', [{ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true }]);
+        if (workOk) {
+          addGroup('group.care', [{ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true }]);
+        } else {
+          hint(t('field.restNow'));
+        }
         return;
       }
       if (!cell.crop && cell.method !== 'green_manure') {
@@ -915,7 +1544,7 @@
             var mid = methods[m];
             var own = Core.usesOwnSeed(state, chosen, mid);
             methodItems.push({
-              icon: own ? '✨' : cropDef.icon,
+              icon: own ? '✨' : cropIconNode(chosen),
               label: t('method.' + mid) + ' · ' + money(Core.plantCostFor(state, chosen, mid)),
               action: 'plant',
               dataset: { crop: chosen, method: mid },
@@ -924,7 +1553,10 @@
           }
           var cropGroup = el('div', 'opt-group');
           cropGroup.appendChild(el('h3', 'opt-group-title', t('group.crops')));
-          cropGroup.appendChild(el('p', 'opt-current', cropDef.icon + ' ' + t('crop.' + chosen)));
+          var currentCrop = el('p', 'opt-current');
+          currentCrop.appendChild(cropIconNode(chosen));
+          currentCrop.appendChild(el('span', null, ' ' + t('crop.' + chosen) + ' · ' + t('light.short.' + cropDef.light)));
+          cropGroup.appendChild(currentCrop);
           var mlist = el('div', 'opt-list');
           for (var mi = 0; mi < methodItems.length; mi += 1) {
             mlist.appendChild(optionBtn(methodItems[mi].icon, methodItems[mi].label, 'plant', methodItems[mi]));
@@ -954,8 +1586,8 @@
               }
             }
             cropItems.push({
-              icon: Core.CROPS[cid].icon,
-              label: t('crop.' + cid) + ' · ' + money(best),
+              icon: cropIconNode(cid),
+              label: t('crop.' + cid) + ' · ' + t('light.short.' + Core.CROPS[cid].light) + ' · ' + money(best),
               action: 'pick-crop',
               dataset: { crop: cid }
             });
@@ -968,7 +1600,7 @@
         }
         var soilItems = [];
         if (week >= 10 && week <= 44) {
-          soilItems.push({ icon: '🌱', label: t('action.sowGreen', { cost: money(Core.METHODS.green_manure.cost) }), action: 'sow-green' });
+          soilItems.push({ icon: cropIconNode('green_manure'), label: t('action.sowGreen', { cost: money(Core.METHODS.green_manure.cost) }), action: 'sow-green' });
         }
         if (state.compost > 0 && cell.fertility < 5) {
           soilItems.push({ icon: '♻️', label: t('action.compost'), action: 'compost' });
@@ -976,18 +1608,25 @@
         if (!cell.leafMulch && mats.leaves >= 1) {
           soilItems.push({ icon: '🍂', label: t('action.mulch'), action: 'mulch' });
         }
-        if (noisyOk) {
+        pushBedCoverItems(soilItems, cell, workOk);
+        if (workOk) {
           soilItems.push({ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true });
         }
         addGroup('group.care', soilItems);
       } else {
         var careItems = [];
+        if (!Core.isIrrigated(state, idx) && cell.manualWater !== state.week) {
+          var handNeed = Core.waterNeedFor(state, idx, state.weather, lightProfile);
+          if (handNeed > 0) {
+            careItems.push({ icon: '💧', label: t('action.water', { liters: I18n.formatNumber(handNeed) }), action: 'water', primary: true });
+          }
+        }
         if (cell.method === 'green_manure') {
           if (cell.growth >= 8) {
-            careItems.push({ icon: '🌿', label: t('action.digIn'), action: 'dig-in', primary: true });
+            careItems.push({ icon: cropIconNode('green_manure'), label: t('action.digIn'), action: 'dig-in', primary: true });
           }
-        } else if (cell.crop && Core.isHarvestable(state, idx, shade)) {
-          careItems.push({ icon: Core.CROPS[cell.crop].icon, label: t('action.harvest'), action: 'harvest', primary: true });
+        } else if (cell.crop && Core.isHarvestable(state, idx)) {
+          careItems.push({ icon: cropIconNode(cell.crop), label: t('action.harvest'), action: 'harvest', primary: true });
         }
         if (state.compost > 0 && cell.fertility < 5) {
           careItems.push({ icon: '♻️', label: t('action.compost'), action: 'compost' });
@@ -995,7 +1634,8 @@
         if (cell.method !== 'green_manure' && !cell.leafMulch && mats.leaves >= 1) {
           careItems.push({ icon: '🍂', label: t('action.mulch'), action: 'mulch' });
         }
-        if (noisyOk) {
+        pushBedCoverItems(careItems, cell, workOk);
+        if (workOk) {
           careItems.push({ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true });
         }
         addGroup('group.care', careItems);
@@ -1005,14 +1645,17 @@
       if (cell.structure === 'hedge_tall' && noisyOk) {
         sItems.push({ icon: '✂️', label: t('action.trimHedge', { cost: money(Core.noisyCost(state, 15)) }), action: 'trim', primary: true });
       }
-      if ((cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx, shade)) {
+      if ((cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && Core.isHarvestable(state, idx)) {
         sItems.push({ icon: '🧺', label: t('action.harvestTree'), action: 'harvest-tree', primary: true });
       }
       var treeDef = Core.STRUCTURES[cell.structure];
+      if (treeDef && treeDef.harvest && !cell.whitewashed && !cell.frostLost) {
+        sItems.push({ icon: '🪣', label: t('action.whitewash', { cost: money(Core.WHITEWASH_COST) }), action: 'whitewash' });
+      }
       if (treeDef && treeDef.tree && Core.isPruneWindow(week) && !cell.pruned) {
         sItems.push({ icon: '🪚', label: t('action.prune'), action: 'prune' });
       }
-      if (noisyOk) {
+      if (workOk) {
         sItems.push({ icon: '🧹', label: t('action.remove', { cost: money(Core.clearCost(state, idx)) }), action: 'remove', quiet: true });
       }
       addGroup('group.care', sItems);
@@ -1074,6 +1717,7 @@
     grid.appendChild(resCard('🪓', t('res.chips'), I18n.formatNumber(mats.chips) + ' / ' + I18n.formatNumber(Core.MAX_MATERIAL), mats.chips / Core.MAX_MATERIAL, 'chips'));
     grid.appendChild(resCard('🐝', t('res.insects'), I18n.formatNumber(garden.insects), garden.insects / Core.ECO_MEDAL_TARGET, 'insects'));
     grid.appendChild(resCard('🐦', t('res.birds'), I18n.formatNumber(garden.birds), garden.birds / Core.ECO_MEDAL_TARGET, 'birds'));
+    grid.appendChild(resCard('🐌', t('res.snails'), state.snails > 0 ? t('res.snailsActive') + ' (' + state.snails + ')' : t('res.snailsClear'), state.snails / Core.SNAIL_INVASION_WEEKS, 'snails'));
     info.appendChild(grid);
     if (seedItems.length > 0) {
       var seedChips = el('div', 'seed-chips');
@@ -1081,8 +1725,9 @@
         var seedNow = Core.isInWindow(seedItems[si].id, state.week);
         var cropDef = Core.CROPS[seedItems[si].id];
         var chip = el('div', 'seed-chip' + (seedNow ? ' is-now' : ''));
-        var chipIcon = el('span', 'seed-chip-icon', cropDef.icon);
+        var chipIcon = el('span', 'seed-chip-icon');
         chipIcon.setAttribute('aria-hidden', 'true');
+        chipIcon.appendChild(cropIconNode(seedItems[si].id));
         chip.appendChild(chipIcon);
         chip.appendChild(el('span', 'seed-chip-name', t('crop.' + seedItems[si].id)));
         chip.appendChild(el('span', 'seed-count', I18n.formatNumber(seedItems[si].count)));
@@ -1104,13 +1749,14 @@
     }
     addInfoLine(helpBody, t('cycle.seedHint'));
     addInfoLine(helpBody, t('cycle.hint'));
+    addInfoLine(helpBody, t('cycle.snailsHint'));
     help.appendChild(helpBody);
     info.appendChild(help);
     if (state.finished) {
       actions.appendChild(el('p', 'hint', t('error.finished')));
       return;
     }
-    if (state.clock && state.clock.hour >= Core.DAY_HOURS) {
+    if (!state.clock || !state.clock.running) {
       actions.appendChild(el('p', 'hint', t('error.roundClosed')));
       return;
     }
@@ -1120,6 +1766,14 @@
     var leafBtn = makeButton('btn-compost-leaves', null, t('action.compostLeaves'));
     leafBtn.dataset.cycleAction = 'compost-leaves';
     actions.appendChild(leafBtn);
+    if (state.snails > 0) {
+      var collectBtn = makeButton('btn-collect-snails', null, t('action.collectSnails'));
+      collectBtn.dataset.cycleAction = 'collect-snails';
+      actions.appendChild(collectBtn);
+      var pelletBtn = makeButton('btn-slug-pellets', null, t('action.slugPellets', { cost: money(Core.SLUG_PELLETS_COST) }));
+      pelletBtn.dataset.cycleAction = 'slug-pellets';
+      actions.appendChild(pelletBtn);
+    }
   }
 
   function statsLines(stats, seedTotal) {
@@ -1184,11 +1838,117 @@
     }
   }
 
-  function renderSidePanel(state, ui) {
+  function renderTools(state) {
+    var box = document.getElementById('tool-info');
+    if (!box) {
+      return;
+    }
+    clear(box);
+    if (!state || !state.tools) {
+      return;
+    }
+    var running = state.clock && state.clock.running && !state.finished;
+    var ids = Object.keys(Core.TOOLS);
+    for (var i = 0; i < ids.length; i += 1) {
+      var id = ids[i];
+      var def = Core.TOOLS[id];
+      var ts = state.tools[id] || { owned: false, condition: 0, quality: null, broken: false };
+      var row = el('div', 'tool-row' + (ts.owned ? ' is-owned' : '') + (!ts.owned && ts.broken ? ' is-broken' : ''));
+      var icon = el('span', 'tool-icon', def.icon || '');
+      icon.setAttribute('aria-hidden', 'true');
+      row.appendChild(icon);
+      var body = el('div', 'tool-body');
+      body.appendChild(el('strong', 'tool-name', t('tool.' + id)));
+      var statusText;
+      if (ts.owned) {
+        statusText = t('tool.quality.' + (ts.quality === 'used' ? 'used' : 'new')) + ' · ' + t('tool.condition', { percent: Math.round(ts.condition) }) + ' · ' + t(Core.toolStorage(state, id) === 'rack' ? 'tool.onRack' : 'tool.onFloor');
+      } else {
+        statusText = ts.broken ? t('tool.broken') : t('tool.none');
+      }
+      body.appendChild(el('span', 'tool-status', statusText));
+      if (ts.owned) {
+        var bar = el('div', 'tool-bar');
+        bar.setAttribute('aria-hidden', 'true');
+        var fill = el('span', 'tool-bar-fill');
+        fill.style.width = Math.max(0, Math.min(100, ts.condition)) + '%';
+        bar.appendChild(fill);
+        body.appendChild(bar);
+      }
+      row.appendChild(body);
+      if (!ts.owned) {
+        var buys = el('div', 'tool-buy');
+        var options = [['new', 'tool.new', def.newCost], ['used', 'tool.used', def.usedCost]];
+        for (var q = 0; q < options.length; q += 1) {
+          var btn = el('button', 'btn btn-small tool-buy-btn', t(options[q][1], { cost: money(options[q][2]) }));
+          btn.type = 'button';
+          btn.dataset.toolBuy = id;
+          btn.dataset.toolQuality = options[q][0];
+          btn.disabled = !running;
+          btn.setAttribute('aria-label', t('tool.' + id) + ' – ' + btn.textContent);
+          buys.appendChild(btn);
+        }
+        row.appendChild(buys);
+      }
+      box.appendChild(row);
+    }
+  }
+
+  function lodgeButton(id, label, action, disabled) {
+    var btn = el('button', 'btn btn-secondary', label);
+    btn.type = 'button';
+    btn.id = id;
+    btn.dataset.lodgeAction = action;
+    btn.disabled = Boolean(disabled);
+    return btn;
+  }
+
+  function renderLodge(state) {
+    var info = document.getElementById('lodge-info');
+    var actions = document.getElementById('lodge-actions');
+    if (!info || !actions) {
+      return;
+    }
+    clear(info);
+    clear(actions);
+    if (!state || !state.lodge) {
+      return;
+    }
+    var lodge = state.lodge;
+    var running = state.clock && state.clock.running && !state.finished;
+    var interior = Core.lodgeInterior(state);
+    addInfoLine(info, t('lodge.areaNow', { area: I18n.formatNumber(lodge.area), max: I18n.formatNumber(Core.MAX_LODGE_AREA) }));
+    addInfoLine(info, t('lodge.space', { used: I18n.formatNumber(Core.lodgeUsedSlots(state)), slots: I18n.formatNumber(Core.lodgeFloorSlots(state)) }));
+    if (lodge.resting) {
+      addInfoLine(info, t('lodge.resting'), 'info-ok');
+    }
+    addInfoLine(info, t('lodge.hint'));
+    for (var i = 0; i < Core.LODGE_ITEM_IDS.length; i += 1) {
+      var item = Core.LODGE_ITEM_IDS[i];
+      var itemDef = Core.LODGE_ITEMS[item];
+      if (interior[item]) {
+        addInfoLine(info, t('lodge.itemOwned', { item: t('lodge.item.' + item), desc: t('lodge.itemDesc.' + item) }));
+      } else {
+        actions.appendChild(lodgeButton('btn-lodge-' + item, t('action.buyLodgeItem', { item: t('lodge.item.' + item), cost: money(itemDef.cost) }), 'buy-' + item, !running));
+      }
+    }
+    var nextKind = Core.nextLodgeKind(lodge.kind);
+    if (nextKind) {
+      actions.appendChild(lodgeButton('btn-expand-lodge', t('action.expandLodge', { cost: money(Core.LODGE_EXPAND_COST), area: I18n.formatNumber(Core.LODGES[nextKind].area) }), 'expand', !running));
+    }
+    if (interior.sofa) {
+      actions.appendChild(lodgeButton('btn-rest-sofa', t(lodge.resting ? 'action.endRest' : 'action.startRest'), 'rest', Boolean(state.finished)));
+    }
+  }
+
+  function renderSidePanel(state, ui, profile) {
     var shade = Core.computeShade(state, state.clock ? state.clock.hour : undefined);
-    renderInfo(state, ui.selected, shade);
-    renderFieldOptions(state, ui.selected, ui);
+    var lightProfile = profile || Core.fieldLight(state);
+    var status = ui.selected !== null ? Core.plantStatus(state, ui.selected, lightProfile) : null;
+    renderInfo(state, ui.selected, shade, lightProfile, status);
+    renderFieldOptions(state, ui.selected, ui, lightProfile);
     renderCycle(state);
+    renderLodge(state);
+    renderTools(state);
     renderStats(state);
   }
 
@@ -1209,9 +1969,27 @@
       case 'snail_birds':
       case 'snail_damage':
       case 'storm_damage':
+      case 'pest_cabbage':
+      case 'pest_net':
         return t('event.' + ev.code, { crop: t('crop.' + ev.crop), cell: ev.cell, amount: I18n.formatNumber(ev.amount) });
+      case 'snail_invasion':
+        return t('event.snail_invasion');
+      case 'ladybugs':
+      case 'mild_rain':
+        return t('event.' + ev.code, { amount: I18n.formatNumber(ev.amount) });
+      case 'snails_damage':
+      case 'snails_contained':
+        return t('event.' + ev.code, { count: ev.count, cells: ev.cells || '', amount: I18n.formatNumber(ev.amount || 0) });
+      case 'late_frost':
+      case 'frost_protected':
+        return t('event.' + ev.code, { structure: t('structure.' + ev.structure), cell: ev.cell });
       case 'crop_died':
         return t('event.crop_died', { crop: t('crop.' + ev.crop), cell: ev.cell });
+      case 'light_low':
+      case 'light_high':
+      case 'heat_stress':
+      case 'cold_stress':
+        return t('event.' + ev.code, { count: ev.count, cells: ev.cells, amount: I18n.formatNumber(ev.amount || 0) });
       default:
         return null;
     }
@@ -1231,6 +2009,13 @@
         weather: t('weather.' + report.newWeather.type)
       }));
     }
+    if (report.resolvedWeather) {
+      items.push(t('report.weather', {
+        sunHours: I18n.formatNumber(report.resolvedWeather.sunHours || 0),
+        daylight: I18n.formatNumber(report.resolvedWeather.daylightHours || 0),
+        rain: I18n.formatNumber(report.resolvedWeather.rain || 0)
+      }));
+    }
     if (report.shortageCells && report.shortageCells.length > 0) {
       var cells = [];
       for (var s = 0; s < report.shortageCells.length; s += 1) {
@@ -1240,6 +2025,9 @@
     }
     if (report.waterCost > 0) {
       items.push(t('report.waterBill', { amount: I18n.formatMoney(report.waterCost) }));
+    }
+    if (report.monthlyGrant > 0) {
+      items.push(t('report.monthlyGrant', { amount: I18n.formatMoney(report.monthlyGrant) }));
     }
     var hadEvent = false;
     if (report.events) {
@@ -1257,7 +2045,7 @@
     if (report.leavesGained > 0) {
       items.push(t('report.leaves', { amount: I18n.formatNumber(report.leavesGained) }));
     }
-    if (!report.finished && !hadEvent && !(report.shortageCells && report.shortageCells.length) && !(report.waterCost > 0) && !(report.rainCollected > 0) && !(report.leavesGained > 0)) {
+    if (!report.finished && !hadEvent && !(report.shortageCells && report.shortageCells.length) && !(report.waterCost > 0) && !(report.monthlyGrant > 0) && !(report.rainCollected > 0) && !(report.leavesGained > 0)) {
       items.push(t('report.noEvents'));
     }
     return items;
@@ -1278,6 +2066,31 @@
 
   function renderResultBody(result) {
     var fragment = document.createDocumentFragment();
+    if (result.campaign && Core.CAMPAIGNS[result.campaign.id]) {
+      var camp = result.campaign;
+      var success = Boolean(camp.success);
+      fragment.appendChild(el('p', 'lead', t('campaign.result.subtitle')));
+      fragment.appendChild(el('p', 'result-verdict ' + (success ? 'verdict-win' : 'verdict-weak'), t('campaign.result.' + (success ? 'success' : 'failure'))));
+      fragment.appendChild(el('p', 'result-score', t('result.score', { score: I18n.formatNumber(result.total) })));
+      fragment.appendChild(el('h3', 'result-subtitle', t('campaign.goalsTitle')));
+      var campGoals = el('ul', 'result-breakdown campaign-result-goals');
+      for (var cg = 0; cg < camp.goals.length; cg += 1) {
+        var campGoal = camp.goals[cg];
+        var goalLine = (campGoal.done ? '✓ ' : '✗ ') + goalText(campGoal) + ' – ' + goalProgress(campGoal);
+        campGoals.appendChild(el('li', campGoal.done ? 'goal-done' : 'goal-open', goalLine));
+      }
+      fragment.appendChild(campGoals);
+      var retryBtn = makeButton('campaign-retry', null, t('campaign.retry'), 'btn-secondary');
+      retryBtn.dataset.campaignStart = camp.id;
+      fragment.appendChild(retryBtn);
+      var toCampaignBtn = makeButton('campaign-to-list', null, t('campaign.toList'), 'btn-primary btn-large');
+      toCampaignBtn.dataset.campaignBack = 'true';
+      fragment.appendChild(toCampaignBtn);
+      var campCloseBtn = makeButton('campaign-result-close', null, t('result.close'), 'btn-quiet');
+      campCloseBtn.dataset.modalClose = 'true';
+      fragment.appendChild(campCloseBtn);
+      return fragment;
+    }
     fragment.appendChild(el('p', 'lead', t('result.subtitle')));
     fragment.appendChild(el('p', 'result-score', t('result.score', { score: I18n.formatNumber(result.total) })));
     fragment.appendChild(el('p', 'result-rank', t('result.rank', { rank: I18n.formatNumber(result.rank), count: 4 })));
@@ -1345,6 +2158,14 @@
     return pad2(hour) + ':' + pad2(isFiniteNumber(minute) ? minute : 0);
   }
 
+  function formatTime(hour, minute, second) {
+    return formatHour(hour, minute) + ':' + pad2(isFiniteNumber(second) ? second : 0);
+  }
+
+  function speedLabel(speed) {
+    return speed === Core.SPEED_DAY ? t('sun.speedDay') : t('sun.speedRealtime');
+  }
+
   function ensureSpeedControls(container) {
     if (!container) {
       return;
@@ -1363,33 +2184,74 @@
     container.appendChild(pause);
     for (var i = 0; i < Core.CLOCK_SPEEDS.length; i += 1) {
       var speed = Core.CLOCK_SPEEDS[i];
-      var btn = el('button', 'btn btn-chip speed-btn', t('sun.speedOption', { speed: speed }));
+      var label = speedLabel(speed);
+      var btn = el('button', 'btn btn-chip speed-btn', label);
       btn.type = 'button';
       btn.id = 'btn-speed-' + speed;
       btn.dataset.speed = String(speed);
-      btn.setAttribute('aria-label', t('sun.speedAria', { speed: t('sun.speedOption', { speed: speed }) }));
+      btn.setAttribute('aria-label', t('sun.speedAria', { speed: label }));
       container.appendChild(btn);
     }
+  }
+
+  // Weather and time of day on the garden stage: the sun follows its position
+  // in the sky, rain and clouds follow the weekly weather, and the phase adds
+  // warm morning/evening light or cool night blue (all in CSS).
+  function updatePlotWeather(state) {
+    var frame = document.getElementById('game-plot-frame');
+    var overlay = document.getElementById('plot-weather');
+    if (!frame || !overlay || !state || !state.clock) {
+      return;
+    }
+    var hour = state.clock.hour;
+    var info = Core.sunInfo(state, hour);
+    var weather = state.weather && state.weather.type ? state.weather.type : 'cloudy';
+    if (!Core.WEATHER[weather]) {
+      weather = 'cloudy';
+    }
+    frame.dataset.phase = info.phase;
+    frame.dataset.weather = weather;
+    overlay.dataset.phase = info.phase;
+    overlay.dataset.weather = weather;
+    overlay.dataset.running = state.clock.running && !state.finished ? 'true' : 'false';
+    overlay.style.setProperty('--sun-x', info.sunX + '%');
+    overlay.style.setProperty('--sun-y', (2.5 + (1 - info.elevation) * 5.5).toFixed(1) + '%');
+    var vis = info.daylight ? (info.phase === 'sunrise' || info.phase === 'sunset' ? 0.95 : 0.9) : 0;
+    if (weather === 'cloudy') {
+      vis *= 0.45;
+    } else if (weather === 'rain') {
+      vis *= 0.15;
+    } else if (weather === 'storm') {
+      vis *= 0.1;
+    } else if (weather === 'dry') {
+      vis *= 0.95;
+    }
+    overlay.style.setProperty('--sun-opacity', vis.toFixed(2));
   }
 
   function renderSunPanel(state) {
     if (!state || !state.clock) {
       return;
     }
+    updatePlotWeather(state);
     var hour = state.clock.hour;
     var minute = isFiniteNumber(state.clock.minute) ? state.clock.minute : 0;
+    var second = isFiniteNumber(state.clock.second) ? state.clock.second : 0;
     var info = Core.sunInfo(state, hour);
-    var timeText = formatHour(hour, minute);
+    var timeText = formatTime(hour, minute, second);
     var riseText = formatHour(info.sunrise);
     var sunsetText = formatHour(info.sunset);
     var phaseText = t('sun.phase.' + info.phase);
     var dayText = t('sun.day', { day: I18n.formatNumber(state.clock.day), days: I18n.formatNumber(Core.DAYS_PER_WEEK) });
+    var gameDate = Core.gameDate(state);
+    var dateText = t('date.format', { day: I18n.formatNumber(gameDate.day), month: t('date.month.' + gameDate.month), year: I18n.formatNumber(gameDate.year) });
     var panel = document.getElementById('sun-panel');
     if (panel) {
       panel.dataset.phase = info.phase;
-      panel.dataset.state = state.finished || hour >= Core.DAY_HOURS ? 'closed' : (state.clock.running ? 'running' : 'paused');
+      panel.dataset.state = state.finished ? 'closed' : (state.clock.running ? 'running' : 'paused');
     }
     setText('sun-clock', timeText);
+    setText('sun-date', dateText);
     setText('sun-day', dayText);
     setText('sun-phase', phaseText);
     setText('sun-times', t('sun.times', { rise: riseText, set: sunsetText }));
@@ -1399,7 +2261,7 @@
       track.dataset.pos = String(info.daylight ? info.pos : 0);
       track.setAttribute('aria-label', t('sun.track', { time: timeText, phase: phaseText, rise: riseText, set: sunsetText }));
     }
-    var closed = state.finished || hour >= Core.DAY_HOURS;
+    var closed = state.finished;
     var controls = document.getElementById('speed-controls');
     ensureSpeedControls(controls);
     if (controls) {
@@ -1417,17 +2279,10 @@
       if (closed) {
         hint.textContent = t('sun.closedHint');
       } else if (state.clock.running) {
-        hint.textContent = t('sun.runningHint', {
-          speed: t('sun.speedOption', { speed: I18n.formatNumber(state.clock.speed) }),
-          seconds: I18n.formatNumber(Math.round(Core.DAY_MINUTES / state.clock.speed))
-        });
+        hint.textContent = t('sun.runningHint', { speed: speedLabel(state.clock.speed) });
       } else {
         hint.textContent = t('sun.pausedHint', { time: timeText });
       }
-    }
-    var nextBtn = document.getElementById('btn-next-round');
-    if (nextBtn) {
-      nextBtn.disabled = state.finished || hour < Core.DAY_HOURS;
     }
   }
 
@@ -1441,6 +2296,9 @@
     refreshSetupGrid: refreshSetupGrid,
     setViewButtons: setViewButtons,
     gardenSummary: gardenSummary,
+    gardenLightSummary: gardenLightSummary,
+    renderCampaignList: renderCampaignList,
+    renderCampaignPanel: renderCampaignPanel,
     renderHud: renderHud,
     renderRules: renderRules,
     renderSidePanel: renderSidePanel,

@@ -10,7 +10,7 @@ Chaque semaine, vous choisissez ce que vous construisez, semez, entretenez et r�
 
 Le concours attribue jusqu'à 100 points en quatre parties : récolte (40), aménagement (20), entretien et santé des plantes (20) et règles du club (20).
 
-Chaque semaine de jeu compte sept manches d'une journée. Une manche dure 24 heures et avance par tranches ; vous choisissez la vitesse ou la mettez en pause. Le soleil se lève, traverse le ciel et se couche ; l'ombre de la cabane et des arbres se déplace sur le plan. À 24:00, la manche s'arrête et bloque toutes les actions de construction, de plantation et de jardinage. Cliquez sur « Manche suivante » pour lancer le jour suivant. Après le jour 7, « Manche suivante » clôt la semaine et démarre le jour 1 de la semaine suivante. La vitesse la plus lente fait 1 seconde = 1 minute de jeu ; la plus rapide 1 seconde = 1 heure de jeu.
+Chaque semaine de jeu compte sept jours de jeu. L’horloge affiche le jour, l’heure, la minute et la seconde ; vous choisissez à tout moment « Pause », « 1 s = 1 s » ou « 1 s = 1 jour ». Avec « 1 s = 1 s », une seconde réelle est une seconde de jeu ; avec « 1 s = 1 jour », l’horloge avance d’un jour entier par seconde réelle et l’heure de la journée reste la même. Une nouvelle partie commence au jour 1 à 8:00 avec « 1 s = 1 s » ; les sauvegardes chargées démarrent en pause. Le soleil se lève, traverse le ciel et se couche ; l’ombre de la cabane et des arbres se déplace sur le plan. Les actions de construction, de plantation et de jardinage ne sont possibles que pendant que le jeu tourne et que l’heure de la journée l’autorise. Après le jour 7, l’horloge clôt automatiquement la semaine et le rapport hebdomadaire apparaît ; après la semaine 52, la saison se termine.
 
 ## 2. Nouvelle partie : eau et cabane
 
@@ -23,6 +23,8 @@ Selon l'article 3 de la loi allemande sur les jardins familiaux (BKleingG), une 
 La cabane et chaque arbre font de l'ombre vers le nord-est. Placez les cultures aimant le soleil à l'écart du côté nord et est de la cabane.
 
 Le repos de midi est toujours respecté. Les travaux bruyants (construire, dégager, tondre, tailler les haies) ne sont possibles que de 8 à 13 heures et de 15 à 20 heures. Il n'y a aucune réduction pour non-respect des heures de repos.
+
+Tu choisis aussi le budget : « Économe » (difficile, 350 € au départ, +40 € toutes les 4 semaines), « Loisir » (moyen, 700 € au départ, +100 € toutes les 4 semaines), « Riche » (facile, 1 600 € au départ, +250 € toutes les 4 semaines) ou « Budget personnalisé » avec ton budget de départ (0–5 000 €) et ton supplément (0–1 000 €). Le versement arrive toutes les quatre semaines et figure dans le rapport hebdomadaire.
 
 ## 3. Le plan du jardin : cases, soleil et ombre
 
@@ -58,6 +60,8 @@ Le cycle du jardin : l’emplacement à compost ajoute une unité de compost par
 
 Sur chaque planche, la case montre le stade de la plante – plantule, croissance, premiers fruits, fruit en croissance, mûr ou desséché – et un petit signe d’eau avec le besoin hebdomadaire. Un point d’exclamation orange signale un manque de nutriments, trop d’ombre ou une santé faible ; un point d’exclamation rouge marque un vrai problème comme un manque d’eau, des dégâts graves ou une plante desséchée. Une plante desséchée reste sur la planche jusqu’à ce que tu la retires.
 
+
+Le modèle de lumière et de ressources est plus détaillé : chaque semaine indique des heures de soleil et la part d’ombre de chaque parcelle sur la journée. Part de soleil = heures de soleil × (1 − 0,9 × part d’ombre). Les cultures de plein soleil (carotte, pomme de terre, tomate, concombre, courgette, haricot, oignon, chou-rave, citrouille) veulent au moins 68 % de soleil ; les cultures de lumière mixte (radis, pois, herbes, souci) préfèrent 34 à 62 % ; les cultures d’ombre (laitue, épinard) préfèrent 0 à 32 % et souffrent en plein soleil. Le facteur de lumière compte entièrement dans le rendement et à 60 % + 40 % de sa valeur dans la croissance. Sous 0,78, la plante perd de la santé. En cas de manque d’eau, le croît est multiplié par la part disponible × 0,85 et la santé baisse de 15 × (1 − part). La fertilité accélère la croissance (0,8 + 0,05 × fertilité ; les cultures gourmandes perdent 10 % de plus sur une fertilité de 1 ou 2). Dès 28 °C, la chaleur enlève 10, 6 ou 3 points de santé selon la culture ; l’ombre réduit ce dommage jusqu’à 60 %, le paillis de 20 %. Sous 8 °C, les cultures frileuses perdent 6 points. Le rapport hebdomadaire indique les heures de soleil, la pluie et les parcelles touchées par le manque de lumière, trop de soleil, la chaleur ou le froid.
 ## 4. Culture : plantes, périodes de semis et méthodes
 
 Chaque culture a une période de semis et un nombre de semaines de croissance. Une culture ne peut être plantée que dans sa période. Une culture mûre peut être récoltée plus tard, mais si elle reste trop longtemps, sa santé baisse lentement. Saisons : printemps semaines 10–21, été semaines 22–35, automne semaines 36–47 et hiver semaines 48–52.
@@ -145,9 +149,11 @@ Après la semaine 52, la saison se termine et le résultat du concours s'ouvre a
 
 Trois autres parcelles participent : la famille Ahrens, M. Petrov et Mme Yilmaz. Elles obtiennent entre environ 43 et 72 points. Si vous atteignez la première place, vous recevez 120 € de prix, la deuxième 60 €, la troisième 30 €. Avec au moins 55 points, vous obtenez une reconnaissance ; sinon, le comité voit encore beaucoup de travail.
 
-Une semaine n'est clôturée que lorsque vous lancez la manche suivante après le jour 7. Le rapport hebdomadaire apparaît alors. Après la semaine 52, la saison se termine comme décrit.
+Une semaine est clôturée automatiquement dès que l’horloge dépasse le jour 7. Le rapport hebdomadaire apparaît alors. Après la semaine 52, la saison se termine automatiquement comme décrit.
 
 En fin de saison, le comité décerne jusqu’à trois médailles. « Meilleur rendement » demande 40 points de récolte sur 40, soit une valeur de récolte d’au moins 280 points. « Jardin le plus écologique » demande 20 points d’insectes plus d’oiseaux en fin de saison ; 12 carrés de prairie en fleurs avec 2 arbres donnent par exemple 21. « Autonomie » réunit jusqu’à 10 points : 2 pour l’eau de pluie, jusqu’à 3 pour l’apport de ton propre compost, 2 pour une planche construite avec ton bois, 1 pour une planche avec copeaux, 1 pour le paillage de feuilles et 1 pour le compost de feuilles ; la médaille demande les 10 points. La fenêtre de résultat liste les trois médailles avec valeur, objectif et le texte « Médaille obtenue » ou « Non atteint ». Les médailles ne changent ni le score ni le prix.
+
+Le mode campagne propose cinq scénarios : Tutoriel dans le jardin, Le jardin envahi, Le jardin parfait, Le jardin réaménagé et Été sec. Chaque scénario réussi débloque le suivant ; la progression est enregistrée dans le navigateur. Le panneau de campagne au-dessus du jardin indique les objectifs, la limite et l’étape suivante. Les objectifs remplis terminent un scénario à fin anticipée au changement de semaine ; les scénarios à tenir vont jusqu’à la limite. La fenêtre de résultat propose « Réessayer » et « Aller à la campagne ».
 
 ## 8. Sauvegarde, langue et commande au clavier
 

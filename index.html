@@ -87,6 +87,7 @@
         <p class="goal" data-i18n="start.goal"></p>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary btn-large" id="btn-start" data-i18n="start.start"></button>
+          <button type="button" class="btn btn-secondary btn-large btn-campaign" id="btn-campaign" data-i18n="start.campaign"></button>
           <button type="button" class="btn btn-secondary btn-large" id="btn-continue" data-i18n="start.continue" hidden></button>
           <button type="button" class="btn btn-quiet btn-large" id="btn-manual-start" data-i18n="start.manual"></button>
         </div>
@@ -111,11 +112,60 @@
       </aside>
     </section>
 
+    <section id="screen-campaign" class="screen screen-campaign" aria-labelledby="campaign-title" hidden>
+      <h1 id="campaign-title" data-i18n="campaign.title"></h1>
+      <p class="lead" data-i18n="campaign.lead"></p>
+      <p id="campaign-progress" class="campaign-progress hint"></p>
+      <div id="campaign-list" class="campaign-list"></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-quiet btn-large" id="btn-campaign-back" data-i18n="setup.back"></button>
+      </div>
+    </section>
+
     <section id="screen-setup" class="screen screen-setup" aria-labelledby="setup-title" hidden>
       <h1 id="setup-title" data-i18n="setup.title"></h1>
       <p class="lead" data-i18n="setup.lead"></p>
       <form id="setup-form" class="setup-form" novalidate>
         <div class="setup-fields">
+          <fieldset class="field-group setup-budget">
+            <legend data-i18n="setup.budgetLegend"></legend>
+            <label class="choice">
+              <input type="radio" name="budgetPreset" value="saving">
+              <span class="choice-body">
+                <strong data-i18n="budget.preset.saving"></strong>
+                <span class="hint" data-i18n="budget.preset.savingHint"></span>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="budgetPreset" value="hobby" checked>
+              <span class="choice-body">
+                <strong data-i18n="budget.preset.hobby"></strong>
+                <span class="hint" data-i18n="budget.preset.hobbyHint"></span>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="budgetPreset" value="rich">
+              <span class="choice-body">
+                <strong data-i18n="budget.preset.rich"></strong>
+                <span class="hint" data-i18n="budget.preset.richHint"></span>
+              </span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="budgetPreset" value="custom">
+              <span class="choice-body">
+                <strong data-i18n="budget.preset.custom"></strong>
+                <span class="hint" data-i18n="budget.preset.customHint"></span>
+              </span>
+            </label>
+            <div id="setup-budget-custom" class="budget-custom" hidden>
+              <label class="field-label" for="setup-start-budget" data-i18n="setup.customStart"></label>
+              <input id="setup-start-budget" name="startBudget" class="input" type="number" min="0" max="5000" step="10" value="700" inputmode="decimal" autocomplete="off">
+              <label class="field-label" for="setup-monthly-budget" data-i18n="setup.customMonthly"></label>
+              <input id="setup-monthly-budget" name="monthlyBudget" class="input" type="number" min="0" max="1000" step="5" value="100" inputmode="decimal" autocomplete="off">
+            </div>
+            <p id="setup-budget-summary" class="hint" aria-live="polite"></p>
+          </fieldset>
+
           <fieldset class="field-group">
             <legend data-i18n="setup.supplyLegend"></legend>
             <label class="choice">
@@ -173,6 +223,16 @@
     <section id="screen-game" class="screen screen-game" aria-labelledby="game-title" hidden>
       <h1 id="game-title" data-i18n="game.title"></h1>
 
+      <section class="campaign-panel" id="campaign-panel" aria-labelledby="campaign-panel-title" hidden>
+        <div class="campaign-panel-head">
+          <p class="campaign-kicker" data-i18n="campaign.kicker"></p>
+          <h2 id="campaign-panel-title"></h2>
+          <p id="campaign-panel-meta" class="hint"></p>
+        </div>
+        <ul id="campaign-panel-goals" class="campaign-panel-goals"></ul>
+        <p id="campaign-panel-tip" class="campaign-tip"></p>
+      </section>
+
       <div class="hud" id="hud" role="group" data-i18n-aria="hud.label">
         <article class="stat-card">
           <span class="stat-icon" aria-hidden="true">🌱</span>
@@ -190,6 +250,7 @@
           <span class="stat-icon" aria-hidden="true">💰</span>
           <p class="stat-label" data-i18n="hud.budget"></p>
           <p class="stat-value" id="hud-budget"></p>
+          <p class="stat-sub" id="hud-budget-detail"></p>
         </article>
         <article class="stat-card">
           <span class="stat-icon" aria-hidden="true">💧</span>
@@ -217,7 +278,10 @@
             <h2 id="sun-title" data-i18n="sun.heading"></h2>
             <p class="sun-dayline"><span id="sun-day"></span> · <span id="sun-phase"></span></p>
           </div>
-          <p class="sun-clock" id="sun-clock"></p>
+          <div class="sun-when">
+            <p class="sun-date" id="sun-date"></p>
+            <p class="sun-clock" id="sun-clock"></p>
+          </div>
         </div>
         <div class="sun-track" id="sun-track" role="img" data-phase="night" data-pos="0">
           <span class="sun-horizon" aria-hidden="true"></span>
@@ -244,10 +308,20 @@
             <button type="button" class="btn btn-chip" id="view-2" data-view="2" aria-pressed="false" data-i18n="garden.view.mr"></button>
             <button type="button" class="btn btn-chip" id="view-3" data-view="3" aria-pressed="false" data-i18n="garden.view.sx"></button>
           </div>
-          <div class="plot-frame">
+          <div class="plot-frame" id="game-plot-frame">
+            <div id="plot-weather" class="plot-weather" aria-hidden="true" data-weather="sunny" data-phase="morning" data-running="false">
+              <span class="plot-sun-glow"></span>
+              <span class="plot-sun"></span>
+              <span class="plot-cloud plot-cloud-a"></span>
+              <span class="plot-cloud plot-cloud-b"></span>
+              <span class="plot-rain plot-rain-a"></span>
+              <span class="plot-rain plot-rain-b"></span>
+              <span class="plot-haze"></span>
+            </div>
             <div id="garden-grid" class="garden-grid" role="group" data-i18n-aria="garden.aria"></div>
           </div>
           <p id="garden-summary" class="garden-summary"></p>
+          <p id="garden-light" class="garden-summary garden-light"></p>
           <details class="legend">
             <summary data-i18n="garden.legendTitle"></summary>
             <ul class="legend-list">
@@ -269,6 +343,18 @@
             <h3 id="cycle-title" class="build-title" data-i18n="cycle.title"></h3>
             <div id="cycle-info" class="cycle-info"></div>
             <div id="cycle-actions" class="cell-actions"></div>
+          </section>
+
+          <section class="tools lodge-panel" id="lodge-panel" aria-labelledby="lodge-title">
+            <h3 id="lodge-title" class="build-title" data-i18n="lodge.title"></h3>
+            <div id="lodge-info" class="cycle-info"></div>
+            <div id="lodge-actions" class="cell-actions"></div>
+          </section>
+
+          <section class="tools" id="tool-panel" aria-labelledby="tool-title">
+            <h3 id="tool-title" class="build-title" data-i18n="tools.title"></h3>
+            <p class="hint" data-i18n="tools.hint"></p>
+            <div id="tool-info" class="tool-info"></div>
           </section>
 
           <details class="stats" id="stats-panel">
@@ -303,7 +389,6 @@
             <span id="quiet-state"></span>
           </span>
         </div>
-        <button type="button" class="btn btn-primary btn-large btn-end-week" id="btn-next-round" data-i18n="turn.nextRound" disabled></button>
         <button type="button" class="btn btn-secondary btn-large" id="btn-result" data-i18n="turn.showResult" hidden></button>
       </div>
       <p id="status-message" class="status-message"></p>

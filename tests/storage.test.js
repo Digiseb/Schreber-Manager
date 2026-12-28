@@ -30,7 +30,9 @@ function makeStore(backend) {
 }
 
 function game(seed) {
-  return C.createGame({ seed: seed || 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  const state = C.createGame({ seed: seed || 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  state.tools = C.starterTools('new');
+  return state;
 }
 
 test('Speichern, Laden und Löschen mit festem Limit und ohne Doppelungen', () => {

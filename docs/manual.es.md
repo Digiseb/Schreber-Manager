@@ -10,7 +10,7 @@ Cada semana decides qué construyes, siembras, cuidas y cosechas. Después cierr
 
 El concurso otorga hasta 100 puntos en cuatro partes: cosecha (40), diseño (20), cuidado y salud de las plantas (20) y normas del club (20).
 
-Cada semana de juego tiene siete rondas de un día. Una ronda dura 24 horas y avanza por pasos; eliges la velocidad o la pones en pausa. El sol sale, cruza el cielo y se pone; las sombras de la caseta y de los árboles se mueven por el plano. A las 24:00 la ronda se detiene y bloquea todas las acciones de construcción, plantación y jardinería. Pulsa «Siguiente ronda» para empezar el día siguiente. Tras el día 7, «Siguiente ronda» cierra la semana y empieza el día 1 de la semana siguiente. La velocidad más lenta hace 1 segundo = 1 minuto de juego; la más rápida, 1 segundo = 1 hora de juego.
+Cada semana de juego tiene siete días de juego. El reloj muestra día, hora, minuto y segundo; en cualquier momento eliges «Pausa», «1 s = 1 s» o «1 s = 1 día». Con «1 s = 1 s», un segundo real es un segundo de juego; con «1 s = 1 día», el reloj avanza un día entero por segundo real y la hora del día no cambia. Una partida nueva empieza el día 1 a las 8:00 con «1 s = 1 s»; las partidas cargadas empiezan en pausa. El sol sale, cruza el cielo y se pone; las sombras de la caseta y de los árboles se mueven por el plano. Las acciones de construcción, plantación y jardinería solo son posibles mientras el juego está en marcha y la hora del día permite la acción. Tras el día 7, el reloj cierra la semana automáticamente y aparece el informe semanal; tras la semana 52 termina la temporada.
 
 ## 2. Nueva partida: agua y caseta
 
@@ -23,6 +23,8 @@ Según el artículo 3 de la Ley alemana de Jardines Familiares (BKleingG), una c
 La caseta y cada árbol dan sombra hacia el nordeste. Coloca los cultivos amantes del sol lejos del lado norte y este de la caseta.
 
 El descanso del mediodía siempre se respeta. Los trabajos ruidosos (construir, despejar, cortar el césped, podar setos) solo son posibles de 8 a 13 y de 15 a 20 horas. No hay descuento por incumplir las horas de descanso.
+
+También eliges el presupuesto: «Ahorrador» (difícil, 350 € iniciales, +40 € cada 4 semanas), «Aficionado» (medio, 700 € iniciales, +100 € cada 4 semanas), «Rico» (fácil, 1600 € iniciales, +250 € cada 4 semanas) o «Presupuesto propio» con tu presupuesto inicial (0–5000 €) y el extra (0–1000 €). El ingreso llega cada cuatro semanas y aparece en el informe semanal.
 
 ## 3. El plano del jardín: casillas, sol y sombra
 
@@ -58,6 +60,8 @@ El ciclo del jardín: el compostero añade una unidad de compost por semana. El 
 
 En cada bancal, la casilla muestra la fase de la planta —plántula, crecimiento, primeros frutos, fruto creciendo, maduro o marchito— y una pequeña señal de agua con la necesidad semanal. Un signo de exclamación naranja avisa de falta de nutrientes, demasiada sombra o salud baja; uno rojo marca un problema real como falta de agua, daños graves o una planta marchita. Una planta marchita permanece en el bancal hasta que la retires.
 
+
+Modelo de luz y recursos más detallado: cada semana indica horas de sol y la proporción de sombra de cada bancal a lo largo del día. Proporción de sol = horas de sol × (1 − 0,9 × proporción de sombra). Los cultivos de sol (zanahoria, patata, tomate, pepino, calabacín, judía, cebolla, colirábano, calabaza) quieren al menos un 68 % de sol; los de luz mixta (rábano, guisante, hierbas, caléndula) prefieren un 34–62 %; los de sombra (lechuga, espinaca) prefieren un 0–32 % y sufren a pleno sol. El factor de luz cuenta entero en el rendimiento y al 60 % + 40 % de su valor en el crecimiento. Por debajo de 0,78 la planta pierde salud. Si falta agua, el crecimiento se multiplica por la parte disponible × 0,85 y la salud baja 15 × (1 − parte). La fertilidad acelera el crecimiento (0,8 + 0,05 × fertilidad; los cultivos muy exigentes pierden otro 10 % con fertilidad 1 o 2). Desde 28 °C el calor quita 10, 6 o 3 puntos de salud según el cultivo; la sombra reduce el daño hasta un 60 % y el acolchado un 20 %. Bajo 8 °C los cultivos friolentos pierden 6 puntos. El informe semanal indica horas de sol, lluvia y bancales afectados por falta de luz, demasiado sol, calor o frío.
 ## 4. Cultivo: plantas, épocas de siembra y métodos
 
 Cada cultivo tiene una época de siembra y un número de semanas de crecimiento. Un cultivo solo se puede plantar dentro de su época. Un cultivo maduro se puede cosechar más tarde, pero si se queda demasiado tiempo su salud baja lentamente. Estaciones: primavera semanas 10–21, verano semanas 22–35, otoño semanas 36–47 e invierno semanas 48–52.
@@ -145,9 +149,11 @@ Tras la semana 52 termina la temporada y el resultado del concurso se abre autom
 
 Participan otras tres parcelas: la familia Ahrens, el señor Petrov y la señora Yilmaz. Consiguen entre unos 43 y 72 puntos. Si alcanzas el primer puesto recibes 120 € de premio, el segundo 60 € y el tercero 30 €. Con al menos 55 puntos obtienes reconocimiento; si no, la junta todavía ve mucho trabajo por hacer.
 
-Una semana se cierra solo cuando inicias la ronda siguiente tras el día 7. Entonces aparece el informe semanal. Tras la semana 52 la temporada termina como se describe.
+Una semana se cierra automáticamente en cuanto el reloj pasa el día 7. Entonces aparece el informe semanal. Tras la semana 52 la temporada termina automáticamente como se describe.
 
 Al final de la temporada el jurado concede hasta tres medallas. «Mayor rendimiento» pide 40 de 40 puntos de cosecha, es decir, un valor de cosecha de al menos 280 puntos. «Jardín más ecológico» pide 20 puntos de insectos más pájaros al final de la temporada; 12 casillas de pradera en flor con 2 árboles dan, por ejemplo, 21. «Autosuficiencia» reúne hasta 10 puntos: 2 por agua de lluvia, hasta 3 por aplicar tu propio compost, 2 por un bancal con madera propia, 1 por un bancal con astillas, 1 por acolchado de hojas y 1 por compost de hojas; la medalla exige los 10 puntos. La ventana de resultado muestra las tres medallas con valor, objetivo y el texto «Medalla conseguida» o «No alcanzado». Las medallas no cambian la puntuación ni el premio.
+
+El modo campaña tiene cinco escenarios: Tutorial por el huerto, El huerto abandonado, El huerto perfecto, El huerto reformado y Verano seco. Cada escenario completado desbloquea el siguiente; el progreso se guarda en el navegador. El panel de campaña sobre el huerto muestra objetivos, plazo y el siguiente paso. Los objetivos cumplidos cierran un escenario de final anticipado al cambiar de semana; los escenarios de resistencia duran hasta el plazo. La ventana de resultado ofrece «Intentar de nuevo» e «Ir a la campaña».
 
 ## 8. Guardado, idioma y control por teclado
 

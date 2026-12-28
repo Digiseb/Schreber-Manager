@@ -264,12 +264,24 @@ function dynamicKeys(Core) {
     keys.push('structure.' + id);
     keys.push('structure.desc.' + id);
   }
+  for (const id of Object.keys(Core.PATH_MATERIALS)) {
+    keys.push('path.' + id);
+  }
+  for (const id of Object.keys(Core.IRRIGATION_TYPES)) {
+    keys.push('irrigation.' + id);
+  }
+  for (const id of Object.keys(Core.TOOLS)) {
+    keys.push('tool.' + id);
+  }
+  add('tool.quality.', ['new', 'used']);
   add('family.', ['root', 'leafy', 'brassica', 'fruiting', 'legume', 'herb', 'flower', 'green_manure']);
   add('season.', Core.SEASONS);
   add('weather.', Object.keys(Core.WEATHER));
   add('sun.phase.', Core.SUN_PHASES);
-  add('error.', ['notGrass', 'noMoney', 'noSpace', 'notBed', 'bedOccupied', 'noCrop', 'outOfSeason', 'methodNotAllowed', 'methodNeedsNeighbor', 'notMature', 'noStructure', 'rainOnly', 'oneCompostOnly', 'noCompost', 'fertilityMax', 'notTallHedge', 'notHarvestable', 'finished', 'invalidLodge', 'saveFull', 'storage', 'importInvalid', 'importVersion', 'importRead', 'loadFailed', 'roundClosed', 'roundRunning', 'unknown', 'coverOccupied', 'noCover', 'notLawn', 'notGrown', 'noWood', 'noChips', 'noLeaves', 'chipsRaisedOnly', 'notTree', 'pruneSeason', 'alreadyPruned', 'alreadyMulched', 'noCompostPlace', 'compostFull', 'noisyHours', 'oneGreenhouseOnly', 'structureNotAllowed', 'rainBarrelDownpipe']);
-  add('event.', ['neighbor_water', 'neighbor_seed_gift', 'neighbor_compost', 'board_praise', 'board_warning', 'snail_mitigated', 'snail_birds', 'snail_damage', 'storm_damage', 'crop_died']);
+  add('error.', ['notGrass', 'noMoney', 'noSpace', 'notBed', 'bedOccupied', 'noCrop', 'outOfSeason', 'methodNotAllowed', 'methodNeedsNeighbor', 'notMature', 'noStructure', 'rainOnly', 'oneCompostOnly', 'noCompost', 'fertilityMax', 'notTallHedge', 'notHarvestable', 'finished', 'invalidLodge', 'saveFull', 'storage', 'importInvalid', 'importVersion', 'importRead', 'loadFailed', 'roundClosed', 'roundRunning', 'unknown', 'coverOccupied', 'noCover', 'notLawn', 'notGrown', 'noWood', 'noChips', 'noLeaves', 'chipsRaisedOnly', 'notTree', 'pruneSeason', 'alreadyPruned', 'alreadyMulched', 'noCompostPlace', 'compostFull', 'noisyHours', 'oneGreenhouseOnly', 'greenhouseMax', 'greenhouseNotAdjacent', 'structureNotAllowed', 'rainBarrelDownpipe', 'alreadyWatered', 'sprinklerNeedsWater', 'noWaterConnection', 'noWater', 'sealedLimit', 'leisureLimit', 'toolMissing', 'toolBroken', 'toolAlreadyOwned', 'restHours', 'alreadyCovered', 'noBedCover', 'alreadyWhitewashed', 'noFruitThisYear', 'noSnails', 'lodgeMaxArea', 'lodgeExpandBlocked', 'noLodgeSpace', 'itemOwned', 'noSofa', 'resting']);
+  add('event.', ['neighbor_water', 'neighbor_seed_gift', 'neighbor_compost', 'board_praise', 'board_warning', 'snail_mitigated', 'snail_birds', 'snail_damage', 'storm_damage', 'crop_died', 'light_low', 'light_high', 'heat_stress', 'cold_stress']);
+  add('light.short.', Core.LIGHT_PROFILES);
+  add('info.lightPref.', Core.LIGHT_PROFILES);
   add('result.breakdown.', ['harvest', 'design', 'care', 'rules']);
   add('result.verdict.', ['win', 'good', 'weak']);
   add('result.rival.', Core.RIVAL_IDS);
@@ -277,7 +289,17 @@ function dynamicKeys(Core) {
   add('rules.issue.', ['hedge', 'quiet', 'productive']);
   add('info.lodgeKind.', ['small', 'medium', 'large']);
   add('plant.stage.', Core.PLANT_STAGES.concat(['withered']));
-  add('plant.alert.', ['health', 'drought', 'nutrients', 'light', 'withered']);
+  add('plant.alert.', ['health', 'drought', 'nutrients', 'lightLow', 'lightHigh', 'withered']);
+  add('budget.preset.', ['saving', 'hobby', 'rich', 'custom', 'savingHint', 'hobbyHint', 'richHint', 'customHint']);
+  add('campaign.difficulty.', ['easy', 'medium', 'hard']);
+  add('campaign.goal.', ['beds', 'harvests', 'design', 'productive', 'tallHedges', 'withered', 'alive', 'insects', 'waterShortageWeeks']);
+  add('campaign.result.', ['subtitle', 'success', 'failure']);
+  add('campaign.tip.tutorial.', ['build', 'plant', 'grow', 'harvest']);
+  const scenarioKeys = [];
+  for (const id of Core.CAMPAIGN_IDS) {
+    scenarioKeys.push(id + '.title', id + '.desc', id + '.tip');
+  }
+  add('campaign.scenario.', scenarioKeys);
   return keys;
 }
 
@@ -481,7 +503,7 @@ function checkHtmlAndCode(en) {
     return all.length + ' Schlüssel geprüft';
   });
   check('Englische Texte nutzen nur bekannte Platzhalternamen', function () {
-    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time', 'age', 'compost', 'leaves', 'wood', 'chips', 'insects', 'birds', 'value', 'target', 'harvests', 'saved', 'used', 'bought', 'total', 'applied', 'mowings', 'composted', 'woodBeds', 'chipBeds', 'mulched', 'maxCompost', 'maxMaterial', 'seeds']);
+    const allowed = new Set(['name', 'count', 'amount', 'crop', 'cell', 'weeks', 'water', 'family', 'percent', 'need', 'points', 'score', 'rank', 'max', 'stored', 'capacity', 'liters', 'temp', 'rain', 'weather', 'next', 'week', 'bedType', 'sun', 'fertility', 'progress', 'health', 'method', 'description', 'structure', 'units', 'from', 'to', 'date', 'language', 'version', 'fee', 'price', 'width', 'height', 'area', 'cost', 'cells', 'kind', 'bed', 'beds', 'planted', 'ready', 'shaded', 'trees', 'day', 'days', 'phase', 'rise', 'set', 'speed', 'seconds', 'time', 'age', 'compost', 'leaves', 'wood', 'chips', 'insects', 'birds', 'value', 'target', 'harvests', 'saved', 'used', 'bought', 'total', 'applied', 'mowings', 'composted', 'woodBeds', 'chipBeds', 'mulched', 'maxCompost', 'maxMaterial', 'seeds', 'sunHours', 'daylight', 'shadePercent', 'start', 'monthly', 'difficulty', 'number', 'title', 'done', 'path', 'type', 'grow', 'sealed', 'leisure', 'tool', 'quality', 'cover', 'day', 'month', 'year', 'item', 'desc', 'slots']);
     for (const key of Object.keys(en)) {
       for (const form of valueForms(en[key])) {
         for (const name of placeholderNames(form)) {

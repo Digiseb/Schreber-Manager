@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const C = require('../src/core.js');
 
 function newGame(overrides) {
-  return C.createGame(Object.assign({
+  const state = C.createGame(Object.assign({
     seed: 42,
     supply: 'tap',
     lodgeKind: 'medium',
@@ -18,6 +18,9 @@ function newGame(overrides) {
     lodgeY: 2,
     rotated: false
   }, overrides || {}));
+  // Most logic tests cover garden rules, not the tool shop.
+  state.tools = C.starterTools('new');
+  return state;
 }
 
 function grassCells(state) {
@@ -87,7 +90,8 @@ test('Beet bauen, Radieschen anbauen, wachsen lassen und ernten', () => {
   const idx = C.idxOf(0, 4);
   let res = C.buildBed(state, idx, false);
   assert.equal(res.ok, true);
-  assert.equal(state.budget, 652);
+  assert.equal(res.cost, 0);
+  assert.equal(state.budget, 655);
   assert.equal(state.grid[idx].kind, 'bed');
   assert.equal(state.grid[idx].raised, false);
 
@@ -251,7 +255,7 @@ test('Wasseranschluss berechnet Kosten, Regenwasser braucht Speicher', () => {
   const storage = C.buildStructure(rain, C.idxOf(8, 4), 'water_tank');
   assert.equal(storage.ok, true);
   assert.equal(rain.water.capacity, 1000);
-  assert.equal(C.buildStructure(newGame(), C.idxOf(8, 4), 'water_tank').error, 'rainOnly');
+  assert.equal(C.buildStructure(newGame(), C.idxOf(8, 4), 'water_tank').ok, true);
   let collected = 0;
   for (let i = 0; i < 12; i += 1) {
     const step = C.advanceWeek(rain);
@@ -311,39 +315,59 @@ test('Vereinsregeln: Anbaufläche und Heckenhöhe, Regelbrüche sind nicht bauba
   assert.equal(rules.compliance, 20);
 });
 
-test('Lärmzeiten: Bauen, Räumen und Mähen nur 8–13 und 15–20 Uhr, kein Rabatt für Regelbruch', () => {
+test('Ruhezeiten: Leise Arbeiten auch in der Mittagsruhe, Lärmarbeiten nur 8–13 und 15–20 Uhr', () => {
   const state = newGame();
   assert.equal(state.clock.hour, C.DAY_START_HOUR);
   assert.equal(C.isNoisyTime(state), true);
+  assert.equal(C.isWorkTime(state), true);
   assert.equal(C.noisyCost(state, 3), 3);
   const idx = C.idxOf(0, 0);
 
+  // Mittagsruhe 13-15 Uhr: bauen, pflanzen und gießen sind erlaubt, Motorarbeit nicht.
   state.clock.hour = 13;
   assert.equal(C.isNoisyTime(state), false);
-  assert.equal(C.buildBed(state, idx, false).error, 'noisyHours');
-  assert.equal(C.buildStructure(state, C.idxOf(0, 4), 'bench').error, 'noisyHours');
+  assert.equal(C.isWorkTime(state), true);
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  assert.equal(C.buildStructure(state, C.idxOf(10, 4), 'bench').ok, true);
+  assert.equal(C.trimHedge(state, C.idxOf(0, 4)).error, 'noisyHours');
+  assert.equal(C.mowLawn(state, C.idxOf(0, 4)).error, 'noisyHours');
+  assert.equal(C.chipWood(state).error, 'noisyHours');
+  assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
+  assert.equal(C.waterBedByHand(state, idx).ok, true);
   state.clock.hour = 14;
-  assert.equal(C.buildStructure(state, C.idxOf(0, 4), 'bench').error, 'noisyHours');
+  assert.equal(C.buildBed(state, C.idxOf(1, 4), false).ok, true);
   state.clock.hour = 15;
   assert.equal(C.isNoisyTime(state), true);
-  assert.equal(C.buildBed(state, idx, false).ok, true);
+  assert.equal(C.isWorkTime(state), true);
+  assert.equal(C.buildBed(state, idx, false).error, 'notGrass');
+
+  // Nachtruhe 20-8 Uhr: keine Arbeiten.
   state.clock.hour = 20;
   assert.equal(C.isNoisyTime(state), false);
-  assert.equal(C.buildBed(state, C.idxOf(1, 0), false).error, 'noisyHours');
-  assert.equal(C.clearCell(state, idx).error, 'noisyHours');
+  assert.equal(C.isWorkTime(state), false);
+  assert.equal(C.buildBed(state, C.idxOf(2, 4), false).error, 'restHours');
+  assert.equal(C.clearCell(state, idx).error, 'restHours');
+  assert.equal(C.plantCrop(state, C.idxOf(1, 4), 'radish', 'direct').error, 'restHours');
+  assert.equal(C.sowCover(state, C.idxOf(2, 4), 'meadow').error, 'restHours');
+  state.clock.hour = 7;
+  assert.equal(C.isWorkTime(state), false);
+  assert.equal(C.buildBed(state, C.idxOf(0, 0), false).error, 'restHours');
   state.clock.hour = 8;
-  assert.equal(C.buildBed(state, C.idxOf(1, 0), false).ok, true);
+  assert.equal(C.isWorkTime(state), true);
+  assert.equal(C.buildBed(state, C.idxOf(3, 4), false).ok, true);
   assert.equal(C.setQuietMode(state, false).respectQuietHours, true);
   assert.equal(state.stats.quietViolations, 0);
 
-  assert.equal(C.buildBed(state, idx, false).error, 'notGrass');
-  assert.equal(C.buildStructure(state, C.idxOf(0, 4), 'unknown').error, 'noStructure');
-  assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
+  assert.equal(C.buildStructure(state, C.idxOf(0, 6), 'unknown').error, 'noStructure');
   assert.equal(C.plantCrop(state, idx, 'radish', 'direct').error, 'bedOccupied');
   const poor = newGame();
   poor.budget = 0;
-  assert.equal(C.buildBed(poor, C.idxOf(0, 4), false).error, 'noMoney');
-  assert.equal(C.applyCompost(poor, C.idxOf(0, 4)).error, 'notBed');
+  const freeBed = C.buildBed(poor, C.idxOf(0, 4), false);
+  assert.equal(freeBed.ok, true);
+  assert.equal(freeBed.cost, 0);
+  assert.equal(poor.budget, 0);
+  assert.equal(C.buildBed(poor, C.idxOf(1, 4), true).error, 'noMoney');
+  assert.equal(C.applyCompost(poor, C.idxOf(0, 5)).error, 'notBed');
 });
 
 test('Gewächshaus: höchstens eines, verlängert das Anbauffenster der Nachbarfelder und beschleunigt Wachstum', () => {
@@ -351,9 +375,10 @@ test('Gewächshaus: höchstens eines, verlängert das Anbauffenster der Nachbarf
   const gh = C.idxOf(6, 8);
   assert.equal(C.buildStructure(state, gh, 'greenhouse').ok, true);
   assert.equal(C.buildStructure(state, C.idxOf(12, 8), 'greenhouse').error, 'oneGreenhouseOnly');
-  assert.equal(C.nextToGreenhouse(state, C.idxOf(6, 10)), true);
+  assert.equal(C.nextToGreenhouse(state, C.idxOf(6, 9)), true);
+  assert.equal(C.nextToGreenhouse(state, C.idxOf(6, 10)), false);
   assert.equal(C.nextToGreenhouse(state, C.idxOf(0, 4)), false);
-  const bed = C.idxOf(6, 10);
+  const bed = C.idxOf(6, 9);
   const far = C.idxOf(0, 4);
   assert.equal(C.buildBed(state, bed, false).ok, true);
   assert.equal(C.buildBed(state, far, false).ok, true);
@@ -378,6 +403,233 @@ test('Gewächshaus: höchstens eines, verlängert das Anbauffenster der Nachbarf
   assert.equal(C.plantCrop(grow, far, 'radish', 'direct').ok, true);
   C.advanceWeek(grow);
   assert.ok(grow.grid[bed].growth > grow.grid[far].growth);
+});
+
+test('Gewächshaus: 1 bis 10 m² Kachel für Kachel, nur angrenzend erweitern, Räumen entfernt Kacheln einzeln', () => {
+  const state = newGame();
+  const gh = C.idxOf(6, 8);
+  const startBudget = state.budget;
+  assert.equal(C.STRUCTURES.greenhouse.cost, 15);
+  assert.equal(C.STRUCTURES.greenhouse.tileCost, 15);
+  assert.equal(C.STRUCTURES.greenhouse.removeCost, 5);
+  assert.equal(C.STRUCTURES.greenhouse.maxTiles, 10);
+  assert.equal(C.buildStructure(state, gh, 'greenhouse').ok, true);
+  assert.equal(state.budget, startBudget - 15);
+  assert.equal(C.greenhouseSize(state), 1);
+  assert.equal(state.grid[gh].kind, 'bed');
+  assert.equal(state.grid[gh].greenhouse, true);
+  assert.equal(state.grid[gh].raised, true);
+  assert.equal(state.grid[gh].structure, 'greenhouse');
+  assert.equal(state.grid[gh].structureAnchor, gh);
+  assert.equal(C.countStructures(state, 'greenhouse'), 1);
+
+  // Nur ein Gewächshaus: ein zweites lässt sich nicht bauen.
+  assert.equal(C.buildStructure(state, C.idxOf(12, 8), 'greenhouse').error, 'oneGreenhouseOnly');
+  // Erweitern nur an einer angrenzenden Kachel, nicht diagonal und nicht weiter weg.
+  assert.equal(C.extendGreenhouse(state, C.idxOf(9, 8)).error, 'greenhouseNotAdjacent');
+  assert.equal(C.extendGreenhouse(state, C.idxOf(7, 9)).error, 'greenhouseNotAdjacent');
+  assert.equal(C.canExtendGreenhouse(state, C.idxOf(7, 9)), false);
+  assert.equal(C.canExtendGreenhouse(state, C.idxOf(7, 8)), true);
+
+  // Eine Kachel = 1 m²; Erweitern kostet 15 € pro Kachel.
+  const ext = C.extendGreenhouse(state, gh + 1);
+  assert.equal(ext.ok, true);
+  assert.equal(ext.cost, 15);
+  assert.equal(ext.size, 2);
+  assert.equal(state.budget, startBudget - 30);
+  assert.equal(state.grid[gh + 1].kind, 'bed');
+  assert.equal(state.grid[gh + 1].greenhouse, true);
+  assert.equal(state.grid[gh + 1].raised, true);
+  assert.equal(state.grid[gh + 1].structureAnchor, gh);
+  assert.equal(C.nextToGreenhouse(state, gh + 1), true);
+  assert.equal(C.countStructures(state, 'greenhouse'), 1);
+
+  // Bis 10 m² erweitern, eine 11. Kachel wird abgelehnt.
+  for (let c = 8; c <= 15; c += 1) {
+    const r = C.extendGreenhouse(state, C.idxOf(c, 8));
+    assert.equal(r.ok, true);
+    assert.equal(r.size, c - 5);
+  }
+  assert.equal(C.greenhouseSize(state), 10);
+  assert.equal(C.countStructures(state, 'greenhouse'), 1);
+  assert.equal(C.canExtendGreenhouse(state, C.idxOf(16, 8)), false);
+  assert.equal(C.extendGreenhouse(state, C.idxOf(16, 8)).error, 'greenhouseMax');
+  assert.equal(C.greenhouseSize(state), 10);
+  assert.equal(state.budget, startBudget - 150);
+
+  // Bepflanzte Kachel räumen entfernt nur die Pflanze (2 €), das Haus bleibt.
+  state.week = 16;
+  assert.equal(C.plantCrop(state, gh + 1, 'tomato', 'seedling').ok, true);
+  const budgetCrop = state.budget;
+  const clearedCrop = C.clearCell(state, gh + 1);
+  assert.equal(clearedCrop.ok, true);
+  assert.equal(clearedCrop.cost, C.BED_CLEAR_COST);
+  assert.equal(state.budget, Math.round((budgetCrop - C.BED_CLEAR_COST) * 100) / 100);
+  assert.equal(state.grid[gh + 1].kind, 'bed');
+  assert.equal(state.grid[gh + 1].greenhouse, true);
+  assert.equal(state.grid[gh + 1].crop, null);
+  assert.equal(C.greenhouseSize(state), 10);
+
+  // Leere Kachel räumen entfernt genau diese Kachel (5 €); der Anker wandert nach.
+  const budgetTile = state.budget;
+  const removedAnchor = C.clearCell(state, gh);
+  assert.equal(removedAnchor.ok, true);
+  assert.equal(removedAnchor.removed, 'greenhouse');
+  assert.equal(removedAnchor.cost, 5);
+  assert.equal(state.budget, Math.round((budgetTile - 5) * 100) / 100);
+  assert.equal(state.grid[gh].kind, 'grass');
+  assert.equal(state.grid[gh].greenhouse, false);
+  assert.equal(C.greenhouseSize(state), 9);
+  assert.equal(state.grid[gh + 1].structureAnchor, gh + 1);
+  assert.equal(state.grid[gh + 9].structureAnchor, gh + 1);
+  assert.equal(C.countStructures(state, 'greenhouse'), 1);
+
+  // Die letzte Kachel entfernt das Gewächshaus ganz.
+  for (let k = 1; k <= 8; k += 1) {
+    assert.equal(C.clearCell(state, gh + k).ok, true);
+  }
+  assert.equal(C.greenhouseSize(state), 1);
+  const last = C.clearCell(state, gh + 9);
+  assert.equal(last.ok, true);
+  assert.equal(last.cost, 5);
+  assert.equal(C.greenhouseSize(state), 0);
+  assert.equal(C.countStructures(state, 'greenhouse'), 0);
+  assert.equal(C.nextToGreenhouse(state, gh + 9), false);
+});
+
+test('Gewächshaus: Regen zählt nicht, Sonne bringt Wachstum und mehr Wasserbedarf', () => {
+  const aff = C.greenhouseAffinity;
+  assert.ok(aff('tomato').grow > 1 && aff('tomato').yield > 1);
+  assert.ok(aff('cucumber').grow > 1);
+  assert.ok(aff('herbs').grow > 1);
+  assert.ok(aff('bush_bean').grow > 1);
+  assert.ok(aff('marigold').grow > 1);
+  assert.ok(aff('radish').grow < 1 && aff('radish').yield < 1);
+  assert.ok(aff('lettuce').grow < 1);
+  assert.equal(aff('carrot').grow, 1);
+  assert.equal(aff('carrot').yield, 1);
+
+  const state = newGame();
+  const gh = C.idxOf(6, 8);
+  const outside = C.idxOf(0, 10);
+  assert.equal(C.buildStructure(state, gh, 'greenhouse').ok, true);
+  assert.equal(C.buildBed(state, outside, true).ok, true);
+  state.week = 16;
+  assert.equal(C.plantCrop(state, gh, 'tomato', 'seedling').ok, true);
+  assert.equal(C.plantCrop(state, outside, 'tomato', 'seedling').ok, true);
+
+  state.weather = { type: 'rain', rain: 12, temp: 15, sunHours: 4 };
+  const ghRain = C.waterNeedFor(state, gh);
+  const outRain = C.waterNeedFor(state, outside);
+  state.weather = { type: 'cloudy', rain: 0, temp: 15, sunHours: 4 };
+  const ghCloudy = C.waterNeedFor(state, gh);
+  const outCloudy = C.waterNeedFor(state, outside);
+  assert.equal(ghRain, ghCloudy);
+  assert.ok(outRain < outCloudy);
+  state.weather = { type: 'sunny', rain: 0, temp: 22, sunHours: 12 };
+  const ghSunny = C.waterNeedFor(state, gh);
+  const outSunny = C.waterNeedFor(state, outside);
+  assert.ok(ghSunny > ghCloudy);
+  assert.ok(ghSunny > outSunny);
+
+  // Wachstum: innen im Regen wie bei Bewölkung, in der Sonne schneller.
+  function grownInside(cropId, methodId, weatherType, week) {
+    const s = newGame();
+    assert.equal(C.buildStructure(s, gh, 'greenhouse').ok, true);
+    s.week = week;
+    s.weather = { type: weatherType, rain: weatherType === 'rain' ? 12 : 0, temp: 22, sunHours: weatherType === 'sunny' ? 12 : 4 };
+    assert.equal(C.plantCrop(s, gh, cropId, methodId).ok, true);
+    s.grid[gh].manualWater = s.week;
+    C.advanceWeek(s);
+    return s.grid[gh];
+  }
+  const tomatoSun = grownInside('tomato', 'seedling', 'sunny', 16);
+  const tomatoCloudy = grownInside('tomato', 'seedling', 'cloudy', 16);
+  const tomatoRain = grownInside('tomato', 'seedling', 'rain', 16);
+  assert.ok(tomatoSun.growth > tomatoCloudy.growth);
+  assert.equal(tomatoRain.growth, tomatoCloudy.growth);
+  // Kühle Kultur wächst im Gewächshaus langsamer als im Hochbeet draußen.
+  function grownRaised(cropId, methodId, weatherType, week) {
+    const s = newGame();
+    const outside = C.idxOf(0, 10);
+    assert.equal(C.buildBed(s, outside, true).ok, true);
+    s.week = week;
+    s.weather = { type: weatherType, rain: weatherType === 'rain' ? 12 : 0, temp: 22, sunHours: weatherType === 'sunny' ? 12 : 4 };
+    assert.equal(C.plantCrop(s, outside, cropId, methodId).ok, true);
+    s.grid[outside].manualWater = s.week;
+    C.advanceWeek(s);
+    return s.grid[outside];
+  }
+  const radishRain = grownInside('radish', 'direct', 'rain', 16);
+  const radishOutsideRain = grownRaised('radish', 'direct', 'rain', 16);
+  assert.ok(radishRain.growth < radishOutsideRain.growth);
+
+  // Ertrag: Tomate profitiert, Radieschen verliert.
+  const yields = newGame();
+  const far = C.idxOf(0, 10);
+  assert.equal(C.buildStructure(yields, gh, 'greenhouse').ok, true);
+  assert.equal(C.buildBed(yields, far, true).ok, true);
+  yields.week = 16;
+  assert.equal(C.plantCrop(yields, gh, 'tomato', 'seedling').ok, true);
+  assert.equal(C.plantCrop(yields, far, 'tomato', 'seedling').ok, true);
+  assert.ok(C.computeYield(yields, gh) > C.computeYield(yields, far));
+  const cool = newGame();
+  assert.equal(C.buildStructure(cool, gh, 'greenhouse').ok, true);
+  assert.equal(C.buildBed(cool, far, true).ok, true);
+  cool.week = 16;
+  assert.equal(C.plantCrop(cool, gh, 'radish', 'direct').ok, true);
+  assert.equal(C.plantCrop(cool, far, 'radish', 'direct').ok, true);
+  assert.ok(C.computeYield(cool, gh) < C.computeYield(cool, far));
+});
+
+test('Gewächshaus: alte Spielstände mit Struktur-Kacheln werden zu bepflanzbaren Beeten', () => {
+  const old = newGame();
+  const gh = C.idxOf(6, 8);
+  const parts = [gh, gh + 1, gh + C.COLS, gh + C.COLS + 1];
+  for (const p of parts) {
+    old.grid[p].kind = 'structure';
+    old.grid[p].structure = 'greenhouse';
+    old.grid[p].structureAnchor = gh;
+  }
+  const loaded = C.normalizeState(JSON.parse(JSON.stringify(old)));
+  for (const p of parts) {
+    assert.equal(loaded.grid[p].kind, 'bed');
+    assert.equal(loaded.grid[p].greenhouse, true);
+    assert.equal(loaded.grid[p].raised, true);
+    assert.equal(loaded.grid[p].structureAnchor, gh);
+  }
+  assert.equal(C.countStructures(loaded, 'greenhouse'), 1);
+  assert.equal(C.nextToGreenhouse(loaded, gh), true);
+
+  // Ein unvollständiger alter Block bleibt als kleines Gewächshaus erhalten.
+  const broken = JSON.parse(JSON.stringify(old));
+  broken.grid[parts[1]].kind = 'grass';
+  broken.grid[parts[1]].structure = null;
+  broken.grid[parts[1]].structureAnchor = null;
+  const repaired = C.normalizeState(broken);
+  assert.equal(repaired.grid[gh].kind, 'bed');
+  assert.equal(repaired.grid[gh].greenhouse, true);
+  assert.equal(C.greenhouseSize(repaired), 3);
+  assert.equal(C.countStructures(repaired, 'greenhouse'), 1);
+
+  // Mehr als 10 Kacheln werden beim Laden auf 10 gekürzt und neu verankert.
+  const many = newGame();
+  const start = C.idxOf(2, 8);
+  for (let c = 0; c < 12; c += 1) {
+    const p = start + c;
+    many.grid[p].kind = 'bed';
+    many.grid[p].raised = true;
+    many.grid[p].greenhouse = true;
+    many.grid[p].structure = 'greenhouse';
+    many.grid[p].structureAnchor = start;
+  }
+  const capped = C.normalizeState(JSON.parse(JSON.stringify(many)));
+  assert.equal(C.greenhouseSize(capped), 10);
+  assert.equal(C.countStructures(capped, 'greenhouse'), 1);
+  assert.equal(capped.grid[start + 9].greenhouse, true);
+  assert.equal(capped.grid[start + 9].structureAnchor, start);
+  assert.equal(capped.grid[start + 10].kind, 'grass');
+  assert.equal(capped.grid[start + 11].kind, 'grass');
 });
 
 test('Wochenablauf, Bericht und Zufallsereignisse sind stabil', () => {
@@ -457,86 +709,101 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', ()
   assert.equal(C.buildBed(state, C.idxOf(0, 0), false).error, 'finished');
 });
 
-test('Tagesrunde beginnt um 8 Uhr, läuft bis 24:00 und wartet auf die nächste Runde', () => {
+test('Uhr läuft in Echtzeit, mit einem Tag pro Sekunde oder pausiert; Aktionen nur beim Laufen', () => {
   const state = newGame();
-  assert.deepEqual(state.clock, { day: 1, hour: C.DAY_START_HOUR, minute: 0, running: true, speed: C.DEFAULT_SPEED });
-  assert.deepEqual(C.CLOCK_SPEEDS, [1, 5, 15, 60]);
+  assert.deepEqual(state.clock, { day: 1, hour: C.DAY_START_HOUR, minute: 0, second: 0, running: true, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(C.CLOCK_SPEEDS, [C.SPEED_REALTIME, C.SPEED_DAY]);
+  assert.equal(C.SPEED_REALTIME, 1);
+  assert.equal(C.SPEED_DAY, 86400);
+  assert.equal(C.DAY_SECONDS, 86400);
   assert.equal(C.DAY_MINUTES, 1440);
-  assert.equal(C.isRoundOpen(state), true);
-  // Slowest speed: 1 second = 1 game minute.
-  assert.equal(C.setClockSpeed(state, 1).speed, 1);
+  assert.equal(C.isGameRunning(state), true);
+  assert.equal(C.buildBed(state, C.idxOf(0, 4), false).ok, true);
+
+  assert.equal(C.pauseClock(state).running, false);
+  assert.equal(C.isGameRunning(state), false);
+  assert.equal(C.buildBed(state, C.idxOf(1, 4), false).error, 'paused');
+  assert.equal(C.plantCrop(state, C.idxOf(0, 4), 'radish', 'direct').error, 'paused');
+  assert.equal(C.chipWood(state).error, 'paused');
+  assert.equal(C.tickClock(state).error, 'paused');
+
+  // Real time: 1 real second = 1 game second.
+  assert.equal(C.setClockSpeed(state, C.SPEED_REALTIME).speed, 1);
   let step = C.tickClock(state);
   assert.equal(step.ok, true);
-  assert.equal(step.ended, false);
+  assert.equal(step.dayEnded, false);
   assert.equal(state.clock.hour, 8);
-  assert.equal(state.clock.minute, 1);
+  assert.equal(state.clock.minute, 0);
+  assert.equal(state.clock.second, 1);
   for (let i = 0; i < 59; i += 1) {
     C.tickClock(state);
   }
-  assert.equal(state.clock.hour, 9);
-  assert.equal(state.clock.minute, 0);
-  // Fastest speed: 1 second = 1 game hour.
-  assert.equal(C.setClockSpeed(state, 60).speed, 60);
-  C.tickClock(state);
-  assert.equal(state.clock.hour, 10);
-  assert.equal(state.clock.minute, 0);
-  assert.equal(C.tickClock(state).ended, false);
-  assert.equal(C.setClockSpeed(state, 15).speed, 15);
-  for (let i = 0; i < 48; i += 1) {
-    C.tickClock(state);
-  }
-  assert.equal(state.clock.hour, 23);
-  assert.equal(state.clock.minute, 0);
-  assert.equal(C.setClockSpeed(state, 60).speed, 60);
-  const last = C.tickClock(state);
-  assert.equal(last.ended, true);
-  assert.equal(state.clock.hour, 24);
-  assert.equal(state.clock.minute, 0);
-  assert.equal(state.clock.running, false);
-  assert.equal(C.isRoundOpen(state), false);
-  assert.equal(C.tickClock(state).alreadyEnded, true);
-  assert.equal(state.clock.hour, 24);
-  assert.equal(C.setClockSpeed(state, 4).error, 'roundClosed');
-  assert.equal(C.startNextRound(state).day, 2);
-  assert.equal(state.clock.hour, C.DAY_START_HOUR);
-  assert.equal(state.clock.minute, 0);
+  assert.equal(state.clock.hour, 8);
+  assert.equal(state.clock.minute, 1);
+  assert.equal(state.clock.second, 0);
+
+  // One day per second: 1 real second = 24 game hours.
+  assert.equal(C.setClockSpeed(state, C.SPEED_DAY).speed, C.SPEED_DAY);
+  const dayStep = C.tickClock(state);
+  assert.equal(dayStep.dayEnded, true);
+  assert.equal(dayStep.weekResolved, false);
   assert.equal(state.clock.day, 2);
-  assert.equal(state.clock.running, true);
-  assert.equal(C.startNextRound(state).error, 'roundRunning');
-  assert.equal(C.pauseClock(state).running, false);
-  assert.equal(C.setClockSpeed(state, 60).speed, 60);
-  assert.equal(state.clock.running, true);
-  assert.equal(C.setClockSpeed(state, 8).speed, C.DEFAULT_SPEED);
+  assert.equal(state.clock.hour, 8);
+  assert.equal(state.clock.minute, 1);
+  assert.equal(state.clock.second, 0);
+
   assert.equal(C.setClockSpeed(state, 99).speed, C.DEFAULT_SPEED);
+  assert.equal(C.buildBed(state, C.idxOf(1, 4), false).ok, true);
 });
 
-test('Nach Tag 7 löst die nächste Runde die Woche auf, nach Woche 52 die Saison', () => {
+test('Nach Tag 7 löst der Uhrlauf die Woche auf, nach Woche 52 die Saison', () => {
   const state = newGame();
   C.buildBed(state, C.idxOf(0, 4), false);
   C.plantCrop(state, C.idxOf(0, 4), 'radish', 'direct');
   state.clock.day = C.DAYS_PER_WEEK;
-  state.clock.hour = 24;
-  state.clock.running = false;
-  let res = C.startNextRound(state);
+  state.clock.hour = 23;
+  state.clock.minute = 59;
+  state.clock.second = 59;
+  C.setClockSpeed(state, 1);
+  let res = C.tickClock(state);
   assert.equal(res.ok, true);
   assert.equal(res.weekResolved, true);
   assert.equal(res.day, 1);
-  assert.equal(res.hour, C.DAY_START_HOUR);
+  assert.equal(res.hour, 0);
   assert.equal(state.week, 11);
   assert.equal(state.clock.day, 1);
-  assert.equal(state.clock.hour, C.DAY_START_HOUR);
+  assert.equal(state.clock.hour, 0);
+  assert.equal(state.clock.minute, 0);
+  assert.equal(state.clock.second, 0);
   assert.equal(state.clock.running, true);
   assert.equal(res.report.resolvedWeek, 10);
   assert.equal(state.history.length, 1);
+
+  const fast = newGame();
+  C.setClockSpeed(fast, C.SPEED_DAY);
+  for (let i = 0; i < 6; i += 1) {
+    const step = C.tickClock(fast);
+    assert.equal(step.dayEnded, true);
+    assert.equal(step.weekResolved, false);
+  }
+  assert.equal(fast.clock.day, C.DAYS_PER_WEEK);
+  assert.equal(fast.clock.hour, C.DAY_START_HOUR);
+  const weekTick = C.tickClock(fast);
+  assert.equal(weekTick.weekResolved, true);
+  assert.equal(fast.week, 11);
+  assert.equal(fast.clock.day, 1);
+  assert.equal(fast.clock.hour, C.DAY_START_HOUR);
 
   const full = newGame();
   let guard = 0;
   while (!full.finished && guard < 60) {
     guard += 1;
     full.clock.day = C.DAYS_PER_WEEK;
-    full.clock.hour = 24;
-    full.clock.running = false;
-    const step = C.startNextRound(full);
+    full.clock.hour = 23;
+    full.clock.minute = 59;
+    full.clock.second = 59;
+    C.setClockSpeed(full, 1);
+    const step = C.tickClock(full);
     assert.equal(step.ok, true);
     assert.equal(step.weekResolved, true);
   }
@@ -544,7 +811,8 @@ test('Nach Tag 7 löst die nächste Runde die Woche auf, nach Woche 52 die Saiso
   assert.equal(full.week, 52);
   assert.equal(full.history.length, 43);
   assert.ok(full.result);
-  assert.equal(C.startNextRound(full).error, 'finished');
+  assert.equal(full.clock.running, false);
+  assert.equal(C.tickClock(full).error, 'finished');
 });
 
 test('Sonnenstand, Lichtphasen und Schatten folgen der Tageszeit', () => {
@@ -595,22 +863,26 @@ test('Sonnenstand, Lichtphasen und Schatten folgen der Tageszeit', () => {
 
 test('Normalisieren ergänzt die Tagesuhr für alte Stände und begrenzt sie', () => {
   const state = newGame();
-  state.clock = { day: 4, hour: 17, minute: 30, running: true, speed: 60 };
+  state.clock = { day: 4, hour: 17, minute: 30, second: 15, running: true, speed: C.SPEED_DAY };
   const raw = JSON.parse(JSON.stringify(state));
   const kept = C.normalizeState(raw);
-  assert.deepEqual(kept.clock, { day: 4, hour: 17, minute: 30, running: true, speed: 60 });
+  assert.deepEqual(kept.clock, { day: 4, hour: 17, minute: 30, second: 15, running: true, speed: C.SPEED_DAY });
   const old = JSON.parse(JSON.stringify(raw));
   delete old.clock;
   const migrated = C.normalizeState(old);
-  assert.deepEqual(migrated.clock, { day: 1, hour: C.DAY_START_HOUR, minute: 0, running: false, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(migrated.clock, { day: 1, hour: C.DAY_START_HOUR, minute: 0, second: 0, running: false, speed: C.DEFAULT_SPEED });
   const legacy = JSON.parse(JSON.stringify(raw));
-  legacy.clock = { day: 4, hour: 17, running: true, speed: 8 };
+  legacy.clock = { day: 4, hour: 17, running: true, speed: 15 };
   const legacyFixed = C.normalizeState(legacy);
-  assert.deepEqual(legacyFixed.clock, { day: 4, hour: 17, minute: 0, running: true, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(legacyFixed.clock, { day: 4, hour: 17, minute: 0, second: 0, running: true, speed: C.DEFAULT_SPEED });
   const odd = JSON.parse(JSON.stringify(raw));
   odd.clock = { day: 99, hour: -5, minute: 99, running: 'yes', speed: 7 };
   const fixed = C.normalizeState(odd);
-  assert.deepEqual(fixed.clock, { day: C.DAYS_PER_WEEK, hour: 0, minute: 59, running: true, speed: C.DEFAULT_SPEED });
+  assert.deepEqual(fixed.clock, { day: C.DAYS_PER_WEEK, hour: 0, minute: 59, second: 0, running: true, speed: C.DEFAULT_SPEED });
+  const closed = JSON.parse(JSON.stringify(raw));
+  closed.clock = { day: 7, hour: 24, minute: 0, running: false, speed: 60 };
+  const closedFixed = C.normalizeState(closed);
+  assert.deepEqual(closedFixed.clock, { day: C.DAYS_PER_WEEK, hour: 23, minute: 0, second: 0, running: false, speed: C.DEFAULT_SPEED });
 });
 
 test('Normalisieren stellt gültige Stände wieder her und lehnt Unsinn ab', () => {
@@ -659,9 +931,11 @@ test('Regentonne passt nur direkt an den Regenabfluss der Laube', () => {
   assert.equal(C.countStructures(state, 'water_tank'), 1);
 
   const tap = newGame({ supply: 'tap' });
-  assert.equal(C.rainBarrelSpot(tap, C.idxOf(8, 4)), false);
-  assert.equal(C.buildStructure(tap, C.idxOf(8, 4), 'rain_barrel').error, 'rainOnly');
-  assert.equal(C.buildStructure(tap, C.idxOf(12, 4), 'water_tank').error, 'rainOnly');
+  assert.equal(C.rainBarrelSpot(tap, C.idxOf(8, 4)), true);
+  assert.equal(C.buildStructure(tap, C.idxOf(8, 4), 'rain_barrel').ok, true);
+  assert.equal(tap.water.capacity, 300);
+  assert.equal(C.buildStructure(tap, C.idxOf(12, 4), 'water_tank').ok, true);
+  assert.equal(tap.water.capacity, 1300);
 
   const smallTurned = newGame({ supply: 'rain', lodgeKind: 'small', rotated: true, lodgeX: 4, lodgeY: 2 });
   assert.deepEqual(C.lodgeDims('small', true), { w: 2, h: 4 });
@@ -805,7 +1079,8 @@ test('Gartenkreislauf: Laub, Holz, Häckselgut, Mulch und Kompost', () => {
   assert.equal(woodBed.ok, true);
   assert.equal(woodBed.material, 'wood');
   assert.equal(woodBed.cost, C.bedBaseCost(false, 'wood'));
-  assert.ok(woodBed.cost < C.BED_FLAT_COST);
+  assert.equal(C.BED_FLAT_COST, 0);
+  assert.equal(woodBed.cost, 0);
   assert.equal(state.materials.wood, C.PRUNE_WOOD - 2);
   assert.equal(state.budget, Math.round((beforeWood - woodBed.cost) * 100) / 100);
 
@@ -1135,52 +1410,55 @@ test('Pflanzenzustand: Steckling, Wachstum, Frucht klein und groß, reif, vertro
   }
   cell.growth = 2;
   cell.method = 'direct';
-  const shade = new Array(C.CELL_COUNT).fill(0);
-  let status = C.plantStatus(state, idx, shade);
+  const sunnyWeather = state.weather;
+  let profile = C.fieldLight(state);
+  let status = C.plantStatus(state, idx, profile);
   assert.equal(status.stage, 'growing');
   assert.equal(status.level, 'none');
   assert.ok(status.waterNeed > 0);
-  assert.equal(status.waterNeed, C.waterNeedFor(state, idx, state.weather, shade));
+  assert.equal(status.waterNeed, C.waterNeedFor(state, idx, state.weather, profile));
 
-  // Orange warnings: low health, one dry week, low fertility for heavy feeders, shade.
+  // Orange warnings: low health, one dry week, low fertility for heavy feeders, light.
   cell.health = 50;
-  status = C.plantStatus(state, idx, shade);
+  status = C.plantStatus(state, idx, profile);
   assert.equal(status.level, 'warning');
   assert.deepEqual(status.alerts.map((a) => a.code), ['health']);
   cell.health = 100;
   cell.stress = 1;
-  status = C.plantStatus(state, idx, shade);
+  status = C.plantStatus(state, idx, profile);
   assert.equal(status.level, 'warning');
   assert.deepEqual(status.alerts.map((a) => a.code), ['drought']);
   cell.stress = 0;
   cell.crop = 'tomato';
   cell.fertility = 2;
-  status = C.plantStatus(state, idx, shade);
+  status = C.plantStatus(state, idx, profile);
   assert.equal(status.level, 'warning');
   assert.deepEqual(status.alerts.map((a) => a.code), ['nutrients']);
   cell.fertility = 3;
-  const shaded = shade.slice();
-  shaded[idx] = 1;
-  status = C.plantStatus(state, idx, shaded);
+  state.weather = { type: 'rain', rain: 10, temp: 15, sunHours: 2.5, daylightHours: 14 };
+  profile = C.fieldLight(state);
+  status = C.plantStatus(state, idx, profile);
   assert.equal(status.level, 'warning');
-  assert.deepEqual(status.alerts.map((a) => a.code), ['light']);
+  assert.deepEqual(status.alerts.map((a) => a.code), ['lightLow']);
+  state.weather = sunnyWeather;
+  profile = C.fieldLight(state);
 
   // Red problems: bad health, two dry weeks, empty soil for heavy feeders.
   cell.health = 30;
-  status = C.plantStatus(state, idx, shade);
+  status = C.plantStatus(state, idx, profile);
   assert.equal(status.level, 'problem');
   assert.deepEqual(status.alerts[0], { code: 'health', level: 'problem' });
   cell.health = 100;
   cell.stress = 2;
-  status = C.plantStatus(state, idx, shade);
+  status = C.plantStatus(state, idx, profile);
   assert.equal(status.level, 'problem');
   assert.deepEqual(status.alerts[0], { code: 'drought', level: 'problem' });
   cell.stress = 0;
   cell.fertility = 1;
-  status = C.plantStatus(state, idx, shade);
+  status = C.plantStatus(state, idx, profile);
   assert.equal(status.level, 'problem');
   assert.deepEqual(status.alerts[0], { code: 'nutrients', level: 'problem' });
-  assert.equal(C.plantStatus(state, C.idxOf(1, 4), shade), null);
+  assert.equal(C.plantStatus(state, C.idxOf(1, 4), profile), null);
 });
 
 test('Vertrocknete Pflanze bleibt sichtbar, bis sie geräumt wird', () => {
@@ -1204,7 +1482,7 @@ test('Vertrocknete Pflanze bleibt sichtbar, bis sie geräumt wird', () => {
   assert.equal(C.isHarvestable(state, idx), false);
   assert.equal(C.harvest(state, idx).error, 'notHarvestable');
   assert.equal(C.plantCrop(state, idx, 'lettuce', 'direct').error, 'bedOccupied');
-  const status = C.plantStatus(state, idx, new Array(C.CELL_COUNT).fill(0));
+  const status = C.plantStatus(state, idx, C.fieldLight(state));
   assert.equal(status.level, 'problem');
   assert.deepEqual(status.alerts.map((a) => a.code), ['withered']);
   assert.equal(status.waterNeed, 0);
@@ -1227,4 +1505,1067 @@ test('Vertrocknete Pflanze bleibt sichtbar, bis sie geräumt wird', () => {
   assert.equal(state.grid[idx].crop, null);
   assert.equal(C.buildBed(state, idx, false).ok, true);
   assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
+});
+
+test('Wetter liefert Sonnenstunden und Tageslicht je Jahreszeit', () => {
+  const state = newGame();
+  assert.equal(state.weather.daylightHours, 14);
+  assert.ok(state.weather.sunHours > 0 && state.weather.sunHours <= 14);
+  const seen = {};
+  for (let week = C.START_WEEK; week <= C.END_WEEK; week += 1) {
+    const w = C.weatherFor(state.seed, week);
+    const season = C.seasonForWeek(week);
+    const daylight = C.SUN_TIMES[season].set - C.SUN_TIMES[season].rise;
+    assert.equal(w.daylightHours, daylight);
+    assert.ok(w.sunHours >= 0 && w.sunHours <= daylight, 'Sonnenstunden außerhalb des Tageslichts');
+    seen[w.type] = true;
+  }
+  for (const type of Object.keys(C.WEATHER)) {
+    assert.equal(seen[type], true, 'Wetterlage fehlt in einer Saison: ' + type);
+  }
+  const sunny = C.weatherFor(state.seed, 10);
+  state.weather = { type: 'sunny', rain: 0, temp: 22, sunHours: sunny.sunHours, daylightHours: 14 };
+  const cloudy = Object.assign({}, state.weather, { sunHours: 4 });
+  assert.ok(C.lightQuality('sun', sunny.sunHours / 14) > C.lightQuality('sun', cloudy.sunHours / 14));
+  assert.ok(C.lightQuality('shade', cloudy.sunHours / 14) > C.lightQuality('shade', sunny.sunHours / 14));
+});
+
+test('Lichtwarnungen folgen demselben Lichtfaktor wie Gesundheit und Bericht', () => {
+  const state = newGame();
+  state.week = 12;
+  state.weather = { type: 'sunny', rain: 0, temp: 22, sunHours: 11.5, daylightHours: 14 };
+  let profile = C.fieldLight(state);
+  let darkIdx = -1;
+  for (let i = 0; i < state.grid.length; i += 1) {
+    if (state.grid[i].kind === 'grass' && (darkIdx < 0 || profile.shadeRatio[i] > profile.shadeRatio[darkIdx])) {
+      darkIdx = i;
+    }
+  }
+  const open = C.idxOf(10, 7);
+  assert.equal(C.buildBed(state, darkIdx, false).ok, true);
+  assert.equal(C.plantCrop(state, darkIdx, 'carrot', 'direct').ok, true);
+  assert.equal(C.buildBed(state, open, false).ok, true);
+  assert.equal(C.plantCrop(state, open, 'lettuce', 'direct').ok, true);
+  profile = C.fieldLight(state);
+
+  const darkLight = C.fieldLightAt(state, darkIdx, profile);
+  const openLight = C.fieldLightAt(state, open, profile);
+  assert.equal(darkLight.alert, 'lightLow');
+  assert.equal(openLight.alert, 'lightHigh');
+  assert.deepEqual(C.plantStatus(state, darkIdx, profile).alerts.map((a) => a.code), ['lightLow']);
+  assert.deepEqual(C.plantStatus(state, open, profile).alerts.map((a) => a.code), ['lightHigh']);
+
+  state.water.stored = 1000;
+  const report = C.advanceWeek(state);
+  assert.ok(report.events.some((e) => e.code === 'light_low' && e.count === 1));
+  assert.ok(report.events.some((e) => e.code === 'light_high' && e.count === 1));
+});
+
+test('Feldlicht: Schattenanteil über den Tag und Sonnenstunden je Feld', () => {
+  const state = newGame();
+  state.weather = { type: 'sunny', rain: 0, temp: 22, sunHours: 11.5, daylightHours: 14 };
+  const profile = C.fieldLight(state);
+  const open = C.idxOf(10, 7);
+  const nearLodge = C.idxOf(5, 1);
+  assert.equal(profile.daylightHours, 14);
+  assert.equal(profile.sunHours, 11.5);
+  assert.ok(profile.shadeRatio[nearLodge] > 0.6, 'nördlich der Laube muss viel Schatten liegen');
+  assert.ok(profile.shadeRatio[open] < 0.05, 'offenes Feld im Süden liegt fast voll in der Sonne');
+  const lit = C.fieldLightAt(state, open, profile);
+  const shaded = C.fieldLightAt(state, nearLodge, profile);
+  assert.equal(lit.shadeRatio, 0);
+  assert.equal(lit.sunHours, 11.5);
+  assert.equal(shaded.shadeLevel, 'heavy');
+  assert.ok(shaded.sunHours < lit.sunHours / 2);
+  assert.ok(shaded.lightShare < lit.lightShare);
+
+  state.week = 24;
+  const summer = C.fieldLight(state);
+  assert.equal(summer.daylightHours, 16, 'im Sommer ist das Tageslicht länger');
+  state.week = 50;
+  assert.equal(C.fieldLight(state).daylightHours, 9, 'im Winter ist das Tageslicht kürzer');
+});
+
+test('Lichttypen: Sonne, Mischlicht und Schatten bewerten Ertrag und Wachstum verschieden', () => {
+  assert.equal(C.CROPS.tomato.light, 'sun');
+  assert.equal(C.CROPS.radish.light, 'partial');
+  assert.equal(C.CROPS.lettuce.light, 'shade');
+  assert.equal(C.CROPS.spinach.light, 'shade');
+  for (const share of [0.1, 0.3, 0.5, 0.8]) {
+    const values = C.LIGHT_PROFILES.map((light) => C.lightQuality(light, share));
+    for (const value of values) {
+      assert.ok(value >= 0.45 && value <= 1);
+    }
+  }
+  assert.equal(C.lightQuality('sun', 0.7), 1);
+  assert.ok(C.lightQuality('sun', 0.25) < C.lightQuality('sun', 0.55));
+  assert.equal(C.lightQuality('shade', 0.3), 1);
+  assert.ok(C.lightQuality('shade', 0.8) < C.lightQuality('shade', 0.5));
+  assert.equal(C.lightQuality('partial', 0.48), 1);
+  assert.ok(C.lightQuality('partial', 0.45) > C.lightQuality('shade', 0.45));
+
+  const state = newGame();
+  state.weather = { type: 'sunny', rain: 0, temp: 22, sunHours: 11.5, daylightHours: 14 };
+  const open = C.idxOf(10, 7);
+  const shade = C.idxOf(5, 1);
+  for (const idx of [open, shade]) {
+    assert.equal(C.buildBed(state, idx, false).ok, true);
+  }
+  function plantedYield(crop, idx) {
+    const cell = state.grid[idx];
+    cell.crop = crop;
+    cell.method = 'direct';
+    cell.growth = C.CROPS[crop].growWeeks;
+    const value = C.computeYield(state, idx);
+    cell.crop = null;
+    cell.method = null;
+    cell.growth = 0;
+    return value;
+  }
+  assert.ok(plantedYield('tomato', open) > plantedYield('tomato', shade));
+  assert.ok(plantedYield('lettuce', shade) > plantedYield('lettuce', open));
+  assert.ok(plantedYield('radish', shade) >= plantedYield('radish', open));
+});
+
+test('Teilwassergabe bremst Wachstum und senkt Gesundheit anteilig', () => {
+  const open = C.idxOf(0, 6);
+  function prepare(supply) {
+    const state = newGame({ supply: supply });
+    state.weather = { type: 'sunny', rain: 0, temp: 22, sunHours: 11.5, daylightHours: 14 };
+    assert.equal(C.buildBed(state, open, false).ok, true);
+    assert.equal(C.plantCrop(state, open, 'radish', 'direct').ok, true);
+    return state;
+  }
+  const partial = prepare('rain');
+  const full = prepare('rain');
+  const need = C.waterNeedFor(partial, open, partial.weather, C.fieldLight(partial));
+  partial.water.stored = Math.round(need * 50) / 100;
+  full.water.stored = 100;
+  const partialReport = C.advanceWeek(partial);
+  const fullReport = C.advanceWeek(full);
+  assert.ok(partial.grid[open].growth > 0, 'halbe Wassergabe lässt die Pflanze noch wachsen');
+  assert.ok(partial.grid[open].growth < full.grid[open].growth / 2, 'halbe Wassergabe bremst deutlich');
+  assert.ok(partial.grid[open].health < 100 && partial.grid[open].health > 85);
+  assert.equal(full.grid[open].health, 100);
+  assert.ok(partialReport.shortageCells.indexOf(open) >= 0);
+  assert.equal(fullReport.shortageCells.length, 0);
+  assert.equal(partial.grid[open].stress, 1);
+
+  const dry = prepare('rain');
+  dry.water.stored = 0;
+  C.advanceWeek(dry);
+  assert.equal(dry.grid[open].growth, 0);
+  assert.ok(dry.grid[open].health <= 85);
+});
+
+test('Hitze schadet Kopfsalat in der Sonne mehr als im Schatten und erscheint im Bericht', () => {
+  const open = C.idxOf(10, 7);
+  const shade = C.idxOf(5, 1);
+  function prepare(idx) {
+    const state = newGame();
+    state.week = 12;
+    state.weather = { type: 'heat', rain: 0, temp: 32, sunHours: 12, daylightHours: 14 };
+    assert.equal(C.buildBed(state, idx, false).ok, true);
+    assert.equal(C.plantCrop(state, idx, 'lettuce', 'direct').ok, true);
+    return state;
+  }
+  const sunny = prepare(open);
+  const shaded = prepare(shade);
+  const sunnyReport = C.advanceWeek(sunny);
+  const shadeReport = C.advanceWeek(shaded);
+  assert.ok(sunny.grid[open].health < shaded.grid[shade].health, 'Sonne und Hitze zusammen schaden mehr');
+  assert.ok(sunnyReport.events.some((e) => e.code === 'heat_stress' && e.count === 1));
+  assert.ok(sunnyReport.events.some((e) => e.code === 'light_high' && e.count === 1));
+  assert.ok(shadeReport.events.some((e) => e.code === 'heat_stress' && e.amount > 0));
+  assert.equal(shadeReport.events.some((e) => e.code === 'light_high'), false);
+  assert.ok(sunnyReport.resolvedWeather.sunHours === 12);
+  assert.equal(sunnyReport.resolvedWeather.daylightHours, 14);
+  assert.equal(sunny.history[0].sunHours, 12);
+  assert.ok(shadeReport.leavesGained === 0);
+});
+
+test('Alte Stände ohne Sonnenstunden und Schattenprofil werden ergänzt', () => {
+  const fresh = newGame();
+  const raw = JSON.parse(JSON.stringify(fresh));
+  delete raw.weather.sunHours;
+  delete raw.weather.daylightHours;
+  raw.history = [{ week: 10, weather: 'sunny', events: [], shortageCount: 0, harvestValue: 0 }];
+  const loaded = C.normalizeState(raw);
+  assert.ok(loaded.weather.sunHours > 0);
+  assert.equal(loaded.weather.daylightHours, 14);
+  assert.equal(loaded.history[0].sunHours, loaded.weather.sunHours);
+  assert.ok(loaded.weather.sunHours <= loaded.weather.daylightHours);
+  assert.ok(Array.isArray(C.fieldLight(loaded).shadeRatio));
+  assert.equal(C.fieldLight(loaded).shadeRatio.length, C.CELL_COUNT);
+});
+
+test('Budget-Voreinstellungen und eigenes Budget werden angewendet und begrenzt', () => {
+  assert.equal(C.BUDGET_PERIOD_WEEKS, 4);
+  assert.deepEqual(C.budgetPlanFor('saving'), { preset: 'saving', start: 350, monthly: 40 });
+  assert.deepEqual(C.budgetPlanFor('hobby'), { preset: 'hobby', start: 700, monthly: 100 });
+  assert.deepEqual(C.budgetPlanFor('rich'), { preset: 'rich', start: 1600, monthly: 250 });
+  assert.deepEqual(C.budgetPlanFor('unbekannt'), { preset: 'hobby', start: 700, monthly: 100 });
+  assert.deepEqual(C.budgetPlanFor('custom', 1234, 321), { preset: 'custom', start: 1234, monthly: 321 });
+  assert.deepEqual(C.budgetPlanFor('custom', -50, 99999), { preset: 'custom', start: 0, monthly: 1000 });
+  assert.deepEqual(C.budgetPlanFor('custom', 99999, -5), { preset: 'custom', start: 5000, monthly: 0 });
+
+  const saving = newGame({ supply: 'rain', budgetPreset: 'saving' });
+  const rich = newGame({ supply: 'rain', budgetPreset: 'rich' });
+  const custom = newGame({ supply: 'rain', budgetPreset: 'custom', startBudget: 1234, monthlyBudget: 321 });
+  const hobby = newGame();
+  assert.equal(saving.budget, 350);
+  assert.equal(saving.budgetPlan.preset, 'saving');
+  assert.equal(rich.budget, 1600);
+  assert.equal(rich.budgetPlan.monthly, 250);
+  assert.equal(custom.budget, 1234);
+  assert.equal(custom.budgetPlan.monthly, 321);
+  assert.equal(hobby.budget, 655);
+  assert.equal(hobby.budgetPlan.preset, 'hobby');
+});
+
+test('Monatszuschuss wird alle 4 Wochen gezahlt und im Bericht ausgewiesen', () => {
+  const state = newGame({ seed: 1, supply: 'rain', budgetPreset: 'saving' });
+  for (let i = 0; i < 3; i += 1) {
+    const report = C.advanceWeek(state);
+    assert.equal(report.monthlyGrant, 0);
+  }
+  assert.equal(state.week, 13);
+  assert.equal(state.budget, 350);
+  const fourth = C.advanceWeek(state);
+  assert.equal(state.week, 14);
+  assert.equal(fourth.monthlyGrant, 40);
+  assert.equal(state.budget, 390);
+  let secondGrant = 0;
+  for (let i = 0; i < 4; i += 1) {
+    secondGrant = C.advanceWeek(state).monthlyGrant;
+  }
+  assert.equal(state.week, 18);
+  assert.equal(secondGrant, 40);
+  assert.ok(state.budget >= 430);
+});
+
+test('Normalisieren ergänzt Budgetplan und Modus für alte Stände', () => {
+  const raw = JSON.parse(JSON.stringify(newGame()));
+  delete raw.budgetPlan;
+  delete raw.startWeek;
+  delete raw.mode;
+  delete raw.campaign;
+  const loaded = C.normalizeState(raw);
+  assert.equal(loaded.startWeek, C.START_WEEK);
+  assert.equal(loaded.mode, 'free');
+  assert.equal(loaded.campaign, null);
+  assert.deepEqual(loaded.budgetPlan, { preset: 'hobby', start: 700, monthly: 100 });
+});
+
+test('Kampagnenstart liefert Szenarien mit Budget, Zielen und Startwerten', () => {
+  assert.deepEqual(C.CAMPAIGN_IDS, ['tutorial', 'rescue', 'optimal', 'rebuild', 'drought']);
+  assert.equal(C.createCampaignGame('unbekannt'), null);
+  const tutorial = C.createCampaignGame('tutorial');
+  assert.equal(tutorial.mode, 'campaign');
+  assert.equal(tutorial.campaign.id, 'tutorial');
+  assert.equal(tutorial.week, 10);
+  assert.equal(tutorial.startWeek, 10);
+  assert.equal(tutorial.budget, 480);
+  assert.deepEqual(C.campaignStatus(tutorial).goals.map((g) => g.key), ['beds', 'harvests']);
+
+  const optimal = C.createCampaignGame('optimal');
+  assert.equal(optimal.supply, 'rain');
+  assert.equal(optimal.water.stored, 500);
+  assert.equal(optimal.water.capacity, 1300);
+  assert.equal(C.campaignMetrics(optimal).alive, 18);
+  assert.equal(C.campaignMetrics(optimal).beds, 18);
+
+  const drought = C.createCampaignGame('drought');
+  assert.equal(drought.water.stored, 600);
+  assert.equal(drought.water.capacity, 1600);
+  assert.equal(C.campaignStatus(drought).goals.length, 3);
+});
+
+test('Tutorial: Beet, Radieschen, Woche und Ernte schließen das Szenario ab', () => {
+  const state = C.createCampaignGame('tutorial');
+  let idx = 0;
+  while (state.grid[idx].kind !== 'grass') {
+    idx += 1;
+  }
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  assert.equal(C.plantCrop(state, idx, 'radish', 'direct').ok, true);
+  for (let w = 0; w < 5; w += 1) {
+    C.advanceWeek(state);
+  }
+  assert.equal(state.week, 15);
+  assert.equal(state.finished, false);
+  assert.equal(C.isHarvestable(state, idx), true);
+  assert.equal(C.harvest(state, idx).ok, true);
+  const report = C.advanceWeek(state);
+  assert.equal(state.finished, true);
+  assert.equal(report.finished, true);
+  assert.equal(state.result.campaign.id, 'tutorial');
+  assert.equal(state.result.campaign.success, true);
+  assert.ok(state.result.campaign.goals.every((g) => g.done));
+  assert.equal(C.campaignStatus(state).done, true);
+});
+
+test('Verwilderten Garten und Reihenhausgarten kann man in der Frist schaffen', () => {
+  const rescue = C.createCampaignGame('rescue');
+  for (let i = 0; i < C.CELL_COUNT; i += 1) {
+    const cell = rescue.grid[i];
+    if (cell.kind === 'structure' && cell.structure === 'hedge_tall' && cell.structureAnchor === i) {
+      assert.equal(C.trimHedge(rescue, i).ok, true);
+    }
+  }
+  for (let i = 0; i < C.CELL_COUNT; i += 1) {
+    if (rescue.grid[i].kind === 'grass' && rescue.grid[i].cover) {
+      assert.equal(C.clearCover(rescue, i).ok, true);
+    }
+  }
+  for (let i = 0; i < C.CELL_COUNT; i += 1) {
+    if (rescue.grid[i].kind === 'grass') {
+      C.buildBed(rescue, i, false);
+    }
+  }
+  assert.equal(C.campaignStatus(rescue).complete, true);
+  C.advanceWeek(rescue);
+  assert.equal(rescue.finished, true);
+  assert.equal(rescue.result.campaign.success, true);
+
+  const rebuild = C.createCampaignGame('rebuild');
+  for (let i = 0; i < C.CELL_COUNT; i += 1) {
+    const cell = rebuild.grid[i];
+    if (cell.kind === 'structure' && cell.structure === 'hedge_tall' && cell.structureAnchor === i) {
+      assert.equal(C.trimHedge(rebuild, i).ok, true);
+    }
+  }
+  for (const [x, y] of [[2, 4], [18, 4]]) {
+    for (let dy = 0; dy < 2; dy += 1) {
+      for (let dx = 0; dx < 2; dx += 1) {
+        const j = C.idxOf(x + dx, y + dy);
+        if (rebuild.grid[j].kind === 'grass' && rebuild.grid[j].cover) {
+          C.clearCover(rebuild, j);
+        }
+      }
+    }
+    assert.equal(C.buildStructure(rebuild, C.idxOf(x, y), 'flowerbed').ok, true);
+  }
+  for (let i = 0; i < C.CELL_COUNT; i += 1) {
+    if (rebuild.grid[i].kind === 'grass' && !rebuild.grid[i].cover) {
+      C.buildBed(rebuild, i, false);
+    }
+  }
+  assert.equal(C.campaignStatus(rebuild).complete, true);
+  C.advanceWeek(rebuild);
+  assert.equal(rebuild.finished, true);
+  assert.equal(rebuild.result.campaign.success, true);
+});
+
+test('Szenario-Frist beendet nicht erfüllte Ziele als Fehlschlag', () => {
+  const state = C.createCampaignGame('rescue');
+  while (!state.finished) {
+    C.advanceWeek(state);
+  }
+  assert.equal(state.week, 26);
+  assert.equal(state.result.campaign.id, 'rescue');
+  assert.equal(state.result.campaign.success, false);
+  assert.equal(state.result.campaign.goals.find((g) => g.key === 'tallHedges').done, false);
+  const loaded = C.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(loaded.campaign.done, true);
+  assert.equal(loaded.campaign.success, false);
+  assert.equal(loaded.result.campaign.id, 'rescue');
+  assert.equal(loaded.finished, true);
+});
+
+test('Wege aus verschiedenen Materialien und die Drittel-Regel', () => {
+  const state = newGame();
+  state.budget = 5000;
+  assert.equal(C.buildPath(state, C.idxOf(0, 0), 'concrete').ok, true);
+  assert.equal(state.grid[C.idxOf(0, 0)].kind, 'path');
+  assert.equal(state.grid[C.idxOf(0, 0)].path, 'concrete');
+  assert.equal(C.buildBed(state, C.idxOf(0, 0), false).error, 'notGrass');
+  assert.equal(C.buildPath(state, C.idxOf(0, 0), 'gravel').error, 'notGrass');
+  assert.equal(C.buildPath(state, C.idxOf(0, 1), 'slabs').ok, true);
+  assert.equal(C.buildPath(state, C.idxOf(0, 2), 'gravel').ok, true);
+  let shares = C.areaShares(state);
+  assert.equal(shares.sealed, 16 + 2);
+  assert.equal(shares.leisure, 1);
+  assert.equal(shares.growing, 0);
+  assert.equal(C.clearCell(state, C.idxOf(0, 0)).ok, true);
+  assert.equal(C.areaShares(state).sealed, 16 + 1);
+
+  const sealed = newGame();
+  sealed.budget = 10000;
+  for (const idx of grassCells(sealed)) {
+    if (C.areaShares(sealed).sealed >= C.MAX_SEALED_CELLS) {
+      break;
+    }
+    assert.equal(C.buildPath(sealed, idx, 'concrete').ok, true);
+  }
+  assert.equal(C.areaShares(sealed).sealed, C.MAX_SEALED_CELLS);
+  const freeSealed = grassCells(sealed).find((i) => sealed.grid[i].kind === 'grass');
+  assert.equal(C.buildPath(sealed, freeSealed, 'slabs').error, 'sealedLimit');
+  assert.equal(C.buildPath(sealed, freeSealed, 'gravel').ok, true);
+
+  const leisure = newGame();
+  leisure.budget = 1000;
+  const cells = grassCells(leisure);
+  for (let i = 0; i < C.MAX_LEISURE_CELLS; i += 1) {
+    leisure.grid[cells[i]].cover = 'lawn';
+  }
+  assert.equal(C.areaShares(leisure).leisure, C.MAX_LEISURE_CELLS);
+  const freeLeisure = cells.find((i) => !leisure.grid[i].cover);
+  assert.equal(C.buildPath(leisure, freeLeisure, 'gravel').error, 'leisureLimit');
+  assert.equal(C.buildStructure(leisure, freeLeisure, 'bench').error, 'leisureLimit');
+  assert.equal(C.sowCover(leisure, freeLeisure, 'meadow').error, 'leisureLimit');
+});
+
+test('Gießen von Hand zieht Wasser ab und deckt die Woche', () => {
+  const state = newGame();
+  state.budget = 1000;
+  const bed = C.idxOf(0, 4);
+  assert.equal(C.buildBed(state, bed, false).ok, true);
+  assert.equal(C.plantCrop(state, bed, 'radish', 'direct').ok, true);
+  const need = C.waterNeedFor(state, bed, state.weather, C.fieldLight(state));
+  const beforeBudget = state.budget;
+  const res = C.waterBedByHand(state, bed);
+  assert.equal(res.ok, true);
+  assert.equal(res.kind, 'watered');
+  assert.equal(res.liters, need);
+  assert.ok(res.fromTap > 0);
+  assert.ok(state.water.used > 0);
+  assert.ok(state.budget < beforeBudget);
+  assert.equal(state.grid[bed].manualWater, state.week);
+  assert.equal(C.waterBedByHand(state, bed).error, 'alreadyWatered');
+  const usedBefore = state.water.used;
+  const costBefore = state.water.cost;
+  const week = C.advanceWeek(state);
+  assert.equal(week.waterCost, 0);
+  assert.equal(state.water.used, usedBefore);
+  assert.equal(state.water.cost, costBefore);
+  assert.ok(state.grid[bed].growth > 0);
+
+  const rain = newGame({ supply: 'rain' });
+  C.buildBed(rain, bed, false);
+  C.plantCrop(rain, bed, 'radish', 'direct');
+  assert.equal(C.waterBedByHand(rain, bed).error, 'noWater');
+});
+
+test('Bewässerungsnetz: Schlauch und Rohr von der Quelle zum Rasensprenger', () => {
+  const state = newGame();
+  state.budget = 5000;
+  assert.equal(C.buildStructure(state, C.idxOf(11, 2), 'sprinkler').error, 'sprinklerNeedsWater');
+  assert.equal(C.buildIrrigation(state, C.idxOf(0, 0), 'hose').error, 'noWaterConnection');
+  assert.equal(C.buildIrrigation(state, C.idxOf(8, 2), 'hose').ok, true);
+  assert.equal(C.irrigationConnected(state, C.idxOf(8, 2)), true);
+  assert.equal(C.buildIrrigation(state, C.idxOf(9, 2), 'pipe').ok, true);
+  assert.equal(C.buildIrrigation(state, C.idxOf(10, 2), 'hose').ok, true);
+  const spr = C.idxOf(11, 2);
+  assert.equal(C.buildStructure(state, spr, 'sprinkler').ok, true);
+  assert.equal(C.sprinklerConnected(state, spr), true);
+  const near = C.idxOf(10, 5);
+  const far = C.idxOf(0, 10);
+  assert.equal(C.buildBed(state, near, false).ok, true);
+  assert.equal(C.buildBed(state, far, false).ok, true);
+  assert.equal(C.isIrrigated(state, near), true);
+  assert.equal(C.isIrrigated(state, far), false);
+  assert.equal(C.plantCrop(state, near, 'radish', 'direct').ok, true);
+  assert.equal(C.plantCrop(state, far, 'radish', 'direct').ok, true);
+  assert.equal(C.waterBedByHand(state, near).error, 'alreadyWatered');
+  const nearNeed = C.waterNeedFor(state, near, state.weather, C.fieldLight(state));
+  const farNeed = C.waterNeedFor(state, far, state.weather, C.fieldLight(state));
+  const week = C.advanceWeek(state);
+  assert.ok(state.water.used > 0);
+  assert.ok(state.water.used < Math.round((nearNeed + farNeed) * 100) / 100 + 0.02);
+  assert.ok(week.waterCost > 0);
+
+  assert.equal(C.irrigationConnected(state, C.idxOf(10, 2)), true);
+  assert.equal(C.clearCell(state, C.idxOf(9, 2)).ok, true);
+  assert.equal(C.irrigationConnected(state, C.idxOf(10, 2)), false);
+  assert.equal(C.sprinklerConnected(state, spr), false);
+  assert.equal(C.isIrrigated(state, near), false);
+  const loaded = C.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(loaded.grid[C.idxOf(8, 2)].kind, 'irrigation');
+  assert.equal(loaded.grid[C.idxOf(8, 2)].irrigation, 'hose');
+  assert.equal(loaded.grid[spr].structure, 'sprinkler');
+});
+
+test('Wasseranschluss mit Regentonne nutzt Regen zuerst', () => {
+  const state = newGame();
+  state.budget = 1000;
+  assert.equal(C.buildStructure(state, C.idxOf(8, 4), 'rain_barrel').ok, true);
+  assert.equal(state.water.capacity, 300);
+  const bed = C.idxOf(0, 4);
+  assert.equal(C.buildBed(state, bed, false).ok, true);
+  assert.equal(C.plantCrop(state, bed, 'radish', 'direct').ok, true);
+  state.water.stored = 100;
+  const beforeBudget = state.budget;
+  const week = C.advanceWeek(state);
+  assert.equal(week.waterCost, 0);
+  assert.equal(state.water.used, 0);
+  assert.ok(state.water.stored < 100);
+  assert.equal(state.budget, beforeBudget);
+  let collected = 0;
+  for (let i = 0; i < 20; i += 1) {
+    collected += C.advanceWeek(state).rainCollected;
+  }
+  assert.ok(collected > 0);
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.water.stored = 200;
+  raw.water.capacity = 300;
+  const loaded = C.normalizeState(raw);
+  assert.equal(loaded.water.stored, 200);
+
+  const rules = C.inspectRules(newGame());
+  assert.equal(rules.areas.sealed, 16);
+  assert.equal(rules.areas.growing, 0);
+  assert.ok(!rules.issues.some((i) => i.code === 'sealed' || i.code === 'leisure'));
+});
+
+
+
+test('Werkzeuge: Flachbeet gratis, Kauf nötig, gebraucht günstiger und kürzer haltbar, Verschleiß und Bruch', () => {
+  const fresh = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  for (const id of Object.keys(C.TOOLS)) {
+    assert.equal(fresh.tools[id].owned, false);
+    assert.ok(C.TOOLS[id].usedCost < C.TOOLS[id].newCost);
+  }
+  fresh.clock.hour = 15;
+  const bedA = C.idxOf(0, 4);
+  const bedB = C.idxOf(1, 4);
+
+  let res = C.buildBed(fresh, bedA, false);
+  assert.equal(res.error, 'toolMissing');
+  assert.equal(res.tool, 'spade');
+  assert.equal(fresh.grid[bedA].kind, 'grass');
+
+  const beforeBuy = fresh.budget;
+  const buySpade = C.buyTool(fresh, 'spade', 'used');
+  assert.equal(buySpade.ok, true);
+  assert.equal(buySpade.kind, 'tool');
+  assert.equal(buySpade.cost, C.TOOLS.spade.usedCost);
+  assert.equal(fresh.tools.spade.quality, 'used');
+  assert.equal(fresh.tools.spade.condition, C.USED_TOOL_CONDITION);
+  assert.equal(fresh.budget, Math.round((beforeBuy - buySpade.cost) * 100) / 100);
+  assert.equal(C.buyTool(fresh, 'spade', 'new').error, 'toolAlreadyOwned');
+
+  const beforeBed = fresh.budget;
+  res = C.buildBed(fresh, bedA, false);
+  assert.equal(res.ok, true);
+  assert.equal(res.cost, 0);
+  assert.equal(fresh.budget, beforeBed);
+  assert.equal(fresh.tools.spade.condition, Math.round((C.USED_TOOL_CONDITION - C.TOOLS.spade.wear) * 100) / 100);
+
+  res = C.buildBed(fresh, bedB, true);
+  assert.equal(res.error, 'toolMissing');
+  assert.equal(res.tool, 'wheelbarrow');
+  assert.equal(C.buyTool(fresh, 'wheelbarrow', 'new').ok, true);
+  res = C.buildBed(fresh, bedB, true);
+  assert.equal(res.ok, true);
+  assert.equal(res.cost, C.BED_RAISED_COST);
+  assert.equal(fresh.tools.wheelbarrow.condition, Math.round((100 - C.TOOLS.wheelbarrow.wear) * 100) / 100);
+
+  res = C.plantCrop(fresh, bedA, 'radish', 'direct');
+  assert.equal(res.error, 'toolMissing');
+  assert.equal(res.tool, 'rake');
+  assert.equal(C.buyTool(fresh, 'rake', 'used').ok, true);
+  res = C.plantCrop(fresh, bedA, 'radish', 'direct');
+  assert.equal(res.ok, true);
+  assert.equal(fresh.tools.rake.condition, Math.round((C.USED_TOOL_CONDITION - C.TOOLS.rake.wear) * 100) / 100);
+
+  fresh.tools.rake.condition = 0.1;
+  res = C.plantCrop(fresh, bedB, 'radish', 'direct');
+  assert.equal(res.ok, true);
+  assert.equal(res.toolBroke, 'rake');
+  assert.equal(fresh.tools.rake.owned, false);
+  assert.equal(fresh.tools.rake.broken, true);
+  res = C.sowCover(fresh, C.idxOf(0, 6), 'meadow');
+  assert.equal(res.error, 'toolBroken');
+  assert.equal(res.tool, 'rake');
+
+  fresh.tools.wheelbarrow.condition = 1;
+  const beforeReplace = fresh.budget;
+  assert.equal(C.buyTool(fresh, 'rake', 'used').ok, true);
+  assert.equal(fresh.tools.rake.condition, C.USED_TOOL_CONDITION);
+  assert.ok(fresh.budget < beforeReplace);
+
+  const life = function (quality) {
+    const s = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+    if (quality === 'new') {
+      s.tools = C.starterTools('new');
+    } else {
+      s.clock.hour = 15;
+      assert.equal(C.buyTool(s, 'saw', 'used').ok, true);
+    }
+    let uses = 0;
+    while (s.tools.saw.owned && uses < 500) {
+      s.materials.wood = 30;
+      s.materials.chips = 0;
+      const r = C.chipWood(s);
+      assert.equal(r.ok, true);
+      assert.equal(s.tools.saw.owned, r.toolBroke ? false : true);
+      uses += 1;
+    }
+    assert.equal(s.tools.saw.broken, true);
+    return uses;
+  };
+  const newUses = life('new');
+  const usedUses = life('used');
+  assert.equal(newUses, Math.ceil(100 / C.TOOLS.saw.wear));
+  assert.equal(usedUses, Math.ceil(C.USED_TOOL_CONDITION / C.TOOLS.saw.wear));
+  assert.ok(newUses > usedUses * 2);
+  assert.ok(newUses >= 60);
+});
+
+function placeCrop(state, idx, crop, method, health) {
+  if (state.grid[idx].kind !== 'bed') {
+    assert.equal(C.buildBed(state, idx, false).ok, true);
+  }
+  state.grid[idx].crop = crop;
+  state.grid[idx].method = method || 'direct';
+  state.grid[idx].growth = 2;
+  state.grid[idx].health = health === undefined ? 100 : health;
+}
+
+function setCalmWeather(state, type, temp) {
+  state.weather = Object.assign({}, state.weather, { type: type || 'sunny', temp: temp === undefined ? 20 : temp, rain: 0 });
+}
+
+test('Beetabdeckung: Netz und Plane auflegen, wechseln und entfernen', () => {
+  const state = newGame();
+  const idx = C.idxOf(0, 0);
+  assert.equal(C.applyBedCover(state, idx, 'net').error, 'notBed');
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  assert.equal(C.removeBedCover(state, idx).error, 'noBedCover');
+  const before = state.budget;
+  const net = C.applyBedCover(state, idx, 'net');
+  assert.equal(net.ok, true);
+  assert.equal(net.cover, 'net');
+  assert.equal(net.cost, C.BED_COVERS.net.cost);
+  assert.equal(state.grid[idx].bedCover, 'net');
+  assert.equal(state.budget, Math.round((before - C.BED_COVERS.net.cost) * 100) / 100);
+  assert.equal(C.applyBedCover(state, idx, 'net').error, 'alreadyCovered');
+  assert.equal(C.applyBedCover(state, idx, 'tarp').ok, true);
+  assert.equal(state.grid[idx].bedCover, 'tarp');
+  const removed = C.removeBedCover(state, idx);
+  assert.equal(removed.ok, true);
+  assert.equal(removed.cost, 0);
+  assert.equal(state.grid[idx].bedCover, null);
+  state.clock.hour = 22;
+  assert.equal(C.applyBedCover(state, idx, 'net').error, 'restHours');
+  state.clock.hour = 12;
+  assert.equal(C.applyBedCover(state, idx, 'unknown').error, 'notBed');
+});
+
+test('Schutzplane hält Regen ab und schützt vor Kälte', () => {
+  const state = newGame();
+  const idx = C.idxOf(0, 0);
+  assert.equal(C.buildBed(state, idx, false).ok, true);
+  placeCrop(state, idx, 'radish', 'direct', 100);
+  const rain = { type: 'rain', rain: 12, temp: 14 };
+  const sunny = { type: 'sunny', rain: 0, temp: 22 };
+  const openRainNeed = C.waterNeedFor(state, idx, rain, null);
+  assert.ok(openRainNeed < C.waterNeedFor(state, idx, sunny, null));
+  assert.equal(C.applyBedCover(state, idx, 'tarp').ok, true);
+  const tarpRainNeed = C.waterNeedFor(state, idx, rain, null);
+  assert.equal(tarpRainNeed, C.waterNeedFor(state, idx, sunny, null));
+  assert.ok(tarpRainNeed > openRainNeed);
+
+  const open = newGame({ seed: 42 });
+  const covered = newGame({ seed: 42 });
+  placeCrop(open, C.idxOf(0, 0), 'tomato', 'seedling', 100);
+  placeCrop(covered, C.idxOf(0, 0), 'tomato', 'seedling', 100);
+  assert.equal(C.applyBedCover(covered, C.idxOf(0, 0), 'tarp').ok, true);
+  open.week = 20;
+  covered.week = 20;
+  setCalmWeather(open, 'sunny', 5);
+  setCalmWeather(covered, 'sunny', 5);
+  const openReport = C.advanceWeek(open);
+  const coveredReport = C.advanceWeek(covered);
+  assert.ok(openReport.events.some((ev) => ev.code === 'cold_stress' && ev.cells.includes('A1')));
+  assert.equal(coveredReport.events.some((ev) => ev.code === 'cold_stress'), false);
+  assert.ok(covered.grid[C.idxOf(0, 0)].health > open.grid[C.idxOf(0, 0)].health);
+});
+
+test('Schutzplane schützt vor Sturmschäden', () => {
+  let found = false;
+  for (let seed = 1; seed <= 120 && !found; seed += 1) {
+    const open = newGame({ seed: seed });
+    const covered = newGame({ seed: seed });
+    placeCrop(open, C.idxOf(0, 0), 'radish', 'direct', 100);
+    placeCrop(covered, C.idxOf(0, 0), 'radish', 'direct', 100);
+    assert.equal(C.applyBedCover(covered, C.idxOf(0, 0), 'tarp').ok, true);
+    open.week = 20;
+    covered.week = 20;
+    setCalmWeather(open, 'storm', 16);
+    setCalmWeather(covered, 'storm', 16);
+    const openReport = C.advanceWeek(open);
+    const coveredReport = C.advanceWeek(covered);
+    if (openReport.events.some((ev) => ev.code === 'storm_damage')) {
+      assert.equal(coveredReport.events.some((ev) => ev.code === 'storm_damage'), false);
+      found = true;
+    }
+  }
+  assert.equal(found, true, 'kein Sturmereignis gefunden');
+});
+
+test('Schutznetz hält Kohlschädlinge vom Kohl fern', () => {
+  let found = false;
+  for (let seed = 1; seed <= 300 && !found; seed += 1) {
+    const netted = newGame({ seed: seed });
+    const open = newGame({ seed: seed });
+    placeCrop(netted, C.idxOf(0, 0), 'kohlrabi', 'seedling', 100);
+    placeCrop(open, C.idxOf(0, 0), 'kohlrabi', 'seedling', 100);
+    assert.equal(C.applyBedCover(netted, C.idxOf(0, 0), 'net').ok, true);
+    netted.week = 20;
+    open.week = 20;
+    setCalmWeather(netted);
+    setCalmWeather(open);
+    const nettedReport = C.advanceWeek(netted);
+    const openReport = C.advanceWeek(open);
+    if (nettedReport.events.some((ev) => ev.code === 'pest_net')) {
+      assert.equal(nettedReport.events.some((ev) => ev.code === 'pest_cabbage'), false);
+      assert.ok(openReport.events.some((ev) => ev.code === 'pest_cabbage'));
+      assert.equal(netted.grid[C.idxOf(0, 0)].health, 100);
+      assert.equal(open.grid[C.idxOf(0, 0)].health, 100 - 12);
+      found = true;
+    }
+  }
+  assert.equal(found, true, 'kein Kohlschädlingsereignis gefunden');
+});
+
+test('Schneckeninvasion: Schaden, Absammeln, Schneckenkorn und Schutzplane', () => {
+  let invaded = null;
+  for (let seed = 1; seed <= 300 && !invaded; seed += 1) {
+    const state = newGame({ seed: seed });
+    placeCrop(state, C.idxOf(0, 0), 'radish', 'direct', 100);
+    state.week = 20;
+    setCalmWeather(state);
+    const report = C.advanceWeek(state);
+    if (report.events.some((ev) => ev.code === 'snail_invasion')) {
+      assert.equal(state.snails, C.SNAIL_INVASION_WEEKS);
+      invaded = state;
+    }
+  }
+  assert.ok(invaded, 'kein Seed mit Schneckeninvasion gefunden');
+  setCalmWeather(invaded);
+  const before = invaded.grid[C.idxOf(0, 0)].health;
+  const damageReport = C.advanceWeek(invaded);
+  const damage = damageReport.events.find((ev) => ev.code === 'snails_damage');
+  assert.ok(damage);
+  assert.equal(damage.count, 1);
+  assert.equal(damage.amount, 12);
+  assert.ok(invaded.grid[C.idxOf(0, 0)].health <= before - 12);
+  assert.equal(invaded.snails, 1);
+
+  const collected = C.collectSnails(invaded);
+  assert.equal(collected.ok, true);
+  assert.equal(collected.remaining, 0);
+  assert.equal(C.collectSnails(invaded).error, 'noSnails');
+  assert.equal(C.spreadSlugPellets(invaded).error, 'noSnails');
+  invaded.snails = 2;
+  const budgetBefore = invaded.budget;
+  const pellets = C.spreadSlugPellets(invaded);
+  assert.equal(pellets.ok, true);
+  assert.equal(pellets.cost, C.SLUG_PELLETS_COST);
+  assert.equal(invaded.snails, 0);
+  assert.equal(invaded.budget, Math.round((budgetBefore - C.SLUG_PELLETS_COST) * 100) / 100);
+
+  const covered = newGame({ seed: 42 });
+  placeCrop(covered, C.idxOf(0, 0), 'radish', 'direct', 100);
+  assert.equal(C.applyBedCover(covered, C.idxOf(0, 0), 'tarp').ok, true);
+  covered.snails = 1;
+  covered.week = 20;
+  setCalmWeather(covered);
+  const coveredReport = C.advanceWeek(covered);
+  assert.ok(coveredReport.events.some((ev) => ev.code === 'snails_contained'));
+  assert.equal(coveredReport.events.some((ev) => ev.code === 'snails_damage'), false);
+  assert.equal(covered.snails, 0);
+});
+
+test('Positive Ereignisse: Marienkäfer und sanfter Regen', () => {
+  let lady = null;
+  for (let seed = 1; seed <= 200 && !lady; seed += 1) {
+    const state = newGame({ seed: seed });
+    placeCrop(state, C.idxOf(0, 0), 'radish', 'direct', 50);
+    state.week = 20;
+    setCalmWeather(state);
+    const report = C.advanceWeek(state);
+    const ev = report.events.find((e) => e.code === 'ladybugs');
+    if (ev) {
+      assert.equal(ev.amount, 8);
+      assert.ok(state.grid[C.idxOf(0, 0)].health >= 58);
+      lady = state;
+    }
+  }
+  assert.ok(lady, 'kein Marienkäfer-Ereignis gefunden');
+
+  let rain = null;
+  for (let seed = 1; seed <= 200 && !rain; seed += 1) {
+    const state = newGame({ seed: seed, supply: 'rain' });
+    assert.equal(C.buildStructure(state, C.idxOf(8, 4), 'rain_barrel').ok, true);
+    state.water.stored = 10;
+    state.week = 20;
+    const report = C.advanceWeek(state);
+    const ev = report.events.find((e) => e.code === 'mild_rain');
+    if (ev) {
+      assert.ok(ev.amount > 0 && ev.amount <= 25);
+      assert.ok(state.water.stored >= 10 + ev.amount && state.water.stored <= 300);
+      rain = state;
+    }
+  }
+  assert.ok(rain, 'kein Regenereignis gefunden');
+});
+
+test('Spätfrost: ungekalkte Bäume verlieren die Blüten, Kalk schützt', () => {
+  let frostSeed = null;
+  for (let seed = 1; seed <= 500 && !frostSeed; seed += 1) {
+    const probe = newGame({ seed: seed });
+    C.buildStructure(probe, C.idxOf(10, 0), 'tree_apple');
+    probe.week = 12;
+    if (C.lateFrostEvents(probe).some((ev) => ev.code === 'late_frost')) {
+      frostSeed = seed;
+    }
+  }
+  assert.ok(frostSeed, 'kein Seed mit Spätfrost gefunden');
+  const treeAt = C.idxOf(10, 0);
+  const tree = C.STRUCTURES.tree_apple;
+
+  const open = newGame({ seed: frostSeed });
+  assert.equal(C.buildStructure(open, treeAt, 'tree_apple').ok, true);
+  open.clock.hour = 22;
+  assert.equal(C.whitewashTree(open, treeAt).error, 'restHours');
+  open.clock.hour = 12;
+  assert.equal(C.whitewashTree(open, C.idxOf(0, 0)).error, 'notTree');
+  open.week = 12;
+  setCalmWeather(open);
+  const report = C.advanceWeek(open);
+  assert.ok(report.events.some((ev) => ev.code === 'late_frost'));
+  assert.equal(open.grid[treeAt].frostLost, true);
+  assert.equal(C.buildStructure(open, C.idxOf(14, 0), 'tree_pear').ok, true);
+  open.week = tree.harvest[0];
+  open.grid[treeAt].harvested = false;
+  assert.equal(C.isHarvestable(open, treeAt), false);
+  assert.equal(C.harvest(open, treeAt).error, 'noFruitThisYear');
+  assert.equal(C.whitewashTree(open, treeAt).error, 'noFruitThisYear');
+
+  const white = newGame({ seed: frostSeed });
+  assert.equal(C.buildStructure(white, treeAt, 'tree_apple').ok, true);
+  white.clock.hour = 12;
+  const before = white.budget;
+  const wash = C.whitewashTree(white, treeAt);
+  assert.equal(wash.ok, true);
+  assert.equal(wash.cost, C.WHITEWASH_COST);
+  assert.equal(white.grid[treeAt].whitewashed, true);
+  assert.equal(white.budget, Math.round((before - C.WHITEWASH_COST) * 100) / 100);
+  assert.equal(C.whitewashTree(white, treeAt).error, 'alreadyWhitewashed');
+  white.week = 12;
+  setCalmWeather(white);
+  const whiteReport = C.advanceWeek(white);
+  assert.ok(whiteReport.events.some((ev) => ev.code === 'frost_protected'));
+  assert.equal(whiteReport.events.some((ev) => ev.code === 'late_frost'), false);
+  assert.equal(white.grid[treeAt].frostLost, false);
+  white.week = tree.harvest[0];
+  assert.equal(C.isHarvestable(white, treeAt), true);
+  const harvest = C.harvest(white, treeAt);
+  assert.equal(harvest.ok, true);
+  assert.equal(harvest.kind, 'treeHarvest');
+});
+
+test('Normalisieren ergänzt Abdeckung, Schnecken und Baumstatus für alte Stände', () => {
+  const fresh = newGame();
+  const raw = JSON.parse(JSON.stringify(fresh));
+  delete raw.snails;
+  for (const cell of raw.grid) {
+    delete cell.bedCover;
+    delete cell.whitewashed;
+    delete cell.frostLost;
+  }
+  const plain = C.normalizeState(raw);
+  assert.equal(plain.snails, 0);
+  assert.equal(plain.grid.every((c) => !c.bedCover && c.whitewashed === false && c.frostLost === false), true);
+
+  const state = newGame();
+  const bed = C.idxOf(0, 0);
+  const treeAt = C.idxOf(10, 0);
+  assert.equal(C.buildBed(state, bed, false).ok, true);
+  assert.equal(C.applyBedCover(state, bed, 'net').ok, true);
+  assert.equal(C.buildStructure(state, treeAt, 'tree_apple').ok, true);
+  state.grid[treeAt].whitewashed = true;
+  state.snails = 2;
+  const loaded = C.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(loaded.grid[bed].bedCover, 'net');
+  assert.equal(loaded.grid[treeAt].whitewashed, true);
+  assert.equal(loaded.snails, 2);
+
+  const broken = JSON.parse(JSON.stringify(state));
+  broken.grid[bed].bedCover = 'glass';
+  broken.snails = 99;
+  const fixed = C.normalizeState(broken);
+  assert.equal(fixed.grid[bed].bedCover, null);
+  assert.equal(fixed.snails, 3);
+});
+
+test('Spieldatum: beginnt am 1. Januar im ersten Arbeitsjahr und zählt je Woche 7 Tage', () => {
+  const state = newGame();
+  state.clock.day = 1;
+  assert.deepEqual(C.gameDate(state), { day: 1, month: 1, year: 1 });
+  state.clock.day = 7;
+  assert.deepEqual(C.gameDate(state), { day: 7, month: 1, year: 1 });
+  state.week = C.START_WEEK + 1;
+  state.clock.day = 1;
+  assert.deepEqual(C.gameDate(state), { day: 8, month: 1, year: 1 });
+  state.week = 62;
+  state.clock.day = 1;
+  assert.deepEqual(C.gameDate(state), { day: 31, month: 12, year: 1 });
+  state.clock.day = 2;
+  assert.deepEqual(C.gameDate(state), { day: 1, month: 1, year: 2 });
+  state.startWeek = 30;
+  state.week = 30;
+  state.clock.day = 1;
+  state.year = 3;
+  assert.deepEqual(C.gameDate(state), { day: 1, month: 1, year: 3 });
+});
+
+test('Laube: Stellplätze, Werkzeugregal, Saatgutregal, Werkbank und Couch', () => {
+  const state = newGame();
+  assert.equal(state.lodge.area, 16);
+  assert.equal(C.lodgeFloorSlots(state), 10);
+  assert.equal(C.lodgeUsedSlots(state), 6);
+  assert.deepEqual(C.lodgeInterior(state), { toolRack: false, seedRack: false, workbench: false, sofa: false });
+
+  const before = state.budget;
+  const rack = C.buyLodgeItem(state, 'toolRack');
+  assert.equal(rack.ok, true);
+  assert.equal(rack.cost, 45);
+  assert.equal(state.budget, Math.round((before - 45) * 100) / 100);
+  assert.equal(C.buyLodgeItem(state, 'toolRack').error, 'itemOwned');
+  assert.equal(C.lodgeUsedSlots(state), 3);
+  assert.equal(C.toolStorage(state, 'spade'), 'rack');
+  assert.equal(C.toolStorage(state, 'mower'), 'floor');
+
+  assert.equal(C.buyLodgeItem(state, 'seedRack').ok, true);
+  assert.equal(C.seedCapacity(state), C.MAX_SEEDS_PER_CROP + C.LODGE_SEED_BONUS);
+  assert.equal(C.buyLodgeItem(state, 'workbench').ok, true);
+  assert.equal(C.buyLodgeItem(state, 'sofa').ok, true);
+  assert.equal(C.lodgeUsedSlots(state), 6);
+
+  const small = newGame({ lodgeKind: 'small' });
+  assert.equal(C.lodgeFloorSlots(small), 6);
+  assert.equal(C.buyLodgeItem(small, 'seedRack').error, 'noLodgeSpace');
+  assert.equal(C.buyLodgeItem(small, 'toolRack').ok, true);
+  assert.equal(C.lodgeUsedSlots(small), 3);
+  assert.equal(C.buyLodgeItem(small, 'seedRack').ok, true);
+  assert.equal(C.lodgeUsedSlots(small), 4);
+
+  small.tools.mower.owned = false;
+  small.tools.mower.broken = false;
+  assert.equal(C.buyTool(small, 'mower', 'used').ok, true);
+  small.tools.mower.owned = false;
+  small.grid[C.idxOf(0, 0)].kind = 'bed';
+  small.lodge.interior.sofa = false;
+  // Ohne Regal ist die kleine Laube mit sechs Werkzeugen voll.
+  small.lodge.interior.toolRack = false;
+  small.lodge.interior.seedRack = false;
+  small.tools.mower.owned = false;
+  assert.equal(C.lodgeUsedSlots(small), 5);
+  const oneMore = C.buyTool(small, 'mower', 'used');
+  assert.equal(oneMore.ok, true);
+  assert.equal(C.lodgeUsedSlots(small), 6);
+});
+
+test('Laube: Saatgutregal erweitert die Saatgutlagerung und alte Stände werden ergänzt', () => {
+  const state = newGame();
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.seeds.radish = 30;
+  const withoutRack = C.normalizeState(raw);
+  assert.equal(withoutRack.seeds.radish, C.MAX_SEEDS_PER_CROP);
+  raw.lodge.interior.seedRack = true;
+  const withRack = C.normalizeState(raw);
+  assert.equal(withRack.seeds.radish, C.MAX_SEEDS_PER_CROP + C.LODGE_SEED_BONUS);
+
+  const full = newGame();
+  delete full.lodge.interior;
+  delete full.lodge.resting;
+  delete full.lodge.restSeconds;
+  const old = C.normalizeState(JSON.parse(JSON.stringify(full)));
+  assert.deepEqual(old.lodge.interior, { toolRack: false, seedRack: false, workbench: false, sofa: false });
+  assert.equal(old.lodge.resting, false);
+  assert.equal(old.lodge.restSeconds, 0);
+});
+
+test('Laube: Werkbank lässt Werkzeuge langsamer verschleißen', () => {
+  const open = newGame();
+  const bench = newGame();
+  assert.equal(C.buyLodgeItem(bench, 'workbench').ok, true);
+  assert.equal(C.buildBed(open, C.idxOf(0, 0), false).ok, true);
+  assert.equal(C.buildBed(bench, C.idxOf(0, 0), false).ok, true);
+  assert.ok(bench.tools.spade.condition > open.tools.spade.condition);
+  assert.equal(open.tools.spade.condition, 99.75);
+  assert.equal(bench.tools.spade.condition, 99.81);
+});
+
+test('Laube: Couch erlaubt Ausruhen, heilt Pflanzen und blockiert Arbeit', () => {
+  const state = newGame();
+  assert.equal(C.toggleRest(state).error, 'noSofa');
+  assert.equal(C.buyLodgeItem(state, 'sofa').ok, true);
+  placeCrop(state, C.idxOf(0, 0), 'radish', 'direct', 50);
+  const start = C.toggleRest(state);
+  assert.equal(start.ok, true);
+  assert.equal(start.kind, 'restStarted');
+  assert.equal(state.lodge.resting, true);
+  assert.equal(state.clock.running, true);
+  assert.equal(state.clock.speed, C.SPEED_REALTIME);
+  assert.equal(C.buildBed(state, C.idxOf(1, 0), false).error, 'resting');
+  state.clock.speed = C.SPEED_DAY;
+  const tick = C.tickClock(state);
+  assert.equal(tick.ok, true);
+  assert.equal(state.clock.day, 2);
+  assert.equal(state.grid[C.idxOf(0, 0)].health, 74);
+  const stop = C.toggleRest(state);
+  assert.equal(stop.kind, 'restStopped');
+  assert.equal(state.lodge.resting, false);
+  assert.equal(C.buildBed(state, C.idxOf(1, 0), false).ok, true);
+});
+
+test('Laube: Ausbau mit Schuppen bis 24 m², blockierte Seite und Maximum', () => {
+  const state = newGame({ lodgeKind: 'small', lodgeX: 4, lodgeY: 2 });
+  assert.equal(state.lodge.area, 8);
+  assert.equal(state.lodge.w, 4);
+  assert.equal(state.lodge.h, 2);
+  const before = state.budget;
+  const first = C.expandLodge(state);
+  assert.equal(first.ok, true);
+  assert.equal(first.kind, 'lodgeExpanded');
+  assert.equal(first.area, 16);
+  assert.equal(first.cost, C.LODGE_EXPAND_COST);
+  assert.equal(state.budget, Math.round((before - C.LODGE_EXPAND_COST) * 100) / 100);
+  assert.equal(state.lodge.kind, 'medium');
+  assert.equal(state.lodge.area, 16);
+  assert.equal(state.lodge.w, 4);
+  assert.equal(state.lodge.h, 4);
+  assert.equal(state.grid[C.idxOf(4, 4)].kind, 'lodge');
+  assert.equal(state.grid[C.idxOf(7, 5)].kind, 'lodge');
+  assert.equal(C.lodgeFloorSlots(state), 10);
+
+  const second = C.expandLodge(state);
+  assert.equal(second.ok, true);
+  assert.equal(second.area, 24);
+  assert.equal(state.lodge.kind, 'large');
+  assert.equal(state.lodge.w, 6);
+  assert.equal(state.lodge.h, 4);
+  assert.equal(state.lodge.x, 4);
+  assert.equal(state.grid[C.idxOf(8, 2)].kind, 'lodge');
+  assert.equal(state.grid[C.idxOf(9, 5)].kind, 'lodge');
+  assert.equal(C.expandLodge(state).error, 'lodgeMaxArea');
+
+  const blocked = newGame({ lodgeKind: 'small', lodgeX: 4, lodgeY: 2 });
+  blocked.grid[C.idxOf(5, 4)].kind = 'bed';
+  blocked.grid[C.idxOf(5, 0)].kind = 'bed';
+  assert.equal(C.expandLodge(blocked).error, 'lodgeExpandBlocked');
+  assert.equal(blocked.lodge.area, 8);
+
+  const turned = newGame({ lodgeKind: 'small', rotated: true, lodgeX: 4, lodgeY: 2 });
+  assert.equal(turned.lodge.w, 2);
+  assert.equal(turned.lodge.h, 4);
+  assert.equal(C.expandLodge(turned).ok, true);
+  assert.equal(turned.lodge.w, 4);
+  assert.equal(turned.lodge.h, 4);
+  assert.equal(turned.lodge.area, 16);
 });

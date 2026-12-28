@@ -10,7 +10,7 @@ Co tydzień decydujesz, co zbudujesz, zasiejesz, pielęgnujesz i zbierzesz. Pote
 
 Konkurs przyznaje do 100 punktów w czterech częściach: zbiór (40), aranżacja (20), pielęgnacja i zdrowie roślin (20) oraz zasady klubu (20).
 
-Każdy tydzień gry ma siedem rund dziennych. Runda trwa 24 godziny i biegnie w taktach; wybierasz szybkość lub pauzujesz. Słońce wschodzi, wędruje po niebie i zachodzi, a cienie altany i drzew przesuwają się po planie. O 24:00 runda się zatrzymuje i blokuje wszystkie działania budowlane, siewne i ogrodnicze. Kliknij „Następna runda”, aby rozpocząć kolejny dzień. Po dniu 7 „Następna runda” zamyka tydzień i zaczyna dzień 1 następnego tygodnia. Najwolniejsze tempo to 1 sekunda = 1 minuta gry, najszybsze to 1 sekunda = 1 godzina gry.
+Każdy tydzień gry ma siedem dni gry. Zegar pokazuje dzień, godzinę, minutę i sekundę; w każdej chwili wybierasz „Pauza”, „1 s = 1 s” lub „1 s = 1 dzień”. Przy „1 s = 1 s” jedna sekunda rzeczywista to jedna sekunda gry; przy „1 s = 1 dzień” zegar przeskakuje o cały dzień na sekundę rzeczywistą, a pora dnia pozostaje ta sama. Nowa gra zaczyna się w dniu 1 o 8:00 z „1 s = 1 s”; wczytane zapisy startują wstrzymane. Słońce wschodzi, wędruje po niebie i zachodzi, a cienie altany i drzew przesuwają się po planie. Działania budowlane, siewne i ogrodnicze są możliwe tylko wtedy, gdy gra działa i pora dnia na nie pozwala. Po dniu 7 zegar automatycznie zamyka tydzień i pojawia się raport tygodniowy; po tygodniu 52 sezon się kończy.
 
 ## 2. Nowa gra: woda i altana
 
@@ -23,6 +23,8 @@ Zgodnie z artykułem 3 niemieckiej ustawy o ogrodach działkowych (BKleingG) alt
 Altana i każde drzewo rzucają cień w kierunku północno-wschodnim. Rośliny lubiące słońce umieszczaj z dala od północnej i wschodniej strony altany.
 
 Cisza południowa jest zawsze przestrzegana. Hałaśliwe prace (budowanie, usuwanie, koszenie trawy, cięcie żywopłotów) są możliwe tylko od 8 do 13 i od 15 do 20. Za nieprzestrzeganie godzin ciszy nie ma żadnego rabatu.
+
+Wybierasz też budżet: „Oszczędny” (trudny, 350 € na start, +40 € co 4 tygodnie), „Hobby” (średni, 700 € na start, +100 € co 4 tygodnie), „Bogaty” (łatwy, 1600 € na start, +250 € co 4 tygodnie) albo „Własny budżet” z własnym budżetem początkowym (0–5000 €) i dodatkiem (0–1000 €). Wpływ przychodzi co cztery tygodnie i jest w raporcie tygodniowym.
 
 ## 3. Plan ogrodu: pola, słońce i cień
 
@@ -58,6 +60,8 @@ Obieg ogrodu: kompostownik dodaje jednostkę kompostu tygodniowo. Skoszona trawa
 
 Na każdej grządce kafelek pokazuje fazę rośliny – siewkę, wzrost, pierwsze owoce, rosnący owoc, dojrzałość lub uschnięcie – oraz mały znak wody z tygodniowym zapotrzebowaniem. Pomarańczowy wykrzyknik ostrzega o braku składników, zbyt dużym cieniu lub słabym zdrowiu; czerwony oznacza prawdziwy problem, np. brak wody, poważne uszkodzenia lub uschniętą roślinę. Uschnięta roślina zostaje na grządce, dopóki jej nie usuniesz.
 
+
+Bardziej szczegółowy model światła i zasobów: każdy tydzień podaje godziny słońca i udział cienia na każdej grządce w ciągu dnia. Udział słońca = godziny słońca × (1 − 0,9 × udział cienia). Rośliny słoneczne (marchew, ziemniak, pomidor, ogórek, cukinia, fasola, cebula, kalarepa, dynia) chcą co najmniej 68 % słońca; rośliny światła mieszanego (rzodkiewka, groch, zioła, nagietek) wolą 34–62 %; rośliny cieniolubne (sałata, szpinak) wolą 0–32 % i cierpią w pełnym słońcu. Współczynnik światła liczy się w pełni w plonie, a w tempie wzrostu jako 60 % + 40 % jego wartości. Poniżej 0,78 roślina traci zdrowie. Przy braku wody wzrost liczy się tylko z dostępnego udziału × 0,85, a zdrowie spada o 15 × (1 − udział). Żyzność przyspiesza wzrost (0,8 + 0,05 × żyzność; rośliny żarłoczne tracą dodatkowe 10 % przy żyzności 1 lub 2). Od 28 °C upał zabiera 10, 6 lub 3 punkty zdrowia zależnie od rośliny; cień zmniejsza szkodę do 60 %, ściółka o 20 %. Poniżej 8 °C rośliny ciepłolubne tracą 6 punktów. Raport tygodniowy podaje godziny słońca, deszcz i grządki dotknięte brakiem światła, nadmiarem słońca, upałem lub zimnem.
 ## 4. Uprawa: rośliny, terminy siewu i metody
 
 Każda roślina ma okno siewu i liczbę tygodni wzrostu. Roślinę można posadzić tylko w jej oknie. Dojrzałą roślinę można zebrać później, ale jeśli stoi zbyt długo, jej zdrowie powoli spada. Pory roku: wiosna tygodnie 10–21, lato tygodnie 22–35, jesień tygodnie 36–47 i zima tygodnie 48–52.
@@ -145,9 +149,11 @@ Po tygodniu 52 sezon się kończy i wynik konkursu otwiera się automatycznie. C
 
 Biorą udział trzy inne działki: rodzina Ahrens, pan Petrov i pani Yilmaz. Zdobywają one około 43 do 72 punktów. Za pierwsze miejsce otrzymujesz 120 € nagrody, za drugie 60 €, za trzecie 30 €. Przy co najmniej 55 punktach zdobywasz uznanie; poniżej zarząd wciąż widzi dużo pracy.
 
-Tydzień jest zamykany dopiero wtedy, gdy po dniu 7 rozpoczniesz następną rundę. Wtedy pojawia się raport tygodniowy. Po tygodniu 52 sezon kończy się zgodnie z opisem.
+Tydzień jest zamykany automatycznie, gdy tylko zegar przekroczy dzień 7. Wtedy pojawia się raport tygodniowy. Po tygodniu 52 sezon kończy się automatycznie, jak opisano.
 
 Na koniec sezonu komisja przyznaje do trzech medali. „Największy plon” wymaga 40 z 40 punktów zbioru, czyli wartości zbioru co najmniej 280 punktów. „Najbardziej ekologiczny ogród” wymaga 20 punktów z owadów i ptaków na koniec sezonu; 12 kwitnących kwater łąki i 2 drzewa dają na przykład 21. „Samowystarczalność” zbiera do 10 punktów: 2 za wodę deszczową, do 3 za stosowanie własnego kompostu, 2 za grządkę z własnego drewna, 1 za grządkę zrębkami, 1 za ściółkę z liści i 1 za kompost z liści; medal wymaga wszystkich 10 punktów. Okno wyniku wymienia trzy medale z wartością, celem i tekstem „Medal zdobyty” lub „Nie osiągnięto”. Medale nie zmieniają punktacji ani nagrody pieniężnej.
+
+Tryb kampanii ma pięć scenariuszy: Samouczek w ogrodzie, Zaniedbany ogród, Idealny ogród, Ogród do przebudowy i Suche lato. Ukończony scenariusz odblokowuje następny; postęp jest zapisany w przeglądarce. Panel kampanii nad ogrodem pokazuje cele, termin i następny krok. Spełnione cele kończą scenariusz z wczesnym zakończeniem przy zmianie tygodnia; scenariusze przetrwania trwają do terminu. Okno wyniku oferuje „Spróbuj ponownie” i „Do kampanii”.
 
 ## 8. Zapisywanie, język i obsługa klawiatury
 

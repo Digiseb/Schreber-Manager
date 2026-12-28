@@ -15,7 +15,7 @@
   var LEGACY_ROWS = 8;
   var LEGACY_CELL_COUNT = LEGACY_COLS * LEGACY_ROWS;
   var STRUCTURE_SIZE = 2;
-  var BED_FLAT_COST = 3;
+  var BED_FLAT_COST = 0;
   var BED_RAISED_COST = 17.5;
   var BED_CLEAR_COST = 2;
   var TILE_DIVISOR = 4;
@@ -24,10 +24,22 @@
   var DAYS_PER_WEEK = 7;
   var DAY_HOURS = 24;
   var DAY_MINUTES = DAY_HOURS * 60;
-  // Speed = game minutes per real second (1 s = 1 min up to 1 s = 1 h).
-  var CLOCK_SPEEDS = [1, 5, 15, 60];
-  var DEFAULT_SPEED = 15;
+  var DAY_SECONDS = DAY_MINUTES * 60;
+  // Speed = game seconds per real second: real time (1 s = 1 s) or one day per second.
+  var SPEED_REALTIME = 1;
+  var SPEED_DAY = DAY_SECONDS;
+  var CLOCK_SPEEDS = [SPEED_REALTIME, SPEED_DAY];
+  var DEFAULT_SPEED = SPEED_REALTIME;
   var START_BUDGET = 700;
+  var BUDGET_PERIOD_WEEKS = 4;
+  var BUDGET_PRESETS = {
+    saving: { start: 350, monthly: 40 },
+    hobby: { start: 700, monthly: 100 },
+    rich: { start: 1600, monthly: 250 }
+  };
+  var CUSTOM_BUDGET_MIN = 0;
+  var CUSTOM_BUDGET_MAX = 5000;
+  var CUSTOM_MONTHLY_MAX = 1000;
   var TAP_FEE = 45;
   var TAP_PRICE = 0.006;
   var MAX_LODGE_AREA = 24;
@@ -41,9 +53,281 @@
   var NOISY_WINDOWS = [[8, 13], [15, 20]];
   var GREENHOUSE_GROW = 1.08;
   var GREENHOUSE_WINDOW = 2;
+  // Inside the greenhouse: like a raised bed, no rain, stronger sun.
+  var GREENHOUSE_WATER = 1.15;
+  var GREENHOUSE_SUN_SHARE = 0.7;
+  var GREENHOUSE_SUN_GROW = 0.25;
+  var GREENHOUSE_SUN_WATER = 0.30;
+  var GREENHOUSE_GOOD_GROW = 1.15;
+  var GREENHOUSE_GOOD_YIELD = 1.10;
+  var GREENHOUSE_BAD_GROW = 0.9;
+  var GREENHOUSE_BAD_YIELD = 0.9;
+  var GREENHOUSE_MAX_TILES = 10;
+  var GREENHOUSE_MIN_TILES = 1;
   var HEDGE_PENALTY = 4;
   var QUIET_PENALTY = 3;
   var UNDERUSE_PENALTY = 8;
+  // One third rule: at most one third sealed, at most one third leisure,
+  // at least one third growing area.
+  var MAX_SEALED_CELLS = Math.floor(CELL_COUNT / 3);
+  var MAX_LEISURE_CELLS = Math.floor(CELL_COUNT / 3);
+  var IRRIGATION_WATER_FACTOR = 0.85;
+  var SPRINKLER_RANGE = 2;
+  var PATH_MATERIALS = {
+    concrete: { cost: 6, removeCost: 2, sealed: true },
+    slabs: { cost: 5, removeCost: 2, sealed: true },
+    gravel: { cost: 4, removeCost: 1, sealed: false }
+  };
+  var IRRIGATION_TYPES = {
+    hose: { cost: 3, removeCost: 1 },
+    pipe: { cost: 6, removeCost: 2 }
+  };
+  // Tools wear slowly with every use. Used tools start with less condition,
+  // so they cost less and last a shorter time than new ones.
+  var USED_TOOL_CONDITION = 40;
+  var TOOLS = {
+    spade: { newCost: 18, usedCost: 8, wear: 0.25, icon: '⛏️' },
+    rake: { newCost: 12, usedCost: 5, wear: 0.2, icon: '🧹' },
+    wheelbarrow: { newCost: 35, usedCost: 16, wear: 0.3, icon: '🛒' },
+    shears: { newCost: 15, usedCost: 7, wear: 0.4, icon: '✂️' },
+    saw: { newCost: 20, usedCost: 9, wear: 0.5, icon: '🪚' },
+    mower: { newCost: 60, usedCost: 28, wear: 0.35, icon: '🚜' }
+  };
+
+  function emptyTools() {
+    var tools = {};
+    var ids = Object.keys(TOOLS);
+    for (var i = 0; i < ids.length; i += 1) {
+      tools[ids[i]] = { owned: false, condition: 0, quality: null, broken: false };
+    }
+    return tools;
+  }
+
+  function starterTools(quality) {
+    var tools = emptyTools();
+    var ids = Object.keys(TOOLS);
+    var q = quality === 'used' ? 'used' : 'new';
+    for (var i = 0; i < ids.length; i += 1) {
+      tools[ids[i]] = { owned: true, condition: q === 'used' ? USED_TOOL_CONDITION : 100, quality: q, broken: false };
+    }
+    return tools;
+  }
+
+  function requireTool(state, id) {
+    var t = state.tools && state.tools[id];
+    if (!t || !t.owned) {
+      return { ok: false, error: t && t.broken ? 'toolBroken' : 'toolMissing', tool: id };
+    }
+    return null;
+  }
+
+  function wearTools(state, ids) {
+    var broke = null;
+    if (!state.tools) {
+      return null;
+    }
+    for (var i = 0; i < ids.length; i += 1) {
+      var id = ids[i];
+      var t = state.tools[id];
+      var def = TOOLS[id];
+      if (!t || !t.owned || !def) {
+        continue;
+      }
+      var wear = def.wear * (lodgeInterior(state).workbench ? 0.75 : 1);
+      t.condition = round2(Math.max(0, t.condition - wear));
+      if (t.condition <= 0) {
+        t.owned = false;
+        t.broken = true;
+        t.condition = 0;
+        if (!broke) {
+          broke = id;
+        }
+      }
+    }
+    return broke;
+  }
+
+  function buyTool(state, id, quality) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = TOOLS[id];
+    if (!def) {
+      return fail('unknown');
+    }
+    if (!state.tools) {
+      state.tools = emptyTools();
+    }
+    var current = state.tools[id];
+    if (current && current.owned) {
+      return fail('toolAlreadyOwned');
+    }
+    if (lodgeUsedSlots(state, 1, null) > lodgeFloorSlots(state)) {
+      return fail('noLodgeSpace');
+    }
+    var q = quality === 'used' ? 'used' : 'new';
+    var cost = q === 'used' ? def.usedCost : def.newCost;
+    if (!canAfford(state, cost)) {
+      return fail('noMoney');
+    }
+    spend(state, cost, false);
+    state.tools[id] = { owned: true, condition: q === 'used' ? USED_TOOL_CONDITION : 100, quality: q, broken: false };
+    return { ok: true, kind: 'tool', tool: id, quality: q, cost: cost, condition: state.tools[id].condition };
+  }
+  function buyLodgeItem(state, itemId) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = LODGE_ITEMS[itemId];
+    if (!def || !state.lodge) {
+      return fail('unknown');
+    }
+    if (!state.lodge.interior) {
+      state.lodge.interior = emptyInterior();
+    }
+    var interior = state.lodge.interior;
+    if (interior[itemId]) {
+      return fail('itemOwned');
+    }
+    if (lodgeUsedSlots(state, 0, itemId) > lodgeFloorSlots(state)) {
+      return fail('noLodgeSpace');
+    }
+    if (!canAfford(state, def.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, def.cost, false);
+    interior[itemId] = true;
+    return { ok: true, kind: 'lodgeItem', item: itemId, cost: def.cost, used: lodgeUsedSlots(state), slots: lodgeFloorSlots(state) };
+  }
+
+  // Next free rectangle for a shed extension (up to 24 m²). Adds one 8 m²
+  // step to the right/below first, else to the left/above.
+  function lodgeExpansionPlan(state) {
+    if (!state || !state.lodge) {
+      return null;
+    }
+    var target = nextLodgeKind(state.lodge.kind);
+    if (!target) {
+      return null;
+    }
+    var dims = lodgeDims(target, state.lodge.rotated);
+    var x = state.lodge.x;
+    var y = state.lodge.y;
+    var w = state.lodge.w;
+    var h = state.lodge.h;
+    var dw = dims.w - w;
+    var dh = dims.h - h;
+    if (dw <= 0 && dh <= 0) {
+      return null;
+    }
+    var attempts = [];
+    if (dw > 0) {
+      attempts.push({ nx: x, ny: y, c0: x + w, c1: x + dims.w - 1, r0: y, r1: y + h - 1 });
+      attempts.push({ nx: x - dw, ny: y, c0: x - dw, c1: x - 1, r0: y, r1: y + h - 1 });
+    }
+    if (dh > 0) {
+      attempts.push({ nx: x, ny: y, c0: x, c1: x + w - 1, r0: y + h, r1: y + dims.h - 1 });
+      attempts.push({ nx: x, ny: y - dh, c0: x, c1: x + w - 1, r0: y - dh, r1: y - 1 });
+    }
+    for (var a = 0; a < attempts.length; a += 1) {
+      var plan = attempts[a];
+      if (plan.nx < 0 || plan.ny < 0 || plan.nx + dims.w > COLS || plan.ny + dims.h > ROWS) {
+        continue;
+      }
+      var cells = [];
+      var free = true;
+      for (var r = plan.r0; r <= plan.r1 && free; r += 1) {
+        for (var c = plan.c0; c <= plan.c1; c += 1) {
+          var cell = state.grid[idxOf(c, r)];
+          if (!cell || cell.kind !== 'grass' || cell.cover) {
+            free = false;
+            break;
+          }
+          cells.push(idxOf(c, r));
+        }
+      }
+      if (free) {
+        return { kind: target, x: plan.nx, y: plan.ny, w: dims.w, h: dims.h, area: LODGES[target].area, cells: cells };
+      }
+    }
+    return null;
+  }
+
+  function expandLodge(state) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    if (!state.lodge || state.lodge.area >= MAX_LODGE_AREA || !nextLodgeKind(state.lodge.kind)) {
+      return fail('lodgeMaxArea');
+    }
+    var plan = lodgeExpansionPlan(state);
+    if (!plan) {
+      return fail('lodgeExpandBlocked');
+    }
+    if (!canAfford(state, LODGE_EXPAND_COST)) {
+      return fail('noMoney');
+    }
+    spend(state, LODGE_EXPAND_COST, true);
+    // The plan only picks free grass without ground cover, so the new cells
+    // only need the lodge kind.
+    for (var i = 0; i < plan.cells.length; i += 1) {
+      state.grid[plan.cells[i]].kind = 'lodge';
+    }
+    state.lodge.kind = plan.kind;
+    state.lodge.x = plan.x;
+    state.lodge.y = plan.y;
+    state.lodge.w = plan.w;
+    state.lodge.h = plan.h;
+    state.lodge.area = plan.area;
+    state.water.capacity = totalCapacity(state);
+    return { ok: true, kind: 'lodgeExpanded', lodgeKind: plan.kind, area: plan.area, cost: LODGE_EXPAND_COST, cells: plan.cells };
+  }
+
+  function toggleRest(state) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    if (!state.lodge || !lodgeInterior(state).sofa) {
+      return fail('noSofa');
+    }
+    if (state.lodge.resting) {
+      state.lodge.resting = false;
+      return { ok: true, kind: 'restStopped' };
+    }
+    state.lodge.resting = true;
+    if (state.clock) {
+      state.clock.running = true;
+      state.clock.speed = SPEED_REALTIME;
+    }
+    return { ok: true, kind: 'restStarted' };
+  }
+
+  // Resting on the couch heals living crops by 1 health per full game hour.
+  function applyRestHeal(state, seconds) {
+    if (!state || !state.lodge || !state.lodge.resting) {
+      return 0;
+    }
+    var acc = (isFiniteNumber(state.lodge.restSeconds) ? state.lodge.restSeconds : 0) + Math.max(0, seconds || 0);
+    var hours = Math.floor(acc / 3600);
+    state.lodge.restSeconds = acc % 3600;
+    if (hours <= 0) {
+      return 0;
+    }
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell.kind === 'bed' && cell.crop && !cell.withered) {
+        cell.health = Math.min(100, cell.health + hours);
+      }
+    }
+    return hours;
+  }
+
   // Garden cycle: ground cover, insects, birds, leaves, wood and wood chips.
   var MEADOW_COST = 1.5;
   var LAWN_COST = 2;
@@ -69,6 +353,15 @@
   var POND_INSECTS = 1.5;
   var TREE_BIRDS = 1.5;
   var SNAIL_BIRDS = 8;
+  var SNAIL_DAMAGE = 12;
+  var SNAIL_INVASION_WEEKS = 2;
+  var SLUG_PELLETS_COST = 12;
+  var CABBAGE_PEST_DAMAGE = 12;
+  var WHITEWASH_COST = 4;
+  var BED_COVERS = {
+    net: { cost: 6, icon: '🥅' },
+    tarp: { cost: 8, icon: '🛡️' }
+  };
   var BIRDS_PER_DESIGN = 6;
   var MAX_BIRD_DESIGN = 4;
   // Season medals: most yield, most ecological garden, self-sufficiency.
@@ -85,6 +378,91 @@
     medium: { area: 16, baseW: 2, baseH: 2 },
     large: { area: 24, baseW: 3, baseH: 2 }
   };
+  // A lodge can grow step by step (shed extension) up to 24 m². Each step
+  // adds 8 m². Interior items and tools need floor slots; the tool rack holds
+  // up to four tools and frees their individual floor slots.
+  var LODGE_EXPAND_COST = 160;
+  var LODGE_SEED_BONUS = 10;
+  var LODGE_TOOL_RACK_CAPACITY = 4;
+  var LODGE_ITEMS = {
+    toolRack: { cost: 45, icon: '🧰' },
+    seedRack: { cost: 35, icon: '🌱' },
+    workbench: { cost: 55, icon: '🔨' },
+    sofa: { cost: 70, icon: '🛋️' }
+  };
+  var LODGE_ITEM_IDS = Object.keys(LODGE_ITEMS);
+  function emptyInterior() {
+    return { toolRack: false, seedRack: false, workbench: false, sofa: false };
+  }
+  function normalizeInterior(source) {
+    var interior = emptyInterior();
+    if (source && typeof source === 'object') {
+      for (var i = 0; i < LODGE_ITEM_IDS.length; i += 1) {
+        interior[LODGE_ITEM_IDS[i]] = Boolean(source[LODGE_ITEM_IDS[i]]);
+      }
+    }
+    return interior;
+  }
+  function lodgeInterior(state) {
+    if (!state || !state.lodge || !state.lodge.interior) {
+      return emptyInterior();
+    }
+    return state.lodge.interior;
+  }
+  function lodgeFloorSlots(state) {
+    var area = state && state.lodge && isFiniteNumber(state.lodge.area) ? state.lodge.area : 0;
+    return Math.floor(area / 2) + 2;
+  }
+  function ownedToolIds(state) {
+    var ids = Object.keys(TOOLS);
+    var owned = [];
+    for (var i = 0; i < ids.length; i += 1) {
+      if (state && state.tools && state.tools[ids[i]] && state.tools[ids[i]].owned) {
+        owned.push(ids[i]);
+      }
+    }
+    return owned;
+  }
+  // Floor slots used now, optionally with one more tool or one more item.
+  function lodgeUsedSlots(state, extraTool, extraItem) {
+    var interior = lodgeInterior(state);
+    var owned = ownedToolIds(state).length + (extraTool || 0);
+    var items = 0;
+    var rack = Boolean(interior.toolRack);
+    for (var i = 0; i < LODGE_ITEM_IDS.length; i += 1) {
+      if (interior[LODGE_ITEM_IDS[i]]) {
+        items += 1;
+      }
+    }
+    if (extraItem && LODGE_ITEMS[extraItem] && !interior[extraItem]) {
+      items += 1;
+      if (extraItem === 'toolRack') {
+        rack = true;
+      }
+    }
+    var onFloor = rack ? Math.max(0, owned - LODGE_TOOL_RACK_CAPACITY) : owned;
+    return items + onFloor;
+  }
+  function toolStorage(state, id) {
+    var ts = state && state.tools && state.tools[id];
+    if (!ts || !ts.owned) {
+      return null;
+    }
+    var owned = ownedToolIds(state);
+    if (lodgeInterior(state).toolRack && owned.indexOf(id) >= 0 && owned.indexOf(id) < LODGE_TOOL_RACK_CAPACITY) {
+      return 'rack';
+    }
+    return 'floor';
+  }
+  function nextLodgeKind(kind) {
+    if (kind === 'small') {
+      return 'medium';
+    }
+    if (kind === 'medium') {
+      return 'large';
+    }
+    return null;
+  }
 
   var SUPPLIES = ['tap', 'rain'];
 
@@ -100,14 +478,24 @@
   var SUN_PHASES = ['night', 'sunrise', 'morning', 'midday', 'afternoon', 'sunset'];
   var STATIC_SHADE_OFFSETS = [[0, -2, 2], [0, -4, 1], [2, -2, 1], [2, 0, 1], [4, 0, 1]];
 
+  // sunShare is the part of daylight with direct sunshine. It sets the weekly
+  // sun hours together with the season's day length.
+  // Weekly weather also carries sunHours and daylightHours; old saves get
+  // these values recalculated from seed and week when they are missing.
   var WEATHER = {
-    sunny: { growth: 1.05, waterMul: 1.0, storm: 0, minRain: 0, maxRain: 0, baseTemp: 22 },
-    cloudy: { growth: 0.9, waterMul: 0.75, storm: 0, minRain: 0, maxRain: 0, baseTemp: 17 },
-    rain: { growth: 1.0, waterMul: 0.35, storm: 0, minRain: 8, maxRain: 24, baseTemp: 15 },
-    heat: { growth: 1.12, waterMul: 1.65, storm: 0, minRain: 0, maxRain: 0, baseTemp: 31 },
-    storm: { growth: 0.85, waterMul: 0.4, storm: 0.12, minRain: 15, maxRain: 35, baseTemp: 16 },
-    dry: { growth: 0.95, waterMul: 1.3, storm: 0, minRain: 0, maxRain: 0, baseTemp: 24 }
+    sunny: { growth: 1.05, waterMul: 1.0, storm: 0, minRain: 0, maxRain: 0, baseTemp: 22, sunShare: 0.82 },
+    cloudy: { growth: 0.9, waterMul: 0.75, storm: 0, minRain: 0, maxRain: 0, baseTemp: 17, sunShare: 0.32 },
+    rain: { growth: 1.0, waterMul: 0.35, storm: 0, minRain: 8, maxRain: 24, baseTemp: 15, sunShare: 0.18 },
+    heat: { growth: 1.12, waterMul: 1.65, storm: 0, minRain: 0, maxRain: 0, baseTemp: 31, sunShare: 0.86 },
+    storm: { growth: 0.85, waterMul: 0.4, storm: 0.12, minRain: 15, maxRain: 35, baseTemp: 16, sunShare: 0.3 },
+    dry: { growth: 0.95, waterMul: 1.3, storm: 0, minRain: 0, maxRain: 0, baseTemp: 24, sunShare: 0.8 }
   };
+  var LIGHT_PROFILES = ['sun', 'partial', 'shade'];
+  var SHADE_SAMPLE_STEP = 0.5;
+  var LIGHT_HEALTH_THRESHOLD = 0.78;
+  var HEAT_STRESS_HEALTH = { low: 10, mid: 6, high: 3 };
+  var COLD_THRESHOLD = 8;
+  var COLD_STRESS_HEALTH = 6;
 
   var WEATHER_WEIGHTS = {
     spring: { sunny: 0.28, cloudy: 0.22, rain: 0.3, heat: 0.03, storm: 0.05, dry: 0.12 },
@@ -119,21 +507,21 @@
   var CROP_FAMILIES = ['root', 'leafy', 'brassica', 'fruiting', 'legume', 'herb', 'flower'];
 
   var CROPS = {
-    radish: { family: 'root', growWeeks: 4, windows: [[10, 36]], baseYield: 10, points: 2, water: 10, light: 'partial', direct: true, seedling: false, heavyFeeder: false, icon: '🔴' },
-    lettuce: { family: 'leafy', growWeeks: 6, windows: [[12, 34]], baseYield: 8, points: 2, water: 14, light: 'partial', direct: true, seedling: true, heavyFeeder: false, icon: '🥬' },
-    spinach: { family: 'leafy', growWeeks: 7, windows: [[10, 18], [34, 40]], baseYield: 8, points: 2, water: 13, light: 'partial', direct: true, seedling: false, heavyFeeder: false, icon: '🍃' },
-    carrot: { family: 'root', growWeeks: 14, windows: [[12, 28]], baseYield: 12, points: 2, water: 12, light: 'sun', direct: true, seedling: false, heavyFeeder: false, icon: '🥕' },
-    potato: { family: 'root', growWeeks: 16, windows: [[12, 20]], baseYield: 16, points: 1, water: 16, light: 'sun', direct: true, seedling: false, heavyFeeder: true, icon: '🥔' },
-    tomato: { family: 'fruiting', growWeeks: 12, windows: [[16, 23]], baseYield: 12, points: 3, water: 22, light: 'sun', direct: false, seedling: true, heavyFeeder: true, icon: '🍅' },
-    cucumber: { family: 'fruiting', growWeeks: 10, windows: [[18, 24]], baseYield: 10, points: 3, water: 22, light: 'sun', direct: false, seedling: true, heavyFeeder: true, icon: '🥒' },
-    zucchini: { family: 'fruiting', growWeeks: 9, windows: [[18, 25]], baseYield: 12, points: 2, water: 22, light: 'sun', direct: true, seedling: true, heavyFeeder: true, icon: '🥒' },
-    bush_bean: { family: 'legume', growWeeks: 10, windows: [[19, 27]], baseYield: 10, points: 2, water: 16, light: 'sun', direct: true, seedling: false, heavyFeeder: false, icon: '🫛' },
-    pea: { family: 'legume', growWeeks: 12, windows: [[11, 16]], baseYield: 9, points: 2, water: 13, light: 'partial', direct: true, seedling: false, heavyFeeder: false, icon: '🟢' },
-    onion: { family: 'root', growWeeks: 16, windows: [[12, 16]], baseYield: 10, points: 2, water: 10, light: 'sun', direct: false, seedling: true, heavyFeeder: false, icon: '🧅' },
-    kohlrabi: { family: 'brassica', growWeeks: 9, windows: [[13, 26]], baseYield: 8, points: 2, water: 15, light: 'sun', direct: false, seedling: true, heavyFeeder: true, icon: '🥦' },
-    pumpkin: { family: 'fruiting', growWeeks: 16, windows: [[19, 24]], baseYield: 16, points: 3, water: 26, light: 'sun', direct: false, seedling: true, heavyFeeder: true, icon: '🎃' },
-    herbs: { family: 'herb', growWeeks: 6, windows: [[15, 28]], baseYield: 6, points: 3, water: 8, light: 'partial', direct: true, seedling: true, heavyFeeder: false, icon: '🌿' },
-    marigold: { family: 'flower', growWeeks: 8, windows: [[15, 28]], baseYield: 5, points: 2, water: 10, light: 'partial', direct: true, seedling: true, heavyFeeder: false, icon: '🌼' }
+    radish: { family: 'root', growWeeks: 4, windows: [[10, 36]], baseYield: 10, points: 2, water: 10, light: 'partial', heat: 'low', direct: true, seedling: false, heavyFeeder: false, icon: '🔴' },
+    lettuce: { family: 'leafy', growWeeks: 6, windows: [[12, 34]], baseYield: 8, points: 2, water: 14, light: 'shade', heat: 'low', direct: true, seedling: true, heavyFeeder: false, icon: '🥬' },
+    spinach: { family: 'leafy', growWeeks: 7, windows: [[10, 18], [34, 40]], baseYield: 8, points: 2, water: 13, light: 'shade', heat: 'low', direct: true, seedling: false, heavyFeeder: false, icon: '🍃' },
+    carrot: { family: 'root', growWeeks: 14, windows: [[12, 28]], baseYield: 12, points: 2, water: 12, light: 'sun', heat: 'mid', direct: true, seedling: false, heavyFeeder: false, icon: '🥕' },
+    potato: { family: 'root', growWeeks: 16, windows: [[12, 20]], baseYield: 16, points: 1, water: 16, light: 'sun', heat: 'mid', direct: true, seedling: false, heavyFeeder: true, icon: '🥔' },
+    tomato: { family: 'fruiting', growWeeks: 12, windows: [[16, 23]], baseYield: 12, points: 3, water: 22, light: 'sun', heat: 'high', direct: false, seedling: true, heavyFeeder: true, icon: '🍅' },
+    cucumber: { family: 'fruiting', growWeeks: 10, windows: [[18, 24]], baseYield: 10, points: 3, water: 22, light: 'sun', heat: 'mid', direct: false, seedling: true, heavyFeeder: true, icon: '🥒' },
+    zucchini: { family: 'fruiting', growWeeks: 9, windows: [[18, 25]], baseYield: 12, points: 2, water: 22, light: 'sun', heat: 'mid', direct: true, seedling: true, heavyFeeder: true, icon: '🥒' },
+    bush_bean: { family: 'legume', growWeeks: 10, windows: [[19, 27]], baseYield: 10, points: 2, water: 16, light: 'sun', heat: 'mid', direct: true, seedling: false, heavyFeeder: false, icon: '🫛' },
+    pea: { family: 'legume', growWeeks: 12, windows: [[11, 16]], baseYield: 9, points: 2, water: 13, light: 'partial', heat: 'low', direct: true, seedling: false, heavyFeeder: false, icon: '🟢' },
+    onion: { family: 'root', growWeeks: 16, windows: [[12, 16]], baseYield: 10, points: 2, water: 10, light: 'sun', heat: 'mid', direct: false, seedling: true, heavyFeeder: false, icon: '🧅' },
+    kohlrabi: { family: 'brassica', growWeeks: 9, windows: [[13, 26]], baseYield: 8, points: 2, water: 15, light: 'sun', heat: 'mid', direct: false, seedling: true, heavyFeeder: true, icon: '🥦' },
+    pumpkin: { family: 'fruiting', growWeeks: 16, windows: [[19, 24]], baseYield: 16, points: 3, water: 26, light: 'sun', heat: 'high', direct: false, seedling: true, heavyFeeder: true, icon: '🎃' },
+    herbs: { family: 'herb', growWeeks: 6, windows: [[15, 28]], baseYield: 6, points: 3, water: 8, light: 'partial', heat: 'mid', direct: true, seedling: true, heavyFeeder: false, icon: '🌿' },
+    marigold: { family: 'flower', growWeeks: 8, windows: [[15, 28]], baseYield: 5, points: 2, water: 10, light: 'partial', heat: 'high', direct: true, seedling: true, heavyFeeder: false, icon: '🌼' }
   };
 
   var GREEN_MANURE_WEEKS = 8;
@@ -158,14 +546,72 @@
     flowerbed: { cost: 18, removeCost: 8, beauty: 3, icon: '🌻' },
     compost: { cost: 40, removeCost: 12, beauty: 2, icon: '♻️' },
     pond: { cost: 70, removeCost: 25, beauty: 5, icon: '🪷' },
-    rain_barrel: { cost: 35, removeCost: 10, beauty: 1, icon: '🛢️', capacity: 300, rainOnly: true },
-    water_tank: { cost: 90, removeCost: 20, beauty: 2, icon: '💧', capacity: 1000, rainOnly: true },
-    greenhouse: { cost: 60, removeCost: 20, beauty: 3, icon: '🪟' }
+    rain_barrel: { cost: 35, removeCost: 10, beauty: 1, icon: '🛢️', capacity: 300 },
+    water_tank: { cost: 90, removeCost: 20, beauty: 2, icon: '💧', capacity: 1000 },
+    greenhouse: { cost: 15, tileCost: 15, removeCost: 5, beauty: 3, icon: '🪟', maxTiles: GREENHOUSE_MAX_TILES, minTiles: GREENHOUSE_MIN_TILES },
+    sprinkler: { cost: 25, removeCost: 8, beauty: 1, icon: '💦' }
   };
 
   var RIVAL_IDS = ['r1', 'r2', 'r3'];
   var RIVAL_BASE = [43, 55, 67];
   var PRIZES = [120, 60, 30, 0];
+
+  var CAMPAIGN_IDS = ['tutorial', 'rescue', 'optimal', 'rebuild', 'drought'];
+  var CAMPAIGNS = {
+    tutorial: {
+      id: 'tutorial', number: 1, difficulty: 'easy', startWeek: 10, endWeek: 16, earlyFinish: true,
+      seed: 101, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false,
+      budget: { start: 480, monthly: 80 }, waterStored: 0,
+      goals: [{ key: 'beds', target: 1 }, { key: 'harvests', target: 1 }]
+    },
+    rescue: {
+      id: 'rescue', number: 2, difficulty: 'medium', startWeek: 16, endWeek: 26, earlyFinish: true,
+      seed: 202, supply: 'tap', lodgeKind: 'medium', lodgeX: 1, lodgeY: 1, rotated: false,
+      budget: { start: 500, monthly: 60 }, waterStored: 0,
+      goals: [{ key: 'tallHedges', target: 0, atMost: true }, { key: 'productive', target: 33.3 }, { key: 'design', target: 12 }]
+    },
+    optimal: {
+      id: 'optimal', number: 3, difficulty: 'hard', startWeek: 26, endWeek: 34, earlyFinish: false,
+      seed: 303, supply: 'rain', lodgeKind: 'medium', lodgeX: 1, lodgeY: 1, rotated: false,
+      budget: { start: 550, monthly: 100 }, waterStored: 500,
+      goals: [{ key: 'alive', target: 12 }, { key: 'withered', target: 0, atMost: true }, { key: 'harvests', target: 10 }, { key: 'waterShortageWeeks', target: 0, atMost: true }]
+    },
+    rebuild: {
+      id: 'rebuild', number: 4, difficulty: 'medium', startWeek: 20, endWeek: 30, earlyFinish: true,
+      seed: 404, supply: 'tap', lodgeKind: 'medium', lodgeX: 18, lodgeY: 11, rotated: false,
+      budget: { start: 800, monthly: 100 }, waterStored: 0,
+      goals: [{ key: 'tallHedges', target: 0, atMost: true }, { key: 'productive', target: 33.3 }, { key: 'design', target: 16 }, { key: 'insects', target: 4 }]
+    },
+    drought: {
+      id: 'drought', number: 5, difficulty: 'hard', startWeek: 24, endWeek: 32, earlyFinish: false,
+      seed: 115, supply: 'rain', lodgeKind: 'medium', lodgeX: 1, lodgeY: 1, rotated: false,
+      budget: { start: 450, monthly: 80 }, waterStored: 600,
+      goals: [{ key: 'harvests', target: 5 }, { key: 'alive', target: 6 }, { key: 'waterShortageWeeks', target: 0, atMost: true }]
+    }
+  };
+
+  function budgetPlanFor(preset, start, monthly) {
+    var key = preset === 'custom' || BUDGET_PRESETS[preset] ? preset : 'hobby';
+    if (key === 'custom') {
+      return {
+        preset: 'custom',
+        start: round2(clamp(isFiniteNumber(start) ? start : START_BUDGET, CUSTOM_BUDGET_MIN, CUSTOM_BUDGET_MAX)),
+        monthly: round2(clamp(isFiniteNumber(monthly) ? monthly : 100, 0, CUSTOM_MONTHLY_MAX))
+      };
+    }
+    var def = BUDGET_PRESETS[key];
+    return { preset: key, start: def.start, monthly: def.monthly };
+  }
+
+  function normalizeBudgetPlan(raw) {
+    if (!raw || typeof raw !== 'object') {
+      return budgetPlanFor('hobby');
+    }
+    if (raw.preset === 'custom') {
+      return budgetPlanFor('custom', raw.start, raw.monthly);
+    }
+    return budgetPlanFor(raw.preset);
+  }
 
   function round2(value) {
     return Math.round(value * 100) / 100;
@@ -266,7 +712,11 @@
       rain = Math.round(def.minRain + rand(seed, week, 12) * (def.maxRain - def.minRain));
     }
     var temp = Math.round(def.baseTemp + (rand(seed, week, 13) - 0.5) * 5);
-    return { type: type, rain: rain, temp: temp };
+    var seasonDef = SUN_TIMES[season];
+    var daylightHours = seasonDef.set - seasonDef.rise;
+    var share = clamp((def.sunShare || 0.5) + (rand(seed, week, 14) - 0.5) * 0.12, 0.1, 0.95);
+    var sunHours = Math.round(daylightHours * share * 10) / 10;
+    return { type: type, rain: rain, temp: temp, sunHours: sunHours, daylightHours: daylightHours };
   }
 
   function lodgeDims(kind, rotated) {
@@ -294,6 +744,7 @@
       crop: null,
       method: null,
       raised: false,
+      greenhouse: false,
       growth: 0,
       health: 100,
       stress: 0,
@@ -306,6 +757,13 @@
       coverAge: 0,
       leafMulch: false,
       bedMaterial: null,
+      bedCover: null,
+      whitewashed: false,
+      frostLost: false,
+      path: null,
+      irrigation: null,
+      manualWater: null,
+      manualWaterAmount: 0,
       pruned: false,
       withered: false
     };
@@ -324,6 +782,8 @@
       rotated = false;
     }
     var seed = isInt(opts.seed) ? opts.seed : (Date.now() % 2147483647);
+    var startWeek = isInt(opts.startWeek) ? clamp(opts.startWeek, START_WEEK, END_WEEK) : START_WEEK;
+    var plan = budgetPlanFor(opts.budgetPreset, opts.startBudget, opts.monthlyBudget);
     var grid = [];
     for (var i = 0; i < CELL_COUNT; i += 1) {
       grid.push(emptyCell());
@@ -337,22 +797,28 @@
     var state = {
       version: 1,
       seed: seed,
-      week: START_WEEK,
+      startWeek: startWeek,
+      week: startWeek,
       year: 1,
-      budget: START_BUDGET,
+      mode: opts.mode === 'campaign' ? 'campaign' : 'free',
+      campaign: null,
+      budget: plan.start,
+      budgetPlan: plan,
       supply: supply,
-      lodge: { kind: kind, x: x, y: y, w: dims.w, h: dims.h, rotated: rotated, area: LODGES[kind].area },
+      lodge: { kind: kind, x: x, y: y, w: dims.w, h: dims.h, rotated: rotated, area: LODGES[kind].area, interior: emptyInterior(), resting: false, restSeconds: 0 },
       grid: grid,
-      weather: weatherFor(seed, START_WEEK),
+      weather: weatherFor(seed, startWeek),
       water: { stored: 0, capacity: 0, used: 0, cost: 0 },
       compost: 0,
       materials: { leaves: 0, wood: 0, chips: 0 },
       seeds: {},
       garden: { insects: 0, birds: 0 },
+      snails: 0,
       weekRain: 0,
       stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0 },
+      tools: emptyTools(),
       respectQuietHours: true,
-      clock: { day: 1, hour: DAY_START_HOUR, minute: 0, running: true, speed: DEFAULT_SPEED },
+      clock: { day: 1, hour: DAY_START_HOUR, minute: 0, second: 0, running: true, speed: DEFAULT_SPEED },
       history: [],
       finished: false,
       result: null
@@ -366,13 +832,311 @@
     return state;
   }
 
+  function campaignStructure(state, col, row, id) {
+    var cells = structureCellsAt(col, row);
+    if (!cells) {
+      return false;
+    }
+    for (var i = 0; i < cells.length; i += 1) {
+      if (state.grid[cells[i]].kind !== 'grass') {
+        return false;
+      }
+    }
+    var anchor = idxOf(col, row);
+    for (var p = 0; p < cells.length; p += 1) {
+      var cell = state.grid[cells[p]];
+      cell.kind = 'structure';
+      cell.structure = id;
+      cell.structureAnchor = anchor;
+      cell.harvested = false;
+      cell.crop = null;
+      cell.method = null;
+      cell.raised = false;
+      cell.lastFamily = null;
+      cell.cover = null;
+      cell.coverAge = 0;
+      cell.leafMulch = false;
+      cell.bedMaterial = null;
+      cell.pruned = false;
+      cell.withered = false;
+      cell.fertility = 3;
+      cell.growth = 0;
+      cell.health = 100;
+      cell.stress = 0;
+    }
+    return true;
+  }
+
+  function campaignBed(state, col, row, opts) {
+    var o = opts || {};
+    var cell = state.grid[idxOf(col, row)];
+    if (!cell || cell.kind !== 'grass') {
+      return null;
+    }
+    cell.kind = 'bed';
+    cell.raised = Boolean(o.raised);
+    cell.fertility = isFiniteNumber(o.fertility) ? clamp(o.fertility, 1, 5) : 3;
+    cell.crop = o.crop || null;
+    cell.method = cell.crop ? (o.method || (CROPS[cell.crop].direct ? 'direct' : 'seedling')) : null;
+    cell.growth = isFiniteNumber(o.growth) ? o.growth : 0;
+    cell.health = isFiniteNumber(o.health) ? o.health : 100;
+    cell.stress = 0;
+    cell.withered = Boolean(o.withered);
+    cell.lastFamily = o.lastFamily || (cell.crop ? CROPS[cell.crop].family : null);
+    cell.leafMulch = Boolean(o.leafMulch);
+    cell.bedMaterial = o.bedMaterial || null;
+    return cell;
+  }
+
+  function campaignCover(state, col, row, cover, age) {
+    var cell = state.grid[idxOf(col, row)];
+    if (!cell || cell.kind !== 'grass' || cell.cover) {
+      return;
+    }
+    cell.cover = cover;
+    cell.coverAge = age;
+  }
+
+  function prepareCampaignGrid(state) {
+    var id = state.campaign.id;
+    var c;
+    var r;
+    if (id === 'rescue') {
+      campaignStructure(state, 20, 1, 'hedge_tall');
+      campaignStructure(state, 20, 12, 'hedge_tall');
+      campaignStructure(state, 8, 12, 'tree_apple');
+      campaignStructure(state, 15, 12, 'tree_pear');
+      for (c = 10; c <= 13; c += 1) {
+        campaignBed(state, c, 5, { crop: 'radish', withered: true, health: 0, fertility: 2 });
+      }
+      for (r = 0; r < ROWS; r += 1) {
+        for (c = 0; c < COLS; c += 1) {
+          var wild = (c * 5 + r * 7 + state.seed) % 10;
+          if (wild < 6) {
+            campaignCover(state, c, r, 'meadow', 2 + ((c + r) % 4));
+          } else if (wild < 8) {
+            campaignCover(state, c, r, 'lawn', 3);
+          }
+        }
+      }
+    } else if (id === 'optimal') {
+      campaignStructure(state, 22, 12, 'water_tank');
+      campaignStructure(state, 22, 8, 'rain_barrel');
+      campaignStructure(state, 7, 14, 'tree_apple');
+      campaignStructure(state, 12, 14, 'tree_pear');
+      campaignStructure(state, 17, 14, 'tree_shade');
+      var tomatoCols = [6, 7];
+      var carrotCols = [10, 11];
+      var lettuceCols = [13, 14];
+      var beanCols = [16, 17];
+      for (var ti = 0; ti < tomatoCols.length; ti += 1) {
+        for (r = 5; r <= 6; r += 1) {
+          campaignBed(state, tomatoCols[ti], r, { crop: 'tomato', growth: 10, health: 96, fertility: 4, raised: true, leafMulch: r === 6 });
+          campaignBed(state, carrotCols[ti], r, { crop: 'carrot', growth: 12, health: 98, fertility: 3, raised: true });
+          campaignBed(state, lettuceCols[ti], r, { crop: 'lettuce', growth: 5, health: 96, fertility: 3, raised: true, leafMulch: true });
+          campaignBed(state, beanCols[ti], r, { crop: 'bush_bean', growth: 8, health: 98, fertility: 3, raised: true });
+        }
+      }
+      campaignBed(state, 6, 8, { crop: 'potato', growth: 12, health: 98, fertility: 4, raised: true });
+      campaignBed(state, 7, 8, { crop: 'potato', growth: 12, health: 98, fertility: 4, raised: true });
+      state.seeds = { tomato: 6, lettuce: 8, radish: 8, carrot: 6, bush_bean: 4 };
+      state.compost = 5;
+      state.materials = { leaves: 8, wood: 2, chips: 4 };
+    } else if (id === 'rebuild') {
+      campaignStructure(state, 0, 0, 'hedge_tall');
+      campaignStructure(state, 22, 0, 'hedge_tall');
+      campaignStructure(state, 0, 14, 'hedge_tall');
+      campaignStructure(state, 7, 12, 'tree_apple');
+      campaignStructure(state, 13, 12, 'tree_pear');
+      campaignStructure(state, 9, 14, 'bench');
+      campaignStructure(state, 15, 14, 'bench');
+      for (c = 5; c <= 8; c += 1) {
+        campaignBed(state, c, 5, { raised: true, fertility: 2 });
+      }
+      for (r = 2; r <= 10; r += 1) {
+        for (c = 3; c <= 19; c += 1) {
+          if ((c + r) % 3 !== 0) {
+            campaignCover(state, c, r, 'lawn', 1);
+          }
+        }
+      }
+      state.materials = { leaves: 6, wood: 4, chips: 0 };
+    } else if (id === 'drought') {
+      campaignStructure(state, 22, 12, 'water_tank');
+      campaignStructure(state, 22, 8, 'rain_barrel');
+      campaignStructure(state, 20, 8, 'rain_barrel');
+      campaignStructure(state, 8, 14, 'tree_apple');
+      campaignStructure(state, 12, 14, 'flowerbed');
+      campaignStructure(state, 16, 14, 'compost');
+      for (c = 6; c <= 10; c += 1) {
+        campaignBed(state, c, 5, { crop: 'lettuce', growth: 4, health: 96, fertility: 3, raised: true, leafMulch: true });
+        campaignBed(state, c, 6, { crop: c < 8 ? 'bush_bean' : (c === 8 ? 'carrot' : 'tomato'), growth: c < 8 ? 7 : (c === 8 ? 11 : 9), health: 96, fertility: 3, raised: true, leafMulch: c % 2 === 0 });
+      }
+      state.seeds = { lettuce: 6, bush_bean: 4, radish: 6 };
+      state.compost = 3;
+      state.materials = { leaves: 4, wood: 0, chips: 0 };
+    }
+  }
+
+  function createCampaignGame(id) {
+    var sc = CAMPAIGNS[id];
+    if (!sc) {
+      return null;
+    }
+    var state = createGame({
+      seed: sc.seed,
+      supply: sc.supply,
+      lodgeKind: sc.lodgeKind,
+      lodgeX: sc.lodgeX,
+      lodgeY: sc.lodgeY,
+      rotated: Boolean(sc.rotated),
+      startWeek: sc.startWeek,
+      mode: 'campaign',
+      budgetPreset: 'custom',
+      startBudget: sc.budget.start,
+      monthlyBudget: sc.budget.monthly
+    });
+    state.budget = round2(sc.budget.start);
+    state.campaign = { id: id, done: false, success: false };
+    state.weather = weatherFor(state.seed, state.startWeek);
+    prepareCampaignGrid(state);
+    state.water.capacity = totalCapacity(state);
+    state.water.stored = state.supply === 'rain' ? Math.min(sc.waterStored || 0, state.water.capacity) : 0;
+    state.weekRain = 0;
+    state.tools = starterTools('new');
+    var measured = measureGarden(state);
+    state.garden = { insects: measured.insects, birds: measured.birds };
+    return state;
+  }
+
+  function campaignMetrics(state) {
+    var rules = inspectRules(state);
+    var garden = measureGarden(state);
+    var beds = 0;
+    var alive = 0;
+    var withered = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell.kind !== 'bed') {
+        continue;
+      }
+      beds += 1;
+      if (cell.crop || cell.method === 'green_manure') {
+        if (cell.withered) {
+          withered += 1;
+        } else {
+          alive += 1;
+        }
+      }
+    }
+    var stats = state.stats || {};
+    return {
+      beds: beds,
+      alive: alive,
+      withered: withered,
+      harvests: stats.harvests || 0,
+      harvestValue: round2(stats.harvestValue || 0),
+      design: Math.min(20, Math.round(designRaw(state))),
+      productive: rules.productivePercent,
+      tallHedges: rules.tallHedges,
+      insects: garden.insects,
+      waterShortageWeeks: stats.waterShortageWeeks || 0
+    };
+  }
+
+  function campaignStatus(state) {
+    if (!state || state.mode !== 'campaign' || !state.campaign || !CAMPAIGNS[state.campaign.id]) {
+      return null;
+    }
+    var def = CAMPAIGNS[state.campaign.id];
+    var metrics = campaignMetrics(state);
+    var goals = [];
+    var complete = true;
+    for (var i = 0; i < def.goals.length; i += 1) {
+      var goal = def.goals[i];
+      var value = isFiniteNumber(metrics[goal.key]) ? metrics[goal.key] : 0;
+      var done = goal.atMost ? value <= goal.target : value >= goal.target;
+      if (!done) {
+        complete = false;
+      }
+      goals.push({ key: goal.key, value: round2(value), target: goal.target, atMost: Boolean(goal.atMost), done: done });
+    }
+    return {
+      id: def.id,
+      number: def.number,
+      difficulty: def.difficulty,
+      startWeek: def.startWeek,
+      endWeek: def.endWeek,
+      earlyFinish: Boolean(def.earlyFinish),
+      goals: goals,
+      metrics: metrics,
+      complete: complete,
+      done: Boolean(state.campaign.done),
+      success: Boolean(state.campaign.success)
+    };
+  }
+
+  function finishCampaign(state, status) {
+    var parts = scoreState(state);
+    var campaignGoals = status.goals.map(function (g) {
+      return { key: g.key, value: g.value, target: g.target, atMost: g.atMost, done: g.done };
+    });
+    state.campaign = { id: status.id, done: true, success: status.success };
+    state.result = {
+      total: parts.total,
+      harvest: parts.harvest,
+      design: parts.design,
+      care: parts.care,
+      compliance: parts.compliance,
+      harvestValue: state.stats.harvestValue,
+      harvestUnits: state.stats.harvestUnits,
+      rank: 1,
+      rivals: rivalScores(state.seed),
+      prize: 0,
+      verdict: status.success ? 'win' : 'weak',
+      issues: parts.rules.issues,
+      productivePercent: parts.rules.productivePercent,
+      medals: computeMedals(state, parts),
+      stats: statsSnapshot(state),
+      campaign: { id: status.id, success: status.success, goals: campaignGoals }
+    };
+    state.finished = true;
+    return state.result;
+  }
+
+  function evaluateCampaign(state, resolvedWeek) {
+    var status = campaignStatus(state);
+    if (!status) {
+      return null;
+    }
+    var def = CAMPAIGNS[status.id];
+    var deadline = resolvedWeek >= def.endWeek;
+    if (!status.complete && !deadline) {
+      return null;
+    }
+    var success = status.complete && (def.earlyFinish || deadline);
+    if (!success && !deadline) {
+      return null;
+    }
+    status.success = success;
+    status.done = true;
+    return status;
+  }
+
   function isAnchor(idx, cell) {
-    return Boolean(cell) && cell.kind === 'structure' && (cell.structureAnchor === null || cell.structureAnchor === undefined || cell.structureAnchor === idx);
+    if (!cell) {
+      return false;
+    }
+    var anchorOk = cell.structureAnchor === null || cell.structureAnchor === undefined || cell.structureAnchor === idx;
+    if (cell.kind === 'structure') {
+      return anchorOk;
+    }
+    return cell.kind === 'bed' && Boolean(cell.greenhouse) && anchorOk;
   }
 
   function structureAnchorOf(state, idx) {
     var cell = state.grid[idx];
-    if (!cell || cell.kind !== 'structure') {
+    if (!cell || (cell.kind !== 'structure' && !(cell.kind === 'bed' && cell.greenhouse))) {
       return idx;
     }
     if (isInt(cell.structureAnchor) && cell.structureAnchor >= 0 && cell.structureAnchor < state.grid.length) {
@@ -437,7 +1201,7 @@
   }
 
   function rainBarrelSpot(state, idx) {
-    if (!state || state.supply !== 'rain' || !STRUCTURES.rain_barrel) {
+    if (!state || !STRUCTURES.rain_barrel) {
       return false;
     }
     var cells = structureCellsAt(colOf(idx), rowOf(idx));
@@ -472,7 +1236,7 @@
 
   function collectRain(state) {
     state.water.capacity = totalCapacity(state);
-    if (state.supply !== 'rain' || state.weather.rain <= 0) {
+    if (state.weather.rain <= 0) {
       state.water.stored = Math.min(state.water.stored, state.water.capacity);
       return 0;
     }
@@ -601,43 +1365,122 @@
     return shade;
   }
 
-  function lightYield(light, shade) {
-    if (light === 'sun') {
-      if (shade >= 2) {
-        return 0.65;
+  // Time-weighted shade of every field over all daylight hours. shadeRatio 0
+  // means full sun all day, 1 means shade all day. Direct sunshine reaches a
+  // field with (1 - 0.9 * shadeRatio) because shade still lets diffuse light in.
+  function fieldLight(state) {
+    var shadeSum = new Array(CELL_COUNT);
+    var i;
+    for (i = 0; i < CELL_COUNT; i += 1) {
+      shadeSum[i] = 0;
+    }
+    var season = state && isInt(state.week) ? seasonForWeek(state.week) : 'spring';
+    var times = SUN_TIMES[season];
+    var daylightHours = times.set - times.rise;
+    var samples = 0;
+    for (var h = times.rise; h <= times.set + 0.0001; h += SHADE_SAMPLE_STEP) {
+      var instant = computeShade(state, h);
+      for (i = 0; i < CELL_COUNT; i += 1) {
+        shadeSum[i] += instant[i] / 2;
       }
-      return shade === 1 ? 0.85 : 1.0;
+      samples += 1;
     }
-    if (light === 'shade') {
-      if (shade >= 2) {
-        return 1.15;
-      }
-      return shade === 1 ? 1.08 : 1.0;
+    var weather = state && state.weather ? state.weather : null;
+    var sunHours = weather && isFiniteNumber(weather.sunHours) ? clamp(weather.sunHours, 0, daylightHours) : 0;
+    var ratios = new Array(CELL_COUNT);
+    for (i = 0; i < CELL_COUNT; i += 1) {
+      ratios[i] = samples > 0 ? round2(shadeSum[i] / samples) : 0;
     }
-    if (shade >= 2) {
-      return 0.92;
-    }
-    return shade === 1 ? 1.0 : 1.0;
+    return {
+      shadeRatio: ratios,
+      daylightHours: daylightHours,
+      sunHours: sunHours
+    };
   }
 
-  function lightGrowth(light, shade) {
-    if (light === 'sun') {
-      if (shade >= 2) {
-        return 0.82;
-      }
-      return shade === 1 ? 0.92 : 1.0;
+  function shadeLevelOf(ratio) {
+    if (ratio >= 0.55) {
+      return 'heavy';
     }
-    if (light === 'shade') {
-      return shade >= 1 ? 1.05 : 1.0;
-    }
-    return shade >= 2 ? 0.95 : 1.0;
+    return ratio >= 0.2 ? 'some' : 'none';
   }
 
+  // Sun hours, shade share and light quality for one field in the current week.
+  function fieldLightAt(state, idx, profile) {
+    var p = profile || fieldLight(state);
+    var ratio = clamp(p.shadeRatio[idx] || 0, 0, 1);
+    var sunHours = round2(p.sunHours * (1 - 0.9 * ratio));
+    var lightShare = clamp(p.daylightHours > 0 ? sunHours / p.daylightHours : 0, 0, 1);
+    var cell = state && state.grid ? state.grid[idx] : null;
+    var def = cell ? cropDef(cell) : null;
+    var preference = def ? def.light : 'partial';
+    var light = {
+      shadeRatio: ratio,
+      shadeLevel: shadeLevelOf(ratio),
+      sunHours: sunHours,
+      lightShare: round2(lightShare),
+      preference: preference,
+      quality: def ? round2(lightQuality(preference, lightShare)) : 1,
+      alert: null
+    };
+    if (def) {
+      light.alert = lightAlertFor(light);
+    }
+    return light;
+  }
+
+  // Yield factor from the light mix: sun crops want lightShare near 0.68,
+  // mixed crops tolerate a wide middle band, shade crops want 0.15-0.45.
+  function lightQuality(light, lightShare) {
+    var share = clamp(lightShare, 0, 1);
+    if (light === 'sun') {
+      if (share >= 0.68) {
+        return 1;
+      }
+      return clamp(1 - (0.68 - share) * 0.9, 0.45, 1);
+    }
+    if (light === 'shade') {
+      if (share <= 0.32) {
+        return 1;
+      }
+      return clamp(1 - (share - 0.32) * 0.8, 0.45, 1);
+    }
+    var away = Math.max(0, Math.abs(share - 0.48) - 0.14);
+    return clamp(1 - away * 0.55, 0.65, 1);
+  }
+
+  // Light reaches growth later and softer than it reaches yield.
+  function lightGrowth(quality) {
+    return 0.6 + 0.4 * quality;
+  }
+
+  // More shade means less evaporation (0 % shade 1.0, 100 % shade 0.7).
   function shadeWater(shade) {
-    if (shade >= 2) {
-      return 0.7;
+    return 1 - 0.3 * clamp(shade, 0, 1);
+  }
+
+  // Soil nutrients accelerate or slow growth; heavy feeders feel poor soil more.
+  function nutrientGrowth(cell, def) {
+    var factor = 0.8 + 0.05 * clamp(cell.fertility, 1, 5);
+    if (def && def.heavyFeeder && cell.fertility <= 2) {
+      factor *= 0.9;
     }
-    return shade === 1 ? 0.85 : 1.0;
+    return factor;
+  }
+
+  // Single light warning for map, field info and weekly report. It follows
+  // the same light factor that reduces health.
+  function lightAlertFor(light) {
+    if (light.quality >= LIGHT_HEALTH_THRESHOLD) {
+      return null;
+    }
+    if (light.preference === 'sun') {
+      return 'lightLow';
+    }
+    if (light.preference === 'shade') {
+      return 'lightHigh';
+    }
+    return light.lightShare < 0.48 ? 'lightLow' : 'lightHigh';
   }
 
   function cropDef(cell) {
@@ -682,7 +1525,7 @@
   // Status of a bed plant: stage, water need per week and alerts.
   // "warning" (orange) means something is missing, "problem" (red) means
   // the plant is badly damaged, dried out or will die without action.
-  function plantStatus(state, idx, shadeArr) {
+  function plantStatus(state, idx, profile) {
     var cell = state && state.grid ? state.grid[idx] : null;
     if (!cell || cell.kind !== 'bed') {
       return null;
@@ -697,6 +1540,7 @@
       alerts.push({ code: 'withered', level: 'problem' });
       return { stage: stage, alerts: alerts, level: 'problem', waterNeed: 0 };
     }
+    var light = fieldLightAt(state, idx, profile);
     if (cell.health <= 30) {
       alerts.push({ code: 'health', level: 'problem' });
     } else if (cell.health <= 60) {
@@ -714,9 +1558,8 @@
         alerts.push({ code: 'nutrients', level: 'warning' });
       }
     }
-    var sh = shadeArr ? shadeArr[idx] : 0;
-    if (def.light === 'sun' && sh > 0) {
-      alerts.push({ code: 'light', level: 'warning' });
+    if (light.alert) {
+      alerts.push({ code: light.alert, level: 'warning' });
     }
     var level = 'none';
     for (var i = 0; i < alerts.length; i += 1) {
@@ -726,10 +1569,10 @@
       }
       level = 'warning';
     }
-    return { stage: stage, alerts: alerts, level: level, waterNeed: waterNeedFor(state, idx, state.weather, shadeArr) };
+    return { stage: stage, alerts: alerts, level: level, waterNeed: waterNeedFor(state, idx, state.weather, profile) };
   }
 
-  function isHarvestable(state, idx, shadeArr) {
+  function isHarvestable(state, idx) {
     var cell = state.grid[idx];
     if (!cell || cell.withered) {
       return false;
@@ -742,12 +1585,12 @@
     }
     if (cell.kind === 'structure' && (cell.structure === 'tree_apple' || cell.structure === 'tree_pear') && isAnchor(idx, cell)) {
       var def = STRUCTURES[cell.structure];
-      return !cell.harvested && state.week >= def.harvest[0] && state.week <= def.harvest[1];
+      return !cell.harvested && !cell.frostLost && state.week >= def.harvest[0] && state.week <= def.harvest[1];
     }
     return false;
   }
 
-  function waterNeedFor(state, idx, weather, shadeArr) {
+  function waterNeedFor(state, idx, weather, profile) {
     var cell = state.grid[idx];
     var def = cropDef(cell);
     if (!def || cell.withered) {
@@ -756,8 +1599,21 @@
     var method = METHODS[cell.method] || METHODS.direct;
     var w = weather || state.weather;
     var wdef = WEATHER[w.type] || WEATHER.cloudy;
-    var sh = shadeArr ? shadeArr[idx] : 0;
-    var need = def.water * method.waterMul * wdef.waterMul * shadeWater(sh) / TILE_DIVISOR;
+    var sh = profile && Array.isArray(profile.shadeRatio) ? profile.shadeRatio[idx] || 0 : 0;
+    var need;
+    if (cell.greenhouse) {
+      // Rain and cloudy weather do not reach the plants inside. Sun makes them
+      // thirsty, so the need grows with the greenhouse sun bonus.
+      var ghSun = greenhouseSun(state, idx, profile, w);
+      need = def.water * method.waterMul / TILE_DIVISOR;
+      need *= GREENHOUSE_WATER;
+      need *= 1 + GREENHOUSE_SUN_WATER * ghSun;
+    } else if (cell.bedCover === 'tarp') {
+      // A protective sheet keeps rain and cold out; water it by hand.
+      need = def.water * method.waterMul * shadeWater(sh) / TILE_DIVISOR;
+    } else {
+      need = def.water * method.waterMul * wdef.waterMul * shadeWater(sh) / TILE_DIVISOR;
+    }
     if (cell.raised) {
       need *= 1.2;
     }
@@ -780,7 +1636,132 @@
     return false;
   }
 
-  // A greenhouse warms the beds directly around it.
+  // Crops that like warmth do better inside the greenhouse; cool crops do worse.
+  function greenhouseAffinity(cropId) {
+    var crop = CROPS[cropId];
+    if (!crop) {
+      return { grow: 1, yield: 1, rating: 'neutral' };
+    }
+    if (crop.heat === 'high' || crop.family === 'fruiting' || cropId === 'herbs' || cropId === 'bush_bean') {
+      return { grow: GREENHOUSE_GOOD_GROW, yield: GREENHOUSE_GOOD_YIELD, rating: 'good' };
+    }
+    if (crop.heat === 'low') {
+      return { grow: GREENHOUSE_BAD_GROW, yield: GREENHOUSE_BAD_YIELD, rating: 'bad' };
+    }
+    return { grow: 1, yield: 1, rating: 'neutral' };
+  }
+
+  // Sun strength inside the greenhouse: only sunny weeks count, and shade
+  // outside the glass reduces the effect.
+  function greenhouseSun(state, idx, profile, weather) {
+    var w = weather || state.weather;
+    var wdef = WEATHER[(w && w.type) || 'cloudy'] || WEATHER.cloudy;
+    if ((wdef.sunShare || 0) < GREENHOUSE_SUN_SHARE) {
+      return 0;
+    }
+    var light = fieldLightAt(state, idx, profile);
+    return clamp(light.lightShare, 0, 1);
+  }
+
+  function greenhouseSize(state) {
+    if (!state || !state.grid) {
+      return 0;
+    }
+    var count = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell && cell.kind === 'bed' && cell.greenhouse) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  function adjacentToGreenhouse(state, idx) {
+    var c = colOf(idx);
+    var r = rowOf(idx);
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var d = 0; d < dirs.length; d += 1) {
+      var nc = c + dirs[d][0];
+      var nr = r + dirs[d][1];
+      if (!inBounds(nc, nr)) {
+        continue;
+      }
+      var n = state.grid[idxOf(nc, nr)];
+      if (n && n.kind === 'bed' && n.greenhouse) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function canExtendGreenhouse(state, idx) {
+    if (!state || !state.grid || !isInt(idx)) {
+      return false;
+    }
+    var size = greenhouseSize(state);
+    if (size < GREENHOUSE_MIN_TILES || size >= GREENHOUSE_MAX_TILES) {
+      return false;
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'grass' || cell.cover) {
+      return false;
+    }
+    return adjacentToGreenhouse(state, idx);
+  }
+
+  function setGreenhouseTile(part, anchor) {
+    part.kind = 'bed';
+    part.raised = true;
+    part.greenhouse = true;
+    part.structure = 'greenhouse';
+    part.structureAnchor = anchor;
+    part.fertility = 3;
+    part.health = 100;
+    part.stress = 0;
+    part.growth = 0;
+    part.crop = null;
+    part.method = null;
+    part.withered = false;
+    part.manualWater = null;
+    part.manualWaterAmount = 0;
+    part.bedMaterial = null;
+    part.bedCover = null;
+    part.whitewashed = false;
+    part.frostLost = false;
+    part.harvested = false;
+    part.lastFamily = null;
+    part.cover = null;
+    part.coverAge = 0;
+    part.leafMulch = false;
+    part.pruned = false;
+  }
+
+  function reanchorGreenhouse(state) {
+    if (!state || !state.grid) {
+      return;
+    }
+    var first = -1;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (cell && cell.kind === 'bed' && cell.greenhouse) {
+        first = i;
+        break;
+      }
+    }
+    if (first < 0) {
+      return;
+    }
+    for (var j = 0; j < state.grid.length; j += 1) {
+      var gc = state.grid[j];
+      if (gc && gc.kind === 'bed' && gc.greenhouse) {
+        gc.structureAnchor = first;
+      }
+    }
+  }
+
+  // Beds next to any greenhouse tile (and the greenhouse tiles themselves)
+  // may use the shifted sowing window.
   function nextToGreenhouse(state, idx) {
     if (!state || !state.grid || !isInt(idx)) {
       return false;
@@ -789,10 +1770,11 @@
     var r = rowOf(idx);
     for (var i = 0; i < state.grid.length; i += 1) {
       var cell = state.grid[i];
-      if (cell && cell.kind === 'structure' && cell.structure === 'greenhouse' && isAnchor(i, cell)) {
-        var ac = colOf(i);
-        var ar = rowOf(i);
-        if (c >= ac - 1 && c <= ac + STRUCTURE_SIZE && r >= ar - 1 && r <= ar + STRUCTURE_SIZE) {
+      if (cell && cell.kind === 'bed' && cell.greenhouse) {
+        if (i === idx) {
+          return true;
+        }
+        if (Math.abs(colOf(i) - c) <= 1 && Math.abs(rowOf(i) - r) <= 1) {
           return true;
         }
       }
@@ -885,15 +1867,19 @@
     return cell.lastFamily === crop.family ? 0.85 : 1.05;
   }
 
-  function computeYield(state, idx, shadeArr) {
+  function computeYield(state, idx, lightProfile) {
     var cell = state.grid[idx];
     var crop = CROPS[cell.crop];
     var method = METHODS[cell.method] || METHODS.direct;
-    var sh = shadeArr ? shadeArr[idx] : 0;
+    var profile = lightProfile && Array.isArray(lightProfile.shadeRatio) ? lightProfile : fieldLight(state);
+    var light = fieldLightAt(state, idx, profile);
     var fertilityFactor = 0.75 + clamp(cell.fertility, 1, 5) * 0.1;
-    var factor = method.yieldMul * fertilityFactor * rotationFactor(cell, crop) * lightYield(crop.light, sh) * companionBonus(state, idx);
+    var factor = method.yieldMul * fertilityFactor * rotationFactor(cell, crop) * light.quality * companionBonus(state, idx);
     if (cell.raised) {
       factor *= 1.12;
+    }
+    if (cell.greenhouse) {
+      factor *= greenhouseAffinity(cell.crop).yield;
     }
     if (cell.leafMulch) {
       factor *= LEAF_MULCH_YIELD;
@@ -902,8 +1888,10 @@
     return Math.max(0.25, round2(crop.baseYield * factor / TILE_DIVISOR));
   }
 
-  // Noisy work is always in the morning or late afternoon (midday quiet 13-15,
-  // night rest 20-8). The rules are always respected; there is no discount for breaking them.
+  // Motor work (mowing, hedge cutting, chipping) is allowed in the morning or
+  // late afternoon (midday quiet 13-15, night rest 20-8). Quiet work such as
+  // planting, watering, building beds or digging is allowed all day from 8 to 20,
+  // including midday quiet. The rules are always respected.
   function isNoisyTime(state) {
     if (!state || !state.clock || !isFiniteNumber(state.clock.hour)) {
       return true;
@@ -915,6 +1903,14 @@
       }
     }
     return false;
+  }
+
+  function isWorkTime(state) {
+    if (!state || !state.clock || !isFiniteNumber(state.clock.hour)) {
+      return true;
+    }
+    var h = state.clock.hour;
+    return h >= 8 && h < 20;
   }
 
   function chargeNoisy(state, baseCost) {
@@ -955,11 +1951,22 @@
   }
 
   function buildBed(state, idx, raised, material) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
     }
-    if (!isNoisyTime(state)) {
-      return fail('noisyHours');
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingSpade = requireTool(state, 'spade');
+    if (missingSpade) {
+      return missingSpade;
+    }
+    if (raised) {
+      var missingBarrel = requireTool(state, 'wheelbarrow');
+      if (missingBarrel) {
+        return missingBarrel;
+      }
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'grass') {
@@ -1009,13 +2016,311 @@
     cell.leafMulch = false;
     cell.bedMaterial = mat;
     cell.pruned = false;
-    return { ok: true, kind: 'bed', raised: Boolean(raised), material: mat, cost: charge.cost, violation: charge.violation };
+    var bedBroke = wearTools(state, raised ? ['spade', 'wheelbarrow'] : ['spade']);
+    return { ok: true, kind: 'bed', raised: Boolean(raised), material: mat, cost: charge.cost, violation: charge.violation, toolBroke: bedBroke };
+  }
+
+  function isLeisureStructure(id) {
+    return id !== 'tree_apple' && id !== 'tree_pear' && id !== 'greenhouse' && id !== 'sprinkler';
+  }
+
+  // Area shares under the one third rule. Plain grass is undeveloped and counts
+  // in none of the three groups.
+  function areaShares(state) {
+    var sealed = 0;
+    var growing = 0;
+    var leisure = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (!cell) {
+        continue;
+      }
+      if (cell.kind === 'lodge') {
+        sealed += 1;
+      } else if (cell.kind === 'path') {
+        var pdef = PATH_MATERIALS[cell.path];
+        if (pdef && pdef.sealed) {
+          sealed += 1;
+        } else {
+          leisure += 1;
+        }
+      } else if (cell.kind === 'bed') {
+        growing += 1;
+      } else if (cell.kind === 'structure' && isAnchor(i, cell)) {
+        if (cell.structure === 'tree_apple' || cell.structure === 'tree_pear') {
+          growing += STRUCTURE_SIZE * STRUCTURE_SIZE;
+        } else if (STRUCTURES[cell.structure] && isLeisureStructure(cell.structure)) {
+          leisure += STRUCTURE_SIZE * STRUCTURE_SIZE;
+        }
+      } else if (cell.kind === 'grass' && cell.cover) {
+        leisure += 1;
+      }
+    }
+    function pct(n) {
+      return Math.round(n / CELL_COUNT * 1000) / 10;
+    }
+    return {
+      sealed: sealed,
+      growing: growing,
+      leisure: leisure,
+      sealedPercent: pct(sealed),
+      growingPercent: pct(growing),
+      leisurePercent: pct(leisure)
+    };
+  }
+
+  // A tile is a water source when it touches the tap on the lodge (tap supply)
+  // or a filled rain store (rain barrel or tank). Hose and pipe tiles must
+  // reach such a source through the network.
+  function isSourceCell(state, idx) {
+    if (!state || !isInt(idx) || idx < 0 || idx >= state.grid.length) {
+      return false;
+    }
+    var cell = state.grid[idx];
+    if (!cell) {
+      return false;
+    }
+    if (cell.kind === 'lodge') {
+      return state.supply === 'tap';
+    }
+    return cell.kind === 'structure' && Boolean(STRUCTURES[cell.structure] && STRUCTURES[cell.structure].capacity);
+  }
+
+  function irrigationConnected(state, idx) {
+    if (!state || !isInt(idx) || idx < 0 || idx >= state.grid.length || state.grid[idx].kind !== 'irrigation') {
+      return false;
+    }
+    var queue = [idx];
+    var seen = {};
+    while (queue.length > 0) {
+      var cur = queue.pop();
+      if (seen[cur]) {
+        continue;
+      }
+      seen[cur] = true;
+      var ns = neighborsOf(cur);
+      for (var i = 0; i < ns.length; i += 1) {
+        if (isSourceCell(state, ns[i])) {
+          return true;
+        }
+        if (state.grid[ns[i]].kind === 'irrigation' && !seen[ns[i]]) {
+          queue.push(ns[i]);
+        }
+      }
+    }
+    return false;
+  }
+
+  function canConnectIrrigation(state, idx) {
+    var ns = neighborsOf(idx);
+    for (var i = 0; i < ns.length; i += 1) {
+      if (isSourceCell(state, ns[i])) {
+        return true;
+      }
+      if (state.grid[ns[i]].kind === 'irrigation' && irrigationConnected(state, ns[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function sprinklerNetworkAt(state, idx) {
+    var anchor = structureAnchorOf(state, idx);
+    var ac = colOf(anchor);
+    var ar = rowOf(anchor);
+    var checks = [];
+    for (var c = ac; c < ac + STRUCTURE_SIZE; c += 1) {
+      if (ar - 1 >= 0) {
+        checks.push(idxOf(c, ar - 1));
+      }
+      if (ar + STRUCTURE_SIZE < ROWS) {
+        checks.push(idxOf(c, ar + STRUCTURE_SIZE));
+      }
+    }
+    for (var r = ar; r < ar + STRUCTURE_SIZE; r += 1) {
+      if (ac - 1 >= 0) {
+        checks.push(idxOf(ac - 1, r));
+      }
+      if (ac + STRUCTURE_SIZE < COLS) {
+        checks.push(idxOf(ac + STRUCTURE_SIZE, r));
+      }
+    }
+    for (var k = 0; k < checks.length; k += 1) {
+      if (state.grid[checks[k]].kind === 'irrigation' && irrigationConnected(state, checks[k])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function sprinklerConnected(state, idx) {
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'structure' || cell.structure !== 'sprinkler') {
+      return false;
+    }
+    return sprinklerNetworkAt(state, idx);
+  }
+
+  function isIrrigated(state, idx) {
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'bed') {
+      return false;
+    }
+    var c = colOf(idx);
+    var r = rowOf(idx);
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var s = state.grid[i];
+      if (s.kind !== 'structure' || s.structure !== 'sprinkler' || !isAnchor(i, s)) {
+        continue;
+      }
+      var ac = colOf(i);
+      var ar = rowOf(i);
+      if (c < ac - SPRINKLER_RANGE || c > ac + STRUCTURE_SIZE - 1 + SPRINKLER_RANGE || r < ar - SPRINKLER_RANGE || r > ar + STRUCTURE_SIZE - 1 + SPRINKLER_RANGE) {
+        continue;
+      }
+      if (sprinklerConnected(state, i)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function buildPath(state, idx, material) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = PATH_MATERIALS[material];
+    var cell = state.grid[idx];
+    if (!def) {
+      return fail('unknown');
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingPathSpade = requireTool(state, 'spade');
+    if (missingPathSpade) {
+      return missingPathSpade;
+    }
+    if (!cell || cell.kind !== 'grass') {
+      return fail('notGrass');
+    }
+    if (cell.cover) {
+      return fail('coverOccupied');
+    }
+    var shares = areaShares(state);
+    if (def.sealed && shares.sealed + 1 > MAX_SEALED_CELLS) {
+      return fail('sealedLimit');
+    }
+    if (!def.sealed && shares.leisure + 1 > MAX_LEISURE_CELLS) {
+      return fail('leisureLimit');
+    }
+    var charge = chargeNoisy(state, def.cost);
+    if (!canAfford(state, charge.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, charge.cost, true);
+    var next = emptyCell();
+    next.kind = 'path';
+    next.path = material;
+    state.grid[idx] = next;
+    return { ok: true, kind: 'path', path: material, cell: idx, cost: charge.cost, violation: charge.violation, toolBroke: wearTools(state, ['spade']) };
+  }
+
+  function buildIrrigation(state, idx, type) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = IRRIGATION_TYPES[type];
+    var cell = state.grid[idx];
+    if (!def) {
+      return fail('unknown');
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    if (type === 'pipe') {
+      var missingPipeSpade = requireTool(state, 'spade');
+      if (missingPipeSpade) {
+        return missingPipeSpade;
+      }
+    }
+    if (!cell || cell.kind !== 'grass') {
+      return fail('notGrass');
+    }
+    if (cell.cover) {
+      return fail('coverOccupied');
+    }
+    if (!canConnectIrrigation(state, idx)) {
+      return fail('noWaterConnection');
+    }
+    var charge = chargeNoisy(state, def.cost);
+    if (!canAfford(state, charge.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, charge.cost, true);
+    var next = emptyCell();
+    next.kind = 'irrigation';
+    next.irrigation = type;
+    state.grid[idx] = next;
+    return { ok: true, kind: 'irrigation', irrigation: type, cell: idx, cost: charge.cost, violation: charge.violation, toolBroke: type === 'pipe' ? wearTools(state, ['spade']) : null };
+  }
+
+  function waterBedByHand(state, idx) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'bed') {
+      return fail('notBed');
+    }
+    if (cell.withered) {
+      return fail('notHarvestable');
+    }
+    var def = cropDef(cell);
+    if (!def) {
+      return fail('noCrop');
+    }
+    if (cell.manualWater === state.week || isIrrigated(state, idx)) {
+      return fail('alreadyWatered');
+    }
+    var need = waterNeedFor(state, idx, state.weather, fieldLight(state));
+    if (need <= 0) {
+      return fail('alreadyWatered');
+    }
+    if (state.supply !== 'tap' && state.water.stored < need) {
+      return fail('noWater');
+    }
+    var rain = Math.min(need, state.water.stored);
+    var rest = round2(need - rain);
+    state.water.stored = round2(state.water.stored - rain);
+    var cost = 0;
+    if (rest > 0) {
+      state.water.used = round2(state.water.used + rest);
+      cost = round2(rest * TAP_PRICE);
+      state.water.cost = round2(state.water.cost + cost);
+      state.budget = Math.max(0, round2(state.budget - cost));
+    }
+    cell.manualWater = state.week;
+    cell.manualWaterAmount = need;
+    cell.health = Math.min(100, cell.health + 8);
+    cell.stress = 0;
+    return { ok: true, kind: 'watered', liters: need, fromRain: round2(rain), fromTap: rest, cost: cost };
   }
 
   function countStructures(state, id) {
+    if (id === 'greenhouse') {
+      return greenhouseSize(state) > 0 ? 1 : 0;
+    }
     var count = 0;
     for (var i = 0; i < state.grid.length; i += 1) {
-      if (state.grid[i].kind === 'structure' && state.grid[i].structure === id && isAnchor(i, state.grid[i])) {
+      var cell = state.grid[i];
+      if (cell.kind === 'structure' && cell.structure === id && isAnchor(i, cell)) {
         count += 1;
       }
     }
@@ -1023,8 +2328,9 @@
   }
 
   function buildStructure(state, idx, id) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
     }
     var def = STRUCTURES[id];
     var cell = state.grid[idx];
@@ -1034,8 +2340,8 @@
     if (def.buildable === false) {
       return fail('structureNotAllowed');
     }
-    if (!isNoisyTime(state)) {
-      return fail('noisyHours');
+    if (!isWorkTime(state)) {
+      return fail('restHours');
     }
     if (!cell || cell.kind === 'lodge') {
       return fail('notGrass');
@@ -1049,44 +2355,64 @@
     if (id === 'rain_barrel' && !rainBarrelSpot(state, idx)) {
       return fail('rainBarrelDownpipe');
     }
+    if (id === 'sprinkler' && !sprinklerNetworkAt(state, idx)) {
+      return fail('sprinklerNeedsWater');
+    }
+    if (isLeisureStructure(id) && areaShares(state).leisure + STRUCTURE_SIZE * STRUCTURE_SIZE > MAX_LEISURE_CELLS) {
+      return fail('leisureLimit');
+    }
     if (id === 'compost' && countStructures(state, 'compost') > 0) {
       return fail('oneCompostOnly');
     }
     if (id === 'greenhouse' && countStructures(state, 'greenhouse') > 0) {
       return fail('oneGreenhouseOnly');
     }
-    var blockCells = structureCellsAt(colOf(idx), rowOf(idx));
-    if (blockCells) {
-      for (var b = 0; b < blockCells.length; b += 1) {
-        if (state.grid[blockCells[b]].cover) {
-          return fail('coverOccupied');
+    if (id === 'greenhouse') {
+      if (cell.cover) {
+        return fail('coverOccupied');
+      }
+    } else {
+      var blockCells = structureCellsAt(colOf(idx), rowOf(idx));
+      if (blockCells) {
+        for (var b = 0; b < blockCells.length; b += 1) {
+          if (state.grid[blockCells[b]].cover) {
+            return fail('coverOccupied');
+          }
         }
       }
-    }
-    if (!canPlaceStructure(state, idx)) {
-      return fail('noSpace');
+      if (!canPlaceStructure(state, idx)) {
+        return fail('noSpace');
+      }
     }
     var charge = chargeNoisy(state, def.cost);
     if (!canAfford(state, charge.cost)) {
       return fail('noMoney');
     }
     spend(state, charge.cost, true);
+    if (id === 'greenhouse') {
+      // The first greenhouse tile is a plantable bed like a raised bed.
+      setGreenhouseTile(cell, idx);
+      return { ok: true, kind: 'structure', structure: id, anchor: idx, cost: charge.cost, violation: charge.violation };
+    }
     var cells = structureCellsAt(colOf(idx), rowOf(idx));
     for (var i = 0; i < cells.length; i += 1) {
       var part = state.grid[cells[i]];
       part.kind = 'structure';
+      part.raised = false;
+      part.greenhouse = false;
+      part.crop = null;
+      part.method = null;
+      part.bedMaterial = null;
+      part.bedCover = null;
+      part.whitewashed = false;
+      part.frostLost = false;
       part.structure = id;
       part.structureAnchor = idx;
       part.harvested = false;
-      part.crop = null;
-      part.method = null;
-      part.raised = false;
       part.lastFamily = null;
-      part.structure = id;
       part.cover = null;
       part.coverAge = 0;
       part.leafMulch = false;
-      part.bedMaterial = null;
       part.pruned = false;
     }
     if (def.capacity) {
@@ -1095,29 +2421,88 @@
     return { ok: true, kind: 'structure', structure: id, anchor: idx, cost: charge.cost, violation: charge.violation };
   }
 
-  function clearBaseCost(idx, cell) {
+  function extendGreenhouse(state, idx) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var size = greenhouseSize(state);
+    if (size < GREENHOUSE_MIN_TILES) {
+      return fail('noStructure');
+    }
+    if (size >= GREENHOUSE_MAX_TILES) {
+      return fail('greenhouseMax');
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'grass') {
+      return fail('notGrass');
+    }
+    if (cell.cover) {
+      return fail('coverOccupied');
+    }
+    if (!adjacentToGreenhouse(state, idx)) {
+      return fail('greenhouseNotAdjacent');
+    }
+    var def = STRUCTURES.greenhouse;
+    var charge = chargeNoisy(state, def.tileCost);
+    if (!canAfford(state, charge.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, charge.cost, true);
+    var anchor = -1;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      if (state.grid[i] && state.grid[i].kind === 'bed' && state.grid[i].greenhouse) {
+        anchor = state.grid[i].structureAnchor;
+        if (!isInt(anchor) || !state.grid[anchor] || state.grid[anchor].kind !== 'bed' || !state.grid[anchor].greenhouse) {
+          anchor = i;
+        }
+        break;
+      }
+    }
+    setGreenhouseTile(cell, anchor);
+    return { ok: true, kind: 'greenhouseExtended', structure: 'greenhouse', anchor: anchor, cell: idx, size: greenhouseSize(state), cost: charge.cost, violation: charge.violation };
+  }
+
+  function clearBaseCost(idx, cell, state) {
     if (!cell) {
       return 0;
     }
     if (cell.kind === 'bed') {
+      if (cell.greenhouse && !cell.crop && !cell.method) {
+        return STRUCTURES.greenhouse.removeCost;
+      }
       return BED_CLEAR_COST;
     }
     if (cell.kind === 'structure' && STRUCTURES[cell.structure]) {
       return STRUCTURES[cell.structure].removeCost;
     }
+    if (cell.kind === 'path' && PATH_MATERIALS[cell.path]) {
+      return PATH_MATERIALS[cell.path].removeCost;
+    }
+    if (cell.kind === 'irrigation' && IRRIGATION_TYPES[cell.irrigation]) {
+      return IRRIGATION_TYPES[cell.irrigation].removeCost;
+    }
     return 0;
   }
 
   function clearCost(state, idx) {
-    return noisyCost(state, clearBaseCost(idx, state.grid[idx]));
+    return noisyCost(state, clearBaseCost(idx, state.grid[idx], state));
   }
 
   function clearCell(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
     }
-    if (!isNoisyTime(state)) {
-      return fail('noisyHours');
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingClearSpade = requireTool(state, 'spade');
+    if (missingClearSpade) {
+      return missingClearSpade;
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind === 'lodge') {
@@ -1126,12 +2511,13 @@
     if (cell.kind === 'grass') {
       return fail('notGrass');
     }
-    var charge = chargeNoisy(state, clearBaseCost(idx, cell));
+    var charge = chargeNoisy(state, clearBaseCost(idx, cell, state));
     if (!canAfford(state, charge.cost)) {
       return fail('noMoney');
     }
     spend(state, charge.cost, true);
-    var removed = cell.kind === 'bed' ? 'bed' : cell.structure;
+    var ghEmpty = cell.kind === 'bed' && cell.greenhouse && !cell.crop && !cell.method;
+    var removed = cell.kind === 'bed' ? (ghEmpty ? 'greenhouse' : 'bed') : (cell.kind === 'path' ? cell.path : (cell.kind === 'irrigation' ? cell.irrigation : cell.structure));
     if (cell.kind === 'structure') {
       var anchor = structureAnchorOf(state, idx);
       var parts = structureCellsAt(colOf(anchor), rowOf(anchor));
@@ -1142,17 +2528,150 @@
       } else {
         state.grid[idx] = emptyCell();
       }
+    } else if (ghEmpty) {
+      // Remove this single greenhouse tile; the rest stays as the same greenhouse.
+      state.grid[idx] = emptyCell();
+      reanchorGreenhouse(state);
+    } else if (cell.kind === 'bed' && cell.greenhouse) {
+      // Clear only the plant; the greenhouse stays.
+      cell.crop = null;
+      cell.method = null;
+      cell.growth = 0;
+      cell.health = 100;
+      cell.stress = 0;
+      cell.withered = false;
+      cell.manualWater = null;
+      cell.manualWaterAmount = 0;
     } else {
       state.grid[idx] = emptyCell();
     }
     state.water.capacity = totalCapacity(state);
     state.water.stored = Math.min(state.water.stored, state.water.capacity);
-    return { ok: true, kind: 'removed', removed: removed, cost: charge.cost, violation: charge.violation };
+    return { ok: true, kind: 'removed', removed: removed, cost: charge.cost, violation: charge.violation, toolBroke: wearTools(state, ['spade']) };
+  }
+
+  function applyBedCover(state, idx, coverType) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var def = BED_COVERS[coverType];
+    var cell = state.grid[idx];
+    if (!def || !cell || cell.kind !== 'bed') {
+      return fail('notBed');
+    }
+    if (cell.bedCover === coverType) {
+      return fail('alreadyCovered');
+    }
+    if (!canAfford(state, def.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, def.cost, true);
+    cell.bedCover = coverType;
+    return { ok: true, kind: 'bedCover', cover: coverType, cost: def.cost };
+  }
+
+  function removeBedCover(state, idx) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var cell = state.grid[idx];
+    if (!cell || cell.kind !== 'bed' || !cell.bedCover) {
+      return fail('noBedCover');
+    }
+    var old = cell.bedCover;
+    cell.bedCover = null;
+    return { ok: true, kind: 'bedCoverRemoved', cover: old, cost: 0 };
+  }
+
+  function whitewashTree(state, idx) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var cell = state.grid[idx];
+    var sdef = cell && cell.kind === 'structure' ? STRUCTURES[cell.structure] : null;
+    if (!sdef || !sdef.harvest) {
+      return fail('notTree');
+    }
+    var anchor = structureAnchorOf(state, idx);
+    var treeCell = state.grid[anchor];
+    if (treeCell.whitewashed) {
+      return fail('alreadyWhitewashed');
+    }
+    if (treeCell.frostLost) {
+      return fail('noFruitThisYear');
+    }
+    if (!canAfford(state, WHITEWASH_COST)) {
+      return fail('noMoney');
+    }
+    spend(state, WHITEWASH_COST, true);
+    var parts = structureCellsAt(colOf(anchor), rowOf(anchor));
+    if (parts) {
+      for (var p = 0; p < parts.length; p += 1) {
+        state.grid[parts[p]].whitewashed = true;
+      }
+    } else {
+      treeCell.whitewashed = true;
+    }
+    return { ok: true, kind: 'whitewashed', structure: treeCell.structure, cell: idx, cost: WHITEWASH_COST };
+  }
+
+  function collectSnails(state) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    if (!state.snails || state.snails <= 0) {
+      return fail('noSnails');
+    }
+    state.snails = Math.max(0, state.snails - 1);
+    return { ok: true, kind: 'snailsCollected', remaining: state.snails, cost: 0 };
+  }
+
+  function spreadSlugPellets(state) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    if (!state.snails || state.snails <= 0) {
+      return fail('noSnails');
+    }
+    if (!canAfford(state, SLUG_PELLETS_COST)) {
+      return fail('noMoney');
+    }
+    spend(state, SLUG_PELLETS_COST, true);
+    state.snails = 0;
+    return { ok: true, kind: 'snailPellets', cost: SLUG_PELLETS_COST };
   }
 
   function plantCrop(state, idx, cropId, methodId) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingRake = requireTool(state, 'rake');
+    if (missingRake) {
+      return missingRake;
     }
     var cell = state.grid[idx];
     var crop = CROPS[cropId];
@@ -1190,12 +2709,20 @@
     cell.health = 100;
     cell.stress = 0;
     var warning = cell.lastFamily === crop.family ? 'rotation' : null;
-    return { ok: true, kind: 'planted', crop: cropId, method: methodId, cost: cost, ownSeed: ownSeed, warning: warning };
+    return { ok: true, kind: 'planted', crop: cropId, method: methodId, cost: cost, ownSeed: ownSeed, warning: warning, toolBroke: wearTools(state, ['rake']) };
   }
 
   function sowGreenManure(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingManureRake = requireTool(state, 'rake');
+    if (missingManureRake) {
+      return missingManureRake;
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'bed') {
@@ -1217,12 +2744,16 @@
     cell.growth = 0;
     cell.health = 100;
     cell.stress = 0;
-    return { ok: true, kind: 'greenManure', cost: cost };
+    return { ok: true, kind: 'greenManure', cost: cost, toolBroke: wearTools(state, ['rake']) };
   }
 
   function harvest(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
     }
     var cell = state.grid[idx];
     if (!cell) {
@@ -1249,8 +2780,8 @@
       if (cell.growth < crop.growWeeks) {
         return fail('notMature');
       }
-      var shadeArr = computeShade(state);
-      var units = computeYield(state, idx, shadeArr);
+      var lightProfile = fieldLight(state);
+      var units = computeYield(state, idx, lightProfile);
       var points = round2(units * crop.points);
       state.stats.harvestUnits = round2(state.stats.harvestUnits + units);
       state.stats.harvestValue = round2(state.stats.harvestValue + points);
@@ -1258,7 +2789,7 @@
       var harvestedCropId = cell.crop;
       var seedStock = seedsOf(state);
       var seedsBefore = seedCount(state, harvestedCropId);
-      var seedsAdded = Math.min(SEEDS_PER_HARVEST, MAX_SEEDS_PER_CROP - seedsBefore);
+      var seedsAdded = Math.min(SEEDS_PER_HARVEST, seedCapacity(state) - seedsBefore);
       seedStock[harvestedCropId] = seedsBefore + seedsAdded;
       state.stats.seedsSaved = (state.stats.seedsSaved || 0) + seedsAdded;
       cell.lastFamily = crop.family;
@@ -1285,6 +2816,9 @@
       if (treeCell.harvested) {
         return fail('notHarvestable');
       }
+      if (treeCell.frostLost) {
+        return fail('noFruitThisYear');
+      }
       if (state.week < sdef.harvest[0] || state.week > sdef.harvest[1]) {
         return fail('outOfSeason');
       }
@@ -1307,8 +2841,16 @@
   }
 
   function applyCompost(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingCompostBarrel = requireTool(state, 'wheelbarrow');
+    if (missingCompostBarrel) {
+      return missingCompostBarrel;
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'bed') {
@@ -1323,15 +2865,20 @@
     state.compost -= 1;
     state.stats.compostApplied = (state.stats.compostApplied || 0) + 1;
     cell.fertility += 1;
-    return { ok: true, kind: 'compost', fertility: cell.fertility };
+    return { ok: true, kind: 'compost', fertility: cell.fertility, toolBroke: wearTools(state, ['wheelbarrow']) };
   }
 
   function trimHedge(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
     }
     if (!isNoisyTime(state)) {
       return fail('noisyHours');
+    }
+    var missingShears = requireTool(state, 'shears');
+    if (missingShears) {
+      return missingShears;
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'structure' || cell.structure !== 'hedge_tall') {
@@ -1355,7 +2902,7 @@
     } else {
       hedge.structure = 'hedge_low';
     }
-    return { ok: true, kind: 'trimmed', cost: charge.cost, violation: charge.violation };
+    return { ok: true, kind: 'trimmed', cost: charge.cost, violation: charge.violation, toolBroke: wearTools(state, ['shears']) };
   }
 
   function materialsOf(state) {
@@ -1370,6 +2917,10 @@
       state.seeds = {};
     }
     return state.seeds;
+  }
+
+  function seedCapacity(state) {
+    return MAX_SEEDS_PER_CROP + (lodgeInterior(state).seedRack ? LODGE_SEED_BONUS : 0);
   }
 
   function seedCount(state, cropId) {
@@ -1438,8 +2989,16 @@
 
   // Sows a flower meadow or a lawn on a free grass tile.
   function sowCover(state, idx, cover) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingCoverRake = requireTool(state, 'rake');
+    if (missingCoverRake) {
+      return missingCoverRake;
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'grass') {
@@ -1457,6 +3016,9 @@
     if (cover === 'lawn' && (state.week < 10 || state.week > 40)) {
       return fail('outOfSeason');
     }
+    if (areaShares(state).leisure + 1 > MAX_LEISURE_CELLS) {
+      return fail('leisureLimit');
+    }
     var cost = cover === 'meadow' ? MEADOW_COST : LAWN_COST;
     if (!canAfford(state, cost)) {
       return fail('noMoney');
@@ -1464,13 +3026,18 @@
     spend(state, cost, false);
     cell.cover = cover;
     cell.coverAge = 0;
-    return { ok: true, kind: 'cover', cover: cover, cost: cost };
+    return { ok: true, kind: 'cover', cover: cover, cost: cost, toolBroke: wearTools(state, ['rake']) };
   }
 
   // Mowing a grown lawn gives one compost unit when a compost place has room.
   function mowLawn(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var missingMower = requireTool(state, 'mower');
+    if (missingMower) {
+      return missingMower;
     }
     if (!isNoisyTime(state)) {
       return fail('noisyHours');
@@ -1494,13 +3061,17 @@
       state.compost += 1;
       compostAdded = 1;
     }
-    return { ok: true, kind: 'mown', cost: charge.cost, compostAdded: compostAdded, violation: charge.violation };
+    return { ok: true, kind: 'mown', cost: charge.cost, compostAdded: compostAdded, violation: charge.violation, toolBroke: wearTools(state, ['mower']) };
   }
 
   // Removes meadow or lawn and turns the tile back into plain grass.
   function clearCover(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'grass' || !cell.cover) {
@@ -1517,8 +3088,16 @@
 
   // Pruning is winter work (weeks 44-52) and gives wood once per tree and year.
   function pruneTree(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingSaw = requireTool(state, 'saw');
+    if (missingSaw) {
+      return missingSaw;
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'structure' || !STRUCTURES[cell.structure] || !STRUCTURES[cell.structure].tree) {
@@ -1543,12 +3122,20 @@
     } else {
       treeCell.pruned = true;
     }
-    return { ok: true, kind: 'pruned', wood: gained, cost: 0 };
+    return { ok: true, kind: 'pruned', wood: gained, cost: 0, toolBroke: wearTools(state, ['saw']) };
   }
 
   function chipWood(state) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var missingChipSaw = requireTool(state, 'saw');
+    if (missingChipSaw) {
+      return missingChipSaw;
+    }
+    if (!isNoisyTime(state)) {
+      return fail('noisyHours');
     }
     var mats = materialsOf(state);
     if (mats.wood < 1) {
@@ -1556,12 +3143,16 @@
     }
     mats.wood -= 1;
     mats.chips = Math.min(MAX_MATERIAL, mats.chips + CHIPS_PER_WOOD);
-    return { ok: true, kind: 'chipped', wood: 1, chips: CHIPS_PER_WOOD };
+    return { ok: true, kind: 'chipped', wood: 1, chips: CHIPS_PER_WOOD, toolBroke: wearTools(state, ['saw']) };
   }
 
   function compostLeaves(state) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
     }
     if (countStructures(state, 'compost') < 1) {
       return fail('noCompostPlace');
@@ -1580,8 +3171,16 @@
   }
 
   function mulchBed(state, idx) {
-    if (state.finished) {
-      return fail('finished');
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!isWorkTime(state)) {
+      return fail('restHours');
+    }
+    var missingMulchBarrel = requireTool(state, 'wheelbarrow');
+    if (missingMulchBarrel) {
+      return missingMulchBarrel;
     }
     var cell = state.grid[idx];
     if (!cell || cell.kind !== 'bed' || cell.method === 'green_manure') {
@@ -1597,7 +3196,7 @@
     mats.leaves -= 1;
     cell.leafMulch = true;
     state.stats.mulchedBeds = (state.stats.mulchedBeds || 0) + 1;
-    return { ok: true, kind: 'mulched', leaves: 1 };
+    return { ok: true, kind: 'mulched', leaves: 1, toolBroke: wearTools(state, ['wheelbarrow']) };
   }
 
   // Weekly garden cycle: cover grows, trees drop leaves in autumn, wildlife is measured.
@@ -1635,8 +3234,49 @@
     return { ok: true, respectQuietHours: true };
   }
 
-  function isRoundOpen(state) {
-    return Boolean(state) && !state.finished && Boolean(state.clock) && state.clock.hour < DAY_HOURS;
+  function isGameRunning(state) {
+    return Boolean(state) && !state.finished && Boolean(state.clock) && Boolean(state.clock.running);
+  }
+
+  function requireRunning(state) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    if (!state.clock || !state.clock.running) {
+      return fail('paused');
+    }
+    if (state.lodge && state.lodge.resting) {
+      return fail('resting');
+    }
+    return null;
+  }
+
+  // Game calendar: the first day of a new garden is always 1 January of the
+  // first working year. Each game week has seven days. The year is the number
+  // of years worked in the garden (1, 2, ...), not a calendar year.
+  var DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  var DAYS_PER_YEAR = 365;
+  function gameDate(state) {
+    var week = state && isInt(state.week) ? state.week : START_WEEK;
+    var startWeek = state && isInt(state.startWeek) ? state.startWeek : START_WEEK;
+    var rawDay = state && state.clock && isFiniteNumber(state.clock.day) ? state.clock.day : 1;
+    var dayInWeek = clamp(Math.round(rawDay), 1, DAYS_PER_WEEK);
+    var elapsed = Math.max(0, (week - startWeek) * DAYS_PER_WEEK + (dayInWeek - 1));
+    var baseYear = state && isInt(state.year) && state.year >= 1 ? state.year : 1;
+    var year = baseYear + Math.floor(elapsed / DAYS_PER_YEAR);
+    var dayOfYear = elapsed % DAYS_PER_YEAR;
+    var month = 1;
+    while (dayOfYear >= DAYS_IN_MONTH[month - 1]) {
+      dayOfYear -= DAYS_IN_MONTH[month - 1];
+      month += 1;
+    }
+    return { day: dayOfYear + 1, month: month, year: year };
+  }
+
+  function clockParts(totalSeconds) {
+    var hour = Math.floor(totalSeconds / 3600);
+    var minute = Math.floor((totalSeconds % 3600) / 60);
+    return { hour: hour, minute: minute, second: totalSeconds % 60 };
   }
 
   function tickClock(state) {
@@ -1646,23 +3286,72 @@
     if (!state.clock) {
       return fail('finished');
     }
-    if (state.clock.hour >= DAY_HOURS) {
-      state.clock.running = false;
-      return { ok: true, hour: DAY_HOURS, minute: 0, ended: true, alreadyEnded: true };
+    if (!state.clock.running) {
+      return fail('paused');
     }
     var speed = CLOCK_SPEEDS.indexOf(state.clock.speed) >= 0 ? state.clock.speed : DEFAULT_SPEED;
-    var minute = isInt(state.clock.minute) ? state.clock.minute : 0;
-    var total = state.clock.hour * 60 + minute + speed;
-    var ended = total >= DAY_MINUTES;
-    if (ended) {
-      state.clock.hour = DAY_HOURS;
-      state.clock.minute = 0;
-      state.clock.running = false;
-    } else {
-      state.clock.hour = Math.floor(total / 60);
-      state.clock.minute = total % 60;
+    var hour = clamp(isInt(state.clock.hour) ? state.clock.hour : 0, 0, DAY_HOURS - 1);
+    var minute = clamp(isInt(state.clock.minute) ? state.clock.minute : 0, 0, 59);
+    var second = clamp(isInt(state.clock.second) ? state.clock.second : 0, 0, 59);
+    var total = hour * 3600 + minute * 60 + second + speed;
+    var daysPassed = Math.floor(total / DAY_SECONDS);
+    var remainder = total % DAY_SECONDS;
+    var dayEnded = daysPassed > 0;
+    var weekResolved = false;
+    var report = null;
+    var campaign = null;
+    var newDay = state.clock.day + daysPassed;
+    var nextParts = clockParts(remainder);
+    state.clock.hour = nextParts.hour;
+    state.clock.minute = nextParts.minute;
+    state.clock.second = nextParts.second;
+    if (state.lodge && state.lodge.resting) {
+      applyRestHeal(state, speed);
     }
-    return { ok: true, hour: state.clock.hour, minute: state.clock.minute, ended: ended, alreadyEnded: false };
+    if (daysPassed > 0 && newDay > DAYS_PER_WEEK) {
+      weekResolved = true;
+      state.clock.day = 1;
+      var previousRunning = state.clock.running;
+      state.clock.running = true;
+      report = advanceWeek(state);
+      if (!report.ok) {
+        state.clock.running = previousRunning;
+        return report;
+      }
+      if (report.finished) {
+        state.clock.running = false;
+        campaign = report.campaign || null;
+      }
+      return {
+        ok: true,
+        day: state.clock.day,
+        hour: state.clock.hour,
+        minute: state.clock.minute,
+        second: state.clock.second,
+        speed: speed,
+        dayEnded: true,
+        weekResolved: true,
+        report: report,
+        finished: Boolean(report.finished),
+        campaign: campaign
+      };
+    }
+    if (daysPassed > 0) {
+      state.clock.day = newDay;
+    }
+    return {
+      ok: true,
+      day: state.clock.day,
+      hour: state.clock.hour,
+      minute: state.clock.minute,
+      second: state.clock.second,
+      speed: speed,
+      dayEnded: dayEnded,
+      weekResolved: weekResolved,
+      report: report,
+      finished: false,
+      campaign: null
+    };
   }
 
   function setClockSpeed(state, speed) {
@@ -1671,9 +3360,6 @@
     }
     if (!state.clock) {
       return fail('finished');
-    }
-    if (state.clock.hour >= DAY_HOURS) {
-      return fail('roundClosed');
     }
     var wanted = Number(speed);
     state.clock.speed = CLOCK_SPEEDS.indexOf(wanted) >= 0 ? wanted : DEFAULT_SPEED;
@@ -1687,35 +3373,6 @@
     }
     state.clock.running = false;
     return { ok: true, running: false };
-  }
-
-  function startNextRound(state) {
-    if (!state || state.finished) {
-      return fail('finished');
-    }
-    if (!state.clock || state.clock.hour < DAY_HOURS) {
-      return fail('roundRunning');
-    }
-    if (state.clock.day >= DAYS_PER_WEEK) {
-      var report = advanceWeek(state);
-      if (!report.ok) {
-        return report;
-      }
-      if (report.finished) {
-        state.clock.running = false;
-        return { ok: true, finished: true, weekResolved: true, report: report, day: state.clock.day, hour: state.clock.hour };
-      }
-      state.clock.day = 1;
-      state.clock.hour = DAY_START_HOUR;
-      state.clock.minute = 0;
-      state.clock.running = true;
-      return { ok: true, finished: false, weekResolved: true, report: report, day: 1, hour: DAY_START_HOUR };
-    }
-    state.clock.day += 1;
-    state.clock.hour = DAY_START_HOUR;
-    state.clock.minute = 0;
-    state.clock.running = true;
-    return { ok: true, finished: false, weekResolved: false, day: state.clock.day, hour: DAY_START_HOUR };
   }
 
   function inspectRules(state) {
@@ -1742,19 +3399,36 @@
     if (tooLittle) {
       issues.push({ code: 'productive', percent: sharePercent, need: MIN_PRODUCTIVE_PERCENT });
     }
+    var shares = areaShares(state);
+    if (shares.sealed > MAX_SEALED_CELLS) {
+      issues.push({ code: 'sealed', percent: shares.sealedPercent, need: 33.3 });
+    }
+    if (shares.leisure > MAX_LEISURE_CELLS) {
+      issues.push({ code: 'leisure', percent: shares.leisurePercent, need: 33.3 });
+    }
     var penalty = tallHedges * HEDGE_PENALTY + state.stats.quietViolations * QUIET_PENALTY;
     if (tooLittle) {
       penalty += UNDERUSE_PENALTY;
     }
+    if (shares.sealed > MAX_SEALED_CELLS) {
+      penalty += UNDERUSE_PENALTY;
+    }
+    if (shares.leisure > MAX_LEISURE_CELLS) {
+      penalty += UNDERUSE_PENALTY;
+    }
     var compliance = clamp(20 - penalty + Math.min(6, state.stats.praise * 2), 0, 20);
-    return { issues: issues, penalty: penalty, compliance: compliance, productive: productive, productivePercent: sharePercent, tallHedges: tallHedges };
+    return { issues: issues, penalty: penalty, compliance: compliance, productive: productive, productivePercent: sharePercent, tallHedges: tallHedges, areas: shares };
   }
 
   function designRaw(state) {
     var raw = 0;
     for (var i = 0; i < state.grid.length; i += 1) {
       var cell = state.grid[i];
-      if (cell.kind === 'bed' && cell.raised) {
+      if (cell.kind === 'bed' && cell.greenhouse) {
+        if (isAnchor(i, cell)) {
+          raw += STRUCTURES.greenhouse.beauty;
+        }
+      } else if (cell.kind === 'bed' && cell.raised) {
         raw += 0.25;
       } else if (cell.kind === 'structure' && STRUCTURES[cell.structure] && isAnchor(i, cell)) {
         raw += STRUCTURES[cell.structure].beauty;
@@ -1911,17 +3585,66 @@
       candidates.push('neighbor_compost');
     }
     candidates.push('board_inspection');
+    if (state.supply === 'rain' && state.water.capacity > state.water.stored) {
+      candidates.push('mild_rain');
+    }
     var cropCells = [];
+    var brassicaCells = [];
     for (var i = 0; i < state.grid.length; i += 1) {
       if (state.grid[i].kind === 'bed' && state.grid[i].crop) {
         cropCells.push(i);
+        if (CROPS[state.grid[i].crop] && CROPS[state.grid[i].crop].family === 'brassica') {
+          brassicaCells.push(i);
+        }
       }
     }
     if (cropCells.length > 0) {
       candidates.push('snail');
+      if (week >= 14 && week <= 36) {
+        candidates.push('ladybugs');
+      }
+      if (week >= 16 && week <= 38 && state.snails === 0) {
+        candidates.push('snail_invasion');
+      }
+      if (brassicaCells.length > 0 && week >= 14 && week <= 36) {
+        candidates.push('pest_cabbage');
+      }
     }
     var pick = Math.floor(rand(state.seed, week, 501) * candidates.length);
     var chosen = candidates[clamp(pick, 0, candidates.length - 1)];
+    if (chosen === 'mild_rain') {
+      var mildAdd = Math.min(25, state.water.capacity - state.water.stored);
+      state.water.stored += mildAdd;
+      return { code: 'mild_rain', amount: mildAdd };
+    }
+    if (chosen === 'ladybugs') {
+      var healed = 0;
+      for (var lc = 0; lc < cropCells.length; lc += 1) {
+        var lcell = state.grid[cropCells[lc]];
+        if (lcell.crop && !lcell.withered) {
+          var beforeHealth = lcell.health;
+          lcell.health = Math.min(100, lcell.health + 8);
+          healed += lcell.health - beforeHealth;
+        }
+      }
+      if (healed <= 0) {
+        return null;
+      }
+      return { code: 'ladybugs', amount: 8 };
+    }
+    if (chosen === 'snail_invasion') {
+      state.snails = SNAIL_INVASION_WEEKS;
+      return { code: 'snail_invasion' };
+    }
+    if (chosen === 'pest_cabbage') {
+      var brassica = brassicaCells[Math.floor(rand(state.seed, week, 507) * brassicaCells.length)];
+      var bcell = state.grid[brassica];
+      if (bcell.bedCover === 'net' || bcell.greenhouse) {
+        return { code: 'pest_net', crop: bcell.crop, cell: cellName(brassica), amount: 0 };
+      }
+      bcell.health = Math.max(10, bcell.health - CABBAGE_PEST_DAMAGE);
+      return { code: 'pest_cabbage', crop: bcell.crop, cell: cellName(brassica), amount: CABBAGE_PEST_DAMAGE };
+    }
     if (chosen === 'neighbor_water') {
       var add = Math.min(40, state.water.capacity - state.water.stored, Math.max(0, Math.round(30 + rand(state.seed, week, 502) * 20)));
       state.water.stored += add;
@@ -1964,14 +3687,64 @@
     return null;
   }
 
+  // Spring frost around week 12 can freeze fruit tree blossoms. A whitewashed
+  // trunk protects them; otherwise there is no fruit harvest this year.
+  function lateFrostEvents(state) {
+    var events = [];
+    if (!state || state.week !== 12) {
+      return events;
+    }
+    if (rand(state.seed, 1201, 12) >= 0.55) {
+      return events;
+    }
+    for (var i = 0; i < state.grid.length; i += 1) {
+      var cell = state.grid[i];
+      if (!cell || cell.kind !== 'structure' || (cell.structure !== 'tree_apple' && cell.structure !== 'tree_pear')) {
+        continue;
+      }
+      if (!isAnchor(i, cell)) {
+        continue;
+      }
+      if (cell.whitewashed) {
+        events.push({ code: 'frost_protected', structure: cell.structure, cell: cellName(i) });
+        continue;
+      }
+      if (cell.frostLost) {
+        continue;
+      }
+      var parts = structureCellsAt(colOf(i), rowOf(i));
+      if (parts) {
+        for (var p = 0; p < parts.length; p += 1) {
+          state.grid[parts[p]].frostLost = true;
+        }
+      } else {
+        cell.frostLost = true;
+      }
+      events.push({ code: 'late_frost', structure: cell.structure, cell: cellName(i) });
+    }
+    return events;
+  }
+
+  // Weekly crop simulation. Growth mixes weather, light at the field, water
+  // supply and soil nutrients. Light, heat and cold change health and yield.
   function resolveCrops(state) {
     var weather = state.weather;
     var wdef = WEATHER[weather.type] || WEATHER.cloudy;
-    var shade = computeShade(state);
+    var lightProfile = fieldLight(state);
     var shortageCells = [];
+    var lightLowCells = [];
+    var lightHighCells = [];
+    var heatCells = [];
+    var heatDamage = 0;
+    var coldCells = [];
+    var coldDamage = 0;
+    var snailCells = [];
+    var snailProtected = 0;
+    var snailDamage = 0;
     var events = [];
     var waterCost = 0;
     var week = state.week;
+    var snailBirds = state.garden && isFiniteNumber(state.garden.birds) ? state.garden.birds : 0;
 
     for (var i = 0; i < state.grid.length; i += 1) {
       var cell = state.grid[i];
@@ -1985,35 +3758,61 @@
       }
       state.stats.plantedWeeks += 1;
       var wasMature = cell.growth >= def.growWeeks;
-      var need = waterNeedFor(state, i, weather, shade);
-      var shortage = false;
-      if (state.supply === 'rain') {
+      var irrigated = isIrrigated(state, i);
+      var need = waterNeedFor(state, i, weather, lightProfile);
+      if (irrigated) {
+        need = round2(need * IRRIGATION_WATER_FACTOR);
+      }
+      var coverage = 1;
+      if (cell.manualWater === week) {
+        // Water was already drawn and paid by hand during the week.
+        coverage = 1;
+      } else if (state.supply === 'rain') {
         var take = Math.min(need, state.water.stored);
         state.water.stored = round2(state.water.stored - take);
-        if (take + 0.001 < need) {
-          shortage = true;
-        }
+        coverage = need > 0 ? clamp(take / need, 0, 1) : 1;
       } else {
-        state.water.used = round2(state.water.used + need);
-        waterCost += need * TAP_PRICE;
+        // With a tap, stored rainwater is used first; the rest comes from the tap.
+        var rainTake = Math.min(need, state.water.stored);
+        state.water.stored = round2(state.water.stored - rainTake);
+        var tapNeed = round2(need - rainTake);
+        if (tapNeed > 0) {
+          state.water.used = round2(state.water.used + tapNeed);
+          waterCost += tapNeed * TAP_PRICE;
+        }
       }
-      var sh = shade[i];
+      var light = fieldLightAt(state, i, lightProfile);
+      var lightFactor = lightGrowth(light.quality);
       var method = METHODS[cell.method] || METHODS.direct;
+      var shortage = coverage < 0.995;
+      var insideGreenhouse = Boolean(cell.greenhouse);
+      var rate;
+      if (insideGreenhouse) {
+        // Weather growth (rain, storm, clouds) does not reach inside. Sun adds speed;
+        // warmth-loving crops grow better, cool crops grow worse.
+        var ghAffinity = greenhouseAffinity(cell.crop || (cell.method === 'green_manure' ? 'green_manure' : ''));
+        rate = method.growMul * lightFactor * nutrientGrowth(cell, def);
+        rate *= 1 + GREENHOUSE_SUN_GROW * greenhouseSun(state, i, lightProfile);
+        rate *= ghAffinity.grow;
+      } else {
+        rate = wdef.growth * method.growMul * lightFactor * nutrientGrowth(cell, def);
+      }
+      if (cell.raised) {
+        rate *= 1.08;
+      }
+      if (!insideGreenhouse && nextToGreenhouse(state, i)) {
+        rate *= GREENHOUSE_GROW;
+      }
+      if (cell.health < 40) {
+        rate *= 0.8;
+      }
       if (shortage) {
         cell.stress += 1;
-        cell.health = Math.max(0, cell.health - 15);
+        cell.health = Math.max(0, cell.health - Math.max(1, Math.round(15 * (1 - coverage))));
         shortageCells.push(i);
+        // Rationed water lets the plant grow only in proportion to what it gets.
+        cell.growth = Math.round((cell.growth + rate * coverage * 0.85) * 100) / 100;
       } else {
-        var rate = wdef.growth * method.growMul * lightGrowth(def.light, sh);
-        if (cell.raised) {
-          rate *= 1.08;
-        }
-        if (nextToGreenhouse(state, i)) {
-          rate *= GREENHOUSE_GROW;
-        }
-        if (cell.health < 40) {
-          rate *= 0.8;
-        }
         cell.growth = Math.round((cell.growth + rate) * 100) / 100;
         cell.stress = 0;
         cell.health = Math.min(100, cell.health + 2);
@@ -2021,10 +3820,56 @@
           cell.health = Math.max(35, cell.health - 3);
         }
       }
-      if (wdef.storm > 0 && rand(state.seed, week, 2000 + i) < wdef.storm) {
+
+      if (light.alert === 'lightLow') {
+        lightLowCells.push(i);
+      } else if (light.alert === 'lightHigh') {
+        lightHighCells.push(i);
+      }
+      if (light.alert) {
+        cell.health = Math.max(0, cell.health - Math.round((LIGHT_HEALTH_THRESHOLD - light.quality) * 25));
+      }
+
+      // Heat harms leafy crops most. Shade and leaf mulch soften the stress.
+      if (weather.temp >= 28) {
+        var heatMul = 1 - Math.min(0.6, light.shadeRatio * 1.1);
+        if (cell.leafMulch) {
+          heatMul *= 0.8;
+        }
+        var heatLoss = Math.round((HEAT_STRESS_HEALTH[def.heat] || HEAT_STRESS_HEALTH.mid) * heatMul);
+        if (heatLoss > 0) {
+          cell.health = Math.max(0, cell.health - heatLoss);
+          heatCells.push(i);
+          heatDamage += heatLoss;
+        }
+      }
+      // Late cold snaps and storms hurt crops without shelter. The greenhouse
+      // and a protective sheet keep both away.
+      var sheltered = insideGreenhouse || cell.bedCover === 'tarp';
+      if (!sheltered && weather.temp < COLD_THRESHOLD && (def.heat === 'high' || def.family === 'fruiting')) {
+        cell.health = Math.max(0, cell.health - COLD_STRESS_HEALTH);
+        coldCells.push(i);
+        coldDamage += COLD_STRESS_HEALTH;
+      }
+
+      if (!sheltered && wdef.storm > 0 && rand(state.seed, week, 2000 + i) < wdef.storm) {
         var damage = cell.method === 'mixed' ? 6 : 12;
         cell.health = Math.max(0, cell.health - damage);
         events.push({ code: 'storm_damage', crop: cell.crop, cell: cellName(i), amount: damage });
+      }
+      // A snail invasion damages crops that are not protected by a sheet,
+      // mixed culture, marigolds, leaf mulch, birds or the greenhouse.
+      if (state.snails > 0 && cell.crop) {
+        var snailShielded = sheltered || cell.method === 'mixed' || cell.leafMulch || snailBirds >= SNAIL_BIRDS || hasNeighbor(state, i, function (n) {
+          return n.kind === 'bed' && n.crop === 'marigold';
+        });
+        if (snailShielded) {
+          snailProtected += 1;
+        } else {
+          cell.health = Math.max(0, cell.health - SNAIL_DAMAGE);
+          snailCells.push(i);
+          snailDamage += SNAIL_DAMAGE;
+        }
       }
       if (cell.crop) {
         state.stats.healthSum += cell.health;
@@ -2041,6 +3886,30 @@
       }
     }
 
+    function addSummary(list, code, amount) {
+      if (list.length === 0) {
+        return;
+      }
+      events.push({
+        code: code,
+        count: list.length,
+        cells: list.slice(0, 8).map(cellName).join(', '),
+        amount: amount || 0
+      });
+    }
+    addSummary(lightLowCells, 'light_low');
+    addSummary(lightHighCells, 'light_high');
+    addSummary(heatCells, 'heat_stress', heatDamage);
+    addSummary(coldCells, 'cold_stress', coldDamage);
+    if (state.snails > 0) {
+      if (snailCells.length > 0) {
+        events.push({ code: 'snails_damage', count: snailCells.length, cells: snailCells.slice(0, 8).map(cellName).join(', '), amount: snailDamage });
+      } else if (snailProtected > 0) {
+        events.push({ code: 'snails_contained', count: snailProtected, cells: '', amount: 0 });
+      }
+      state.snails = Math.max(0, state.snails - 1);
+    }
+
     if (shortageCells.length > 0) {
       state.stats.waterShortageWeeks += 1;
     }
@@ -2052,7 +3921,13 @@
         state.budget = 0;
       }
     }
-    return { shortageCells: shortageCells, events: events, waterCost: waterCost };
+    return {
+      shortageCells: shortageCells,
+      lightLowCells: lightLowCells,
+      lightHighCells: lightHighCells,
+      events: events,
+      waterCost: waterCost
+    };
   }
 
   function advanceWeek(state) {
@@ -2060,7 +3935,7 @@
       return fail('finished');
     }
     var resolvedWeek = state.week;
-    var resolvedWeather = { type: state.weather.type, rain: state.weather.rain, temp: state.weather.temp };
+    var resolvedWeather = weatherSnapshot(state.weather);
     var cropResult = resolveCrops(state);
     var gardenResult = resolveGarden(state);
     var event = randomEvent(state, computeShade(state));
@@ -2068,12 +3943,17 @@
     if (event) {
       events.push(event);
     }
+    var frostEvents = lateFrostEvents(state);
+    for (var fe = 0; fe < frostEvents.length; fe += 1) {
+      events.push(frostEvents[fe]);
+    }
     if (countStructures(state, 'compost') > 0) {
       state.compost = Math.min(MAX_COMPOST, state.compost + 1);
     }
     var historyEntry = {
       week: resolvedWeek,
       weather: resolvedWeather.type,
+      sunHours: resolvedWeather.sunHours,
       events: events.map(function (e) { return e.code; }),
       shortageCount: cropResult.shortageCells.length,
       harvestValue: state.stats.harvestValue
@@ -2081,6 +3961,31 @@
     state.history.push(historyEntry);
     if (state.history.length > 60) {
       state.history.shift();
+    }
+    var campaignEnd = evaluateCampaign(state, resolvedWeek);
+    if (campaignEnd) {
+      var campaignResult = finishCampaign(state, campaignEnd);
+      state.weekRain = 0;
+      return {
+        ok: true,
+        finished: true,
+        resolvedWeek: resolvedWeek,
+        resolvedWeather: resolvedWeather,
+        events: events,
+        shortageCells: cropResult.shortageCells,
+        lightLowCells: cropResult.lightLowCells,
+        lightHighCells: cropResult.lightHighCells,
+        waterCost: cropResult.waterCost,
+        rainCollected: 0,
+        leavesGained: gardenResult.leavesGained,
+        insects: gardenResult.insects,
+        birds: gardenResult.birds,
+        newWeek: resolvedWeek,
+        newWeather: resolvedWeather,
+        monthlyGrant: 0,
+        campaign: campaignResult.campaign,
+        result: campaignResult
+      };
     }
     if (resolvedWeek >= END_WEEK) {
       var result = finishSeason(state);
@@ -2092,6 +3997,8 @@
         resolvedWeather: resolvedWeather,
         events: events,
         shortageCells: cropResult.shortageCells,
+        lightLowCells: cropResult.lightLowCells,
+        lightHighCells: cropResult.lightHighCells,
         waterCost: cropResult.waterCost,
         rainCollected: 0,
         leavesGained: gardenResult.leavesGained,
@@ -2099,6 +4006,7 @@
         birds: gardenResult.birds,
         newWeek: resolvedWeek,
         newWeather: resolvedWeather,
+        monthlyGrant: 0,
         result: result
       };
     }
@@ -2106,6 +4014,12 @@
     state.weather = weatherFor(state.seed, state.week);
     var rainCollected = collectRain(state);
     state.weekRain = rainCollected;
+    var monthlyGrant = 0;
+    var plan = state.budgetPlan || budgetPlanFor('hobby');
+    if (plan.monthly > 0 && state.week > state.startWeek && (state.week - state.startWeek) % BUDGET_PERIOD_WEEKS === 0) {
+      monthlyGrant = plan.monthly;
+      state.budget = round2(state.budget + monthlyGrant);
+    }
     return {
       ok: true,
       finished: false,
@@ -2113,13 +4027,26 @@
       resolvedWeather: resolvedWeather,
       events: events,
       shortageCells: cropResult.shortageCells,
+      lightLowCells: cropResult.lightLowCells,
+      lightHighCells: cropResult.lightHighCells,
       waterCost: cropResult.waterCost,
       rainCollected: rainCollected,
       leavesGained: gardenResult.leavesGained,
       insects: gardenResult.insects,
       birds: gardenResult.birds,
       newWeek: state.week,
-      newWeather: { type: state.weather.type, rain: state.weather.rain, temp: state.weather.temp }
+      newWeather: weatherSnapshot(state.weather),
+      monthlyGrant: monthlyGrant
+    };
+  }
+
+  function weatherSnapshot(weather) {
+    return {
+      type: weather.type,
+      rain: weather.rain,
+      temp: weather.temp,
+      sunHours: weather.sunHours,
+      daylightHours: weather.daylightHours
     };
   }
 
@@ -2206,14 +4133,22 @@
     if (!canPlaceLodge(lodge.kind, lodge.x, lodge.y, rotated)) {
       return null;
     }
+    var startWeek = isInt(raw.startWeek) ? Math.min(clamp(raw.startWeek, START_WEEK, END_WEEK), raw.week) : START_WEEK;
+    var campaignDef = raw.campaign && typeof raw.campaign === 'object' && CAMPAIGNS[raw.campaign.id] ? CAMPAIGNS[raw.campaign.id] : null;
+    var campaign = campaignDef ? { id: campaignDef.id, done: Boolean(raw.campaign.done), success: Boolean(raw.campaign.success) } : null;
+    var interior = normalizeInterior(lodge.interior);
     var base = {
       version: 1,
       seed: Math.floor(raw.seed),
+      startWeek: startWeek,
       week: raw.week,
       year: isInt(raw.year) && raw.year >= 1 ? raw.year : 1,
+      mode: campaign ? 'campaign' : 'free',
+      campaign: campaign,
       budget: round2(raw.budget),
+      budgetPlan: normalizeBudgetPlan(raw.budgetPlan),
       supply: raw.supply,
-      lodge: { kind: lodge.kind, x: lodge.x, y: lodge.y, w: dims.w, h: dims.h, rotated: rotated, area: LODGES[lodge.kind].area },
+      lodge: { kind: lodge.kind, x: lodge.x, y: lodge.y, w: dims.w, h: dims.h, rotated: rotated, area: LODGES[lodge.kind].area, interior: interior, resting: Boolean(lodge.resting) && interior.sofa, restSeconds: isFiniteNumber(lodge.restSeconds) ? Math.max(0, lodge.restSeconds % 3600) : 0 },
       grid: [],
       weather: weatherFor(Math.floor(raw.seed), raw.week),
       water: { stored: 0, capacity: 0, used: 0, cost: 0 },
@@ -2221,13 +4156,16 @@
       materials: { leaves: 0, wood: 0, chips: 0 },
       seeds: {},
       garden: { insects: 0, birds: 0 },
+      snails: 0,
       weekRain: 0,
       stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0 },
+      tools: raw.tools && typeof raw.tools === 'object' ? emptyTools() : starterTools('used'),
       respectQuietHours: true,
       clock: {
         day: clamp(isInt(raw.clock && raw.clock.day) ? raw.clock.day : 1, 1, DAYS_PER_WEEK),
-        hour: clamp(isInt(raw.clock && raw.clock.hour) ? raw.clock.hour : DAY_START_HOUR, 0, DAY_HOURS),
+        hour: clamp(isInt(raw.clock && raw.clock.hour) ? raw.clock.hour : DAY_START_HOUR, 0, DAY_HOURS - 1),
         minute: clamp(isInt(raw.clock && raw.clock.minute) ? raw.clock.minute : 0, 0, 59),
+        second: clamp(isInt(raw.clock && raw.clock.second) ? raw.clock.second : 0, 0, 59),
         running: Boolean(raw.clock && raw.clock.running),
         speed: raw.clock && CLOCK_SPEEDS.indexOf(raw.clock.speed) >= 0 ? raw.clock.speed : DEFAULT_SPEED
       },
@@ -2235,12 +4173,18 @@
       finished: Boolean(raw.finished),
       result: null
     };
-    if (base.clock.hour >= DAY_HOURS) {
-      base.clock.minute = 0;
-    }
     var w = raw.weather;
     if (w && WEATHER[w.type] && isFiniteNumber(w.rain) && isFiniteNumber(w.temp)) {
-      base.weather = { type: w.type, rain: clamp(Math.round(w.rain), 0, 100), temp: clamp(Math.round(w.temp), -30, 50) };
+      var computed = weatherFor(Math.floor(raw.seed), raw.week);
+      var seasonTimes = SUN_TIMES[seasonForWeek(raw.week)];
+      var maxDaylight = seasonTimes.set - seasonTimes.rise;
+      base.weather = {
+        type: w.type,
+        rain: clamp(Math.round(w.rain), 0, 100),
+        temp: clamp(Math.round(w.temp), -30, 50),
+        sunHours: isFiniteNumber(w.sunHours) ? clamp(round2(w.sunHours), 0, maxDaylight) : computed.sunHours,
+        daylightHours: maxDaylight
+      };
     }
     if (raw.water && typeof raw.water === 'object') {
       base.water.stored = isFiniteNumber(raw.water.stored) ? round2(Math.max(0, raw.water.stored)) : 0;
@@ -2255,10 +4199,11 @@
     }
     if (raw.seeds && typeof raw.seeds === 'object') {
       var seedIds = Object.keys(CROPS);
+      var seedCap = MAX_SEEDS_PER_CROP + (base.lodge.interior.seedRack ? LODGE_SEED_BONUS : 0);
       for (var si = 0; si < seedIds.length; si += 1) {
         var rawSeed = raw.seeds[seedIds[si]];
         if (isFiniteNumber(rawSeed) && rawSeed > 0) {
-          base.seeds[seedIds[si]] = clamp(Math.floor(rawSeed), 0, MAX_SEEDS_PER_CROP);
+          base.seeds[seedIds[si]] = clamp(Math.floor(rawSeed), 0, seedCap);
         }
       }
     }
@@ -2289,8 +4234,21 @@
       var source = raw.grid[i];
       var cell = emptyCell();
       if (source && typeof source === 'object') {
-        if (source.kind === 'lodge' || source.kind === 'bed' || source.kind === 'structure') {
+        if (source.kind === 'lodge' || source.kind === 'bed' || source.kind === 'structure' || source.kind === 'path' || source.kind === 'irrigation') {
           cell.kind = source.kind;
+        }
+        if (cell.kind === 'path') {
+          if (PATH_MATERIALS[source.path]) {
+            cell.path = source.path;
+          } else {
+            cell.kind = 'grass';
+          }
+        } else if (cell.kind === 'irrigation') {
+          if (IRRIGATION_TYPES[source.irrigation]) {
+            cell.irrigation = source.irrigation;
+          } else {
+            cell.kind = 'grass';
+          }
         }
         if (cell.kind === 'grass') {
           if (source.cover === 'meadow' || source.cover === 'lawn') {
@@ -2298,10 +4256,32 @@
             cell.coverAge = clamp(isFiniteNumber(source.coverAge) ? Math.floor(source.coverAge) : 0, 0, MAX_MATERIAL);
           }
         }
-        if (cell.kind === 'bed') {
+        if (cell.kind === 'structure' && source.structure === 'greenhouse') {
+          // Old saves keep the greenhouse as a structure. It is now four plantable beds.
+          cell.kind = 'bed';
+          cell.raised = true;
+          cell.greenhouse = true;
+          cell.structure = 'greenhouse';
+          cell.structureAnchor = isInt(source.structureAnchor) ? source.structureAnchor : i;
+          cell.fertility = 3;
+          cell.crop = null;
+          cell.method = null;
+          cell.growth = 0;
+          cell.health = 100;
+          cell.stress = 0;
+          cell.leafMulch = false;
+          cell.bedMaterial = null;
+        } else if (cell.kind === 'bed') {
           cell.raised = Boolean(source.raised);
+          if (source.greenhouse) {
+            cell.greenhouse = true;
+            cell.raised = true;
+            cell.structure = 'greenhouse';
+            cell.structureAnchor = isInt(source.structureAnchor) ? source.structureAnchor : i;
+          }
           cell.leafMulch = Boolean(source.leafMulch);
           cell.bedMaterial = source.bedMaterial === 'wood' || source.bedMaterial === 'chips' ? source.bedMaterial : null;
+          cell.bedCover = BED_COVERS[source.bedCover] ? source.bedCover : null;
           cell.fertility = clamp(isFiniteNumber(source.fertility) ? Math.round(source.fertility) : 3, 1, 5);
           if (typeof source.lastFamily === 'string' && (CROP_FAMILIES.includes(source.lastFamily) || source.lastFamily === 'green_manure')) {
             cell.lastFamily = source.lastFamily;
@@ -2316,6 +4296,8 @@
           cell.health = isFiniteNumber(source.health) ? clamp(Math.round(source.health), 0, 100) : 100;
           cell.stress = isFiniteNumber(source.stress) ? Math.max(0, Math.round(source.stress)) : 0;
           cell.withered = Boolean(source.withered) && Boolean(cell.crop || cell.method === 'green_manure');
+          cell.manualWater = isInt(source.manualWater) && source.manualWater >= 0 ? source.manualWater : null;
+          cell.manualWaterAmount = isFiniteNumber(source.manualWaterAmount) ? Math.max(0, round2(source.manualWaterAmount)) : 0;
         } else if (cell.kind === 'structure') {
           if (STRUCTURES[source.structure]) {
             cell.structure = source.structure;
@@ -2325,6 +4307,8 @@
           }
           cell.harvested = Boolean(source.harvested);
           cell.pruned = Boolean(source.pruned);
+          cell.whitewashed = Boolean(source.whitewashed);
+          cell.frostLost = Boolean(source.frostLost);
         }
       }
       base.grid.push(cell);
@@ -2375,11 +4359,32 @@
         base.grid[si] = emptyCell();
       }
     }
+    // A greenhouse has 1 to 10 connected tiles (one per m²). Keep at most 10 and
+    // give all remaining tiles one shared anchor.
+    var ghCells = [];
+    for (var gi = 0; gi < base.grid.length; gi += 1) {
+      var gc = base.grid[gi];
+      if (gc.kind === 'bed' && gc.greenhouse) {
+        ghCells.push(gi);
+      }
+    }
+    for (var gx = GREENHOUSE_MAX_TILES; gx < ghCells.length; gx += 1) {
+      base.grid[ghCells[gx]] = emptyCell();
+    }
+    if (ghCells.length > GREENHOUSE_MAX_TILES) {
+      ghCells = ghCells.slice(0, GREENHOUSE_MAX_TILES);
+    }
+    if (ghCells.length > 0) {
+      for (var gk = 0; gk < ghCells.length; gk += 1) {
+        var gcell = base.grid[ghCells[gk]];
+        gcell.raised = true;
+        gcell.structure = 'greenhouse';
+        gcell.structureAnchor = ghCells[0];
+      }
+    }
+    base.snails = clamp(isInt(raw.snails) ? raw.snails : 0, 0, 3);
     base.water.capacity = totalCapacity(base);
     base.water.stored = Math.min(base.water.stored, base.water.capacity);
-    if (base.supply === 'tap') {
-      base.water.stored = 0;
-    }
     var gardenNow = measureGarden(base);
     base.garden = { insects: gardenNow.insects, birds: gardenNow.birds };
     if (raw.result && typeof raw.result === 'object' && base.finished) {
@@ -2411,7 +4416,16 @@
           return { code: it.code, count: isFiniteNumber(it.count) ? Math.round(it.count) : 0, percent: isFiniteNumber(it.percent) ? Math.round(it.percent * 10) / 10 : 0 };
         }) : [],
         productivePercent: isFiniteNumber(r.productivePercent) ? Math.round(r.productivePercent * 10) / 10 : 0,
-        stats: parseResultStats(r.stats)
+        stats: parseResultStats(r.stats),
+        campaign: r.campaign && typeof r.campaign === 'object' && CAMPAIGNS[r.campaign.id] ? {
+          id: r.campaign.id,
+          success: Boolean(r.campaign.success),
+          goals: Array.isArray(r.campaign.goals) ? r.campaign.goals.filter(function (g) {
+            return g && typeof g.key === 'string' && isFiniteNumber(g.value) && isFiniteNumber(g.target);
+          }).slice(0, 12).map(function (g) {
+            return { key: g.key, value: round2(g.value), target: round2(g.target), atMost: Boolean(g.atMost), done: Boolean(g.done) };
+          }) : []
+        } : null
       };
     }
     if (base.result) {
@@ -2427,6 +4441,7 @@
           base.history.push({
             week: item.week,
             weather: WEATHER[item.weather] ? item.weather : 'cloudy',
+            sunHours: isFiniteNumber(item.sunHours) ? clamp(round2(item.sunHours), 0, 24) : weatherFor(Math.floor(raw.seed), item.week).sunHours,
             events: Array.isArray(item.events) ? item.events.filter(function (e) { return typeof e === 'string'; }).slice(0, 12) : [],
             shortageCount: isFiniteNumber(item.shortageCount) ? Math.max(0, Math.round(item.shortageCount)) : 0,
             harvestValue: isFiniteNumber(item.harvestValue) ? round2(Math.max(0, item.harvestValue)) : 0
@@ -2436,6 +4451,21 @@
     }
     if (base.week >= END_WEEK && !base.finished) {
       base.finished = false;
+    }
+    if (raw.tools && typeof raw.tools === 'object') {
+      var toolIds = Object.keys(TOOLS);
+      for (var ti = 0; ti < toolIds.length; ti += 1) {
+        var tid = toolIds[ti];
+        var tr = raw.tools[tid];
+        var tcond = isFiniteNumber(tr && tr.condition) ? clamp(tr.condition, 0, 100) : 0;
+        var towned = Boolean(tr && tr.owned) && tcond > 0;
+        base.tools[tid] = {
+          owned: towned,
+          condition: towned ? round2(tcond) : 0,
+          quality: towned ? (tr.quality === 'used' ? 'used' : 'new') : null,
+          broken: !towned && Boolean(tr && tr.broken)
+        };
+      }
     }
     return base;
   }
@@ -2449,23 +4479,57 @@
     LEGACY_CELL_COUNT: LEGACY_CELL_COUNT,
     STRUCTURE_SIZE: STRUCTURE_SIZE,
     BED_FLAT_COST: BED_FLAT_COST,
+    TOOLS: TOOLS,
+    USED_TOOL_CONDITION: USED_TOOL_CONDITION,
     BED_RAISED_COST: BED_RAISED_COST,
     BED_CLEAR_COST: BED_CLEAR_COST,
     TILE_DIVISOR: TILE_DIVISOR,
     START_WEEK: START_WEEK,
     END_WEEK: END_WEEK,
     DAYS_PER_WEEK: DAYS_PER_WEEK,
+    gameDate: gameDate,
     DAY_HOURS: DAY_HOURS,
     DAY_MINUTES: DAY_MINUTES,
+    DAY_SECONDS: DAY_SECONDS,
+    SPEED_REALTIME: SPEED_REALTIME,
+    SPEED_DAY: SPEED_DAY,
     DAY_START_HOUR: DAY_START_HOUR,
     NOISY_WINDOWS: NOISY_WINDOWS,
     GREENHOUSE_GROW: GREENHOUSE_GROW,
     GREENHOUSE_WINDOW: GREENHOUSE_WINDOW,
+    GREENHOUSE_WATER: GREENHOUSE_WATER,
+    GREENHOUSE_SUN_SHARE: GREENHOUSE_SUN_SHARE,
+    GREENHOUSE_SUN_GROW: GREENHOUSE_SUN_GROW,
+    GREENHOUSE_SUN_WATER: GREENHOUSE_SUN_WATER,
+    greenhouseAffinity: greenhouseAffinity,
+    greenhouseSun: greenhouseSun,
+    BED_COVERS: BED_COVERS,
+    SLUG_PELLETS_COST: SLUG_PELLETS_COST,
+    WHITEWASH_COST: WHITEWASH_COST,
+    SNAIL_INVASION_WEEKS: SNAIL_INVASION_WEEKS,
+    applyBedCover: applyBedCover,
+    removeBedCover: removeBedCover,
+    whitewashTree: whitewashTree,
+    collectSnails: collectSnails,
+    spreadSlugPellets: spreadSlugPellets,
+    lateFrostEvents: lateFrostEvents,
+    GREENHOUSE_MAX_TILES: GREENHOUSE_MAX_TILES,
+    GREENHOUSE_MIN_TILES: GREENHOUSE_MIN_TILES,
+    greenhouseSize: greenhouseSize,
+    canExtendGreenhouse: canExtendGreenhouse,
+    extendGreenhouse: extendGreenhouse,
     CLOCK_SPEEDS: CLOCK_SPEEDS,
     DEFAULT_SPEED: DEFAULT_SPEED,
     SUN_TIMES: SUN_TIMES,
     SUN_PHASES: SUN_PHASES,
     START_BUDGET: START_BUDGET,
+    BUDGET_PERIOD_WEEKS: BUDGET_PERIOD_WEEKS,
+    BUDGET_PRESETS: BUDGET_PRESETS,
+    CUSTOM_BUDGET_MIN: CUSTOM_BUDGET_MIN,
+    CUSTOM_BUDGET_MAX: CUSTOM_BUDGET_MAX,
+    CUSTOM_MONTHLY_MAX: CUSTOM_MONTHLY_MAX,
+    CAMPAIGN_IDS: CAMPAIGN_IDS,
+    CAMPAIGNS: CAMPAIGNS,
     TAP_FEE: TAP_FEE,
     TAP_PRICE: TAP_PRICE,
     MAX_LODGE_AREA: MAX_LODGE_AREA,
@@ -2505,9 +4569,29 @@
     BIRDS_PER_DESIGN: BIRDS_PER_DESIGN,
     MAX_BIRD_DESIGN: MAX_BIRD_DESIGN,
     LODGES: LODGES,
+    LODGE_EXPAND_COST: LODGE_EXPAND_COST,
+    LODGE_ITEMS: LODGE_ITEMS,
+    LODGE_ITEM_IDS: LODGE_ITEM_IDS,
+    LODGE_SEED_BONUS: LODGE_SEED_BONUS,
+    LODGE_TOOL_RACK_CAPACITY: LODGE_TOOL_RACK_CAPACITY,
+    lodgeInterior: lodgeInterior,
+    lodgeFloorSlots: lodgeFloorSlots,
+    lodgeUsedSlots: lodgeUsedSlots,
+    toolStorage: toolStorage,
+    seedCapacity: seedCapacity,
+    nextLodgeKind: nextLodgeKind,
+    buyLodgeItem: buyLodgeItem,
+    expandLodge: expandLodge,
+    lodgeExpansionPlan: lodgeExpansionPlan,
+    toggleRest: toggleRest,
     SUPPLIES: SUPPLIES,
     SEASONS: SEASONS,
     WEATHER: WEATHER,
+    LIGHT_PROFILES: LIGHT_PROFILES,
+    SHADE_SAMPLE_STEP: SHADE_SAMPLE_STEP,
+    LIGHT_HEALTH_THRESHOLD: LIGHT_HEALTH_THRESHOLD,
+    HEAT_STRESS_HEALTH: HEAT_STRESS_HEALTH,
+    COLD_THRESHOLD: COLD_THRESHOLD,
     CROPS: CROPS,
     CROP_FAMILIES: CROP_FAMILIES,
     METHODS: METHODS,
@@ -2525,9 +4609,12 @@
     tickClock: tickClock,
     setClockSpeed: setClockSpeed,
     pauseClock: pauseClock,
-    isRoundOpen: isRoundOpen,
-    startNextRound: startNextRound,
+    isGameRunning: isGameRunning,
     weatherFor: weatherFor,
+    budgetPlanFor: budgetPlanFor,
+    createCampaignGame: createCampaignGame,
+    campaignMetrics: campaignMetrics,
+    campaignStatus: campaignStatus,
     lodgeDims: lodgeDims,
     canPlaceLodge: canPlaceLodge,
     canPlaceStructure: canPlaceStructure,
@@ -2540,18 +4627,42 @@
     rainBarrelSpot: rainBarrelSpot,
     totalCapacity: totalCapacity,
     computeShade: computeShade,
+    fieldLight: fieldLight,
+    fieldLightAt: fieldLightAt,
+    lightQuality: lightQuality,
+    lightAlertFor: lightAlertFor,
+    nutrientGrowth: nutrientGrowth,
+    weatherSnapshot: weatherSnapshot,
     isInWindow: isInWindow,
     isInWindowAt: isInWindowAt,
     nextToGreenhouse: nextToGreenhouse,
     isNoisyTime: isNoisyTime,
+    isWorkTime: isWorkTime,
     availableMethods: availableMethods,
     methodAllowed: methodAllowed,
     waterNeedFor: waterNeedFor,
+    PATH_MATERIALS: PATH_MATERIALS,
+    IRRIGATION_TYPES: IRRIGATION_TYPES,
+    MAX_SEALED_CELLS: MAX_SEALED_CELLS,
+    MAX_LEISURE_CELLS: MAX_LEISURE_CELLS,
+    SPRINKLER_RANGE: SPRINKLER_RANGE,
+    IRRIGATION_WATER_FACTOR: IRRIGATION_WATER_FACTOR,
+    areaShares: areaShares,
+    irrigationConnected: irrigationConnected,
+    canConnectIrrigation: canConnectIrrigation,
+    sprinklerConnected: sprinklerConnected,
+    isIrrigated: isIrrigated,
+    buildPath: buildPath,
+    buildIrrigation: buildIrrigation,
+    waterBedByHand: waterBedByHand,
     computeYield: computeYield,
     noisyCost: noisyCost,
     clearCost: clearCost,
     buildBed: buildBed,
     bedBaseCost: bedBaseCost,
+    buyTool: buyTool,
+    emptyTools: emptyTools,
+    starterTools: starterTools,
     countStructures: countStructures,
     buildStructure: buildStructure,
     clearCell: clearCell,
