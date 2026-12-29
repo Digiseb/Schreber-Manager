@@ -117,6 +117,7 @@ test('Kaputter oder gesperrter Speicher blockiert das Spiel nicht', () => {
 test('Export und Import als JSON, inklusive Prüfung und Ersetzen', () => {
   const store = makeStore();
   const state = game(11);
+  state.seeds.radish = 1;
   C.buildBed(state, C.idxOf(0, 4), false);
   C.plantCrop(state, C.idxOf(0, 4), 'radish', 'direct');
   const exported = store.exportJson(state, 'Export');

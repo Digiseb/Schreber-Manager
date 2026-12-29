@@ -911,6 +911,8 @@
       msg = t('status.toolLoaned', { tool: t('tool.' + res.tool), days: I18n.formatNumber(res.days), cost: I18n.formatMoney(res.cost) });
     } else if (res.kind === 'barrel') {
       msg = t('status.barrelBought', { cost: I18n.formatMoney(res.cost), count: I18n.formatNumber(res.stock) });
+    } else if (res.kind === 'good') {
+      msg = t('status.goodBought', { item: t(Core.GOODS[res.good].nameKey), cost: I18n.formatMoney(res.cost), count: I18n.formatNumber(res.stock) });
     } else if (res.kind === 'seed') {
       msg = t('status.boughtSeed', { crop: t('crop.' + res.crop), cost: I18n.formatMoney(res.cost), count: I18n.formatNumber(res.count) });
     } else if (res.kind === 'classifiedTool') {
@@ -951,7 +953,7 @@
     } else if (res.kind === 'lodgeItem') {
       msg = t('status.boughtLodgeItem', { item: t('lodge.item.' + res.item) });
     } else if (res.kind === 'repairedTool') {
-      msg = t('status.repairedTool', { tool: t('tool.' + res.tool), cost: I18n.formatMoney(res.cost), percent: I18n.formatNumber(res.condition) });
+      msg = t('status.repairedTool', { tool: t('tool.' + res.tool), percent: I18n.formatNumber(res.condition) });
     } else if (res.kind === 'restStarted') {
       msg = t('status.restStarted');
     } else if (res.kind === 'restStopped') {
@@ -1001,6 +1003,18 @@
     } else {
       msg = t('error.unknown');
     }
+    if (res.returnedGoods && res.returnedGoods.length > 0 && !res.barrelReturned) {
+      var returnedNames = [];
+      for (var rg = 0; rg < res.returnedGoods.length; rg += 1) {
+        var rgood = Core.GOODS[res.returnedGoods[rg]];
+        if (rgood) {
+          returnedNames.push(t(rgood.nameKey));
+        }
+      }
+      if (returnedNames.length > 0) {
+        msg += ' ' + t('status.goodsReturned', { items: returnedNames.join(', ') });
+      }
+    }
     if (res.violation) {
       msg += ' ' + t('status.noiseWarning');
     }
@@ -1018,10 +1032,79 @@
     return msg;
   }
 
+  // Error text for failed actions. A missing good or seed gets the hint that
+  // says what is missing and where to buy it.
+  function actionErrorText(res, extra) {
+    var params = { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: res.tool ? t('tool.' + res.tool) : '', crop: res.crop ? t('crop.' + res.crop) : '' };
+    if (extra) {
+      for (var k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) {
+          params[k] = extra[k];
+        }
+      }
+    }
+    if (res.error === 'missingGood' && Core.GOODS[res.good]) {
+      var gdef = Core.GOODS[res.good];
+      return t('hint.missingGood', { item: t(gdef.nameKey), need: I18n.formatNumber(res.need), have: I18n.formatNumber(res.have), section: t('goods.cat.' + gdef.category) });
+    }
+    if (res.error === 'noSeed') {
+      return t(res.special ? 'hint.missingSeedClassifieds' : 'hint.missingSeedMarket', { crop: t('crop.' + res.crop) });
+    }
+    return t('error.' + res.error, params);
+  }
+
+  var actionHintTimer = null;
+
+  function hideActionHint() {
+    var hb = byId('action-hint');
+    if (hb) {
+      hb.hidden = true;
+      hb.textContent = '';
+    }
+    if (actionHintTimer) {
+      root.clearTimeout(actionHintTimer);
+      actionHintTimer = null;
+    }
+  }
+
+  // Show the hint for a greyed-out button near the button.
+  function showActionHint(btn, text) {
+    if (!text) {
+      return;
+    }
+    var hb = byId('action-hint');
+    if (!hb) {
+      setStatus(text);
+      announce(text);
+      return;
+    }
+    hb.textContent = text;
+    hb.hidden = false;
+    try {
+      var rect = btn.getBoundingClientRect();
+      var left = Math.max(8, Math.min(root.innerWidth - 336, rect.left));
+      var top = rect.bottom + 8;
+      if (top + 90 > root.innerHeight) {
+        top = rect.top - 90;
+      }
+      top = Math.max(8, Math.min(top, root.innerHeight - 100));
+      hb.style.left = left + 'px';
+      hb.style.top = top + 'px';
+    } catch (err) {
+      /* ignore positioning errors */
+    }
+    announce(text);
+    if (actionHintTimer) {
+      root.clearTimeout(actionHintTimer);
+    }
+    actionHintTimer = root.setTimeout(hideActionHint, 6000);
+  }
+
   function handleAction(action) {
     if (!state || state.finished || ui.selected === null) {
       return;
     }
+    hideActionHint();
     if (!state.clock || !state.clock.running) {
       var closedText = t('error.roundClosed');
       setStatus(closedText);
@@ -1086,7 +1169,7 @@
       return;
     }
     if (!res.ok) {
-      var errorText = t('error.' + res.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: res.tool ? t('tool.' + res.tool) : '' });
+      var errorText = actionErrorText(res);
       setStatus(errorText);
       announce(errorText);
       return;
@@ -1122,7 +1205,7 @@
       return;
     }
     if (!res.ok) {
-      var errorText = t('error.' + res.error, { tool: res.tool ? t('tool.' + res.tool) : '' });
+      var errorText = actionErrorText(res);
       setStatus(errorText);
       announce(errorText);
       return;
@@ -1169,7 +1252,7 @@
       return;
     }
     if (!res.ok) {
-      var errorText = t('error.' + res.error, { tool: res.tool ? t('tool.' + res.tool) : '' });
+      var errorText = actionErrorText(res);
       setStatus(errorText);
       announce(errorText);
       return;
@@ -1709,6 +1792,12 @@
 
     var gameViewBox = byId('game-views');
     gameViewBox.addEventListener('click', function (event) {
+      var hintBtn = event.target.closest ? event.target.closest('button[aria-disabled="true"][data-hint]') : null;
+      if (hintBtn) {
+        showActionHint(hintBtn, hintBtn.dataset.hint);
+        return;
+      }
+      hideActionHint();
       var lodgeBtn = event.target.closest ? event.target.closest('button[data-lodge-action]') : null;
       if (lodgeBtn && !lodgeBtn.disabled) {
         handleLodgeAction(lodgeBtn.dataset.lodgeAction);
@@ -1719,7 +1808,7 @@
         var repairUndo = captureUndo();
         var repairRes = Core.repairTool(state, repairBtn.dataset.toolRepair);
         if (!repairRes.ok) {
-          var repairErr = t('error.' + repairRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: repairRes.tool ? t('tool.' + repairRes.tool) : '' });
+          var repairErr = actionErrorText(repairRes);
           setStatus(repairErr);
           announce(repairErr);
           return;
@@ -1776,6 +1865,22 @@
         armUndo(barrelUndo);
         refreshGame();
         commit(barrelMsg);
+        return;
+      }
+      var goodBtn = event.target.closest ? event.target.closest('button[data-good-buy]') : null;
+      if (goodBtn && !goodBtn.disabled && state) {
+        var goodUndo = captureUndo();
+        var goodRes = Core.buyGood(state, goodBtn.dataset.goodBuy);
+        if (!goodRes.ok) {
+          var goodErr = actionErrorText(goodRes);
+          setStatus(goodErr);
+          announce(goodErr);
+          return;
+        }
+        var goodMsg = successMessage(goodRes, ui.selected === null ? 0 : ui.selected);
+        armUndo(goodUndo);
+        refreshGame();
+        commit(goodMsg);
         return;
       }
       var seedBtn = event.target.closest ? event.target.closest('button[data-seed-buy]') : null;
@@ -1882,6 +1987,13 @@
       ui.buildIrrigation = ds.irrigation || '';
       ui.bedMaterial = ds.material === 'wood' || ds.material === 'chips' ? ds.material : '';
       handleAction(action);
+    });
+
+    document.addEventListener('click', function (event) {
+      var hb = event.target.closest ? event.target.closest('button[aria-disabled="true"][data-hint]') : null;
+      if (!hb) {
+        hideActionHint();
+      }
     });
 
     var modal = byId('modal');

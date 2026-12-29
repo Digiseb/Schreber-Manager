@@ -18,8 +18,17 @@ function newGame(overrides) {
     lodgeY: 2,
     rotated: false
   }, overrides || {}));
-  // Most logic tests cover garden rules, not the tool shop.
+  // Most logic tests cover garden rules, not the shop. They start with a
+  // filled stock (goods and seeds); shop and stock tests set stock themselves.
   state.tools = C.starterTools('new');
+  state.goods = {};
+  for (const gid of Object.keys(C.GOODS)) {
+    state.goods[gid] = 20;
+  }
+  state.seeds = {};
+  for (const cid of Object.keys(C.CROPS)) {
+    state.seeds[cid] = 5;
+  }
   return state;
 }
 
@@ -363,11 +372,12 @@ test('Ruhezeiten: Leise Arbeiten auch in der Mittagsruhe, Lärmarbeiten nur 8–
   assert.equal(C.plantCrop(state, idx, 'radish', 'direct').error, 'bedOccupied');
   const poor = newGame();
   poor.budget = 0;
+  poor.goods = {};
   const freeBed = C.buildBed(poor, C.idxOf(0, 4), false);
   assert.equal(freeBed.ok, true);
   assert.equal(freeBed.cost, 0);
   assert.equal(poor.budget, 0);
-  assert.equal(C.buildBed(poor, C.idxOf(1, 4), true).error, 'noMoney');
+  assert.equal(C.buildBed(poor, C.idxOf(1, 4), true).error, 'missingGood');
   assert.equal(C.applyCompost(poor, C.idxOf(0, 5)).error, 'notBed');
 });
 
@@ -415,7 +425,8 @@ test('Gewächshaus: 1 bis 10 m² Kachel für Kachel, nur angrenzend erweitern, R
   assert.equal(C.STRUCTURES.greenhouse.removeCost, 5);
   assert.equal(C.STRUCTURES.greenhouse.maxTiles, 10);
   assert.equal(C.buildStructure(state, gh, 'greenhouse').ok, true);
-  assert.equal(state.budget, startBudget - 15);
+  assert.equal(state.budget, startBudget);
+  assert.equal(state.goods.greenhouse_tile, 19);
   assert.equal(C.greenhouseSize(state), 1);
   assert.equal(state.grid[gh].kind, 'bed');
   assert.equal(state.grid[gh].greenhouse, true);
@@ -432,12 +443,13 @@ test('Gewächshaus: 1 bis 10 m² Kachel für Kachel, nur angrenzend erweitern, R
   assert.equal(C.canExtendGreenhouse(state, C.idxOf(7, 9)), false);
   assert.equal(C.canExtendGreenhouse(state, C.idxOf(7, 8)), true);
 
-  // Eine Kachel = 1 m²; Erweitern kostet 15 € pro Kachel.
+  // Eine Kachel = 1 m²; Erweitern kostet eine Kachel aus dem Lager.
   const ext = C.extendGreenhouse(state, gh + 1);
   assert.equal(ext.ok, true);
-  assert.equal(ext.cost, 15);
+  assert.equal(ext.cost, 0);
   assert.equal(ext.size, 2);
-  assert.equal(state.budget, startBudget - 30);
+  assert.equal(state.budget, startBudget);
+  assert.equal(state.goods.greenhouse_tile, 18);
   assert.equal(state.grid[gh + 1].kind, 'bed');
   assert.equal(state.grid[gh + 1].greenhouse, true);
   assert.equal(state.grid[gh + 1].raised, true);
@@ -456,28 +468,30 @@ test('Gewächshaus: 1 bis 10 m² Kachel für Kachel, nur angrenzend erweitern, R
   assert.equal(C.canExtendGreenhouse(state, C.idxOf(16, 8)), false);
   assert.equal(C.extendGreenhouse(state, C.idxOf(16, 8)).error, 'greenhouseMax');
   assert.equal(C.greenhouseSize(state), 10);
-  assert.equal(state.budget, startBudget - 150);
+  assert.equal(state.budget, startBudget);
+  assert.equal(state.goods.greenhouse_tile, 10);
 
-  // Bepflanzte Kachel räumen entfernt nur die Pflanze (2 €), das Haus bleibt.
+  // Bepflanzte Kachel räumen entfernt nur die Pflanze, das Haus bleibt.
   state.week = 16;
   assert.equal(C.plantCrop(state, gh + 1, 'tomato', 'seedling').ok, true);
   const budgetCrop = state.budget;
   const clearedCrop = C.clearCell(state, gh + 1);
   assert.equal(clearedCrop.ok, true);
-  assert.equal(clearedCrop.cost, C.BED_CLEAR_COST);
-  assert.equal(state.budget, Math.round((budgetCrop - C.BED_CLEAR_COST) * 100) / 100);
+  assert.equal(clearedCrop.cost, 0);
+  assert.equal(state.budget, budgetCrop);
   assert.equal(state.grid[gh + 1].kind, 'bed');
   assert.equal(state.grid[gh + 1].greenhouse, true);
   assert.equal(state.grid[gh + 1].crop, null);
   assert.equal(C.greenhouseSize(state), 10);
 
-  // Leere Kachel räumen entfernt genau diese Kachel (5 €); der Anker wandert nach.
+  // Leere Kachel räumen entfernt genau diese Kachel und gibt sie ins Lager zurück; der Anker wandert nach.
   const budgetTile = state.budget;
   const removedAnchor = C.clearCell(state, gh);
   assert.equal(removedAnchor.ok, true);
   assert.equal(removedAnchor.removed, 'greenhouse');
-  assert.equal(removedAnchor.cost, 5);
-  assert.equal(state.budget, Math.round((budgetTile - 5) * 100) / 100);
+  assert.equal(removedAnchor.cost, 0);
+  assert.equal(state.budget, budgetTile);
+  assert.equal(state.goods.greenhouse_tile, 11);
   assert.equal(state.grid[gh].kind, 'grass');
   assert.equal(state.grid[gh].greenhouse, false);
   assert.equal(C.greenhouseSize(state), 9);
@@ -492,7 +506,8 @@ test('Gewächshaus: 1 bis 10 m² Kachel für Kachel, nur angrenzend erweitern, R
   assert.equal(C.greenhouseSize(state), 1);
   const last = C.clearCell(state, gh + 9);
   assert.equal(last.ok, true);
-  assert.equal(last.cost, 5);
+  assert.equal(last.cost, 0);
+  assert.equal(state.goods.greenhouse_tile, 20);
   assert.equal(C.greenhouseSize(state), 0);
   assert.equal(C.countStructures(state, 'greenhouse'), 0);
   assert.equal(C.nextToGreenhouse(state, gh + 9), false);
@@ -667,6 +682,10 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar; dan
   let lastReport = null;
   while (guard < 43) {
     guard += 1;
+    // Saatgutlager auffüllen, als würde vor jeder Woche eingekauft.
+    for (const cid of Object.keys(C.CROPS)) {
+      state.seeds[cid] = C.seedCapacity(state);
+    }
     for (const idx of picked) {
       if (state.grid[idx].crop && C.isHarvestable(state, idx)) {
         assert.equal(C.harvest(state, idx).ok, true);
@@ -1075,7 +1094,9 @@ test('Gründecke: Blumenwiese lockt Insekten an, Vögel folgen, Rasen mähen gib
   const start = state.budget;
   assert.equal(C.sowCover(state, meadow, 'meadow').ok, true);
   assert.equal(C.sowCover(state, lawn, 'lawn').ok, true);
-  assert.equal(state.budget, Math.round((start - C.MEADOW_COST - C.LAWN_COST) * 100) / 100);
+  assert.equal(state.budget, start);
+  assert.equal(state.goods.meadow_seed, 19);
+  assert.equal(state.goods.lawn_seed, 19);
   assert.equal(C.sowCover(state, meadow, 'meadow').error, 'coverOccupied');
   assert.equal(C.buildBed(state, meadow, false).error, 'coverOccupied');
 
@@ -1145,8 +1166,7 @@ test('Gartenkreislauf: Laub, Holz, Häckselgut, Mulch und Kompost', () => {
 
   const chipsBed = C.buildBed(state, bedB, true, 'chips');
   assert.equal(chipsBed.ok, true);
-  assert.equal(chipsBed.cost, C.bedBaseCost(true, 'chips'));
-  assert.ok(chipsBed.cost < C.BED_RAISED_COST);
+  assert.equal(chipsBed.cost, 0);
   assert.equal(state.materials.chips, 0);
   state.materials.wood = 0;
   assert.equal(C.buildBed(state, bedC, false, 'chips').error, 'chipsRaisedOnly');
@@ -1358,25 +1378,43 @@ test('Medaillen: Ertrag, Ökologie und Autarkie werden am Saisonende vergeben', 
   assert.equal(loadedMedal.autarky.earned, true);
 });
 
-test('Saatgut: Ernten liefern Saatgut, eigenes Saatgut senkt die Anbaukosten', () => {
+test('Saatgut: Anbau verbraucht Saatgut aus dem Lager, Ernten füllen es wieder', () => {
   const state = newGame();
+  state.seeds = {};
+  state.goods = {};
   const idx = C.idxOf(0, 4);
   assert.equal(C.buildBed(state, idx, false).ok, true);
   assert.equal(C.seedCount(state, 'radish'), 0);
   assert.equal(C.totalSeeds(state), 0);
   assert.equal(C.usesOwnSeed(state, 'radish', 'direct'), false);
-  assert.equal(C.plantCostFor(state, 'radish', 'direct'), 0.75);
+  assert.equal(C.plantCostFor(state, 'radish', 'direct'), 0);
   const budgetBefore = state.budget;
+  // Ohne Saatgut im Lager schlägt das Anbauen fehl und nennt die fehlende Ware.
+  const missing = C.plantCrop(state, idx, 'radish', 'direct');
+  assert.equal(missing.ok, false);
+  assert.equal(missing.error, 'noSeed');
+  assert.equal(missing.crop, 'radish');
+  assert.equal(missing.special, false);
+  assert.equal(state.budget, budgetBefore);
+  state.seeds.radish = 1;
   const first = C.plantCrop(state, idx, 'radish', 'direct');
   assert.equal(first.ok, true);
-  assert.equal(first.ownSeed, false);
-  assert.equal(first.cost, 0.75);
-  assert.equal(state.budget, Math.round((budgetBefore - 0.75) * 100) / 100);
-  assert.equal(state.stats.seedsBought, 1);
-  assert.equal(state.stats.seedsUsed, 0);
+  assert.equal(first.ownSeed, true);
+  assert.equal(first.cost, 0);
+  assert.equal(state.budget, budgetBefore);
+  assert.equal(C.seedCount(state, 'radish'), 0);
+  assert.equal(state.stats.seedsUsed, 1);
+  assert.equal(state.stats.seedsBought, 0);
+  assert.equal(state.stats.seedsSaved, 0);
+  // Gründüngung braucht eine Packung aus dem Lager.
   assert.equal(C.buildBed(state, C.idxOf(1, 4), false).ok, true);
+  const noManure = C.sowGreenManure(state, C.idxOf(1, 4));
+  assert.equal(noManure.ok, false);
+  assert.equal(noManure.error, 'missingGood');
+  assert.equal(noManure.good, 'green_manure_seed');
+  state.goods.green_manure_seed = 1;
   assert.equal(C.sowGreenManure(state, C.idxOf(1, 4)).ok, true);
-  assert.equal(state.seeds.green_manure, undefined);
+  assert.equal(state.goods.green_manure_seed, 0);
   state.grid[idx].growth = C.CROPS.radish.growWeeks;
   const harvested = C.harvest(state, idx);
   assert.equal(harvested.ok, true);
@@ -1386,19 +1424,17 @@ test('Saatgut: Ernten liefern Saatgut, eigenes Saatgut senkt die Anbaukosten', (
   assert.equal(C.totalSeeds(state), 2);
   assert.equal(state.stats.seedsSaved, 2);
   assert.equal(C.usesOwnSeed(state, 'radish', 'direct'), true);
-  assert.equal(C.plantCostFor(state, 'radish', 'direct'), 0.35);
-  assert.equal(C.plantCostFor(state, 'radish', 'seedling'), 0.75);
-  const budgetAfter = state.budget;
   const second = C.plantCrop(state, idx, 'radish', 'direct');
   assert.equal(second.ok, true);
   assert.equal(second.ownSeed, true);
-  assert.equal(second.cost, 0.35);
-  assert.equal(state.budget, Math.round((budgetAfter - 0.35) * 100) / 100);
+  assert.equal(second.cost, 0);
+  assert.equal(state.budget, budgetBefore);
   assert.equal(C.seedCount(state, 'radish'), 1);
-  assert.equal(state.stats.seedsUsed, 1);
+  assert.equal(state.stats.seedsUsed, 2);
 
   // Saatgutlager ist je Kultur auf 20 begrenzt
   const capped = newGame();
+  capped.seeds = {};
   capped.seeds.carrot = C.MAX_SEEDS_PER_CROP - 1;
   const bed = C.idxOf(2, 4);
   assert.equal(C.buildBed(capped, bed, false).ok, true);
@@ -1457,6 +1493,7 @@ test('Saatgut: Ernten liefern Saatgut, eigenes Saatgut senkt die Anbaukosten', (
 
 test('Pflanzenmarkt: Saatgut kaufen, Lager füllen und auf dem Beet anpflanzen', () => {
   const state = newGame();
+  state.seeds = {};
   assert.equal(C.seedPrice('radish'), 0.4);
   assert.equal(C.seedPrice('carrot'), 0.4);
   assert.equal(C.seedPrice('tomato'), 1.5);
@@ -1481,7 +1518,8 @@ test('Pflanzenmarkt: Saatgut kaufen, Lager füllen und auf dem Beet anpflanzen',
   const planted = C.plantCrop(state, bed, 'radish', 'direct');
   assert.equal(planted.ok, true);
   assert.equal(planted.ownSeed, true);
-  assert.equal(planted.cost, 0.35);
+  assert.equal(planted.cost, 0);
+  assert.equal(state.budget, Math.round((before - 0.4) * 100) / 100);
   assert.equal(C.seedCount(state, 'radish'), 0);
   assert.equal(state.stats.seedsUsed, 1);
   assert.equal(state.stats.seedsBought, 1);
@@ -1593,6 +1631,7 @@ test('Kleinanzeigen kaufen: Gerät als Ersatz oder Erstausstattung, Spezialpflan
 
   // Spezialpflanze kaufen und im Beet anziehen.
   const plantState = newGame();
+  plantState.seeds = {};
   C.setClockSpeed(plantState, C.SPEED_REALTIME);
   plantState.week = 17;
   plantState.classifieds = C.generateClassifieds(plantState.seed, 17);
@@ -1666,6 +1705,7 @@ test('Kleinanzeigen verkaufen: Geräte, Ersatzgeräte, Saatgut und Ernte bringen
   assert.equal(C.sellSeed(state, 'radish').error, 'nothingToSell');
 
   // Ernte landet im Lager und lässt sich verkaufen.
+  state.seeds.radish = 1;
   state.tools.spade = { owned: true, condition: 100, quality: 'new', broken: false };
   state.tools.rake = { owned: true, condition: 100, quality: 'new', broken: false };
   const bed = C.idxOf(0, 4);
@@ -1798,6 +1838,7 @@ test('Kleinanzeigen: jede Woche 1–2 befristete Gesuche zu besseren Preisen', (
   assert.deepEqual(C.generateClassifieds(42, 7).requests, C.generateClassifieds(42, 7).requests);
 
   const state = newGame();
+  state.seeds = {};
   const budget = state.budget;
   state.classifieds.requests = [
     { id: 'r10-1', type: 'produce', target: 'radish', quantity: 2, done: false },
@@ -2373,6 +2414,7 @@ test('Wege aus verschiedenen Materialien und die Drittel-Regel', () => {
 
   const sealed = newGame();
   sealed.budget = 10000;
+  sealed.goods.path_concrete = 200;
   for (const idx of grassCells(sealed)) {
     if (C.areaShares(sealed).sealed >= C.MAX_SEALED_CELLS) {
       break;
@@ -2508,6 +2550,8 @@ test('Werkzeuge: Flachbeet gratis, Kauf nötig, neu kaufen oder gebraucht leihen
     assert.equal(fresh.tools[id].owned, false);
     assert.ok(C.TOOLS[id].usedCost < C.TOOLS[id].newCost);
   }
+  fresh.goods.raised_bed = 1;
+  fresh.seeds = { radish: 2 };
   fresh.clock.hour = 15;
   const bedA = C.idxOf(0, 4);
   const bedB = C.idxOf(1, 4);
@@ -2545,7 +2589,8 @@ test('Werkzeuge: Flachbeet gratis, Kauf nötig, neu kaufen oder gebraucht leihen
   assert.equal(C.buyTool(fresh, 'wheelbarrow', 'new').ok, true);
   res = C.buildBed(fresh, bedB, true);
   assert.equal(res.ok, true);
-  assert.equal(res.cost, C.BED_RAISED_COST);
+  assert.equal(res.cost, 0);
+  assert.equal(fresh.goods.raised_bed, 0);
   assert.equal(fresh.tools.wheelbarrow.condition, Math.round((100 - C.TOOLS.wheelbarrow.wear) * 100) / 100);
 
   res = C.plantCrop(fresh, bedA, 'radish', 'direct');
@@ -2640,6 +2685,97 @@ test('Ersatzgerät übernimmt bei Werkzeugbruch automatisch mit dem besten Zusta
   assert.equal(C.sowCover(state, C.idxOf(0, 6), 'meadow').error, 'toolBroken');
 });
 
+test('Vorräte: nur im Baumarkt kaufen, Garten und Laube verbrauchen Lagerware', () => {
+  const state = newGame();
+  state.goods = {};
+  state.clock.day = 6;
+  state.clock.hour = 8;
+  assert.equal(C.buyGood(state, 'raised_bed').error, 'shopClosed');
+  state.clock.hour = 15;
+  C.setClockSpeed(state, C.SPEED_REALTIME);
+  const before = state.budget;
+  assert.equal(C.buyGood(state, 'unknown').error, 'unknown');
+  const bought = C.buyGood(state, 'raised_bed');
+  assert.equal(bought.ok, true);
+  assert.equal(bought.kind, 'good');
+  assert.equal(bought.good, 'raised_bed');
+  assert.equal(bought.cost, C.GOODS.raised_bed.cost);
+  assert.equal(bought.stock, 1);
+  assert.equal(state.goods.raised_bed, 1);
+  assert.equal(state.budget, Math.round((before - C.GOODS.raised_bed.cost) * 100) / 100);
+
+  // Lagergrenze und leeres Konto begrenzen den Einkauf.
+  state.budget = 0;
+  assert.equal(C.buyGood(state, 'raised_bed').error, 'noMoney');
+  assert.equal(state.goods.raised_bed, 1);
+  state.budget = 50;
+  state.goods.lime = C.MAX_GOODS;
+  assert.equal(C.buyGood(state, 'lime').ok, true);
+  assert.equal(state.goods.lime, C.MAX_GOODS);
+
+  // Die gekaufte Ware wird verbaut; das Konto bleibt unberührt.
+  const idx = C.idxOf(0, 4);
+  const budgetNow = state.budget;
+  assert.equal(budgetNow, Math.round((50 - C.GOODS.lime.cost) * 100) / 100);
+  const built = C.buildBed(state, idx, true);
+  assert.equal(built.ok, true);
+  assert.equal(built.cost, 0);
+  assert.equal(state.goods.raised_bed, 0);
+  assert.equal(state.budget, budgetNow);
+
+  // Ohne Lagervorrat ist der Bau gesperrt; das Konto bleibt unberührt.
+  const missing = C.buildBed(state, C.idxOf(1, 4), true);
+  assert.equal(missing.ok, false);
+  assert.equal(missing.error, 'missingGood');
+  assert.equal(missing.good, 'raised_bed');
+  assert.equal(missing.need, 1);
+  assert.equal(missing.have, 0);
+  assert.equal(state.budget, budgetNow);
+
+  // Bauware aus dem Lager: aufstellen, abreißen und zurück ins Lager.
+  state.budget = 500;
+  assert.equal(C.buyGood(state, 'structure_bench').ok, true);
+  const afterBenchBuy = state.budget;
+  assert.equal(afterBenchBuy, 500 - C.GOODS.structure_bench.cost);
+  assert.equal(state.goods.structure_bench, 1);
+  const benchAt = C.idxOf(10, 4);
+  const bench = C.buildStructure(state, benchAt, 'bench');
+  assert.equal(bench.ok, true);
+  assert.equal(bench.cost, 0);
+  assert.equal(state.goods.structure_bench, 0);
+  assert.equal(state.budget, afterBenchBuy);
+  const removed = C.clearCell(state, benchAt);
+  assert.equal(removed.ok, true);
+  assert.equal(removed.cost, 0);
+  assert.deepEqual(removed.returnedGoods, ['structure_bench']);
+  assert.equal(state.goods.structure_bench, 1);
+  assert.equal(state.budget, afterBenchBuy);
+
+  // Laube: Möbel und Ausbau kommen ebenfalls aus dem Lager.
+  assert.equal(C.buyGood(state, 'lodge_workbench').ok, true);
+  const afterItemBuy = state.budget;
+  const installed = C.buyLodgeItem(state, 'workbench');
+  assert.equal(installed.ok, true);
+  assert.equal(installed.cost, 0);
+  assert.equal(state.goods.lodge_workbench, 0);
+  assert.equal(C.lodgeInterior(state).workbench, true);
+  assert.equal(state.budget, afterItemBuy);
+
+  // Abdeckung: Netz auflegen und wieder abnehmen gibt es ins Lager zurück.
+  const coverAt = C.idxOf(2, 4);
+  assert.equal(C.buildBed(state, coverAt, false).ok, true);
+  assert.equal(C.buyGood(state, 'net').ok, true);
+  const afterNetBuy = state.budget;
+  assert.equal(C.applyBedCover(state, coverAt, 'net').ok, true);
+  assert.equal(state.goods.net, 0);
+  assert.equal(state.budget, afterNetBuy);
+  const taken = C.removeBedCover(state, coverAt);
+  assert.equal(taken.ok, true);
+  assert.deepEqual(taken.returnedGoods, ['net']);
+  assert.equal(state.goods.net, 1);
+  assert.equal(state.budget, afterNetBuy);
+});
+
 function placeCrop(state, idx, crop, method, health) {
   if (state.grid[idx].kind !== 'bed') {
     assert.equal(C.buildBed(state, idx, false).ok, true);
@@ -2664,9 +2800,10 @@ test('Beetabdeckung: Netz und Plane auflegen, wechseln und entfernen', () => {
   const net = C.applyBedCover(state, idx, 'net');
   assert.equal(net.ok, true);
   assert.equal(net.cover, 'net');
-  assert.equal(net.cost, C.BED_COVERS.net.cost);
+  assert.equal(net.cost, 0);
+  assert.equal(state.goods.net, 19);
   assert.equal(state.grid[idx].bedCover, 'net');
-  assert.equal(state.budget, Math.round((before - C.BED_COVERS.net.cost) * 100) / 100);
+  assert.equal(state.budget, before);
   assert.equal(C.applyBedCover(state, idx, 'net').error, 'alreadyCovered');
   assert.equal(C.applyBedCover(state, idx, 'tarp').ok, true);
   assert.equal(state.grid[idx].bedCover, 'tarp');
@@ -2790,9 +2927,10 @@ test('Schneckeninvasion: Schaden, Absammeln, Schneckenkorn und Schutzplane', () 
   const budgetBefore = invaded.budget;
   const pellets = C.spreadSlugPellets(invaded);
   assert.equal(pellets.ok, true);
-  assert.equal(pellets.cost, C.SLUG_PELLETS_COST);
+  assert.equal(pellets.cost, 0);
   assert.equal(invaded.snails, 0);
-  assert.equal(invaded.budget, Math.round((budgetBefore - C.SLUG_PELLETS_COST) * 100) / 100);
+  assert.equal(invaded.goods.slug_pellets, 19);
+  assert.equal(invaded.budget, budgetBefore);
 
   const covered = newGame({ seed: 42 });
   placeCrop(covered, C.idxOf(0, 0), 'radish', 'direct', 100);
@@ -2879,9 +3017,10 @@ test('Spätfrost: ungekalkte Bäume verlieren die Blüten, Kalk schützt', () =>
   const before = white.budget;
   const wash = C.whitewashTree(white, treeAt);
   assert.equal(wash.ok, true);
-  assert.equal(wash.cost, C.WHITEWASH_COST);
+  assert.equal(wash.cost, 0);
+  assert.equal(white.goods.lime, 19);
   assert.equal(white.grid[treeAt].whitewashed, true);
-  assert.equal(white.budget, Math.round((before - C.WHITEWASH_COST) * 100) / 100);
+  assert.equal(white.budget, before);
   assert.equal(C.whitewashTree(white, treeAt).error, 'alreadyWhitewashed');
   white.week = 12;
   setCalmWeather(white);
@@ -2961,8 +3100,9 @@ test('Laube: Stellplätze, Werkzeugregal, Saatgutregal, Werkbank und Couch', () 
   const before = state.budget;
   const rack = C.buyLodgeItem(state, 'toolRack');
   assert.equal(rack.ok, true);
-  assert.equal(rack.cost, 45);
-  assert.equal(state.budget, Math.round((before - 45) * 100) / 100);
+  assert.equal(rack.cost, 0);
+  assert.equal(state.goods.lodge_toolRack, 19);
+  assert.equal(state.budget, before);
   assert.equal(C.buyLodgeItem(state, 'toolRack').error, 'itemOwned');
   assert.equal(C.lodgeUsedSlots(state), 3);
   assert.equal(C.toolStorage(state, 'spade'), 'rack');
@@ -3046,12 +3186,12 @@ test('Werkbank: Werkzeuge aufarbeiten, auch kaputte', () => {
   const worn = C.repairTool(state, 'spade');
   assert.equal(worn.ok, true);
   assert.equal(worn.kind, 'repairedTool');
-  assert.equal(worn.cost, 3.6);
+  assert.equal(worn.cost, 0);
   assert.equal(worn.condition, 100);
   assert.equal(state.tools.spade.owned, true);
   assert.equal(state.tools.spade.quality, 'new');
   assert.equal(state.tools.spade.condition, 100);
-  assert.equal(state.budget, Math.round((before - worn.cost) * 100) / 100);
+  assert.equal(state.budget, before);
   assert.equal(C.repairTool(state, 'spade').error, 'toolFull');
 
   // Ein kaputtes Werkzeug wird wieder einsatzbereit und behält seine Qualität.
@@ -3059,20 +3199,17 @@ test('Werkbank: Werkzeuge aufarbeiten, auch kaputte', () => {
   const brokenBefore = state.budget;
   const fixed = C.repairTool(state, 'rake');
   assert.equal(fixed.ok, true);
-  assert.equal(fixed.cost, 4.8);
+  assert.equal(fixed.cost, 0);
   assert.equal(state.tools.rake.owned, true);
   assert.equal(state.tools.rake.broken, false);
   assert.equal(state.tools.rake.condition, 100);
   assert.equal(state.tools.rake.quality, 'used');
-  assert.equal(state.budget, Math.round((brokenBefore - fixed.cost) * 100) / 100);
+  assert.equal(state.budget, brokenBefore);
 
-  // Verkauftes Werkzeug fehlt, zu wenig Geld blockiert, Pause sperrt.
+  // Verkauftes Werkzeug fehlt, Pause sperrt.
   assert.equal(C.sellTool(state, 'saw', null).ok, true);
   assert.equal(C.repairTool(state, 'saw').error, 'toolMissing');
   state.tools.wheelbarrow.condition = 40;
-  state.budget = 0.5;
-  assert.equal(C.repairTool(state, 'wheelbarrow').error, 'noMoney');
-  state.budget = 100;
   C.pauseClock(state);
   assert.equal(C.repairTool(state, 'wheelbarrow').error, 'paused');
   C.setClockSpeed(state, C.SPEED_REALTIME);
@@ -3124,8 +3261,9 @@ test('Laube: Ausbau mit Schuppen bis 24 m², blockierte Seite und Maximum', () =
   assert.equal(first.ok, true);
   assert.equal(first.kind, 'lodgeExpanded');
   assert.equal(first.area, 16);
-  assert.equal(first.cost, C.LODGE_EXPAND_COST);
-  assert.equal(state.budget, Math.round((before - C.LODGE_EXPAND_COST) * 100) / 100);
+  assert.equal(first.cost, 0);
+  assert.equal(state.goods.lodge_expand, 19);
+  assert.equal(state.budget, before);
   assert.equal(state.lodge.kind, 'medium');
   assert.equal(state.lodge.area, 16);
   assert.equal(state.lodge.w, 4);
@@ -3999,14 +4137,14 @@ test('Regentonnen: erst im Baumarkt kaufen, dann aufstellen; Abbau bringt sie in
   assert.equal(state.water.capacity, 300);
   assert.equal(C.buildStructure(state, C.idxOf(6, 6), 'rain_barrel').error, 'noBarrel');
 
-  // Abbau kostet die normale Abbaugebühr und stellt die Tonne zurück ins Lager.
+  // Abbau kostet kein Geld und stellt die Tonne zurück ins Lager.
   const beforeClear = state.budget;
   const cleared = C.clearCell(state, spot);
   assert.equal(cleared.ok, true);
   assert.equal(cleared.removed, 'rain_barrel');
   assert.equal(cleared.barrelReturned, true);
-  assert.equal(cleared.cost, C.STRUCTURES.rain_barrel.removeCost);
-  assert.equal(state.budget, beforeClear - cleared.cost);
+  assert.equal(cleared.cost, 0);
+  assert.equal(state.budget, beforeClear);
   assert.equal(state.barrels, 1);
   assert.equal(state.water.capacity, 0);
 

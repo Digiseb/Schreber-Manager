@@ -300,12 +300,13 @@
     if (lodgeUsedSlots(state, 0, itemId) > lodgeFloorSlots(state)) {
       return fail('noLodgeSpace');
     }
-    if (!canAfford(state, def.cost)) {
-      return fail('noMoney');
+    var needItem = goodFailure(state, 'lodge_' + itemId, 1);
+    if (needItem) {
+      return needItem;
     }
-    spend(state, def.cost, false);
+    takeGood(state, 'lodge_' + itemId);
     interior[itemId] = true;
-    return { ok: true, kind: 'lodgeItem', item: itemId, cost: def.cost, used: lodgeUsedSlots(state), slots: lodgeFloorSlots(state) };
+    return { ok: true, kind: 'lodgeItem', item: itemId, cost: 0, used: lodgeUsedSlots(state), slots: lodgeFloorSlots(state) };
   }
 
   // Cost to restore a tool to 100 % condition at the workbench: 40 % of the
@@ -354,13 +355,9 @@
     if (!ts.owned && lodgeUsedSlots(state, 1, null) > lodgeFloorSlots(state)) {
       return fail('noLodgeSpace');
     }
-    if (!canAfford(state, cost)) {
-      return fail('noMoney');
-    }
-    spend(state, cost, false);
     var quality = ts.quality === 'new' ? 'new' : 'used';
     state.tools[toolId] = { owned: true, condition: 100, quality: quality, broken: false, loanDays: 0 };
-    return { ok: true, kind: 'repairedTool', tool: toolId, cost: cost, condition: 100, quality: quality };
+    return { ok: true, kind: 'repairedTool', tool: toolId, cost: 0, condition: 100, quality: quality };
   }
 
   // Next free rectangle for a shed extension (up to 24 m²). Adds one 8 m²
@@ -431,10 +428,11 @@
     if (!plan) {
       return fail('lodgeExpandBlocked');
     }
-    if (!canAfford(state, LODGE_EXPAND_COST)) {
-      return fail('noMoney');
+    var needExpand = goodFailure(state, 'lodge_expand', 1);
+    if (needExpand) {
+      return needExpand;
     }
-    spend(state, LODGE_EXPAND_COST, true);
+    takeGood(state, 'lodge_expand');
     // The plan only picks free grass without ground cover, so the new cells
     // only need the lodge kind.
     for (var i = 0; i < plan.cells.length; i += 1) {
@@ -447,7 +445,7 @@
     state.lodge.h = plan.h;
     state.lodge.area = plan.area;
     state.water.capacity = totalCapacity(state);
-    return { ok: true, kind: 'lodgeExpanded', lodgeKind: plan.kind, area: plan.area, cost: LODGE_EXPAND_COST, cells: plan.cells };
+    return { ok: true, kind: 'lodgeExpanded', lodgeKind: plan.kind, area: plan.area, cost: 0, cells: plan.cells };
   }
 
   function toggleRest(state) {
@@ -715,6 +713,111 @@
     greenhouse: { cost: 15, tileCost: 15, removeCost: 5, beauty: 3, icon: '🪟', maxTiles: GREENHOUSE_MAX_TILES, minTiles: GREENHOUSE_MIN_TILES },
     sprinkler: { cost: 25, removeCost: 8, beauty: 1, icon: '💦' }
   };
+
+  // Goods sold in the hardware store and kept in stock until a garden or
+  // lodge action uses them. Garden and lodge actions never spend money; they
+  // only use what is in stock.
+  var GOODS = {
+    raised_bed: { cost: BED_RAISED_COST, category: 'build', nameKey: 'good.raised_bed', icon: '🪴' },
+    greenhouse_tile: { cost: STRUCTURES.greenhouse.tileCost, category: 'build', nameKey: 'good.greenhouse_tile', icon: '🪟' },
+    lodge_expand: { cost: LODGE_EXPAND_COST, category: 'lodge', nameKey: 'good.lodge_expand', icon: '🏠' },
+    lime: { cost: WHITEWASH_COST, category: 'care', nameKey: 'good.lime', icon: '🪣' },
+    slug_pellets: { cost: SLUG_PELLETS_COST, category: 'care', nameKey: 'good.slug_pellets', icon: '🐌' },
+    green_manure_seed: { cost: METHODS.green_manure.cost, category: 'care', nameKey: 'good.green_manure_seed', icon: '🌿' },
+    meadow_seed: { cost: MEADOW_COST, category: 'care', nameKey: 'good.meadow_seed', icon: '🌼' },
+    lawn_seed: { cost: LAWN_COST, category: 'care', nameKey: 'good.lawn_seed', icon: '🌱' }
+  };
+  (function fillGoods() {
+    function own(obj, key) {
+      return Object.prototype.hasOwnProperty.call(obj, key);
+    }
+    var id;
+    for (id in PATH_MATERIALS) {
+      if (own(PATH_MATERIALS, id)) {
+        GOODS['path_' + id] = { cost: PATH_MATERIALS[id].cost, category: 'build', nameKey: 'path.' + id, icon: '🧱' };
+      }
+    }
+    for (id in IRRIGATION_TYPES) {
+      if (own(IRRIGATION_TYPES, id)) {
+        GOODS[id] = { cost: IRRIGATION_TYPES[id].cost, category: 'build', nameKey: 'irrigation.' + id, icon: id === 'hose' ? '🪢' : '⚙️' };
+      }
+    }
+    for (id in STRUCTURES) {
+      if (own(STRUCTURES, id) && id !== 'rain_barrel' && id !== 'greenhouse' && STRUCTURES[id].buildable !== false) {
+        GOODS['structure_' + id] = { cost: STRUCTURES[id].cost, category: 'build', nameKey: 'structure.' + id, icon: STRUCTURES[id].icon };
+      }
+    }
+    for (id in LODGE_ITEMS) {
+      if (own(LODGE_ITEMS, id)) {
+        GOODS['lodge_' + id] = { cost: LODGE_ITEMS[id].cost, category: 'lodge', nameKey: 'lodge.item.' + id, icon: LODGE_ITEMS[id].icon };
+      }
+    }
+    for (id in BED_COVERS) {
+      if (own(BED_COVERS, id)) {
+        GOODS[id] = { cost: BED_COVERS[id].cost, category: 'care', nameKey: 'bedCover.' + id, icon: BED_COVERS[id].icon };
+      }
+    }
+  })();
+  var GOOD_CATEGORIES = ['build', 'lodge', 'care'];
+  var MAX_GOODS = 999;
+
+  function goodsOf(state) {
+    if (!state.goods || typeof state.goods !== 'object') {
+      state.goods = {};
+    }
+    return state.goods;
+  }
+
+  function goodCount(state, id) {
+    if (!id || !state || !state.goods || typeof state.goods !== 'object') {
+      return 0;
+    }
+    var value = state.goods[id];
+    return isFiniteNumber(value) && value > 0 ? Math.floor(value) : 0;
+  }
+
+  function addGood(state, id, count) {
+    if (!state || !id || !GOODS[id]) {
+      return;
+    }
+    var g = goodsOf(state);
+    g[id] = clamp(goodCount(state, id) + (isFiniteNumber(count) ? count : 1), 0, MAX_GOODS);
+  }
+
+  function takeGood(state, id, count) {
+    if (!state || !id || !GOODS[id]) {
+      return;
+    }
+    var g = goodsOf(state);
+    g[id] = clamp(goodCount(state, id) - (isFiniteNumber(count) ? count : 1), 0, MAX_GOODS);
+  }
+
+  function goodFailure(state, id, need) {
+    var want = need || 1;
+    var have = goodCount(state, id);
+    if (have >= want) {
+      return null;
+    }
+    return { ok: false, error: 'missingGood', good: id, need: want, have: have };
+  }
+
+  function buyGood(state, id) {
+    var blocked = requireShopOpen(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = GOODS[id];
+    if (!def) {
+      return fail('unknown');
+    }
+    if (!canAfford(state, def.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, def.cost, false);
+    var g = goodsOf(state);
+    g[id] = clamp(goodCount(state, id) + 1, 0, MAX_GOODS);
+    return { ok: true, kind: 'good', good: id, cost: def.cost, stock: g[id] };
+  }
 
   var RIVAL_IDS = ['r1', 'r2', 'r3'];
   var RIVAL_BASE = [43, 55, 67];
@@ -1044,6 +1147,7 @@
       water: { stored: 0, capacity: 0, used: 0, cost: 0 },
       compost: 0,
       barrels: 0,
+      goods: {},
       materials: { leaves: 0, wood: 0, chips: 0 },
       seeds: {},
       produce: {},
@@ -1219,6 +1323,11 @@
     }
   }
 
+  // Scenarios start with a starter kit of goods and seeds so their goals can
+  // be reached without a shop detour.
+  var CAMPAIGN_GOODS = 10;
+  var CAMPAIGN_SEEDS = 10;
+
   function createCampaignGame(id) {
     var sc = CAMPAIGNS[id];
     if (!sc) {
@@ -1248,6 +1357,16 @@
     state.water.stored = state.supply === 'rain' ? Math.min(sc.waterStored || 0, state.water.capacity) : 0;
     state.weekRain = 0;
     state.tools = starterTools('new');
+    state.goods = {};
+    var campaignGoodIds = Object.keys(GOODS);
+    for (var cg = 0; cg < campaignGoodIds.length; cg += 1) {
+      state.goods[campaignGoodIds[cg]] = CAMPAIGN_GOODS;
+    }
+    state.seeds = {};
+    var campaignCropIds = Object.keys(CROPS);
+    for (var cc = 0; cc < campaignCropIds.length; cc += 1) {
+      state.seeds[campaignCropIds[cc]] = CAMPAIGN_SEEDS;
+    }
     var measured = measureGarden(state);
     state.garden = { insects: measured.insects, birds: measured.birds };
     return state;
@@ -2294,12 +2413,15 @@
     if (mat === 'chips' && mats.chips < CHIPS_PER_RAISED_BED) {
       return fail('noChips');
     }
-    var base = bedBaseCost(Boolean(raised), mat);
-    var charge = chargeNoisy(state, base);
-    if (!canAfford(state, charge.cost)) {
-      return fail('noMoney');
+    // Raised beds without own wood or chips need a kit from the hardware store.
+    if (raised && !mat) {
+      var needKit = goodFailure(state, 'raised_bed', 1);
+      if (needKit) {
+        return needKit;
+      }
+      takeGood(state, 'raised_bed');
     }
-    spend(state, charge.cost, true);
+    var charge = chargeNoisy(state, 0);
     if (mat === 'wood') {
       mats.wood -= WOOD_PER_BED;
       state.stats.woodBeds = (state.stats.woodBeds || 0) + 1;
@@ -2524,11 +2646,12 @@
     if (!def.sealed && shares.leisure + 1 > MAX_LEISURE_CELLS) {
       return fail('leisureLimit');
     }
-    var charge = chargeNoisy(state, def.cost);
-    if (!canAfford(state, charge.cost)) {
-      return fail('noMoney');
+    var needPath = goodFailure(state, 'path_' + material, 1);
+    if (needPath) {
+      return needPath;
     }
-    spend(state, charge.cost, true);
+    takeGood(state, 'path_' + material);
+    var charge = chargeNoisy(state, 0);
     var next = emptyCell();
     next.kind = 'path';
     next.path = material;
@@ -2564,11 +2687,12 @@
     if (!canConnectIrrigation(state, idx)) {
       return fail('noWaterConnection');
     }
-    var charge = chargeNoisy(state, def.cost);
-    if (!canAfford(state, charge.cost)) {
-      return fail('noMoney');
+    var needIrr = goodFailure(state, type, 1);
+    if (needIrr) {
+      return needIrr;
     }
-    spend(state, charge.cost, true);
+    takeGood(state, type);
+    var charge = chargeNoisy(state, 0);
     var next = emptyCell();
     next.kind = 'irrigation';
     next.irrigation = type;
@@ -2667,10 +2791,18 @@
     if (id === 'rain_barrel' && !rainBarrelSpot(state, idx)) {
       return fail('rainBarrelDownpipe');
     }
-    // Rain barrels are bought at the hardware store first and placed from stock.
-    var fromStock = id === 'rain_barrel';
-    if (fromStock && !(isInt(state.barrels) && state.barrels > 0)) {
-      return fail('noBarrel');
+    // Structures are bought at the hardware store first and placed from stock.
+    var goodId = null;
+    if (id === 'rain_barrel') {
+      if (!(isInt(state.barrels) && state.barrels > 0)) {
+        return fail('noBarrel');
+      }
+    } else {
+      goodId = id === 'greenhouse' ? 'greenhouse_tile' : 'structure_' + id;
+      var needStruct = goodFailure(state, goodId, 1);
+      if (needStruct) {
+        return needStruct;
+      }
     }
     if (id === 'sprinkler' && !sprinklerNetworkAt(state, idx)) {
       return fail('sprinklerNeedsWater');
@@ -2701,13 +2833,11 @@
         return fail('noSpace');
       }
     }
-    var charge = chargeNoisy(state, fromStock ? 0 : def.cost);
-    if (!canAfford(state, charge.cost)) {
-      return fail('noMoney');
-    }
-    spend(state, charge.cost, true);
-    if (fromStock) {
+    var charge = chargeNoisy(state, 0);
+    if (id === 'rain_barrel') {
       state.barrels -= 1;
+    } else {
+      takeGood(state, goodId);
     }
     if (id === 'greenhouse') {
       // The first greenhouse tile is a plantable bed like a raised bed.
@@ -2766,12 +2896,12 @@
     if (!adjacentToGreenhouse(state, idx)) {
       return fail('greenhouseNotAdjacent');
     }
-    var def = STRUCTURES.greenhouse;
-    var charge = chargeNoisy(state, def.tileCost);
-    if (!canAfford(state, charge.cost)) {
-      return fail('noMoney');
+    var needGreenhouseTile = goodFailure(state, 'greenhouse_tile', 1);
+    if (needGreenhouseTile) {
+      return needGreenhouseTile;
     }
-    spend(state, charge.cost, true);
+    takeGood(state, 'greenhouse_tile');
+    var charge = chargeNoisy(state, 0);
     var anchor = -1;
     for (var i = 0; i < state.grid.length; i += 1) {
       if (state.grid[i] && state.grid[i].kind === 'bed' && state.grid[i].greenhouse) {
@@ -2831,12 +2961,21 @@
     if (cell.kind === 'grass') {
       return fail('notGrass');
     }
-    var charge = chargeNoisy(state, clearBaseCost(idx, cell, state));
-    if (!canAfford(state, charge.cost)) {
-      return fail('noMoney');
-    }
-    spend(state, charge.cost, true);
     var ghEmpty = cell.kind === 'bed' && cell.greenhouse && !cell.crop && !cell.method;
+    // Taking a structure, path, pipe or empty greenhouse tile down returns the
+    // goods to stock. Removing costs no money.
+    var returnedGood = null;
+    if (cell.kind === 'path' && GOODS['path_' + cell.path]) {
+      returnedGood = 'path_' + cell.path;
+    } else if (cell.kind === 'irrigation' && GOODS[cell.irrigation]) {
+      returnedGood = cell.irrigation;
+    } else if (cell.kind === 'structure' && cell.structure !== 'rain_barrel' && GOODS['structure_' + cell.structure]) {
+      returnedGood = 'structure_' + cell.structure;
+    } else if (ghEmpty) {
+      returnedGood = 'greenhouse_tile';
+    }
+    addGood(state, returnedGood, 1);
+    var charge = chargeNoisy(state, 0);
     var removed = cell.kind === 'bed' ? (ghEmpty ? 'greenhouse' : 'bed') : (cell.kind === 'path' ? cell.path : (cell.kind === 'irrigation' ? cell.irrigation : cell.structure));
     var barrelReturned = cell.kind === 'structure' && cell.structure === 'rain_barrel' && !(cell.structureAnchor !== idx && cell.structureAnchor !== null && cell.structureAnchor !== undefined);
     if (barrelReturned) {
@@ -2872,7 +3011,7 @@
     }
     state.water.capacity = totalCapacity(state);
     state.water.stored = Math.min(state.water.stored, state.water.capacity);
-    return { ok: true, kind: 'removed', removed: removed, cost: charge.cost, violation: charge.violation, barrelReturned: barrelReturned, toolBroke: wearTools(state, ['spade']) };
+    return { ok: true, kind: 'removed', removed: removed, cost: charge.cost, violation: charge.violation, barrelReturned: barrelReturned, returnedGoods: returnedGood ? [returnedGood] : [], toolBroke: wearTools(state, ['spade']) };
   }
 
   // Buy a new rain barrel at the hardware store. It waits in stock until it is
@@ -2910,12 +3049,13 @@
     if (cell.bedCover === coverType) {
       return fail('alreadyCovered');
     }
-    if (!canAfford(state, def.cost)) {
-      return fail('noMoney');
+    var needCover = goodFailure(state, coverType, 1);
+    if (needCover) {
+      return needCover;
     }
-    spend(state, def.cost, true);
+    takeGood(state, coverType);
     cell.bedCover = coverType;
-    return { ok: true, kind: 'bedCover', cover: coverType, cost: def.cost };
+    return { ok: true, kind: 'bedCover', cover: coverType, cost: 0 };
   }
 
   function removeBedCover(state, idx) {
@@ -2932,7 +3072,8 @@
     }
     var old = cell.bedCover;
     cell.bedCover = null;
-    return { ok: true, kind: 'bedCoverRemoved', cover: old, cost: 0 };
+    addGood(state, old, 1);
+    return { ok: true, kind: 'bedCoverRemoved', cover: old, cost: 0, returnedGoods: [old] };
   }
 
   function whitewashTree(state, idx) {
@@ -2956,10 +3097,11 @@
     if (treeCell.frostLost) {
       return fail('noFruitThisYear');
     }
-    if (!canAfford(state, WHITEWASH_COST)) {
-      return fail('noMoney');
+    var needLime = goodFailure(state, 'lime', 1);
+    if (needLime) {
+      return needLime;
     }
-    spend(state, WHITEWASH_COST, true);
+    takeGood(state, 'lime');
     var parts = structureCellsAt(colOf(anchor), rowOf(anchor));
     if (parts) {
       for (var p = 0; p < parts.length; p += 1) {
@@ -2968,7 +3110,7 @@
     } else {
       treeCell.whitewashed = true;
     }
-    return { ok: true, kind: 'whitewashed', structure: treeCell.structure, cell: idx, cost: WHITEWASH_COST };
+    return { ok: true, kind: 'whitewashed', structure: treeCell.structure, cell: idx, cost: 0 };
   }
 
   function collectSnails(state) {
@@ -2997,12 +3139,13 @@
     if (!state.snails || state.snails <= 0) {
       return fail('noSnails');
     }
-    if (!canAfford(state, SLUG_PELLETS_COST)) {
-      return fail('noMoney');
+    var needPellets = goodFailure(state, 'slug_pellets', 1);
+    if (needPellets) {
+      return needPellets;
     }
-    spend(state, SLUG_PELLETS_COST, true);
+    takeGood(state, 'slug_pellets');
     state.snails = 0;
-    return { ok: true, kind: 'snailPellets', cost: SLUG_PELLETS_COST };
+    return { ok: true, kind: 'snailPellets', cost: 0 };
   }
 
   function plantCrop(state, idx, cropId, methodId) {
@@ -3035,18 +3178,15 @@
       return fail(methodId === 'mixed' ? 'methodNeedsNeighbor' : 'methodNotAllowed');
     }
     var method = METHODS[methodId];
+    // Planting uses one seed from stock. Seeds are bought at the plant market
+    // or on the classifieds; planting itself costs no money.
     var ownSeed = usesOwnSeed(state, cropId, methodId);
+    if (!ownSeed) {
+      return { ok: false, error: 'noSeed', crop: cropId, special: Boolean(crop.special) };
+    }
     var cost = plantCostFor(state, cropId, methodId);
-    if (!canAfford(state, cost)) {
-      return fail('noMoney');
-    }
-    spend(state, cost, false);
-    if (ownSeed) {
-      state.seeds[cropId] = seedCount(state, cropId) - 1;
-      state.stats.seedsUsed = (state.stats.seedsUsed || 0) + 1;
-    } else {
-      state.stats.seedsBought = (state.stats.seedsBought || 0) + 1;
-    }
+    state.seeds[cropId] = seedCount(state, cropId) - 1;
+    state.stats.seedsUsed = (state.stats.seedsUsed || 0) + 1;
     cell.crop = cropId;
     cell.method = methodId;
     cell.growth = 0;
@@ -3079,11 +3219,12 @@
     if (state.week < 10 || state.week > 44) {
       return fail('outOfSeason');
     }
-    var cost = METHODS.green_manure.cost;
-    if (!canAfford(state, cost)) {
-      return fail('noMoney');
+    var needManureSeed = goodFailure(state, 'green_manure_seed', 1);
+    if (needManureSeed) {
+      return needManureSeed;
     }
-    spend(state, cost, false);
+    takeGood(state, 'green_manure_seed');
+    var cost = 0;
     cell.crop = null;
     cell.method = 'green_manure';
     cell.growth = 0;
@@ -3239,11 +3380,7 @@
     if (!hedge || hedge.kind !== 'structure' || hedge.structure !== 'hedge_tall') {
       return fail('notTallHedge');
     }
-    var charge = chargeNoisy(state, 15);
-    if (!canAfford(state, charge.cost)) {
-      return fail('noMoney');
-    }
-    spend(state, charge.cost, true);
+    var charge = chargeNoisy(state, 0);
     var parts = structureCellsAt(colOf(anchor), rowOf(anchor));
     if (parts) {
       for (var p = 0; p < parts.length; p += 1) {
@@ -3294,16 +3431,9 @@
     return Boolean(CROPS[cropId]) && Boolean(METHODS[methodId]) && seedCount(state, cropId) >= 1;
   }
 
-  // Price of planting: with own seed only the work is left, the seed is free.
+  // Planting itself costs no money; it only uses one seed from stock.
   function plantCostFor(state, cropId, methodId) {
-    var method = METHODS[methodId];
-    if (!method) {
-      return 0;
-    }
-    if (usesOwnSeed(state, cropId, methodId)) {
-      return round2(method.cost - (method.seedCost || 0));
-    }
-    return method.cost;
+    return 0;
   }
 
   // Seed price in the plant market: crops sown directly cost the direct seed
@@ -4078,11 +4208,13 @@
     if (areaShares(state).leisure + 1 > MAX_LEISURE_CELLS) {
       return fail('leisureLimit');
     }
-    var cost = cover === 'meadow' ? MEADOW_COST : LAWN_COST;
-    if (!canAfford(state, cost)) {
-      return fail('noMoney');
+    var seedGood = cover === 'meadow' ? 'meadow_seed' : 'lawn_seed';
+    var needSeedGood = goodFailure(state, seedGood, 1);
+    if (needSeedGood) {
+      return needSeedGood;
     }
-    spend(state, cost, false);
+    takeGood(state, seedGood);
+    var cost = 0;
     cell.cover = cover;
     cell.coverAge = 0;
     return { ok: true, kind: 'cover', cover: cover, cost: cost, toolBroke: wearTools(state, ['rake']) };
@@ -4108,11 +4240,7 @@
     if (cell.coverAge < LAWN_MOW_WEEKS) {
       return fail('notGrown');
     }
-    var charge = chargeNoisy(state, MOW_COST);
-    if (!canAfford(state, charge.cost)) {
-      return fail('noMoney');
-    }
-    spend(state, charge.cost, true);
+    var charge = chargeNoisy(state, 0);
     cell.coverAge = 0;
     state.stats.mowings = (state.stats.mowings || 0) + 1;
     var compostAdded = 0;
@@ -5497,6 +5625,7 @@
       water: { stored: 0, capacity: 0, used: 0, cost: 0 },
       compost: clamp(isFiniteNumber(raw.compost) ? Math.floor(raw.compost) : 0, 0, MAX_COMPOST),
       barrels: clamp(isInt(raw.barrels) ? raw.barrels : 0, 0, 9999),
+      goods: {},
       materials: { leaves: 0, wood: 0, chips: 0 },
       seeds: {},
       produce: {},
@@ -5546,6 +5675,15 @@
       base.water.capacity = isFiniteNumber(raw.water.capacity) ? Math.max(0, Math.round(raw.water.capacity)) : 0;
       base.water.used = isFiniteNumber(raw.water.used) ? round2(Math.max(0, raw.water.used)) : 0;
       base.water.cost = isFiniteNumber(raw.water.cost) ? round2(Math.max(0, raw.water.cost)) : 0;
+    }
+    if (raw.goods && typeof raw.goods === 'object') {
+      var goodIds = Object.keys(GOODS);
+      for (var gi = 0; gi < goodIds.length; gi += 1) {
+        var gRaw = raw.goods[goodIds[gi]];
+        if (isFiniteNumber(gRaw)) {
+          base.goods[goodIds[gi]] = clamp(Math.floor(gRaw), 0, MAX_GOODS);
+        }
+      }
     }
     if (raw.materials && typeof raw.materials === 'object') {
       base.materials.leaves = clamp(isFiniteNumber(raw.materials.leaves) ? Math.floor(raw.materials.leaves) : 0, 0, MAX_MATERIAL);
@@ -6134,6 +6272,15 @@
     borrowTool: borrowTool,
     advanceLoans: advanceLoans,
     buyBarrel: buyBarrel,
+    GOODS: GOODS,
+    GOOD_CATEGORIES: GOOD_CATEGORIES,
+    MAX_GOODS: MAX_GOODS,
+    goodsOf: goodsOf,
+    goodCount: goodCount,
+    addGood: addGood,
+    takeGood: takeGood,
+    goodFailure: goodFailure,
+    buyGood: buyGood,
     toolRepairCost: toolRepairCost,
     repairTool: repairTool,
     emptyTools: emptyTools,
