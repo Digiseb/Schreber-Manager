@@ -193,6 +193,9 @@
         openResultModal();
         return;
       }
+      if (res.report.yearEnded) {
+        openResultModal();
+      }
       scheduleTick();
       return;
     }
@@ -722,7 +725,7 @@
     switchMainView(ui.mainView);
     var resultBtn = byId('btn-result');
     if (resultBtn) {
-      resultBtn.hidden = !state.finished;
+      resultBtn.hidden = !state.result || Boolean(state.result.campaign);
     }
     var quietState = byId('quiet-state');
     if (quietState) {
@@ -1221,8 +1224,13 @@
     }
     recordCampaignResult();
     var title = state.result.campaign ? t('campaign.resultTitle') : t('result.title');
-    openModal(title, t('result.close'), 'result');
-    byId('modal-body').appendChild(Render.renderResultBody(state.result, state.chronicle));
+    var freeNext = 0;
+    if (!state.result.campaign && state.mode !== 'campaign' && state.result.year && !state.finished) {
+      freeNext = Math.max(state.result.year + 1, state.year || 1);
+    }
+    var closeLabel = freeNext > 0 ? t('result.continue', { year: freeNext }) : t('result.close');
+    openModal(title, closeLabel, 'result');
+    byId('modal-body').appendChild(Render.renderResultBody(state.result, state.chronicle, freeNext > 0 ? { nextYear: freeNext, week: state.startWeek } : null));
   }
 
   function loadManualText(code) {

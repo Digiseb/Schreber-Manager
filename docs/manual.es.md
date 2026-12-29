@@ -152,7 +152,7 @@ Pulsa «Terminar semana» cuando hayas acabado. El juego riega y alimenta entonc
 
 El informe semanal enumera lo que ha pasado. Todos los resultados importantes se anuncian también a través de los lectores de pantalla. Tu partida se guarda automáticamente en el navegador después de cada acción.
 
-Tras la semana 52 termina la temporada y el resultado del concurso se abre automáticamente. Las partes son:
+Tras la semana 52 termina la temporada y el resultado del concurso se abre automáticamente. En el juego libre, después empieza el siguiente año de jardín con la semana 10: la parcela, las herramientas, las semillas y el presupuesto se quedan; las estadísticas del año, el tiempo y los anuncios clasificados empiezan de nuevo. Las campañas terminan en su plazo. Las partes son:
 
 - Cosecha: hasta 40 puntos. Un valor de cosecha de 280 da los 40 puntos completos.
 - Diseño: hasta 20 puntos por estructuras y bancales elevados.
@@ -161,7 +161,7 @@ Tras la semana 52 termina la temporada y el resultado del concurso se abre autom
 
 Participan otras tres parcelas: la familia Ahrens, el señor Petrov y la señora Yilmaz. Consiguen entre unos 43 y 72 puntos. Si alcanzas el primer puesto recibes 120 € de premio, el segundo 60 € y el tercero 30 €. Con al menos 55 puntos obtienes reconocimiento; si no, la junta todavía ve mucho trabajo por hacer.
 
-Una semana se cierra automáticamente en cuanto el reloj pasa el día 7. Entonces aparece el informe semanal. Tras la semana 52 la temporada termina automáticamente como se describe.
+Una semana se cierra automáticamente en cuanto el reloj pasa el día 7. Entonces aparece el informe semanal. Tras la semana 52 la temporada termina automáticamente como se describe; en el juego libre, el reloj sigue después en la semana 10 del año siguiente.
 
 Al final de la temporada el jurado concede hasta tres medallas. «Mayor rendimiento» pide 40 de 40 puntos de cosecha, es decir, un valor de cosecha de al menos 280 puntos. «Jardín más ecológico» pide 20 puntos de insectos más pájaros al final de la temporada; 12 casillas de pradera en flor con 2 árboles dan, por ejemplo, 21. «Autosuficiencia» reúne hasta 10 puntos: 2 por agua de lluvia, hasta 3 por aplicar tu propio compost, 2 por un bancal con madera propia, 1 por un bancal con astillas, 1 por acolchado de hojas y 1 por compost de hojas; la medalla exige los 10 puntos. La ventana de resultado muestra las tres medallas con valor, objetivo y el texto «Medalla conseguida» o «No alcanzado». Las medallas no cambian la puntuación ni el premio.
 

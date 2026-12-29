@@ -651,7 +651,7 @@ test('Wochenablauf, Bericht und Zufallsereignisse sind stabil', () => {
   assert.equal(state.history[0].week, 10);
 });
 
-test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', () => {
+test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar; danach beginnt Jahr 2', () => {
   const state = newGame();
   const picked = grassCells(state).filter((i) => C.rowOf(i) >= 4).slice(0, 124);
   assert.equal(picked.length, 124);
@@ -665,7 +665,7 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', ()
   const order = ['radish', 'spinach', 'lettuce', 'carrot', 'bush_bean', 'zucchini', 'herbs', 'marigold', 'pea', 'onion', 'kohlrabi', 'potato', 'tomato', 'cucumber', 'pumpkin'];
   let guard = 0;
   let lastReport = null;
-  while (!state.finished && guard < 60) {
+  while (guard < 43) {
     guard += 1;
     for (const idx of picked) {
       if (state.grid[idx].crop && C.isHarvestable(state, idx)) {
@@ -694,11 +694,17 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', ()
     lastReport = C.advanceWeek(state);
     assert.equal(lastReport.ok, true);
   }
-  assert.equal(state.finished, true);
-  assert.equal(state.week, 52);
-  assert.equal(lastReport.finished, true);
+  // Free mode: week 52 closes year 1 and year 2 starts in week 10.
+  assert.equal(state.finished, false);
+  assert.equal(lastReport.finished, false);
+  assert.equal(lastReport.yearEnded, true);
+  assert.equal(lastReport.resolvedWeek, 52);
+  assert.equal(lastReport.newWeek, 10);
+  assert.equal(state.year, 2);
+  assert.equal(state.week, 10);
   assert.equal(state.history.length, 43);
   assert.ok(state.result);
+  assert.equal(state.result.year, 1);
   assert.ok(state.result.total >= 70, 'Gesamtpunktzahl zu niedrig: ' + state.result.total);
   assert.equal(state.result.rank, 1);
   assert.equal(state.result.verdict, 'win');
@@ -706,8 +712,13 @@ test('Eine vollständige Saison ist spielbar und mit guter Pflege gewinnbar', ()
   assert.ok(state.result.harvest > 0);
   assert.ok(state.result.care > 0);
   assert.equal(state.result.compliance, 20);
-  assert.equal(C.advanceWeek(state).error, 'finished');
-  assert.equal(C.buildBed(state, C.idxOf(0, 0), false).error, 'finished');
+  assert.equal(state.chronicle.length, 1);
+  assert.equal(state.chronicle[0].year, 1);
+  const next = C.advanceWeek(state);
+  assert.equal(next.ok, true);
+  assert.equal(next.yearEnded, undefined);
+  assert.equal(state.week, 11);
+  assert.equal(state.year, 2);
 });
 
 test('Uhr läuft in Echtzeit, mit Minute, Stunde oder Tag pro Sekunde und pausiert; Aktionen nur beim Laufen', () => {
@@ -819,7 +830,7 @@ test('Nach Tag 7 löst der Uhrlauf die Woche auf, nach Woche 52 die Saison', () 
 
   const full = newGame();
   let guard = 0;
-  while (!full.finished && guard < 60) {
+  while (guard < 43) {
     guard += 1;
     full.clock.day = C.DAYS_PER_WEEK;
     full.clock.hour = 23;
@@ -829,13 +840,27 @@ test('Nach Tag 7 löst der Uhrlauf die Woche auf, nach Woche 52 die Saison', () 
     const step = C.tickClock(full);
     assert.equal(step.ok, true);
     assert.equal(step.weekResolved, true);
+    assert.equal(step.finished, false);
   }
-  assert.equal(full.finished, true);
-  assert.equal(full.week, 52);
+  assert.equal(full.finished, false);
+  assert.equal(full.year, 2);
+  assert.equal(full.week, 10);
+  assert.equal(full.clock.day, 1);
   assert.equal(full.history.length, 43);
   assert.ok(full.result);
-  assert.equal(full.clock.running, false);
-  assert.equal(C.tickClock(full).error, 'finished');
+  assert.equal(full.result.year, 1);
+  assert.equal(full.clock.running, true);
+  // The clock keeps running in year 2: the next week resolves normally.
+  full.clock.day = C.DAYS_PER_WEEK;
+  full.clock.hour = 23;
+  full.clock.minute = 59;
+  full.clock.second = 59;
+  const following = C.tickClock(full);
+  assert.equal(following.ok, true);
+  assert.equal(following.weekResolved, true);
+  assert.equal(following.finished, false);
+  assert.equal(full.week, 11);
+  assert.equal(full.year, 2);
 });
 
 test('Sonnenstand, Lichtphasen und Schatten folgen der Tageszeit', () => {
@@ -1232,7 +1257,9 @@ test('Medaillen: Ertrag, Ökologie und Autarkie werden am Saisonende vergeben', 
   const empty = newGame();
   empty.week = C.END_WEEK;
   C.advanceWeek(empty);
-  assert.equal(empty.finished, true);
+  assert.equal(empty.finished, false);
+  assert.equal(empty.year, 2);
+  assert.equal(empty.week, 10);
   assert.deepEqual(empty.result.medals.map((m) => m.id), ['yield', 'eco', 'autarky']);
   assert.equal(empty.result.medals.every((m) => m.earned === false), true);
   assert.equal(C.autarkyRaw(empty), 0);
@@ -1291,7 +1318,9 @@ test('Medaillen: Ertrag, Ökologie und Autarkie werden am Saisonende vergeben', 
   state.stats.harvestValue = 300;
   state.week = C.END_WEEK;
   const report = C.advanceWeek(state);
-  assert.equal(report.finished, true);
+  assert.equal(report.finished, false);
+  assert.equal(report.yearEnded, true);
+  assert.equal(state.finished, false);
   const medal = {};
   for (const m of state.result.medals) {
     medal[m.id] = m;
@@ -1306,8 +1335,9 @@ test('Medaillen: Ertrag, Ökologie und Autarkie werden am Saisonende vergeben', 
   assert.equal(medal.autarky.value, 10);
   assert.equal(medal.autarky.target, C.AUTARKY_TARGET);
 
-  // Alte Ergebnisstände ohne Medaillen werden beim Laden ergänzt
+  // Alte Ergebnisstände ohne Medaillen werden beim Laden aus den Jahreswerten ergänzt
   const saved = JSON.parse(JSON.stringify(state));
+  saved.stats = Object.assign({}, saved.result.stats);
   delete saved.result.medals;
   const loaded = C.normalizeState(saved);
   assert.equal(loaded.result.medals.length, 3);
@@ -3302,10 +3332,19 @@ test('Jahresrückblick: Ausgaben werden erfasst und am Jahresende in der Chronik
   state.week = C.END_WEEK;
   const result = C.advanceWeek(state);
   assert.equal(result.ok, true);
-  assert.equal(result.finished, true);
-  assert.equal(state.finished, true);
+  assert.equal(result.finished, false);
+  assert.equal(result.yearEnded, true);
+  assert.equal(state.finished, false);
+  assert.equal(state.year, 2);
+  assert.equal(state.week, C.START_WEEK);
+  const spentYear = Math.round((C.TAP_FEE + C.TOOLS.spade.newCost) * 100) / 100;
   assert.equal(result.result.year, 1);
-  assert.equal(result.result.stats.spentTotal, state.stats.spentTotal);
+  assert.equal(result.result.stats.spentTotal, spentYear);
+  assert.equal(result.result.stats.spentWater, C.TAP_FEE);
+  assert.equal(result.result.stats.spentGarden, C.TOOLS.spade.newCost);
+  assert.equal(state.stats.spentTotal, 0);
+  assert.equal(state.stats.spentWater, 0);
+  assert.equal(state.stats.spentGarden, 0);
   assert.equal(state.chronicle.length, 1);
   const entry = state.chronicle[0];
   assert.equal(entry.year, 1);
@@ -3318,7 +3357,7 @@ test('Jahresrückblick: Ausgaben werden erfasst und am Jahresende in der Chronik
   assert.equal(entry.harvestValue, 40);
   assert.equal(entry.expensesWater, C.TAP_FEE);
   assert.equal(entry.expensesGarden, C.TOOLS.spade.newCost);
-  assert.equal(entry.expensesTotal, state.stats.spentTotal);
+  assert.equal(entry.expensesTotal, spentYear);
   assert.equal(entry.budgetEnd, state.budget);
   assert.equal(entry.medals.length, 3);
   assert.equal(entry.cycle.compostApplied, 2);
@@ -3331,7 +3370,7 @@ test('Jahresrückblick: Ausgaben werden erfasst und am Jahresende in der Chronik
   assert.equal(entry.cycle.seedsUsed, 2);
   assert.equal(entry.cycle.seedsBought, 1);
   assert.equal(entry.cycle.seedStock, C.totalSeeds(state));
-  assert.equal(entry.cycle.waterUsed, state.water.used);
+  assert.equal(entry.cycle.waterUsed, result.result.stats.waterUsed);
 });
 
 test('Gartenchronik: mehrere Jahre bleiben erhalten, alte Stände werden ergänzt', () => {
@@ -3745,4 +3784,91 @@ test('Markt: Montag bis Samstag 9 bis 18 Uhr offen, sonst geschlossen mit nächs
   assert.equal(C.buyTool(state, 'spade', 'used').ok, true);
   assert.equal(C.buySeed(state, 'radish').ok, true);
   assert.equal(C.buyInsurance(state, 'storm').ok, true);
+});
+
+test('Freies Spiel: nach Woche 52 beginnt das nächste Jahr, Kampagnen enden weiter', () => {
+  const state = newGame({ seed: 42 });
+  const bed = C.idxOf(0, 4);
+  assert.equal(C.buildBed(state, bed, false).ok, true);
+  state.grid[bed].pruned = true;
+  state.budget = 500;
+  state.stats.harvests = 4;
+  state.stats.harvestValue = 25;
+  state.stats.spentTotal = 12.5;
+  state.stats.seedsBought = 3;
+  state.seeds = { radish: 6 };
+  const toolsBefore = JSON.stringify(state.tools);
+  state.week = C.END_WEEK;
+  state.weather = C.weatherFor(state.seed, C.END_WEEK, 1);
+  state.classifieds = C.generateClassifieds(state.seed, C.END_WEEK, 1);
+  const report = C.advanceWeek(state);
+  assert.equal(report.ok, true);
+  assert.equal(report.finished, false);
+  assert.equal(report.yearEnded, true);
+  assert.equal(report.resolvedWeek, 52);
+  assert.equal(report.newWeek, 10);
+  assert.equal(report.year, 2);
+  assert.equal(report.result, state.result);
+  assert.equal(state.finished, false);
+  assert.equal(state.year, 2);
+  assert.equal(state.week, 10);
+  assert.equal(state.result.year, 1);
+  assert.equal(state.chronicle.length, 1);
+  assert.equal(state.chronicle[0].year, 1);
+  assert.equal(state.chronicle[0].harvests, 4);
+  assert.equal(state.chronicle[0].harvestValue, 25);
+  // Year statistics start fresh; the prize money (and the plot) stay.
+  assert.equal(state.stats.harvests, 0);
+  assert.equal(state.stats.harvestValue, 0);
+  assert.equal(state.stats.spentTotal, 0);
+  assert.equal(state.stats.spentWater, 0);
+  assert.equal(state.stats.spentGarden, 0);
+  assert.equal(state.stats.seedsBought, 0);
+  assert.ok(state.budget >= 500, 'Budget darf nicht sinken: ' + state.budget);
+  assert.deepEqual(state.seeds, { radish: 6 });
+  assert.equal(JSON.stringify(state.tools), toolsBefore);
+  assert.equal(state.grid[bed].kind, 'bed');
+  assert.equal(state.grid[bed].pruned, false);
+  // Year 2 has its own weather and its own weekly offers.
+  assert.deepEqual(state.weather, C.weatherFor(state.seed, 10, 2));
+  assert.notDeepEqual(state.classifieds, C.generateClassifieds(state.seed, 10, 1));
+  const next = C.advanceWeek(state);
+  assert.equal(next.ok, true);
+  assert.equal(next.yearEnded, undefined);
+  assert.equal(state.week, 11);
+
+  // An old free save that was closed after week 52 continues with year 2.
+  const oldSave = JSON.parse(JSON.stringify(state));
+  oldSave.finished = true;
+  oldSave.year = 1;
+  oldSave.week = 52;
+  oldSave.stats.harvests = 9;
+  oldSave.stats.harvestValue = 40;
+  oldSave.result = state.result;
+  oldSave.chronicle = state.chronicle;
+  const migrated = C.normalizeState(oldSave);
+  assert.ok(migrated);
+  assert.equal(migrated.finished, false);
+  assert.equal(migrated.year, 2);
+  assert.equal(migrated.week, 10);
+  assert.equal(migrated.stats.harvests, 0);
+  assert.equal(migrated.stats.harvestValue, 0);
+  assert.equal(migrated.chronicle.length, 1);
+  assert.ok(migrated.result);
+  // A running free save in year 2 keeps its last result for the result button.
+  const running = C.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(running.finished, false);
+  assert.equal(running.year, 2);
+  assert.equal(running.week, 11);
+  assert.equal(running.result.year, 1);
+
+  // A campaign still ends at week 52.
+  const campaign = C.createCampaignGame('optimal');
+  assert.ok(campaign);
+  campaign.week = C.END_WEEK;
+  const end = C.advanceWeek(campaign);
+  assert.equal(end.finished, true);
+  assert.equal(campaign.finished, true);
+  assert.equal(campaign.week, C.END_WEEK);
+  assert.equal(C.advanceWeek(campaign).error, 'finished');
 });

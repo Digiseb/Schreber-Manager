@@ -2614,6 +2614,14 @@
     var items = [];
     if (report.finished) {
       items.push(t('error.finished'));
+    } else if (report.yearEnded && report.result) {
+      items.push(t('report.yearEnded', {
+        year: I18n.formatNumber(report.result.year || 1),
+        score: I18n.formatNumber(report.result.total || 0),
+        rank: I18n.formatNumber(report.result.rank || 4),
+        next: I18n.formatNumber(report.year || (report.result.year || 1) + 1),
+        week: I18n.formatNumber(report.newWeek)
+      }));
     } else {
       items.push(t('turn.reportSummary', {
         week: report.resolvedWeek,
@@ -2660,7 +2668,7 @@
     if (report.leavesGained > 0) {
       items.push(t('report.leaves', { amount: I18n.formatNumber(report.leavesGained) }));
     }
-    if (!report.finished && !hadEvent && !(report.shortageCells && report.shortageCells.length) && !(report.waterCost > 0) && !(report.monthlyGrant > 0) && !(report.rainCollected > 0) && !(report.leavesGained > 0)) {
+    if (!report.finished && !report.yearEnded && !hadEvent && !(report.shortageCells && report.shortageCells.length) && !(report.waterCost > 0) && !(report.monthlyGrant > 0) && !(report.rainCollected > 0) && !(report.leavesGained > 0)) {
       items.push(t('report.noEvents'));
     }
     return items;
@@ -2712,7 +2720,7 @@
     };
   }
 
-  function renderResultBody(result, chronicle) {
+  function renderResultBody(result, chronicle, options) {
     var fragment = document.createDocumentFragment();
     if (result.campaign && Core.CAMPAIGNS[result.campaign.id]) {
       var camp = result.campaign;
@@ -2883,7 +2891,17 @@
     }
     fragment.appendChild(rivals);
     fragment.appendChild(el('p', 'result-prize', t('result.prize', { amount: I18n.formatMoney(result.prize) })));
-    var closeBtn = makeButton('result-close', null, t('result.close'), 'btn-primary btn-large');
+    var nextYear = options && isFiniteNumber(options.nextYear) ? options.nextYear : 0;
+    var closeLabel = t('result.close');
+    if (nextYear > 0) {
+      fragment.appendChild(el('p', 'lead result-next-year', t('result.nextYear', {
+        year: I18n.formatNumber(result.year || 1),
+        next: I18n.formatNumber(nextYear),
+        week: I18n.formatNumber(isFiniteNumber(options.week) ? options.week : Core.START_WEEK)
+      })));
+      closeLabel = t('result.continue', { year: I18n.formatNumber(nextYear) });
+    }
+    var closeBtn = makeButton('result-close', null, closeLabel, 'btn-primary btn-large');
     closeBtn.dataset.modalClose = 'true';
     fragment.appendChild(closeBtn);
     return fragment;

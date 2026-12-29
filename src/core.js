@@ -786,7 +786,15 @@
     return 'winter';
   }
 
-  function weatherFor(seed, week) {
+  // Weather and classifieds use a shifted seed for each further year, so year 2
+  // has its own weather and its own weekly offers.
+  function yearSeed(seed, year) {
+    var extra = isInt(year) && year > 1 ? year - 1 : 0;
+    return extra > 0 ? seed + extra * 7919 : seed;
+  }
+
+  function weatherFor(seed, week, year) {
+    seed = yearSeed(seed, year);
     var season = seasonForWeek(week);
     var weights = WEATHER_WEIGHTS[season];
     var roll = rand(seed, week, 11);
@@ -867,6 +875,10 @@
 
   function emptyFirstWeekDone() {
     return { bed: false, plant: false, water: false, day: false, week: false };
+  }
+
+  function emptyStats() {
+    return { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0, spentTotal: 0, spentWater: 0, spentGarden: 0 };
   }
 
   function emptyFirstWeek(active, startWeek) {
@@ -972,7 +984,7 @@
       garden: { insects: 0, birds: 0 },
       snails: 0,
       weekRain: 0,
-      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0, spentTotal: 0, spentWater: 0, spentGarden: 0 },
+      stats: emptyStats(),
       tools: emptyTools(),
       respectQuietHours: true,
       clock: { day: 1, hour: DAY_START_HOUR, minute: 0, second: 0, running: true, speed: DEFAULT_SPEED },
@@ -3486,7 +3498,8 @@
     return Math.max(1, Math.ceil(cond / def.wear - 1e-9));
   }
 
-  function generateClassifieds(seed, week) {
+  function generateClassifieds(seed, week, year) {
+    seed = yearSeed(seed, year);
     var listings = [];
     var toolIds = Object.keys(TOOLS);
     for (var i = toolIds.length - 1; i > 0; i -= 1) {
@@ -3581,7 +3594,7 @@
       return null;
     }
     if (!state.classifieds || state.classifieds.week !== state.week || !Array.isArray(state.classifieds.listings) || !state.classifieds.listings.length || !Array.isArray(state.classifieds.requests)) {
-      state.classifieds = generateClassifieds(state.seed, state.week);
+      state.classifieds = generateClassifieds(state.seed, state.week, state.year);
     }
     return state.classifieds;
   }
@@ -3599,9 +3612,9 @@
     return Boolean(data && !data.seen);
   }
 
-  function normalizeClassifieds(raw, seed, week) {
+  function normalizeClassifieds(raw, seed, week, year) {
     if (!raw || raw.week !== week || !Array.isArray(raw.listings)) {
-      return generateClassifieds(seed, week);
+      return generateClassifieds(seed, week, year);
     }
     var list = [];
     var seen = {};
@@ -3622,7 +3635,7 @@
       }
     }
     if (!list.length) {
-      return generateClassifieds(seed, week);
+      return generateClassifieds(seed, week, year);
     }
     var requests = [];
     var seenRequests = {};
@@ -4579,6 +4592,20 @@
     };
   }
 
+  function parseResultMedals(raw) {
+    if (!Array.isArray(raw)) {
+      return null;
+    }
+    var medals = [];
+    for (var i = 0; i < raw.length && medals.length < MEDAL_IDS.length; i += 1) {
+      var m = raw[i];
+      if (m && MEDAL_IDS.includes(m.id) && isFiniteNumber(m.value) && isFiniteNumber(m.target)) {
+        medals.push({ id: m.id, value: round2(Math.max(0, m.value)), target: round2(Math.max(0, m.target)), earned: Boolean(m.earned) });
+      }
+    }
+    return medals.length ? medals : null;
+  }
+
   function parseChronicleEntry(raw) {
     if (!raw || typeof raw !== 'object' || !isInt(raw.year) || raw.year < 1 || raw.year > 9999) {
       return null;
@@ -4631,7 +4658,10 @@
     };
   }
 
-  function finishSeason(state) {
+  // Judges the season, pays the prize and writes the chronicle entry. The game
+  // stays unfinished; finishSeason ends it, while in free mode the next year
+  // starts after this.
+  function recordSeasonResult(state) {
     var parts = scoreState(state);
     var rivals = rivalScores(state.seed);
     var rank = 1;
@@ -4676,12 +4706,40 @@
     if (!replaced) {
       state.chronicle.push(entry);
     }
-    state.finished = true;
     return state.result;
+  }
+
+  function finishSeason(state) {
+    var result = recordSeasonResult(state);
+    state.finished = true;
+    return result;
+  }
+
+  // Free mode runs without an end: after week 52 the next garden year starts
+  // with the first week of the season. Plot, lodge, tools, seeds, materials and
+  // budget stay; year statistics, yearly weather and yearly offers start fresh.
+  function startNextYear(state) {
+    state.year = (isInt(state.year) && state.year >= 1 ? state.year : 1) + 1;
+    state.week = isInt(state.startWeek) ? state.startWeek : START_WEEK;
+    state.stats = emptyStats();
+    if (state.water) {
+      state.water.used = 0;
+      state.water.cost = 0;
+    }
+    state.weekRain = 0;
+    for (var i = 0; i < state.grid.length; i += 1) {
+      if (state.grid[i] && state.grid[i].pruned) {
+        state.grid[i].pruned = false;
+      }
+    }
+    state.weather = weatherFor(state.seed, state.week, state.year);
+    state.classifieds = generateClassifieds(state.seed, state.week, state.year);
+    return state;
   }
 
   function randomEvent(state, shade) {
     var week = state.week;
+    var seed = yearSeed(state.seed, state.year);
     var candidates = [];
     if (state.supply === 'rain' && state.water.capacity > state.water.stored) {
       candidates.push('neighbor_water');
@@ -4716,7 +4774,7 @@
         candidates.push('pest_cabbage');
       }
     }
-    var pick = Math.floor(rand(state.seed, week, 501) * candidates.length);
+    var pick = Math.floor(rand(seed, week, 501) * candidates.length);
     var chosen = candidates[clamp(pick, 0, candidates.length - 1)];
     if (chosen === 'mild_rain') {
       var mildAdd = Math.min(25, state.water.capacity - state.water.stored);
@@ -4743,7 +4801,7 @@
       return { code: 'snail_invasion' };
     }
     if (chosen === 'pest_cabbage') {
-      var brassica = brassicaCells[Math.floor(rand(state.seed, week, 507) * brassicaCells.length)];
+      var brassica = brassicaCells[Math.floor(rand(seed, week, 507) * brassicaCells.length)];
       var bcell = state.grid[brassica];
       if (bcell.bedCover === 'net' || bcell.greenhouse) {
         return { code: 'pest_net', crop: bcell.crop, cell: cellName(brassica), amount: 0 };
@@ -4752,7 +4810,7 @@
       return { code: 'pest_cabbage', crop: bcell.crop, cell: cellName(brassica), amount: CABBAGE_PEST_DAMAGE };
     }
     if (chosen === 'neighbor_water') {
-      var add = Math.min(40, state.water.capacity - state.water.stored, Math.max(0, Math.round(30 + rand(state.seed, week, 502) * 20)));
+      var add = Math.min(40, state.water.capacity - state.water.stored, Math.max(0, Math.round(30 + rand(seed, week, 502) * 20)));
       state.water.stored += add;
       return { code: 'neighbor_water', amount: add };
     }
@@ -4774,7 +4832,7 @@
       return { code: 'board_warning' };
     }
     if (chosen === 'snail') {
-      var target = cropCells[Math.floor(rand(state.seed, week, 503) * cropCells.length)];
+      var target = cropCells[Math.floor(rand(seed, week, 503) * cropCells.length)];
       var cell = state.grid[target];
       var protectedByMix = cell.method === 'mixed';
       var protectedByFlower = hasNeighbor(state, target, function (n) {
@@ -5114,11 +5172,38 @@
       };
     }
     if (resolvedWeek >= END_WEEK) {
-      var result = finishSeason(state);
       state.weekRain = 0;
+      if (state.mode === 'campaign') {
+        var campaignResult = finishSeason(state);
+        return {
+          ok: true,
+          finished: true,
+          resolvedWeek: resolvedWeek,
+          resolvedWeather: resolvedWeather,
+          events: events,
+          shortageCells: cropResult.shortageCells,
+          lightLowCells: cropResult.lightLowCells,
+          lightHighCells: cropResult.lightHighCells,
+          waterCost: cropResult.waterCost,
+          rainCollected: 0,
+          leavesGained: gardenResult.leavesGained,
+          insects: gardenResult.insects,
+          birds: gardenResult.birds,
+          newWeek: resolvedWeek,
+          newWeather: resolvedWeather,
+          monthlyGrant: 0,
+          insuranceCost: 0,
+          firstWeek: firstWeekResult,
+          result: campaignResult
+        };
+      }
+      var result = recordSeasonResult(state);
+      startNextYear(state);
       return {
         ok: true,
-        finished: true,
+        finished: false,
+        yearEnded: true,
+        year: state.year,
         resolvedWeek: resolvedWeek,
         resolvedWeather: resolvedWeather,
         events: events,
@@ -5130,8 +5215,8 @@
         leavesGained: gardenResult.leavesGained,
         insects: gardenResult.insects,
         birds: gardenResult.birds,
-        newWeek: resolvedWeek,
-        newWeather: resolvedWeather,
+        newWeek: state.week,
+        newWeather: weatherSnapshot(state.weather),
         monthlyGrant: 0,
         insuranceCost: 0,
         firstWeek: firstWeekResult,
@@ -5139,8 +5224,8 @@
       };
     }
     state.week += 1;
-    state.weather = weatherFor(state.seed, state.week);
-    state.classifieds = generateClassifieds(state.seed, state.week);
+    state.weather = weatherFor(state.seed, state.week, state.year);
+    state.classifieds = generateClassifieds(state.seed, state.week, state.year);
     var insuranceCost = isInsuranceDueWeek(state) ? renewInsurance(state, events) : 0;
     var rainCollected = collectRain(state);
     state.weekRain = rainCollected;
@@ -5295,7 +5380,7 @@
       supply: raw.supply,
       lodge: { kind: lodge.kind, x: lodge.x, y: lodge.y, w: dims.w, h: dims.h, rotated: rotated, area: LODGES[lodge.kind].area, interior: interior, resting: Boolean(lodge.resting) && interior.sofa, restSeconds: isFiniteNumber(lodge.restSeconds) ? Math.max(0, lodge.restSeconds % 3600) : 0 },
       grid: [],
-      weather: weatherFor(Math.floor(raw.seed), raw.week),
+      weather: weatherFor(Math.floor(raw.seed), raw.week, isInt(raw.year) && raw.year >= 1 ? raw.year : 1),
       water: { stored: 0, capacity: 0, used: 0, cost: 0 },
       compost: clamp(isFiniteNumber(raw.compost) ? Math.floor(raw.compost) : 0, 0, MAX_COMPOST),
       materials: { leaves: 0, wood: 0, chips: 0 },
@@ -5306,7 +5391,7 @@
       garden: { insects: 0, birds: 0 },
       snails: 0,
       weekRain: 0,
-      stats: { harvestValue: 0, harvestUnits: 0, harvests: 0, waterShortageWeeks: 0, quietViolations: 0, praise: 0, healthSum: 0, healthSamples: 0, plantedWeeks: 0, bedWeeks: 0, mowings: 0, compostApplied: 0, woodBeds: 0, chipBeds: 0, mulchedBeds: 0, leavesComposted: 0, seedsSaved: 0, seedsUsed: 0, seedsBought: 0, spentTotal: 0, spentWater: 0, spentGarden: 0 },
+      stats: emptyStats(),
       tools: raw.tools && typeof raw.tools === 'object' ? emptyTools() : starterTools('used'),
       respectQuietHours: true,
       clock: {
@@ -5322,7 +5407,7 @@
       finished: Boolean(raw.finished),
       result: null
     };
-    base.classifieds = normalizeClassifieds(raw.classifieds, base.seed, base.week);
+    base.classifieds = normalizeClassifieds(raw.classifieds, base.seed, base.week, base.year);
     if (raw.insurance && typeof raw.insurance === 'object') {
       var insIds = Object.keys(INSURANCE);
       for (var ii = 0; ii < insIds.length; ii += 1) {
@@ -5331,7 +5416,7 @@
     }
     var w = raw.weather;
     if (w && WEATHER[w.type] && isFiniteNumber(w.rain) && isFiniteNumber(w.temp)) {
-      var computed = weatherFor(Math.floor(raw.seed), raw.week);
+      var computed = weatherFor(Math.floor(raw.seed), raw.week, base.year);
       var seasonTimes = SUN_TIMES[seasonForWeek(raw.week)];
       var maxDaylight = seasonTimes.set - seasonTimes.rise;
       base.weather = {
@@ -5564,7 +5649,7 @@
     base.water.stored = Math.min(base.water.stored, base.water.capacity);
     var gardenNow = measureGarden(base);
     base.garden = { insects: gardenNow.insects, birds: gardenNow.birds };
-    if (raw.result && typeof raw.result === 'object' && base.finished) {
+    if (raw.result && typeof raw.result === 'object' && (base.finished || base.mode !== 'campaign')) {
       var r = raw.result;
       var total = isFiniteNumber(r.total) ? clamp(Math.round(r.total), 0, 100) : 0;
       var rank = clamp(isFiniteNumber(r.rank) ? Math.round(r.rank) : 4, 1, 4);
@@ -5595,6 +5680,7 @@
         }) : [],
         productivePercent: isFiniteNumber(r.productivePercent) ? Math.round(r.productivePercent * 10) / 10 : 0,
         stats: parseResultStats(r.stats),
+        medals: parseResultMedals(r.medals) || [],
         campaign: r.campaign && typeof r.campaign === 'object' && CAMPAIGNS[r.campaign.id] ? {
           id: r.campaign.id,
           success: Boolean(r.campaign.success),
@@ -5606,7 +5692,7 @@
         } : null
       };
     }
-    if (base.result) {
+    if (base.result && (!Array.isArray(base.result.medals) || base.result.medals.length === 0)) {
       base.result.medals = computeMedals(base, { harvest: base.result.harvest });
     }
     if (Array.isArray(raw.chronicle)) {
@@ -5637,6 +5723,11 @@
     base.chronicle.sort(function (a, b) { return a.year - b.year; });
     if (base.finished && !base.result) {
       base.finished = false;
+    }
+    // Old free saves that were closed after week 52 continue with the next year.
+    if (base.finished && base.result && !base.result.campaign && base.mode !== 'campaign') {
+      base.finished = false;
+      startNextYear(base);
     }
     if (Array.isArray(raw.history)) {
       for (var h = 0; h < raw.history.length && h < 60; h += 1) {

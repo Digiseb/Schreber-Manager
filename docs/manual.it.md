@@ -152,7 +152,7 @@ Premi «Chiudi settimana» quando hai finito. Il gioco annaffia e nutre allora l
 
 Il resoconto settimanale elenca cosa è successo. Tutti i risultati importanti vengono annunciati anche dai lettori di schermo. La partita viene salvata automaticamente nel browser dopo ogni azione.
 
-Dopo la settimana 52 la stagione finisce e il risultato del concorso si apre automaticamente. Le parti sono:
+Dopo la settimana 52 la stagione finisce e il risultato del concorso si apre automaticamente. Nel gioco libero inizia poi l'anno di giardino successivo con la settimana 10: la parcella, gli attrezzi, i semi e il budget restano; statistiche dell'anno, meteo e annunci settimanali ripartono da zero. Le campagne finiscono alla loro scadenza. Le parti sono:
 
 - Raccolto: fino a 40 punti. Un valore di raccolto di 280 dà i 40 punti pieni.
 - Allestimento: fino a 20 punti da strutture e aiuole rialzate.
@@ -161,7 +161,7 @@ Dopo la settimana 52 la stagione finisce e il risultato del concorso si apre aut
 
 Partecipano altre tre parcelle: la famiglia Ahrens, il signor Petrov e la signora Yilmaz. Ottengono tra circa 43 e 72 punti. Se arrivi primo ricevi 120 € di premio, secondo 60 €, terzo 30 €. Con almeno 55 punti ottieni un riconoscimento; altrimenti il comitato vede ancora molto lavoro da fare.
 
-Una settimana viene chiusa automaticamente appena l’orologio supera il giorno 7. Poi compare il rapporto settimanale. Dopo la settimana 52 la stagione finisce automaticamente come descritto.
+Una settimana viene chiusa automaticamente appena l’orologio supera il giorno 7. Poi compare il rapporto settimanale. Dopo la settimana 52 la stagione finisce automaticamente come descritto; nel gioco libero l'orologio prosegue poi nella settimana 10 dell'anno successivo.
 
 A fine stagione la giuria assegna fino a tre medaglie. «Miglior resa» richiede 40 punti di raccolto su 40, cioè un valore di raccolto di almeno 280 punti. «Giardino più ecologico» richiede 20 punti tra insetti e uccelli a fine stagione; 12 riquadri di prato fiorito con 2 alberi danno per esempio 21. «Autosufficienza» raccoglie fino a 10 punti: 2 per l’acqua piovana, fino a 3 per l’uso del proprio compost, 2 per un’aiuola costruita con legno proprio, 1 per un’aiuola con trucioli, 1 per la pacciamatura con foglie e 1 per il compost di foglie; la medaglia richiede tutti i 10 punti. La finestra del risultato elenca le tre medaglie con valore, obiettivo e il testo «Medaglia ottenuta» o «Non raggiunto». Le medaglie non cambiano punteggio né premio.
 

@@ -163,7 +163,7 @@ Drücke „Woche abschließen“, wenn du fertig bist. Das Spiel gießt und vers
 
 Der Wochenbericht listet auf, was passiert ist. Alle wichtigen Ergebnisse werden auch von Screenreadern angesagt. Dein Spiel wird nach jeder Aktion automatisch im Browser gespeichert.
 
-Nach Woche 52 endet die Saison und das Wettbewerbsergebnis öffnet sich automatisch. Die Teile sind:
+Nach Woche 52 endet die Saison und das Wettbewerbsergebnis öffnet sich automatisch. Im freien Spiel beginnt danach das nächste Gartenjahr mit Woche 10: Parzelle, Laube, Werkzeuge, Saatgut und Budget bleiben, Jahresstatistik, Wetter und Kleinanzeigen starten neu. Kampagnen enden nach ihrer Frist. Die Teile sind:
 
 - Ertrag: bis zu 40 Punkte. 280 Ertragswert ergeben die vollen 40 Punkte.
 - Gestaltung: bis zu 20 Punkte aus Strukturen und Hochbeeten.
@@ -172,7 +172,7 @@ Nach Woche 52 endet die Saison und das Wettbewerbsergebnis öffnet sich automati
 
 Drei weitere Parzellen machen mit: Familie Ahrens, Herr Petrov und Frau Yilmaz. Sie erreichen etwa 43 bis 72 Punkte. Für Platz 1 gibt es 120 € Preisgeld, für Platz 2 60 €, für Platz 3 30 €. Ab 55 Punkten gibt es Anerkennung; darunter sieht der Vorstand noch viel Arbeit.
 
-Eine Woche wird automatisch aufgelöst, sobald die Uhr Tag 7 überschreitet. Dann erscheint der Wochenbericht. Nach Woche 52 endet die Saison automatisch wie beschrieben.
+Eine Woche wird automatisch aufgelöst, sobald die Uhr Tag 7 überschreitet. Dann erscheint der Wochenbericht. Nach Woche 52 endet die Saison automatisch wie beschrieben; im freien Spiel läuft die Uhr danach in Woche 10 des nächsten Jahres weiter.
 
 Am Saisonende vergibt der Vorstand bis zu drei Medaillen. Für „Höchster Ertrag“ brauchst du 40 von 40 Erntepunkten, also einen Erntewert von mindestens 280 Punkten. Für „Ökologischster Garten“ brauchst du 20 Punkte aus Insekten plus Vögeln am Saisonende; 12 blühende Wiesenkacheln mit 2 Bäumen ergeben zum Beispiel 21. Für „Autarkie“ sammelst du bis zu 10 Punkte: 2 für Regenwasser, bis zu 3 für das Ausbringen von eigenem Kompost, 2 für ein Beet mit eigenem Holz, 1 für ein Beet mit Häckselgut, 1 für Laubmulch und 1 für Kompost aus Laub; die Medaille braucht alle 10 Punkte. Das Ergebnisfenster zeigt alle drei Medaillen mit Wert, Ziel und dem Text „Medaille erhalten“ oder „Nicht erreicht“. Medaillen ändern weder die Punktzahl noch das Preisgeld.
 

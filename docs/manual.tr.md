@@ -152,7 +152,7 @@ Bu bir oyundur. Hukuki danışmanlığın yerini tutmaz. Gerçek bir bahçe içi
 
 Haftalık rapor neler olduğunu listeler. Bütün önemli sonuçlar ekran okuyucular tarafından da duyurulur. Oyunun her işlemden sonra tarayıcıda otomatik olarak kaydedilir.
 
-52. haftadan sonra sezon biter ve yarışma sonucu otomatik olarak açılır. Bölümler şunlardır:
+52. haftadan sonra sezon biter ve yarışma sonucu otomatik olarak açılır. Serbest oyunda ardından sonraki bahçe yılı 10. haftayla başlar: parsel, aletler, tohumlar ve bütçe kalır; yıl istatistikleri, hava ve haftalık ilanlar sıfırdan başlar. Kampanyalar süreleri dolunca biter. Bölümler şunlardır:
 
 - Hasat: en fazla 40 puan. 280 hasat değeri tam 40 puan verir.
 - Tasarım: yapılardan ve yüksek tarhlardan en fazla 20 puan.
@@ -161,7 +161,7 @@ Haftalık rapor neler olduğunu listeler. Bütün önemli sonuçlar ekran okuyuc
 
 Üç başka parsel katılır: Ahrens ailesi, Bay Petrov ve Bayan Yilmaz. Yaklaşık 43 ile 72 puan arasında sonuç alırlar. Birinci olursan 120 €, ikinci olursan 60 €, üçüncü olursan 30 € ödül alırsın. En az 55 puanla takdir kazanırsın; altında yönetim kurulu hâlâ çok iş görür.
 
-Bir hafta, saat 7. günü geçtiği anda otomatik olarak kapanır. Haftalık rapor o zaman görünür. 52. haftadan sonra sezon açıklandığı gibi otomatik olarak biter.
+Bir hafta, saat 7. günü geçtiği anda otomatik olarak kapanır. Haftalık rapor o zaman görünür. 52. haftadan sonra sezon açıklandığı gibi otomatik olarak biter; serbest oyunda saat ardından sonraki yılın 10. haftasında devam eder.
 
 Sezon sonunda jüri en fazla üç madalya verir. “En yüksek verim” için 40 üzerinden 40 hasat puanı, yani en az 280 puan hasat değeri gerekir. “En ekolojik bahçe” için sezon sonunda böcek ve kuşlardan 20 puan gerekir; 12 çiçekli çayır karesi ve 2 ağaç örneğin 21 verir. “Kendine yeterlilik” en fazla 10 puan toplar: yağmur suyu için 2, kendi kompostunu kullanmak için en fazla 3, kendi odununla yapılan bir tarh için 2, talaşlı bir tarh için 1, yaprak malçı için 1 ve yaprak kompostu için 1; madalya 10 puanın tümünü ister. Sonuç penceresi üç madalyayı değer, hedef ve “Madalya kazanıldı” ya da “Ulaşılamadı” metniyle listeler. Madalyalar puanı ve para ödülünü değiştirmez.
 

@@ -152,7 +152,7 @@ Kliknij «Zakończ tydzień», gdy skończysz. Gra podlewa i odżywia wtedy roś
 
 Raport tygodniowy wymienia, co się stało. Wszystkie ważne wyniki są też ogłaszane przez czytniki ekranu. Gra jest automatycznie zapisywana w przeglądarce po każdej akcji.
 
-Po tygodniu 52 sezon się kończy i wynik konkursu otwiera się automatycznie. Części to:
+Po tygodniu 52 sezon się kończy i wynik konkursu otwiera się automatycznie. W grze swobodnej zaczyna się potem kolejny rok ogrodu od tygodnia 10: działka, narzędzia, nasiona i budżet zostają, a statystyki roku, pogoda i ogłoszenia zaczynają się od nowa. Kampanie kończą się w swoim terminie. Części to:
 
 - Zbiór: do 40 punktów. Wartość zbioru 280 daje pełne 40 punktów.
 - Aranżacja: do 20 punktów za obiekty i grządki podwyższone.
@@ -161,7 +161,7 @@ Po tygodniu 52 sezon się kończy i wynik konkursu otwiera się automatycznie. C
 
 Biorą udział trzy inne działki: rodzina Ahrens, pan Petrov i pani Yilmaz. Zdobywają one około 43 do 72 punktów. Za pierwsze miejsce otrzymujesz 120 € nagrody, za drugie 60 €, za trzecie 30 €. Przy co najmniej 55 punktach zdobywasz uznanie; poniżej zarząd wciąż widzi dużo pracy.
 
-Tydzień jest zamykany automatycznie, gdy tylko zegar przekroczy dzień 7. Wtedy pojawia się raport tygodniowy. Po tygodniu 52 sezon kończy się automatycznie, jak opisano.
+Tydzień jest zamykany automatycznie, gdy tylko zegar przekroczy dzień 7. Wtedy pojawia się raport tygodniowy. Po tygodniu 52 sezon kończy się automatycznie, jak opisano; w grze swobodnej zegar biegnie dalej od tygodnia 10 następnego roku.
 
 Na koniec sezonu komisja przyznaje do trzech medali. „Największy plon” wymaga 40 z 40 punktów zbioru, czyli wartości zbioru co najmniej 280 punktów. „Najbardziej ekologiczny ogród” wymaga 20 punktów z owadów i ptaków na koniec sezonu; 12 kwitnących kwater łąki i 2 drzewa dają na przykład 21. „Samowystarczalność” zbiera do 10 punktów: 2 za wodę deszczową, do 3 za stosowanie własnego kompostu, 2 za grządkę z własnego drewna, 1 za grządkę zrębkami, 1 za ściółkę z liści i 1 za kompost z liści; medal wymaga wszystkich 10 punktów. Okno wyniku wymienia trzy medale z wartością, celem i tekstem „Medal zdobyty” lub „Nie osiągnięto”. Medale nie zmieniają punktacji ani nagrody pieniężnej.
 

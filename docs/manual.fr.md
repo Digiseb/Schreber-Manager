@@ -152,7 +152,7 @@ Appuyez sur « Terminer la semaine » lorsque vous avez fini. Le jeu arrose et n
 
 Le rapport hebdomadaire liste ce qui s'est passé. Tous les résultats importants sont aussi annoncés par les lecteurs d'écran. Votre partie est enregistrée automatiquement dans le navigateur après chaque action.
 
-Après la semaine 52, la saison se termine et le résultat du concours s'ouvre automatiquement. Les parties sont :
+Après la semaine 52, la saison se termine et le résultat du concours s'ouvre automatiquement. En jeu libre, l'année de jardin suivante commence ensuite à la semaine 10 : la parcelle, les outils, les graines et le budget restent, tandis que les statistiques de l'année, la météo et les petites annonces repartent à zéro. Les campagnes s'arrêtent à leur échéance. Les parties sont :
 
 - Récolte : jusqu'à 40 points. Une valeur de récolte de 280 donne les 40 points complets.
 - Aménagement : jusqu'à 20 points grâce aux structures et aux plates-bandes surélevées.
@@ -161,7 +161,7 @@ Après la semaine 52, la saison se termine et le résultat du concours s'ouvre a
 
 Trois autres parcelles participent : la famille Ahrens, M. Petrov et Mme Yilmaz. Elles obtiennent entre environ 43 et 72 points. Si vous atteignez la première place, vous recevez 120 € de prix, la deuxième 60 €, la troisième 30 €. Avec au moins 55 points, vous obtenez une reconnaissance ; sinon, le comité voit encore beaucoup de travail.
 
-Une semaine est clôturée automatiquement dès que l’horloge dépasse le jour 7. Le rapport hebdomadaire apparaît alors. Après la semaine 52, la saison se termine automatiquement comme décrit.
+Une semaine est clôturée automatiquement dès que l’horloge dépasse le jour 7. Le rapport hebdomadaire apparaît alors. Après la semaine 52, la saison se termine automatiquement comme décrit ; en jeu libre, l'horloge continue ensuite à la semaine 10 de l'année suivante.
 
 En fin de saison, le comité décerne jusqu’à trois médailles. « Meilleur rendement » demande 40 points de récolte sur 40, soit une valeur de récolte d’au moins 280 points. « Jardin le plus écologique » demande 20 points d’insectes plus d’oiseaux en fin de saison ; 12 carrés de prairie en fleurs avec 2 arbres donnent par exemple 21. « Autonomie » réunit jusqu’à 10 points : 2 pour l’eau de pluie, jusqu’à 3 pour l’apport de ton propre compost, 2 pour une planche construite avec ton bois, 1 pour une planche avec copeaux, 1 pour le paillage de feuilles et 1 pour le compost de feuilles ; la médaille demande les 10 points. La fenêtre de résultat liste les trois médailles avec valeur, objectif et le texte « Médaille obtenue » ou « Non atteint ». Les médailles ne changent ni le score ni le prix.
 

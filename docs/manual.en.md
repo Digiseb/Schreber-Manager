@@ -163,7 +163,7 @@ Press "Finish week" when you are done. The game then waters and feeds the plants
 
 The weekly report lists what happened. All important results are also announced by screen readers. Your game is saved automatically in the browser after each action.
 
-After week 52 the season ends and the competition result opens automatically. The parts are:
+After week 52 the season ends and the competition result opens automatically. In free mode the next garden year then starts with week 10: plot, lodge, tools, seeds and budget stay, while year statistics, weather and classifieds start fresh. Campaigns end at their deadline. The parts are:
 
 - Harvest: up to 40 points. 280 harvest value gives the full 40 points.
 - Design: up to 20 points from structures and raised beds.
@@ -172,7 +172,7 @@ After week 52 the season ends and the competition result opens automatically. Th
 
 Three other plots take part: the Ahrens family, Mr Petrov and Mrs Yilmaz. They score between about 43 and 72 points. If you reach first place you receive 120 € prize money, second place 60 €, third place 30 €. With at least 55 points you earn recognition; otherwise the board still sees a lot of work.
 
-A week is resolved automatically as soon as the clock passes day 7. The weekly report then appears. After week 52 the season ends automatically as described.
+A week is resolved automatically as soon as the clock passes day 7. The weekly report then appears. After week 52 the season ends automatically as described; in free mode the clock then continues in week 10 of the next year.
 
 At the end of the season the board awards up to three medals. Most yield needs 40 of 40 harvest points, which takes a harvest value of at least 280 points. Most ecological garden needs 20 points from insects plus birds at the end of the season; 12 blooming meadow tiles with 2 trees, for example, give 21. Self-sufficiency collects up to 10 points: 2 for rainwater supply, up to 3 for applying your own compost, 2 for a bed built with own wood, 1 for a bed built with wood chips, 1 for leaf mulch and 1 for compost made from leaves; the medal needs all 10 points. The result window lists all three medals with value, target and the text “Medal earned” or “Not reached”. Medals do not change the score or the prize money.
 
