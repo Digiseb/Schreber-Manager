@@ -1,3 +1,6 @@
 # Lokale Prüf-Artefakte (Screenshots, Exportdateien)
 test-artifacts/
 site-dist/
+
+# Geteilter Backlog-Klon liegt lokal im Chat-Ordner, nicht im offiziellen Repository
+buffbacklog/

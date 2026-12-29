@@ -326,7 +326,7 @@
           <button type="button" class="btn btn-chip game-tab" id="tab-lodge" role="tab" aria-controls="view-lodge" aria-selected="false" tabindex="-1" data-main-view="lodge"><span aria-hidden="true">🏡</span> <span data-i18n="mainView.lodge"></span></button>
           <button type="button" class="btn btn-chip game-tab" id="tab-market" role="tab" aria-controls="view-market" aria-selected="false" tabindex="-1" data-main-view="market"><span aria-hidden="true">🛠️</span> <span data-i18n="mainView.market"></span></button>
           <button type="button" class="btn btn-chip game-tab" id="tab-plants" role="tab" aria-controls="view-plants" aria-selected="false" tabindex="-1" data-main-view="plants"><span aria-hidden="true">🌷</span> <span data-i18n="mainView.plants"></span></button>
-          <button type="button" class="btn btn-chip game-tab" id="tab-classifieds" role="tab" aria-controls="view-classifieds" aria-selected="false" tabindex="-1" data-main-view="classifieds"><span aria-hidden="true">📰</span> <span data-i18n="mainView.classifieds"></span></button>
+          <button type="button" class="btn btn-chip game-tab" id="tab-classifieds" role="tab" aria-controls="view-classifieds" aria-selected="false" tabindex="-1" data-main-view="classifieds"><span aria-hidden="true">📰</span> <span data-i18n="mainView.classifieds"></span> <span class="tab-badge" id="tab-classifieds-badge" data-i18n="classifieds.newBadge" hidden></span></button>
         </nav>
 
         <div class="game-views" id="game-views">
@@ -421,6 +421,11 @@
                 <div id="lodge-info" class="cycle-info"></div>
                 <div id="lodge-actions" class="cell-actions lodge-actions"></div>
               </div>
+              <div class="workbench-panel" id="workbench-panel" hidden>
+                <h3 class="classified-section-title" data-i18n="workbench.title"></h3>
+                <p class="hint" data-i18n="workbench.hint"></p>
+                <div id="workbench-tools" class="workbench-tools"></div>
+              </div>
             </section>
           </section>
 
@@ -431,6 +436,14 @@
                 <p class="hint" data-i18n="tools.hint"></p>
               </div>
               <div id="tool-info" class="tool-info shop-grid"></div>
+            </section>
+            <section class="shop-panel" aria-labelledby="insurance-title">
+              <div class="panel-head">
+                <h2 id="insurance-title" data-i18n="insurance.title"></h2>
+                <p class="hint" data-i18n="insurance.hint"></p>
+              </div>
+              <div id="insurance-list" class="insurance-grid"></div>
+              <p id="insurance-total" class="insurance-total"></p>
             </section>
           </section>
 
@@ -452,6 +465,8 @@
               </div>
               <h3 class="classified-section-title" data-i18n="classifieds.offersTitle"></h3>
               <div id="classified-list" class="classified-grid"></div>
+              <h3 class="classified-section-title classified-section" data-i18n="classifieds.requestsTitle"></h3>
+              <div id="classified-requests" class="classified-grid"></div>
               <h3 class="classified-section-title classified-section" data-i18n="classifieds.sellTitle"></h3>
               <div id="classified-sell" class="classified-sell"></div>
             </section>

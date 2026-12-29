@@ -6,7 +6,7 @@
 'use strict';
 
 var CACHE_VERSION = "1.0.0";
-var BUILD_STAMP = "2361efbeba3b";
+var BUILD_STAMP = "a7c5a193ea31";
 var PRECACHE = ["./","./index.html","./styles.css","./manifest.webmanifest","./dist/game.min.js","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png","./docs/manual.en.md","./locales/de.js","./docs/manual.de.md","./locales/fr.js","./docs/manual.fr.md","./locales/es.js","./docs/manual.es.md","./locales/it.js","./docs/manual.it.md","./locales/pl.js","./docs/manual.pl.md","./locales/tr.js","./docs/manual.tr.md","./locales/ru.js","./docs/manual.ru.md","./locales/ja.js","./docs/manual.ja.md","./locales/ar.js","./docs/manual.ar.md"];
 var CACHE_PREFIX = 'parzellen-profi-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION + '-' + BUILD_STAMP;

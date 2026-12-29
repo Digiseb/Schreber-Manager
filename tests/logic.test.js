@@ -154,7 +154,8 @@ test('Anbauzeiten und Anbauweisen werden geprüft', () => {
 });
 
 test('Fruchtwechsel-Warnung und Bodenfruchtbarkeit wirken', () => {
-  const state = newGame();
+  // Seed 7: keine Werkzeugdiebstähle in Woche 10–42, die Werkzeuge bleiben verfügbar.
+  const state = newGame({ seed: 7 });
   const idx = C.idxOf(0, 4);
   C.buildBed(state, idx, false);
   C.plantCrop(state, idx, 'radish', 'direct');
@@ -1497,6 +1498,33 @@ test('Kleinanzeigen: Angebote sind zufällig, deterministisch und wechseln pro W
   assert.equal(fresh.budget >= startBudget, true);
 });
 
+test('Kleinanzeigen: Resteinsätze, Ersparnis und Marke bei neuen Angeboten', () => {
+  assert.equal(C.toolRemainingUses('saw', 100), 200);
+  assert.equal(C.toolRemainingUses('saw', 40), 80);
+  assert.equal(C.toolRemainingUses('rake', 40), 200);
+  assert.equal(C.toolRemainingUses('mower', 14), 40);
+  assert.equal(C.toolRemainingUses('spade', 0), 0);
+  assert.equal(C.toolRemainingUses('unknown', 50), 0);
+  const offers = C.generateClassifieds(42, 10);
+  assert.equal(offers.seen, false);
+  for (const l of offers.listings.filter(x => x.type === 'tool')) {
+    const def = C.TOOLS[l.tool];
+    assert.ok(C.toolRemainingUses(l.tool, l.condition) >= 1);
+    assert.ok(def.newCost > l.price);
+    assert.ok(Math.round((def.newCost - l.price) * 100) / 100 > 0);
+  }
+  const state = newGame();
+  assert.equal(C.hasNewClassifieds(state), true);
+  assert.equal(C.markClassifiedsSeen(state).seen, true);
+  assert.equal(C.hasNewClassifieds(state), false);
+  const loaded = C.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(loaded.classifieds.seen, true);
+  assert.equal(C.hasNewClassifieds(loaded), false);
+  C.advanceWeek(state);
+  assert.equal(state.classifieds.seen, false);
+  assert.equal(C.hasNewClassifieds(state), true);
+});
+
 test('Kleinanzeigen kaufen: Gerät als Ersatz oder Erstausstattung, Spezialpflanze ins Saatgut', () => {
   const state = newGame();
   C.pauseClock(state);
@@ -1641,6 +1669,169 @@ test('Kleinanzeigen verkaufen: Geräte, Ersatzgeräte, Saatgut und Ernte bringen
   assert.deepEqual(oldLoaded.produce, {});
 });
 
+test('Kleinanzeigen: Ernte und Saatgut in Teilmengen verkaufen, Saatgut auch als ganze Charge', () => {
+  const state = newGame();
+  state.seeds.radish = 5;
+  let budget = state.budget;
+  const seedUnit = C.seedSellPrice('radish');
+  assert.equal(C.sellSeed(state, 'radish', 0).error, 'invalidAmount');
+  assert.equal(C.sellSeed(state, 'radish', 1.5).error, 'invalidAmount');
+  assert.equal(C.sellSeed(state, 'radish', 6).error, 'notEnoughToSell');
+  assert.equal(C.sellSeed(state, 'unknown', 1).error, 'unknown');
+  const seedPart = C.sellSeed(state, 'radish', 2);
+  assert.equal(seedPart.ok, true);
+  assert.equal(seedPart.kind, 'soldSeed');
+  assert.equal(seedPart.sold, 2);
+  assert.equal(seedPart.count, 3);
+  assert.equal(seedPart.cost, Math.round(seedUnit * 2 * 100) / 100);
+  assert.equal(C.seedCount(state, 'radish'), 3);
+  assert.equal(state.budget, Math.round((budget + seedPart.cost) * 100) / 100);
+  budget = state.budget;
+  const seedWhole = C.sellSeed(state, 'radish', 3);
+  assert.equal(seedWhole.ok, true);
+  assert.equal(seedWhole.sold, 3);
+  assert.equal(seedWhole.count, 0);
+  assert.equal(C.seedCount(state, 'radish'), 0);
+  assert.equal(state.seeds.radish, undefined);
+  assert.equal(state.budget, Math.round((budget + seedWhole.cost) * 100) / 100);
+  assert.equal(C.sellSeed(state, 'radish', 1).error, 'nothingToSell');
+
+  state.produce.radish = 5;
+  const produceUnit = C.producePrice('radish');
+  assert.equal(C.sellProduce(state, 'radish', 0).error, 'invalidAmount');
+  assert.equal(C.sellProduce(state, 'radish', -1).error, 'invalidAmount');
+  assert.equal(C.sellProduce(state, 'radish', 6).error, 'notEnoughToSell');
+  budget = state.budget;
+  const producePart = C.sellProduce(state, 'radish', 2);
+  assert.equal(producePart.ok, true);
+  assert.equal(producePart.kind, 'soldProduce');
+  assert.equal(producePart.units, 2);
+  assert.equal(producePart.left, 3);
+  assert.equal(producePart.cost, Math.round(produceUnit * 2 * 100) / 100);
+  assert.equal(state.produce.radish, 3);
+  assert.equal(state.budget, Math.round((budget + producePart.cost) * 100) / 100);
+  budget = state.budget;
+  const produceRest = C.sellProduce(state, 'radish');
+  assert.equal(produceRest.ok, true);
+  assert.equal(produceRest.units, 3);
+  assert.equal(produceRest.left, 0);
+  assert.equal(state.produce.radish, undefined);
+  assert.equal(state.budget, Math.round((budget + produceRest.cost) * 100) / 100);
+  assert.equal(C.sellProduce(state, 'radish', 1).error, 'nothingToSell');
+
+  // Auch krumme Erntemengen lassen sich teilen.
+  state.produce.carrot = 1.25;
+  const carrotPart = C.sellProduce(state, 'carrot', 0.5);
+  assert.equal(carrotPart.ok, true);
+  assert.equal(carrotPart.units, 0.5);
+  assert.equal(carrotPart.left, 0.75);
+  assert.equal(state.produce.carrot, 0.75);
+});
+
+test('Kleinanzeigen: jede Woche 1–2 befristete Gesuche zu besseren Preisen', () => {
+  for (let week = 1; week <= 52; week += 1) {
+    const offers = C.generateClassifieds(42, week);
+    assert.ok(Array.isArray(offers.requests));
+    assert.ok(offers.requests.length >= 1 && offers.requests.length <= 2);
+    const ids = {};
+    for (const r of offers.requests) {
+      assert.equal(r.done, false);
+      assert.equal(r.id, 'r' + week + '-' + (offers.requests.indexOf(r) + 1));
+      assert.equal(ids[r.id], undefined);
+      ids[r.id] = true;
+      if (r.type === 'produce') {
+        assert.ok(C.CROPS[r.target] || r.target === 'tree_apple' || r.target === 'tree_pear');
+        assert.ok(Number.isInteger(r.quantity) && r.quantity >= 1 && r.quantity <= 5);
+        const normal = Math.round(C.producePrice(r.target) * r.quantity * 100) / 100;
+        assert.ok(C.requestReward(r) > normal);
+      } else if (r.type === 'seed') {
+        assert.ok(C.CROPS[r.target]);
+        assert.ok(Number.isInteger(r.quantity) && r.quantity >= 1 && r.quantity <= 3);
+        const normal = Math.round(C.seedSellPrice(r.target) * r.quantity * 100) / 100;
+        assert.ok(C.requestReward(r) > normal);
+      } else {
+        assert.equal(r.type, 'tool');
+        assert.ok(C.TOOLS[r.tool]);
+        assert.ok(C.requestReward(r, 100, 'new') > C.toolSalePrice(r.tool, 100, 'new'));
+      }
+    }
+  }
+  assert.deepEqual(C.generateClassifieds(42, 7).requests, C.generateClassifieds(42, 7).requests);
+
+  const state = newGame();
+  const budget = state.budget;
+  state.classifieds.requests = [
+    { id: 'r10-1', type: 'produce', target: 'radish', quantity: 2, done: false },
+    { id: 'r10-2', type: 'seed', target: 'radish', quantity: 2, done: false },
+    { id: 'r10-3', type: 'tool', tool: 'spade', done: false }
+  ];
+  state.produce.radish = 3;
+  const produceReward = C.requestReward({ type: 'produce', target: 'radish', quantity: 2 });
+  assert.ok(produceReward > Math.round(C.producePrice('radish') * 2 * 100) / 100);
+  const produceFulfill = C.fulfillRequest(state, 'r10-1');
+  assert.equal(produceFulfill.ok, true);
+  assert.equal(produceFulfill.kind, 'request');
+  assert.equal(produceFulfill.requestType, 'produce');
+  assert.equal(produceFulfill.units, 2);
+  assert.equal(produceFulfill.cost, produceReward);
+  assert.equal(state.produce.radish, 1);
+  assert.equal(state.classifieds.requests[0].done, true);
+  assert.equal(state.budget, Math.round((budget + produceReward) * 100) / 100);
+  assert.equal(C.fulfillRequest(state, 'r10-1').error, 'requestGone');
+  assert.equal(C.fulfillRequest(state, 'r99-9').error, 'requestGone');
+
+  // Zu wenig Ware und pausiertes Spiel lehnen ab, ohne etwas zu verändern.
+  state.classifieds.requests.push({ id: 'r10-4', type: 'produce', target: 'carrot', quantity: 2, done: false });
+  assert.equal(C.fulfillRequest(state, 'r10-4').error, 'notEnoughToSell');
+  assert.equal(state.classifieds.requests[3].done, false);
+  state.classifieds.requests.push({ id: 'r10-5', type: 'seed', target: 'carrot', quantity: 1, done: false });
+  assert.equal(C.fulfillRequest(state, 'r10-5').error, 'notEnoughToSell');
+  state.clock.running = false;
+  assert.equal(C.fulfillRequest(state, 'r10-2').error, 'paused');
+  state.clock.running = true;
+
+  state.seeds.radish = 3;
+  const seedBudget = state.budget;
+  const seedReward = C.requestReward({ type: 'seed', target: 'radish', quantity: 2 });
+  assert.ok(seedReward > Math.round(C.seedSellPrice('radish') * 2 * 100) / 100);
+  const seedFulfill = C.fulfillRequest(state, 'r10-2');
+  assert.equal(seedFulfill.ok, true);
+  assert.equal(seedFulfill.requestType, 'seed');
+  assert.equal(seedFulfill.count, 2);
+  assert.equal(seedFulfill.cost, seedReward);
+  assert.equal(state.seeds.radish, 1);
+  assert.equal(state.budget, Math.round((seedBudget + seedReward) * 100) / 100);
+
+  // Ohne eigenes Werkzeug bleibt das Gesuch offen, mit Werkzeug gibt es den besseren Preis.
+  state.tools.spade = { owned: false, condition: 0, quality: null, broken: false };
+  assert.equal(C.fulfillRequest(state, 'r10-3').error, 'nothingToSell');
+  assert.equal(state.classifieds.requests[2].done, false);
+  state.tools.spade = { owned: true, condition: 85, quality: 'used', broken: false };
+  const toolBudget = state.budget;
+  const toolReward = C.requestReward({ type: 'tool', tool: 'spade' }, 85, 'used');
+  assert.ok(toolReward > C.toolSalePrice('spade', 85, 'used'));
+  const toolFulfill = C.fulfillRequest(state, 'r10-3');
+  assert.equal(toolFulfill.ok, true);
+  assert.equal(toolFulfill.requestType, 'tool');
+  assert.equal(toolFulfill.tool, 'spade');
+  assert.equal(toolFulfill.cost, toolReward);
+  assert.equal(state.tools.spade.owned, false);
+  assert.equal(state.budget, Math.round((toolBudget + toolReward) * 100) / 100);
+
+  // Speichern erhält die Gesuche, die nächste Woche bringt neue, alte sind weg.
+  const saved = JSON.parse(JSON.stringify(state));
+  const loaded = C.normalizeState(saved);
+  assert.deepEqual(loaded.classifieds.requests, state.classifieds.requests);
+  const oldIds = state.classifieds.requests.map(function (r) { return r.id; });
+  C.advanceWeek(state);
+  assert.equal(state.classifieds.week, state.week);
+  assert.ok(state.classifieds.requests.length >= 1 && state.classifieds.requests.length <= 2);
+  for (const r of state.classifieds.requests) {
+    assert.equal(oldIds.indexOf(r.id), -1);
+    assert.equal(r.done, false);
+  }
+});
+
 test('Pflanzenzustand: Steckling, Wachstum, Frucht klein und groß, reif, vertrocknet', () => {
   const state = newGame();
   const idx = C.idxOf(0, 4);
@@ -1712,7 +1903,8 @@ test('Pflanzenzustand: Steckling, Wachstum, Frucht klein und groß, reif, vertro
 });
 
 test('Vertrocknete Pflanze bleibt sichtbar, bis sie geräumt wird', () => {
-  const state = newGame();
+  // Seed 7: keine Werkzeugdiebstähle in Woche 10–42, die Werkzeuge bleiben verfügbar.
+  const state = newGame({ seed: 7 });
   const idx = C.idxOf(0, 4);
   C.buildBed(state, idx, false);
   C.plantCrop(state, idx, 'radish', 'direct');
@@ -2363,6 +2555,42 @@ test('Werkzeuge: Flachbeet gratis, Kauf nötig, gebraucht günstiger und kürzer
   assert.ok(newUses >= 60);
 });
 
+test('Ersatzgerät übernimmt bei Werkzeugbruch automatisch mit dem besten Zustand', () => {
+  const state = newGame();
+  state.tools.rake = { owned: true, condition: 0.1, quality: 'new', broken: false };
+  state.spares = [
+    { id: 'spade', condition: 90 },
+    { id: 'rake', condition: 30 },
+    { id: 'rake', condition: 65 },
+    { id: 'rake', condition: 15 }
+  ];
+  const bed = C.idxOf(0, 4);
+  assert.equal(C.buildBed(state, bed, false).ok, true);
+  const res = C.plantCrop(state, bed, 'radish', 'direct');
+  assert.equal(res.ok, true);
+  assert.equal(res.toolBroke, 'rake');
+  assert.equal(state.tools.rake.owned, true);
+  assert.equal(state.tools.rake.broken, false);
+  assert.equal(state.tools.rake.condition, 65);
+  assert.equal(state.tools.rake.quality, 'used');
+  assert.deepEqual(state.spares, [
+    { id: 'spade', condition: 90 },
+    { id: 'rake', condition: 30 },
+    { id: 'rake', condition: 15 }
+  ]);
+
+  // Ohne passendes Ersatzgerät bleibt das Werkzeug kaputt, fremde Ersatzgeräte bleiben liegen.
+  state.tools.rake.condition = 0.1;
+  state.spares = [{ id: 'spade', condition: 90 }];
+  const second = C.sowCover(state, C.idxOf(0, 6), 'meadow');
+  assert.equal(second.ok, true);
+  assert.equal(second.toolBroke, 'rake');
+  assert.equal(state.tools.rake.owned, false);
+  assert.equal(state.tools.rake.broken, true);
+  assert.deepEqual(state.spares, [{ id: 'spade', condition: 90 }]);
+  assert.equal(C.sowCover(state, C.idxOf(0, 6), 'meadow').error, 'toolBroken');
+});
+
 function placeCrop(state, idx, crop, method, health) {
   if (state.grid[idx].kind !== 'bed') {
     assert.equal(C.buildBed(state, idx, false).ok, true);
@@ -2751,6 +2979,64 @@ test('Laube: Werkbank lässt Werkzeuge langsamer verschleißen', () => {
   assert.equal(bench.tools.spade.condition, 99.81);
 });
 
+test('Werkbank: Werkzeuge aufarbeiten, auch kaputte', () => {
+  const state = newGame();
+  assert.equal(C.toolRepairCost('spade', 100), 0);
+  assert.equal(C.toolRepairCost('spade', 0), 7.2);
+  assert.equal(C.toolRepairCost('rake', 25), 3.6);
+  assert.equal(C.toolRepairCost('spade', 99), 0.5);
+  assert.equal(C.toolRepairCost('unknown', 0), 0);
+  assert.equal(C.repairTool(state, 'spade').error, 'noWorkbench');
+  assert.equal(C.repairTool(state, 'unknown').error, 'unknown');
+  assert.equal(C.buyLodgeItem(state, 'workbench').ok, true);
+
+  state.tools.spade.condition = 50;
+  const before = state.budget;
+  const worn = C.repairTool(state, 'spade');
+  assert.equal(worn.ok, true);
+  assert.equal(worn.kind, 'repairedTool');
+  assert.equal(worn.cost, 3.6);
+  assert.equal(worn.condition, 100);
+  assert.equal(state.tools.spade.owned, true);
+  assert.equal(state.tools.spade.quality, 'new');
+  assert.equal(state.tools.spade.condition, 100);
+  assert.equal(state.budget, Math.round((before - worn.cost) * 100) / 100);
+  assert.equal(C.repairTool(state, 'spade').error, 'toolFull');
+
+  // Ein kaputtes Werkzeug wird wieder einsatzbereit und behält seine Qualität.
+  state.tools.rake = { owned: false, condition: 0, quality: 'used', broken: true };
+  const brokenBefore = state.budget;
+  const fixed = C.repairTool(state, 'rake');
+  assert.equal(fixed.ok, true);
+  assert.equal(fixed.cost, 4.8);
+  assert.equal(state.tools.rake.owned, true);
+  assert.equal(state.tools.rake.broken, false);
+  assert.equal(state.tools.rake.condition, 100);
+  assert.equal(state.tools.rake.quality, 'used');
+  assert.equal(state.budget, Math.round((brokenBefore - fixed.cost) * 100) / 100);
+
+  // Verkauftes Werkzeug fehlt, zu wenig Geld blockiert, Pause sperrt.
+  assert.equal(C.sellTool(state, 'saw', null).ok, true);
+  assert.equal(C.repairTool(state, 'saw').error, 'toolMissing');
+  state.tools.wheelbarrow.condition = 40;
+  state.budget = 0.5;
+  assert.equal(C.repairTool(state, 'wheelbarrow').error, 'noMoney');
+  state.budget = 100;
+  C.pauseClock(state);
+  assert.equal(C.repairTool(state, 'wheelbarrow').error, 'paused');
+  C.setClockSpeed(state, C.SPEED_REALTIME);
+
+  // Ein kaputtes Werkzeug braucht für die Rückkehr einen freien Stellplatz.
+  const small = newGame({ lodgeKind: 'small' });
+  small.tools.spade.owned = false;
+  small.tools.mower.owned = false;
+  assert.equal(C.buyLodgeItem(small, 'workbench').ok, true);
+  small.tools.mower = { owned: false, condition: 0, quality: 'used', broken: true };
+  small.spares.push({ id: 'rake', condition: 30 });
+  assert.equal(C.lodgeUsedSlots(small), 6);
+  assert.equal(C.repairTool(small, 'mower').error, 'noLodgeSpace');
+});
+
 test('Laube: Couch erlaubt Ausruhen, heilt Pflanzen und blockiert Arbeit', () => {
   const state = newGame();
   assert.equal(C.toggleRest(state).error, 'noSofa');
@@ -3123,4 +3409,275 @@ test('Pflanzkalender: aktuelle Fenster, kommende Starts und Obstbäume', () => {
   assert.equal(week52.now[0].harvestIn, 38);
   assert.equal(week52.now[1].harvestIn, 37);
   assert.equal(week52.soon.length, 0);
+});
+
+test('Versicherungen: Monatsbeitrag, Schadenersatz und Kündigung', () => {
+  assert.deepEqual(C.INSURANCE, { storm: { monthly: 3 }, liability: { monthly: 2 }, theft: { monthly: 2 } });
+  assert.equal(C.INSURANCE_COVER, 0.8);
+  const state = newGame();
+  assert.deepEqual(state.insurance, { storm: false, liability: false, theft: false });
+
+  // Pause, Geld, unbekannte Police und Kündigung ohne Police werden abgelehnt.
+  state.clock.running = false;
+  assert.equal(C.buyInsurance(state, 'storm').error, 'paused');
+  state.clock.running = true;
+  assert.equal(C.buyInsurance(state, 'nope').error, 'unknown');
+  assert.equal(C.cancelInsurance(state, 'storm').error, 'insuranceNotActive');
+  const poor = newGame();
+  poor.budget = 2;
+  assert.equal(C.buyInsurance(poor, 'storm').error, 'noMoney');
+  assert.equal(poor.insurance.storm, false);
+
+  // Abschluss kostet sofort den Monatsbeitrag; ein zweiter Abschluss ist gesperrt.
+  const budget = state.budget;
+  const bought = C.buyInsurance(state, 'storm');
+  assert.equal(bought.ok, true);
+  assert.equal(bought.kind, 'insuranceBought');
+  assert.equal(bought.policy, 'storm');
+  assert.equal(bought.cost, 3);
+  assert.equal(state.insurance.storm, true);
+  assert.equal(state.budget, Math.round((budget - 3) * 100) / 100);
+  assert.equal(C.buyInsurance(state, 'storm').error, 'insuranceOwned');
+  assert.equal(C.insuranceMonthly(state), 3);
+
+  // Kündigung beendet den Schutz sofort; der Beitrag wird nicht erstattet.
+  const cancelled = C.cancelInsurance(state, 'storm');
+  assert.equal(cancelled.ok, true);
+  assert.equal(cancelled.kind, 'insuranceCancelled');
+  assert.equal(cancelled.policy, 'storm');
+  assert.equal(state.insurance.storm, false);
+  assert.equal(state.budget, Math.round((budget - 3) * 100) / 100);
+  assert.equal(C.cancelInsurance(state, 'storm').error, 'insuranceNotActive');
+  assert.equal(C.insuranceMonthly(state), 0);
+
+  // Alle drei Policen kosten 7 € im Monat; abgebucht wird nur alle vier Wochen.
+  const renew = newGame();
+  assert.equal(C.buyInsurance(renew, 'storm').ok, true);
+  assert.equal(C.buyInsurance(renew, 'liability').ok, true);
+  assert.equal(C.buyInsurance(renew, 'theft').ok, true);
+  assert.equal(C.insuranceMonthly(renew), 7);
+  assert.equal(renew.budget, 655 - 7);
+  const beforeDue = C.advanceWeek(renew);
+  assert.equal(beforeDue.insuranceCost, 0);
+  assert.equal(renew.week, 11);
+  renew.week = 13;
+  renew.weather = C.weatherFor(renew.seed, 13);
+  assert.equal(C.isInsuranceDueWeek(renew), false);
+  const due = C.advanceWeek(renew);
+  assert.equal(renew.week, 14);
+  assert.equal(C.isInsuranceDueWeek(renew), true);
+  assert.equal(due.insuranceCost, 7);
+  assert.deepEqual(renew.insurance, { storm: true, liability: true, theft: true });
+
+  // Reicht das Budget am Monatswechsel nicht, läuft die Police aus und meldet das im Bericht.
+  let lapse = null;
+  for (let seed = 1; seed <= 40 && !lapse; seed += 1) {
+    const s = C.createGame({ seed: seed, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+    s.tools = C.starterTools('new');
+    s.week = 13;
+    s.weather = C.weatherFor(seed, 13);
+    s.classifieds = C.generateClassifieds(seed, 13);
+    s.budget = 3;
+    assert.equal(C.buyInsurance(s, 'storm').ok, true);
+    s.budget = 1;
+    const rep = C.advanceWeek(s);
+    if (rep.events.some(function (e) { return e.code === 'insurance_lapsed'; })) {
+      lapse = { state: s, report: rep };
+    }
+  }
+  assert.ok(lapse, 'kein Auslaufen der Police gefunden');
+  assert.equal(lapse.state.insurance.storm, false);
+  assert.equal(lapse.report.insuranceCost, 0);
+  assert.equal(lapse.report.events.find(function (e) { return e.code === 'insurance_lapsed'; }).policy, 'storm');
+
+  // Hilfsfunktion: eine Woche mit oder ohne Policen spielen.
+  function runWeek(seed, week, policies) {
+    const s = C.createGame({ seed: seed, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+    s.tools = C.starterTools('new');
+    s.week = week;
+    s.weather = C.weatherFor(seed, week);
+    s.budget = 500;
+    s.classifieds = C.generateClassifieds(seed, week);
+    for (const policy of policies || []) {
+      assert.equal(C.buyInsurance(s, policy).ok, true);
+    }
+    return { state: s, report: C.advanceWeek(s) };
+  }
+  function findIncident(codes) {
+    for (let seed = 1; seed <= 30; seed += 1) {
+      for (let week = 10; week <= 51; week += 1) {
+        const plain = runWeek(seed, week, []);
+        const ev = plain.report.events.find(function (e) { return codes.indexOf(e.code) >= 0; });
+        if (ev) {
+          return { seed: seed, week: week, plain: plain, event: ev };
+        }
+      }
+    }
+    return null;
+  }
+  function insuredEvent(hit, policy, code) {
+    const res = runWeek(hit.seed, hit.week, [policy]);
+    const ev = res.report.events.find(function (e) { return e.code === code; });
+    const claim = res.report.events.find(function (e) { return e.code === 'insurance_claim'; });
+    return { state: res.state, report: res.report, event: ev, claim: claim };
+  }
+
+  // Sturmschaden an Laube, Gewächshaus oder Gerät: Laubenschutz erstattet 80 %.
+  const stormHit = findIncident(['storm_lodge', 'storm_greenhouse', 'storm_equipment']);
+  assert.ok(stormHit, 'kein Sturmschaden gefunden');
+  assert.equal(stormHit.event.claim, 0);
+  assert.equal(stormHit.plain.report.events.some(function (e) { return e.code === 'insurance_claim'; }), false);
+  const stormIns = insuredEvent(stormHit, 'storm', stormHit.event.code);
+  const stormCover = Math.round(stormIns.event.amount * C.INSURANCE_COVER * 100) / 100;
+  assert.equal(stormIns.event.claim, stormCover);
+  assert.ok(stormCover > 0);
+  assert.equal(stormIns.claim.policy, 'storm');
+  assert.equal(stormIns.claim.amount, stormCover);
+  const stormDue = C.isInsuranceDueWeek({ week: stormHit.week + 1, startWeek: stormHit.plain.state.startWeek }) ? 3 : 0;
+  assert.equal(stormIns.report.insuranceCost, stormDue);
+  assert.equal(
+    Math.round((stormIns.state.budget - stormHit.plain.state.budget) * 100) / 100,
+    Math.round((stormCover - 3 - stormDue) * 100) / 100
+  );
+
+  // Haftungsfall am Nachbargrundstück: Gartenhaftpflicht erstattet 80 %.
+  const liabilityHit = findIncident(['liability_damage']);
+  assert.ok(liabilityHit, 'kein Haftungsfall gefunden');
+  assert.equal(liabilityHit.event.claim, 0);
+  const liabilityIns = insuredEvent(liabilityHit, 'liability', 'liability_damage');
+  const liabilityCover = Math.round(liabilityIns.event.amount * C.INSURANCE_COVER * 100) / 100;
+  assert.equal(liabilityIns.event.claim, liabilityCover);
+  assert.equal(liabilityIns.claim.policy, 'liability');
+  const liabilityDue = C.isInsuranceDueWeek({ week: liabilityHit.week + 1, startWeek: liabilityHit.plain.state.startWeek }) ? 2 : 0;
+  assert.equal(liabilityIns.report.insuranceCost, liabilityDue);
+  assert.equal(
+    Math.round((liabilityIns.state.budget - liabilityHit.plain.state.budget) * 100) / 100,
+    Math.round((liabilityCover - 2 - liabilityDue) * 100) / 100
+  );
+
+  // Diebstahl eines Werkzeugs: Werkzeug- und Diebstahlschutz erstattet 80 % des Gebrauchtpreises.
+  const theftHit = findIncident(['tool_stolen']);
+  assert.ok(theftHit, 'kein Werkzeugdiebstahl gefunden');
+  assert.equal(theftHit.plain.state.tools[theftHit.event.tool].owned, false);
+  const theftIns = insuredEvent(theftHit, 'theft', 'tool_stolen');
+  assert.equal(theftIns.event.tool, theftHit.event.tool);
+  const theftCover = Math.round(C.TOOLS[theftIns.event.tool].usedCost * C.INSURANCE_COVER * 100) / 100;
+  assert.equal(theftIns.event.claim, theftCover);
+  assert.equal(theftIns.claim.policy, 'theft');
+  assert.equal(theftIns.state.tools[theftIns.event.tool].owned, false);
+  const theftDue = C.isInsuranceDueWeek({ week: theftHit.week + 1, startWeek: theftHit.plain.state.startWeek }) ? 2 : 0;
+  assert.equal(theftIns.report.insuranceCost, theftDue);
+  assert.equal(
+    Math.round((theftIns.state.budget - theftHit.plain.state.budget) * 100) / 100,
+    Math.round((theftCover - 2 - theftDue) * 100) / 100
+  );
+
+  // Bruch bei 0 % Zustand: Werkzeug- und Diebstahlschutz erstattet 80 % des Gebrauchtpreises.
+  const breakPlain = newGame();
+  const breakInsured = newGame();
+  breakPlain.tools.spade.condition = 0.1;
+  breakInsured.tools.spade.condition = 0.1;
+  assert.equal(C.buyInsurance(breakInsured, 'theft').ok, true);
+  const breakCell = grassCells(breakPlain).filter(function (i) { return !breakPlain.grid[i].cover; })[0];
+  const bedPlain = C.buildBed(breakPlain, breakCell, false);
+  const bedInsured = C.buildBed(breakInsured, breakCell, false);
+  assert.equal(bedPlain.ok, true);
+  assert.equal(bedInsured.ok, true);
+  assert.equal(bedPlain.toolBroke, 'spade');
+  assert.equal(bedInsured.toolBroke, 'spade');
+  assert.equal(breakPlain.tools.spade.broken, true);
+  assert.equal(breakInsured.tools.spade.broken, true);
+  assert.equal(breakPlain.tools.spade.claim || 0, 0);
+  const breakCover = Math.round(C.TOOLS.spade.usedCost * C.INSURANCE_COVER * 100) / 100;
+  assert.equal(breakInsured.tools.spade.claim, breakCover);
+  assert.equal(
+    Math.round((breakInsured.budget - breakPlain.budget) * 100) / 100,
+    Math.round((breakCover - 2) * 100) / 100
+  );
+
+  // Speichern und Laden erhalten die Policen; alte Stände starten ohne Versicherung.
+  const saved = JSON.parse(JSON.stringify(breakInsured));
+  const loaded = C.normalizeState(saved);
+  assert.deepEqual(loaded.insurance, { storm: false, liability: false, theft: true });
+  assert.equal(loaded.tools.spade.broken, true);
+  const legacy = JSON.parse(JSON.stringify(breakInsured));
+  delete legacy.insurance;
+  assert.deepEqual(C.normalizeState(legacy).insurance, { storm: false, liability: false, theft: false });
+});
+
+test('Alte freie Stände ohne erste-Woche-Führung und ohne Werkzeug erhalten gebrauchtes Werkzeug', () => {
+  // Save from an older build: free game, no firstWeek field, tools never bought.
+  const fresh = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  const old = JSON.parse(JSON.stringify(fresh));
+  delete old.firstWeek;
+  const restored = C.normalizeState(old);
+  for (const id of Object.keys(C.TOOLS)) {
+    assert.equal(restored.tools[id].owned, true, id);
+    assert.equal(restored.tools[id].quality, 'used');
+    assert.equal(restored.tools[id].condition, C.USED_TOOL_CONDITION);
+  }
+  restored.clock.hour = 15;
+  const res = C.buildBed(restored, C.idxOf(0, 4), false);
+  assert.equal(res.ok, true);
+  assert.equal(res.cost, 0);
+
+  // A current save with the guide and without bought tools stays without tools.
+  const current = C.normalizeState(JSON.parse(JSON.stringify(fresh)));
+  assert.equal(current.tools.spade.owned, false);
+  assert.equal(current.firstWeek.active, true);
+
+  // A save without a tools field keeps its used starter tools, even without firstWeek.
+  const noTools = JSON.parse(JSON.stringify(fresh));
+  delete noTools.firstWeek;
+  delete noTools.tools;
+  assert.equal(C.normalizeState(noTools).tools.spade.owned, true);
+  assert.equal(C.normalizeState(noTools).tools.spade.quality, 'used');
+});
+
+test('Werkzeugdiebstahl: passendes Ersatzgerät übernimmt wie bei Bruch', () => {
+  let hit = null;
+  for (let seed = 1; seed <= 30 && !hit; seed += 1) {
+    for (let week = 10; week <= 51 && !hit; week += 1) {
+      const s = C.createGame({ seed: seed, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+      s.tools = C.starterTools('new');
+      s.spares = Object.keys(C.TOOLS).map(function (id) { return { id: id, condition: 55 }; });
+      s.week = week;
+      s.weather = C.weatherFor(seed, week);
+      s.budget = 500;
+      s.classifieds = C.generateClassifieds(seed, week);
+      const rep = C.advanceWeek(s);
+      const ev = rep.events.find(function (e) { return e.code === 'tool_stolen'; });
+      if (ev) {
+        hit = { seed: seed, week: week, state: s, event: ev };
+      }
+    }
+  }
+  assert.ok(hit, 'kein Werkzeugdiebstahl gefunden');
+  assert.equal(hit.event.spare, true);
+  assert.equal(hit.event.spareCondition, 55);
+  assert.equal(hit.event.claim, 0);
+  assert.equal(hit.state.tools[hit.event.tool].owned, true);
+  assert.equal(hit.state.tools[hit.event.tool].quality, 'used');
+  assert.equal(hit.state.tools[hit.event.tool].condition, 55);
+  assert.equal(hit.state.spares.length, Object.keys(C.TOOLS).length - 1);
+  assert.equal(hit.state.spares.some(function (sp) { return sp.id === hit.event.tool; }), false);
+
+  // Without a matching spare the tool is gone and building a bed reports the missing spade.
+  const plain = C.createGame({ seed: hit.seed, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  plain.tools = C.starterTools('new');
+  plain.week = hit.week;
+  plain.weather = C.weatherFor(hit.seed, hit.week);
+  plain.budget = 500;
+  plain.classifieds = C.generateClassifieds(hit.seed, hit.week);
+  const rep = C.advanceWeek(plain);
+  const ev = rep.events.find(function (e) { return e.code === 'tool_stolen'; });
+  assert.equal(ev.tool, hit.event.tool);
+  assert.equal(ev.spare, undefined);
+  assert.equal(plain.tools[ev.tool].owned, false);
+  if (ev.tool === 'spade') {
+    plain.clock.hour = 15;
+    const bed = C.buildBed(plain, C.idxOf(0, 4), false);
+    assert.equal(bed.error, 'toolMissing');
+    assert.equal(bed.tool, 'spade');
+  }
 });

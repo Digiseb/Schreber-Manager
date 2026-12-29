@@ -790,6 +790,17 @@
     }
     var wanted = MAIN_VIEWS.indexOf(view) >= 0 ? view : 'garden';
     ui.mainView = wanted;
+    if (wanted === 'classifieds') {
+      var cdata = Core.ensureClassifieds(state);
+      if (cdata && !cdata.seen) {
+        Core.markClassifiedsSeen(state);
+        autosave();
+      }
+    }
+    var badge = byId('tab-classifieds-badge');
+    if (badge) {
+      badge.hidden = !Core.hasNewClassifieds(state);
+    }
     var tabs = document.querySelectorAll('#game-tabs button[data-main-view]');
     for (var i = 0; i < tabs.length; i += 1) {
       var selected = tabs[i].dataset.mainView === wanted;
@@ -890,10 +901,16 @@
     } else if (res.kind === 'soldTool') {
       msg = t('status.soldTool', { tool: t('tool.' + res.tool), cost: I18n.formatMoney(res.cost) });
     } else if (res.kind === 'soldSeed') {
-      msg = t('status.soldSeed', { crop: t('crop.' + res.crop), cost: I18n.formatMoney(res.cost) });
+      msg = t('status.soldSeeds', { crop: t('crop.' + res.crop), count: I18n.formatNumber(res.sold), cost: I18n.formatMoney(res.cost) });
     } else if (res.kind === 'soldProduce') {
       var soldCropName = res.crop === 'tree_apple' || res.crop === 'tree_pear' ? t('structure.' + res.crop) : t('crop.' + res.crop);
       msg = t('status.soldProduce', { crop: soldCropName, units: I18n.formatNumber(res.units), cost: I18n.formatMoney(res.cost) });
+    } else if (res.kind === 'request') {
+      msg = t('status.requestFulfilled', { cost: I18n.formatMoney(res.cost) });
+    } else if (res.kind === 'insuranceBought') {
+      msg = t('status.insuranceBought', { policy: t('insurance.' + res.policy), cost: I18n.formatMoney(res.cost) });
+    } else if (res.kind === 'insuranceCancelled') {
+      msg = t('status.insuranceCancelled', { policy: t('insurance.' + res.policy) });
     } else if (res.kind === 'bed') {
       msg = t('status.builtBed', { bed: t(res.raised ? 'bed.raised' : 'bed.flat'), cell: cell });
     } else if (res.kind === 'structure') {
@@ -914,6 +931,8 @@
       msg = t('status.lodgeExpanded', { area: I18n.formatNumber(res.area) });
     } else if (res.kind === 'lodgeItem') {
       msg = t('status.boughtLodgeItem', { item: t('lodge.item.' + res.item) });
+    } else if (res.kind === 'repairedTool') {
+      msg = t('status.repairedTool', { tool: t('tool.' + res.tool), cost: I18n.formatMoney(res.cost), percent: I18n.formatNumber(res.condition) });
     } else if (res.kind === 'restStarted') {
       msg = t('status.restStarted');
     } else if (res.kind === 'restStopped') {
@@ -967,7 +986,15 @@
       msg += ' ' + t('status.noiseWarning');
     }
     if (res.toolBroke) {
-      msg += ' ' + t('status.brokeTool', { tool: t('tool.' + res.toolBroke) });
+      var brokeTool = state.tools && state.tools[res.toolBroke];
+      if (brokeTool && brokeTool.owned) {
+        msg += ' ' + t('status.replacedTool', { tool: t('tool.' + res.toolBroke), percent: I18n.formatNumber(Math.round(brokeTool.condition)) });
+      } else {
+        msg += ' ' + t('status.brokeTool', { tool: t('tool.' + res.toolBroke) });
+      }
+      if (brokeTool && brokeTool.claim > 0) {
+        msg += ' ' + t('status.insuranceBreakClaim', { policy: t('insurance.theft'), amount: I18n.formatMoney(brokeTool.claim) });
+      }
     }
     return msg;
   }
@@ -1650,6 +1677,22 @@
         handleLodgeAction(lodgeBtn.dataset.lodgeAction);
         return;
       }
+      var repairBtn = event.target.closest ? event.target.closest('button[data-tool-repair]') : null;
+      if (repairBtn && !repairBtn.disabled && state) {
+        var repairUndo = captureUndo();
+        var repairRes = Core.repairTool(state, repairBtn.dataset.toolRepair);
+        if (!repairRes.ok) {
+          var repairErr = t('error.' + repairRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: repairRes.tool ? t('tool.' + repairRes.tool) : '' });
+          setStatus(repairErr);
+          announce(repairErr);
+          return;
+        }
+        var repairMsg = successMessage(repairRes, ui.selected === null ? 0 : ui.selected);
+        armUndo(repairUndo);
+        refreshGame();
+        commit(repairMsg);
+        return;
+      }
       var toolBtn = event.target.closest ? event.target.closest('button[data-tool-buy]') : null;
       if (toolBtn && !toolBtn.disabled && state) {
         var undoDraft = captureUndo();
@@ -1682,21 +1725,49 @@
         commit(seedMsg);
         return;
       }
-      var classifiedBtn = event.target.closest ? event.target.closest('button[data-classified-buy], button[data-sell-tool], button[data-sell-spare], button[data-sell-seed], button[data-sell-produce]') : null;
+      var insuranceBtn = event.target.closest ? event.target.closest('button[data-insurance-buy], button[data-insurance-cancel]') : null;
+      if (insuranceBtn && !insuranceBtn.disabled && state) {
+        var insuranceUndo = captureUndo();
+        var insuranceRes = insuranceBtn.dataset.insuranceBuy
+          ? Core.buyInsurance(state, insuranceBtn.dataset.insuranceBuy)
+          : Core.cancelInsurance(state, insuranceBtn.dataset.insuranceCancel);
+        if (!insuranceRes.ok) {
+          var insuranceErr = t('error.' + insuranceRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES });
+          setStatus(insuranceErr);
+          announce(insuranceErr);
+          return;
+        }
+        var insuranceMsg = successMessage(insuranceRes, ui.selected === null ? 0 : ui.selected);
+        armUndo(insuranceUndo);
+        refreshGame();
+        commit(insuranceMsg);
+        return;
+      }
+      var classifiedBtn = event.target.closest ? event.target.closest('button[data-classified-buy], button[data-fulfill-request], button[data-sell-tool], button[data-sell-spare], button[data-sell-seed], button[data-sell-seed-all], button[data-sell-produce], button[data-sell-produce-all]') : null;
       if (classifiedBtn && !classifiedBtn.disabled && state) {
         var classifiedUndo = captureUndo();
         var cds = classifiedBtn.dataset;
         var classifiedRes;
-        if (cds.classifiedBuy) {
+        if (cds.fulfillRequest) {
+          classifiedRes = Core.fulfillRequest(state, cds.fulfillRequest);
+        } else if (cds.classifiedBuy) {
           classifiedRes = Core.buyClassified(state, cds.classifiedBuy);
         } else if (cds.sellTool) {
           classifiedRes = Core.sellTool(state, cds.sellTool, null);
         } else if (cds.sellSpare !== undefined) {
           classifiedRes = Core.sellTool(state, null, Number(cds.sellSpare));
+        } else if (cds.sellSeedAll) {
+          classifiedRes = Core.sellSeed(state, cds.sellSeedAll, Core.seedCount(state, cds.sellSeedAll));
         } else if (cds.sellSeed) {
-          classifiedRes = Core.sellSeed(state, cds.sellSeed);
+          var seedRow = classifiedBtn.closest ? classifiedBtn.closest('.sell-row') : null;
+          var seedInput = seedRow ? seedRow.querySelector('input[data-seed-amount]') : null;
+          classifiedRes = Core.sellSeed(state, cds.sellSeed, seedInput ? Number(seedInput.value) : 1);
+        } else if (cds.sellProduceAll) {
+          classifiedRes = Core.sellProduce(state, cds.sellProduceAll);
         } else {
-          classifiedRes = Core.sellProduce(state, cds.sellProduce);
+          var produceRow = classifiedBtn.closest ? classifiedBtn.closest('.sell-row') : null;
+          var produceInput = produceRow ? produceRow.querySelector('input[data-produce-amount]') : null;
+          classifiedRes = Core.sellProduce(state, cds.sellProduce, produceInput ? Number(produceInput.value) : NaN);
         }
         if (!classifiedRes.ok) {
           var classifiedErr = t('error.' + classifiedRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: classifiedRes.tool ? t('tool.' + classifiedRes.tool) : '', crop: classifiedRes.crop ? t('crop.' + classifiedRes.crop) : '' });

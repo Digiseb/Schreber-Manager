@@ -129,6 +129,21 @@
     return null;
   }
 
+  // Index of the matching spare with the highest condition, or -1.
+  function bestSpareIndex(state, id) {
+    if (!state || !Array.isArray(state.spares)) {
+      return -1;
+    }
+    var best = -1;
+    for (var i = 0; i < state.spares.length; i += 1) {
+      var spare = state.spares[i];
+      if (spare && spare.id === id && isFiniteNumber(spare.condition) && (best < 0 || spare.condition > state.spares[best].condition)) {
+        best = i;
+      }
+    }
+    return best;
+  }
+
   function wearTools(state, ids) {
     var broke = null;
     if (!state.tools) {
@@ -144,9 +159,21 @@
       var wear = def.wear * (lodgeInterior(state).workbench ? 0.75 : 1);
       t.condition = round2(Math.max(0, t.condition - wear));
       if (t.condition <= 0) {
-        t.owned = false;
-        t.broken = true;
-        t.condition = 0;
+        var claim = 0;
+        if (insuranceActive(state, 'theft')) {
+          claim = round2(def.usedCost * INSURANCE_COVER);
+          state.budget = round2(state.budget + claim);
+        }
+        var spareIndex = bestSpareIndex(state, id);
+        if (spareIndex >= 0) {
+          var spare = sparesOf(state).splice(spareIndex, 1)[0];
+          state.tools[id] = { owned: true, condition: spare.condition, quality: 'used', broken: false, claim: claim };
+        } else {
+          t.owned = false;
+          t.broken = true;
+          t.condition = 0;
+          t.claim = claim;
+        }
         if (!broke) {
           broke = id;
         }
@@ -208,6 +235,58 @@
     spend(state, def.cost, false);
     interior[itemId] = true;
     return { ok: true, kind: 'lodgeItem', item: itemId, cost: def.cost, used: lodgeUsedSlots(state), slots: lodgeFloorSlots(state) };
+  }
+
+  // Cost to restore a tool to 100 % condition at the workbench: 40 % of the
+  // new price for the missing condition, at least 0.50 €.
+  function toolRepairCost(toolId, condition) {
+    var def = TOOLS[toolId];
+    if (!def) {
+      return 0;
+    }
+    var cond = clamp(isFiniteNumber(condition) ? condition : 0, 0, 100);
+    var missing = 100 - cond;
+    if (missing <= 0) {
+      return 0;
+    }
+    return Math.max(0.5, round2(def.newCost * 0.4 * missing / 100));
+  }
+
+  function repairTool(state, toolId) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = TOOLS[toolId];
+    if (!def) {
+      return fail('unknown');
+    }
+    if (!state.lodge || !lodgeInterior(state).workbench) {
+      return fail('noWorkbench');
+    }
+    if (!state.tools) {
+      state.tools = emptyTools();
+    }
+    var ts = state.tools[toolId];
+    if (!ts || (!ts.owned && !ts.broken)) {
+      return fail('toolMissing');
+    }
+    if (ts.owned && ts.condition >= 100) {
+      return fail('toolFull');
+    }
+    var condition = ts.owned ? ts.condition : 0;
+    var cost = toolRepairCost(toolId, condition);
+    // A broken tool was not counted as owned, so it needs a free floor slot again.
+    if (!ts.owned && lodgeUsedSlots(state, 1, null) > lodgeFloorSlots(state)) {
+      return fail('noLodgeSpace');
+    }
+    if (!canAfford(state, cost)) {
+      return fail('noMoney');
+    }
+    spend(state, cost, false);
+    var quality = ts.quality === 'new' ? 'new' : 'used';
+    state.tools[toolId] = { owned: true, condition: 100, quality: quality, broken: false };
+    return { ok: true, kind: 'repairedTool', tool: toolId, cost: cost, condition: 100, quality: quality };
   }
 
   // Next free rectangle for a shed extension (up to 24 m²). Adds one 8 m²
@@ -882,6 +961,7 @@
       seeds: {},
       produce: {},
       spares: [],
+      insurance: { storm: false, liability: false, theft: false },
       classifieds: generateClassifieds(seed, startWeek),
       garden: { insects: 0, birds: 0 },
       snails: 0,
@@ -3146,6 +3226,209 @@
 
   var MAX_SPARE_TOOLS = 12;
 
+  // Insurance policies sold in the hardware store. The premium is due once a
+  // month; a month is BUDGET_PERIOD_WEEKS weeks, like the monthly budget.
+  var INSURANCE = {
+    storm: { monthly: 3 },
+    liability: { monthly: 2 },
+    theft: { monthly: 2 }
+  };
+  // Share of a covered loss that the insurance pays back.
+  var INSURANCE_COVER = 0.8;
+
+  function insuranceOf(state) {
+    if (!state.insurance || typeof state.insurance !== 'object') {
+      state.insurance = { storm: false, liability: false, theft: false };
+    }
+    return state.insurance;
+  }
+
+  function insuranceActive(state, policy) {
+    return Boolean(INSURANCE[policy] && state && state.insurance && state.insurance[policy]);
+  }
+
+  // Sum of all active monthly premiums.
+  function insuranceMonthly(state) {
+    var total = 0;
+    var ids = Object.keys(INSURANCE);
+    for (var i = 0; i < ids.length; i += 1) {
+      if (insuranceActive(state, ids[i])) {
+        total += INSURANCE[ids[i]].monthly;
+      }
+    }
+    return round2(total);
+  }
+
+  // Week changes in which the monthly premium is due (same rhythm as the
+  // monthly budget).
+  function isInsuranceDueWeek(state) {
+    return state.week > state.startWeek && (state.week - state.startWeek) % BUDGET_PERIOD_WEEKS === 0;
+  }
+
+  // Book a policy: the first monthly premium is paid right away for the
+  // current month. Every month change renews it until the player cancels.
+  function buyInsurance(state, policy) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = INSURANCE[policy];
+    if (!def) {
+      return fail('unknown');
+    }
+    var ins = insuranceOf(state);
+    if (ins[policy]) {
+      return fail('insuranceOwned');
+    }
+    if (!canAfford(state, def.monthly)) {
+      return fail('noMoney');
+    }
+    spend(state, def.monthly, false);
+    ins[policy] = true;
+    return { ok: true, kind: 'insuranceBought', policy: policy, cost: def.monthly };
+  }
+
+  // Cancel a policy at any time. The premium for the current month is not refunded.
+  function cancelInsurance(state, policy) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    if (!INSURANCE[policy]) {
+      return fail('unknown');
+    }
+    var ins = insuranceOf(state);
+    if (!ins[policy]) {
+      return fail('insuranceNotActive');
+    }
+    ins[policy] = false;
+    return { ok: true, kind: 'insuranceCancelled', policy: policy };
+  }
+
+  // Deduct a loss from the budget. An active policy for this risk pays back
+  // INSURANCE_COVER of it, so only the rest is charged.
+  function applyInsuranceLoss(state, policy, code, cost, events, extra) {
+    var claim = insuranceActive(state, policy) ? round2(cost * INSURANCE_COVER) : 0;
+    var net = round2(cost - claim);
+    state.budget = round2(Math.max(0, state.budget - net));
+    if (state.stats) {
+      state.stats.spentGarden = round2((state.stats.spentGarden || 0) + net);
+      state.stats.spentTotal = round2((state.stats.spentTotal || 0) + net);
+    }
+    var ev = extra || {};
+    ev.code = code;
+    ev.amount = cost;
+    ev.claim = claim;
+    events.push(ev);
+    if (claim > 0) {
+      events.push({ code: 'insurance_claim', policy: policy, amount: claim });
+    }
+  }
+
+  // Storm weeks can damage the lodge, the greenhouse or a tool.
+  function resolveStormDamage(state, events) {
+    if (!state.weather || state.weather.type !== 'storm') {
+      return;
+    }
+    var week = state.week;
+    if (rand(state.seed, week * 131 + 9001, 1) >= 0.7) {
+      return;
+    }
+    var targets = ['lodge'];
+    if (countStructures(state, 'greenhouse') > 0) {
+      targets.push('greenhouse');
+    }
+    var hasTool = false;
+    var toolIds = Object.keys(TOOLS);
+    for (var i = 0; i < toolIds.length; i += 1) {
+      if (state.tools && state.tools[toolIds[i]] && state.tools[toolIds[i]].owned) {
+        hasTool = true;
+      }
+    }
+    if (hasTool) {
+      targets.push('equipment');
+    }
+    var pick = Math.floor(rand(state.seed, week * 131 + 9001, 2) * targets.length);
+    var target = targets[clamp(pick, 0, targets.length - 1)];
+    var cost = target === 'lodge' ? 16 : (target === 'greenhouse' ? 28 : 10);
+    applyInsuranceLoss(state, 'storm', 'storm_' + target, cost, events, {});
+  }
+
+  // A branch or tree from the plot can damage the neighbour's plot.
+  function resolveLiability(state, events) {
+    var week = state.week;
+    if (rand(state.seed, week * 149 + 9201, 1) >= 0.12) {
+      return;
+    }
+    applyInsuranceLoss(state, 'liability', 'liability_damage', 16, events, {});
+  }
+
+  // A random owned tool can be stolen from the plot.
+  function resolveTheft(state, events) {
+    var week = state.week;
+    if (rand(state.seed, week * 139 + 9101, 1) >= 0.08) {
+      return;
+    }
+    var owned = [];
+    var toolIds = Object.keys(TOOLS);
+    for (var i = 0; i < toolIds.length; i += 1) {
+      var tid = toolIds[i];
+      if (state.tools && state.tools[tid] && state.tools[tid].owned) {
+        owned.push(tid);
+      }
+    }
+    if (!owned.length) {
+      return;
+    }
+    var tool = owned[Math.floor(rand(state.seed, week * 139 + 9101, 2) * owned.length) % owned.length];
+    var ts = state.tools[tool];
+    var def = TOOLS[tool];
+    var claim = insuranceActive(state, 'theft') ? round2(def.usedCost * INSURANCE_COVER) : 0;
+    if (claim > 0) {
+      state.budget = round2(state.budget + claim);
+    }
+    var ev = { code: 'tool_stolen', tool: tool, claim: claim };
+    // A matching spare from the lodge takes over, like a tool that broke.
+    var spareIndex = bestSpareIndex(state, tool);
+    if (spareIndex >= 0) {
+      var spare = sparesOf(state).splice(spareIndex, 1)[0];
+      state.tools[tool] = { owned: true, condition: spare.condition, quality: 'used', broken: false };
+      ev.spare = true;
+      ev.spareCondition = spare.condition;
+    } else {
+      ts.owned = false;
+      ts.condition = 0;
+      ts.quality = null;
+      ts.broken = false;
+    }
+    events.push(ev);
+    if (claim > 0) {
+      events.push({ code: 'insurance_claim', policy: 'theft', amount: claim });
+    }
+  }
+
+  // Charge the monthly premiums at a due week change. A policy that cannot
+  // be paid lapses.
+  function renewInsurance(state, events) {
+    var total = 0;
+    var ids = Object.keys(INSURANCE);
+    for (var i = 0; i < ids.length; i += 1) {
+      var id = ids[i];
+      if (!insuranceActive(state, id)) {
+        continue;
+      }
+      var cost = INSURANCE[id].monthly;
+      if (!canAfford(state, cost)) {
+        state.insurance[id] = false;
+        events.push({ code: 'insurance_lapsed', policy: id });
+        continue;
+      }
+      spend(state, cost, false);
+      total += cost;
+    }
+    return round2(total);
+  }
+
   function produceOf(state) {
     if (!state.produce || typeof state.produce !== 'object') {
       state.produce = {};
@@ -3182,6 +3465,19 @@
     var base = quality === 'new' ? def.newCost : def.usedCost;
     var cond = clamp(isFiniteNumber(condition) ? condition : 0, 0, 100);
     return Math.max(0.5, round2(base * (0.25 + 0.75 * cond / 100) * 0.45));
+  }
+
+  // Expected number of jobs until the tool breaks at this condition.
+  function toolRemainingUses(toolId, condition) {
+    var def = TOOLS[toolId];
+    if (!def || !def.wear) {
+      return 0;
+    }
+    var cond = clamp(isFiniteNumber(condition) ? condition : 0, 0, 100);
+    if (cond <= 0) {
+      return 0;
+    }
+    return Math.max(1, Math.ceil(cond / def.wear - 1e-9));
   }
 
   function generateClassifieds(seed, week) {
@@ -3227,17 +3523,74 @@
         listings.push({ id: 'c' + week + '-' + serial, type: 'plant', crop: specialId, quantity: quantity, price: round2(unit * quantity), sold: false });
       }
     }
-    return { week: week, listings: listings };
+    return { week: week, listings: listings, requests: generateRequests(seed, week), seen: false };
+  }
+
+  // 1–2 limited requests per week: better price for harvest, seed or a tool.
+  var REQUEST_BONUS = 0.5;
+
+  function generateRequests(seed, week) {
+    var requests = [];
+    var count = 1 + Math.floor(rand(seed, week * 71 + 7900, 1) * 2);
+    var produceIds = Object.keys(CROPS).concat(['tree_apple', 'tree_pear']);
+    var seedIds = Object.keys(CROPS);
+    var toolIds = Object.keys(TOOLS);
+    for (var i = 0; i < count; i += 1) {
+      var roll = rand(seed, week * 73 + 8000, i + 1);
+      var type = roll < 1 / 3 ? 'produce' : (roll < 2 / 3 ? 'seed' : 'tool');
+      if (type === 'produce') {
+        var pIndex = Math.floor(rand(seed, week * 79 + 8100, i + 1) * produceIds.length);
+        var pQty = 1 + Math.floor(rand(seed, week * 83 + 8200, i + 1) * 5);
+        requests.push({ id: 'r' + week + '-' + (i + 1), type: 'produce', target: produceIds[pIndex], quantity: pQty, done: false });
+      } else if (type === 'seed') {
+        var sIndex = Math.floor(rand(seed, week * 89 + 8300, i + 1) * seedIds.length);
+        var sQty = 1 + Math.floor(rand(seed, week * 97 + 8400, i + 1) * 3);
+        requests.push({ id: 'r' + week + '-' + (i + 1), type: 'seed', target: seedIds[sIndex], quantity: sQty, done: false });
+      } else {
+        var tIndex = Math.floor(rand(seed, week * 101 + 8500, i + 1) * toolIds.length);
+        requests.push({ id: 'r' + week + '-' + (i + 1), type: 'tool', tool: toolIds[tIndex], done: false });
+      }
+    }
+    return requests;
+  }
+
+  function requestReward(request, condition, quality) {
+    if (!request) {
+      return 0;
+    }
+    if (request.type === 'produce') {
+      return round2(producePrice(request.target) * request.quantity * (1 + REQUEST_BONUS));
+    }
+    if (request.type === 'seed') {
+      return round2(seedSellPrice(request.target) * request.quantity * (1 + REQUEST_BONUS));
+    }
+    if (request.type === 'tool') {
+      return round2(toolSalePrice(request.tool, condition, quality) * (1 + REQUEST_BONUS));
+    }
+    return 0;
   }
 
   function ensureClassifieds(state) {
     if (!state) {
       return null;
     }
-    if (!state.classifieds || state.classifieds.week !== state.week || !Array.isArray(state.classifieds.listings) || !state.classifieds.listings.length) {
+    if (!state.classifieds || state.classifieds.week !== state.week || !Array.isArray(state.classifieds.listings) || !state.classifieds.listings.length || !Array.isArray(state.classifieds.requests)) {
       state.classifieds = generateClassifieds(state.seed, state.week);
     }
     return state.classifieds;
+  }
+
+  function markClassifiedsSeen(state) {
+    var data = ensureClassifieds(state);
+    if (data) {
+      data.seen = true;
+    }
+    return data;
+  }
+
+  function hasNewClassifieds(state) {
+    var data = ensureClassifieds(state);
+    return Boolean(data && !data.seen);
   }
 
   function normalizeClassifieds(raw, seed, week) {
@@ -3265,7 +3618,30 @@
     if (!list.length) {
       return generateClassifieds(seed, week);
     }
-    return { week: week, listings: list };
+    var requests = [];
+    var seenRequests = {};
+    if (Array.isArray(raw.requests)) {
+      for (var r = 0; r < raw.requests.length; r += 1) {
+        var rq = raw.requests[r];
+        if (!rq || typeof rq !== 'object' || typeof rq.id !== 'string' || !rq.id || seenRequests[rq.id] || seen[rq.id]) {
+          continue;
+        }
+        if (rq.type === 'produce' && (CROPS[rq.target] || rq.target === 'tree_apple' || rq.target === 'tree_pear') && isFiniteNumber(rq.quantity)) {
+          seenRequests[rq.id] = true;
+          requests.push({ id: rq.id, type: 'produce', target: rq.target, quantity: clamp(Math.round(rq.quantity), 1, 20), done: Boolean(rq.done) });
+        } else if (rq.type === 'seed' && CROPS[rq.target] && isFiniteNumber(rq.quantity)) {
+          seenRequests[rq.id] = true;
+          requests.push({ id: rq.id, type: 'seed', target: rq.target, quantity: clamp(Math.round(rq.quantity), 1, 20), done: Boolean(rq.done) });
+        } else if (rq.type === 'tool' && TOOLS[rq.tool]) {
+          seenRequests[rq.id] = true;
+          requests.push({ id: rq.id, type: 'tool', tool: rq.tool, done: Boolean(rq.done) });
+        }
+      }
+    }
+    if (!requests.length) {
+      requests = generateRequests(seed, week);
+    }
+    return { week: week, listings: list, requests: requests, seen: Boolean(raw.seen) };
   }
 
   function findClassified(state, listingId) {
@@ -3336,6 +3712,76 @@
     return fail('unknown');
   }
 
+  function findRequest(state, requestId) {
+    ensureClassifieds(state);
+    var list = state.classifieds.requests || [];
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].id === requestId) {
+        return list[i];
+      }
+    }
+    return null;
+  }
+
+  function fulfillRequest(state, requestId) {
+    var blocked = requireRunning(state);
+    if (blocked) {
+      return blocked;
+    }
+    var request = findRequest(state, requestId);
+    if (!request || request.done) {
+      return fail('requestGone');
+    }
+    if (request.type === 'produce') {
+      var produce = produceOf(state);
+      var stock = isFiniteNumber(produce[request.target]) ? produce[request.target] : 0;
+      if (stock + 1e-9 < request.quantity) {
+        return fail('notEnoughToSell');
+      }
+      var reward = requestReward(request);
+      var left = round2(stock - request.quantity);
+      if (left > 0) {
+        produce[request.target] = left;
+      } else {
+        delete produce[request.target];
+      }
+      state.budget = round2(state.budget + reward);
+      request.done = true;
+      return { ok: true, kind: 'request', requestType: 'produce', crop: request.target, units: request.quantity, cost: reward };
+    }
+    if (request.type === 'seed') {
+      var have = seedCount(state, request.target);
+      if (have < request.quantity) {
+        return fail('notEnoughToSell');
+      }
+      var seedReward = requestReward(request);
+      var seedLeft = have - request.quantity;
+      if (seedLeft > 0) {
+        seedsOf(state)[request.target] = seedLeft;
+      } else {
+        delete seedsOf(state)[request.target];
+      }
+      state.budget = round2(state.budget + seedReward);
+      request.done = true;
+      return { ok: true, kind: 'request', requestType: 'seed', crop: request.target, count: request.quantity, cost: seedReward };
+    }
+    if (request.type === 'tool') {
+      var ts = state.tools && state.tools[request.tool];
+      if (!TOOLS[request.tool] || !ts || !ts.owned) {
+        return fail('nothingToSell');
+      }
+      var toolReward = requestReward(request, ts.condition, ts.quality);
+      ts.owned = false;
+      ts.condition = 0;
+      ts.quality = null;
+      ts.broken = false;
+      state.budget = round2(state.budget + toolReward);
+      request.done = true;
+      return { ok: true, kind: 'request', requestType: 'tool', tool: request.tool, cost: toolReward };
+    }
+    return fail('unknown');
+  }
+
   function sellTool(state, toolId, spareIndex) {
     var blocked = requireRunning(state);
     if (blocked) {
@@ -3367,7 +3813,7 @@
     return { ok: true, kind: 'soldTool', tool: toolId, cost: cost, condition: condition };
   }
 
-  function sellSeed(state, cropId) {
+  function sellSeed(state, cropId, count) {
     var blocked = requireRunning(state);
     if (blocked) {
       return blocked;
@@ -3379,18 +3825,25 @@
     if (have < 1) {
       return fail('nothingToSell');
     }
-    var cost = seedSellPrice(cropId);
-    var left = have - 1;
+    var qty = count === undefined || count === null ? 1 : count;
+    if (!isFiniteNumber(qty) || !isInt(qty) || qty < 1) {
+      return fail('invalidAmount');
+    }
+    if (qty > have) {
+      return fail('notEnoughToSell');
+    }
+    var cost = round2(seedSellPrice(cropId) * qty);
+    var left = have - qty;
     if (left > 0) {
       seedsOf(state)[cropId] = left;
     } else {
       delete seedsOf(state)[cropId];
     }
     state.budget = round2(state.budget + cost);
-    return { ok: true, kind: 'soldSeed', crop: cropId, cost: cost, count: left };
+    return { ok: true, kind: 'soldSeed', crop: cropId, cost: cost, count: left, sold: qty };
   }
 
-  function sellProduce(state, cropId) {
+  function sellProduce(state, cropId, amount) {
     var blocked = requireRunning(state);
     if (blocked) {
       return blocked;
@@ -3399,14 +3852,38 @@
       return fail('unknown');
     }
     var produce = produceOf(state);
-    var units = isFiniteNumber(produce[cropId]) ? produce[cropId] : 0;
-    if (units <= 0) {
+    var stock = isFiniteNumber(produce[cropId]) ? produce[cropId] : 0;
+    if (stock <= 0) {
       return fail('nothingToSell');
     }
+    var units;
+    if (amount === undefined || amount === null) {
+      units = stock;
+    } else {
+      if (!isFiniteNumber(amount) || amount <= 0) {
+        return fail('invalidAmount');
+      }
+      units = round2(amount);
+      if (units <= 0) {
+        return fail('invalidAmount');
+      }
+      if (units > stock + 1e-9) {
+        return fail('notEnoughToSell');
+      }
+      if (units > stock) {
+        units = stock;
+      }
+    }
+    units = round2(units);
     var cost = round2(producePrice(cropId) * units);
-    delete produce[cropId];
+    var left = round2(stock - units);
+    if (left > 0) {
+      produce[cropId] = left;
+    } else {
+      delete produce[cropId];
+    }
     state.budget = round2(state.budget + cost);
-    return { ok: true, kind: 'soldProduce', crop: cropId, units: round2(units), cost: cost };
+    return { ok: true, kind: 'soldProduce', crop: cropId, units: units, cost: cost, left: left > 0 ? left : 0 };
   }
 
   // Insects come from blooming meadow, flowering lawn, flower beds and the pond.
@@ -4518,6 +4995,9 @@
     for (var fe = 0; fe < frostEvents.length; fe += 1) {
       events.push(frostEvents[fe]);
     }
+    resolveStormDamage(state, events);
+    resolveLiability(state, events);
+    resolveTheft(state, events);
     if (countStructures(state, 'compost') > 0) {
       state.compost = Math.min(MAX_COMPOST, state.compost + 1);
     }
@@ -4566,6 +5046,7 @@
         newWeek: resolvedWeek,
         newWeather: resolvedWeather,
         monthlyGrant: 0,
+        insuranceCost: 0,
         firstWeek: firstWeekResult,
         campaign: campaignResult.campaign,
         result: campaignResult
@@ -4591,6 +5072,7 @@
         newWeek: resolvedWeek,
         newWeather: resolvedWeather,
         monthlyGrant: 0,
+        insuranceCost: 0,
         firstWeek: firstWeekResult,
         result: result
       };
@@ -4598,6 +5080,7 @@
     state.week += 1;
     state.weather = weatherFor(state.seed, state.week);
     state.classifieds = generateClassifieds(state.seed, state.week);
+    var insuranceCost = isInsuranceDueWeek(state) ? renewInsurance(state, events) : 0;
     var rainCollected = collectRain(state);
     state.weekRain = rainCollected;
     var monthlyGrant = 0;
@@ -4623,6 +5106,7 @@
       newWeek: state.week,
       newWeather: weatherSnapshot(state.weather),
       monthlyGrant: monthlyGrant,
+      insuranceCost: insuranceCost,
       firstWeek: firstWeekResult
     };
   }
@@ -4757,6 +5241,7 @@
       seeds: {},
       produce: {},
       spares: [],
+      insurance: { storm: false, liability: false, theft: false },
       garden: { insects: 0, birds: 0 },
       snails: 0,
       weekRain: 0,
@@ -4777,6 +5262,12 @@
       result: null
     };
     base.classifieds = normalizeClassifieds(raw.classifieds, base.seed, base.week);
+    if (raw.insurance && typeof raw.insurance === 'object') {
+      var insIds = Object.keys(INSURANCE);
+      for (var ii = 0; ii < insIds.length; ii += 1) {
+        base.insurance[insIds[ii]] = Boolean(raw.insurance[insIds[ii]]);
+      }
+    }
     var w = raw.weather;
     if (w && WEATHER[w.type] && isFiniteNumber(w.rain) && isFiniteNumber(w.temp)) {
       var computed = weatherFor(Math.floor(raw.seed), raw.week);
@@ -5106,6 +5597,7 @@
     }
     if (raw.tools && typeof raw.tools === 'object') {
       var toolIds = Object.keys(TOOLS);
+      var anyToolOwned = false;
       for (var ti = 0; ti < toolIds.length; ti += 1) {
         var tid = toolIds[ti];
         var tr = raw.tools[tid];
@@ -5117,6 +5609,14 @@
           quality: towned ? (tr.quality === 'used' ? 'used' : 'new') : null,
           broken: !towned && Boolean(tr && tr.broken)
         };
+        if (towned) {
+          anyToolOwned = true;
+        }
+      }
+      // Old free saves from before the first-week guide (no firstWeek field)
+      // that never bought a tool get used starter tools, so beds stay possible.
+      if (!anyToolOwned && !campaign && !firstWeekRaw) {
+        base.tools = starterTools('used');
       }
     }
     return base;
@@ -5355,6 +5855,8 @@
     buildBed: buildBed,
     bedBaseCost: bedBaseCost,
     buyTool: buyTool,
+    toolRepairCost: toolRepairCost,
+    repairTool: repairTool,
     emptyTools: emptyTools,
     starterTools: starterTools,
     countStructures: countStructures,
@@ -5373,7 +5875,20 @@
     sellTool: sellTool,
     sellSeed: sellSeed,
     sellProduce: sellProduce,
+    fulfillRequest: fulfillRequest,
+    requestReward: requestReward,
+    REQUEST_BONUS: REQUEST_BONUS,
+    INSURANCE: INSURANCE,
+    INSURANCE_COVER: INSURANCE_COVER,
+    insuranceActive: insuranceActive,
+    insuranceMonthly: insuranceMonthly,
+    isInsuranceDueWeek: isInsuranceDueWeek,
+    buyInsurance: buyInsurance,
+    cancelInsurance: cancelInsurance,
     toolSalePrice: toolSalePrice,
+    toolRemainingUses: toolRemainingUses,
+    markClassifiedsSeen: markClassifiedsSeen,
+    hasNewClassifieds: hasNewClassifieds,
     seedSellPrice: seedSellPrice,
     producePrice: producePrice,
     produceOf: produceOf,

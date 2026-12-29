@@ -1929,6 +1929,52 @@
     }
   }
 
+  function renderInsurance(state) {
+    var box = document.getElementById('insurance-list');
+    if (!box) {
+      return;
+    }
+    clear(box);
+    if (!state) {
+      return;
+    }
+    var running = state.clock && state.clock.running && !state.finished;
+    var ids = Object.keys(Core.INSURANCE);
+    for (var i = 0; i < ids.length; i += 1) {
+      var id = ids[i];
+      var def = Core.INSURANCE[id];
+      var active = Core.insuranceActive(state, id);
+      var name = t('insurance.' + id);
+      var card = el('article', 'insurance-card' + (active ? ' is-active' : ''));
+      var head = el('div', 'insurance-head');
+      head.appendChild(el('h3', 'insurance-name', name));
+      head.appendChild(el('span', 'insurance-tag' + (active ? ' is-active' : ''), t(active ? 'insurance.active' : 'insurance.inactive')));
+      card.appendChild(head);
+      card.appendChild(el('p', 'insurance-desc', t('insurance.desc.' + id)));
+      var foot = el('div', 'insurance-foot');
+      foot.appendChild(el('span', 'insurance-price', t('insurance.monthly', { cost: money(def.monthly) })));
+      var btn;
+      if (active) {
+        btn = el('button', 'btn btn-secondary btn-small insurance-btn', t('insurance.cancel'));
+        btn.dataset.insuranceCancel = id;
+        btn.setAttribute('aria-label', t('insurance.cancelAria', { policy: name }));
+      } else {
+        btn = el('button', 'btn btn-primary btn-small insurance-btn', t('insurance.buy', { cost: money(def.monthly) }));
+        btn.dataset.insuranceBuy = id;
+        btn.setAttribute('aria-label', t('insurance.buyAria', { policy: name, cost: money(def.monthly) }));
+      }
+      btn.type = 'button';
+      btn.disabled = !running;
+      foot.appendChild(btn);
+      card.appendChild(foot);
+      box.appendChild(card);
+    }
+    var totalEl = document.getElementById('insurance-total');
+    if (totalEl) {
+      totalEl.textContent = t('insurance.total', { cost: money(Core.insuranceMonthly(state)) });
+    }
+  }
+
   function renderPlantShop(state) {
     var box = document.getElementById('plant-shop');
     if (!box) {
@@ -1982,12 +2028,16 @@
 
   function renderClassifieds(state) {
     var listBox = document.getElementById('classified-list');
+    var requestsBox = document.getElementById('classified-requests');
     var sellBox = document.getElementById('classified-sell');
     if (!listBox || !sellBox || !state) {
       return;
     }
     clear(listBox);
     clear(sellBox);
+    if (requestsBox) {
+      clear(requestsBox);
+    }
     var running = state.clock && state.clock.running && !state.finished;
     var data = Core.ensureClassifieds(state);
     var active = [];
@@ -2025,6 +2075,15 @@
         meta.appendChild(el('span', 'classified-sub', t('classifieds.seedCount', { count: I18n.formatNumber(listing.quantity || 1) })));
       }
       card.appendChild(meta);
+      if (isTool) {
+        var saving = Math.max(0, Math.round((def.newCost - listing.price) * 100) / 100);
+        var usesLeft = Core.toolRemainingUses(listing.tool, listing.condition);
+        var details = el('div', 'classified-details');
+        details.appendChild(el('span', 'classified-detail', t('classifieds.newPrice', { cost: money(def.newCost) })));
+        details.appendChild(el('span', 'classified-detail is-saving', t('classifieds.saving', { amount: money(saving) })));
+        details.appendChild(el('span', 'classified-detail', t('classifieds.usesLeft', { count: I18n.formatNumber(usesLeft) })));
+        card.appendChild(details);
+      }
       var buy = el('button', 'btn btn-primary btn-small classified-buy', t('plantShop.buy', { cost: money(listing.price) }));
       buy.type = 'button';
       buy.dataset.classifiedBuy = listing.id;
@@ -2032,6 +2091,78 @@
       buy.setAttribute('aria-label', t('classifieds.buyAria', { item: itemName, cost: money(listing.price) }));
       card.appendChild(buy);
       listBox.appendChild(card);
+    }
+
+    if (requestsBox) {
+      var requests = data.requests || [];
+      var activeRequests = 0;
+      for (var ri = 0; ri < requests.length; ri += 1) {
+        var request = requests[ri];
+        if (request.done) {
+          continue;
+        }
+        var isProduceReq = request.type === 'produce' && (Core.CROPS[request.target] || request.target === 'tree_apple' || request.target === 'tree_pear');
+        var isSeedReq = request.type === 'seed' && Core.CROPS[request.target];
+        var isToolReq = request.type === 'tool' && Core.TOOLS[request.tool];
+        if (!isProduceReq && !isSeedReq && !isToolReq) {
+          continue;
+        }
+        var reqName = '';
+        var reqTitle = '';
+        var reqIcon = '';
+        if (isProduceReq) {
+          reqName = classifiedProduceName(request.target);
+          reqTitle = t('classifieds.requestProduce', { units: I18n.formatNumber(request.quantity), crop: reqName });
+          reqIcon = Core.CROPS[request.target] ? Core.CROPS[request.target].icon : (request.target === 'tree_apple' ? '🍎' : '🍐');
+        } else if (isSeedReq) {
+          reqName = t('crop.' + request.target);
+          reqTitle = t('classifieds.requestSeed', { count: I18n.formatNumber(request.quantity), crop: reqName });
+          reqIcon = Core.CROPS[request.target].icon;
+        } else {
+          reqName = t('tool.' + request.tool);
+          reqTitle = t('classifieds.requestTool', { tool: reqName });
+          reqIcon = Core.TOOLS[request.tool].icon;
+        }
+        activeRequests += 1;
+        var reqCard = el('article', 'classified-card classified-card-request');
+        var reqHead = el('div', 'classified-head');
+        var reqIco = el('span', 'classified-icon', reqIcon);
+        reqIco.setAttribute('aria-hidden', 'true');
+        reqHead.appendChild(reqIco);
+        reqHead.appendChild(el('h3', 'classified-name', reqTitle));
+        reqCard.appendChild(reqHead);
+        var reqMeta = el('div', 'classified-meta');
+        reqMeta.appendChild(el('span', 'classified-tag is-bonus', t('classifieds.requestBonus', { percent: I18n.formatNumber(Math.round(Core.REQUEST_BONUS * 100)) })));
+        reqMeta.appendChild(el('span', 'classified-sub', t('classifieds.requestExpires')));
+        reqCard.appendChild(reqMeta);
+        if (isToolReq) {
+          var ownedTool = state.tools && state.tools[request.tool] && state.tools[request.tool].owned;
+          if (ownedTool) {
+            var toolTs = state.tools[request.tool];
+            var toolReward = Core.requestReward(request, toolTs.condition, toolTs.quality);
+            var toolFulfillBtn = el('button', 'btn btn-primary btn-small classified-fulfill', t('classifieds.fulfill', { cost: money(toolReward) }));
+            toolFulfillBtn.type = 'button';
+            toolFulfillBtn.dataset.fulfillRequest = request.id;
+            toolFulfillBtn.disabled = !running;
+            toolFulfillBtn.setAttribute('aria-label', t('classifieds.fulfillAria', { item: reqName, cost: money(toolReward) }));
+            reqCard.appendChild(toolFulfillBtn);
+          } else {
+            reqCard.appendChild(el('p', 'hint classified-need', t('classifieds.requestToolNeeded')));
+          }
+        } else {
+          var reqReward = Core.requestReward(request);
+          var fulfillBtn = el('button', 'btn btn-primary btn-small classified-fulfill', t('classifieds.fulfill', { cost: money(reqReward) }));
+          fulfillBtn.type = 'button';
+          fulfillBtn.dataset.fulfillRequest = request.id;
+          fulfillBtn.disabled = !running;
+          fulfillBtn.setAttribute('aria-label', t('classifieds.fulfillAria', { item: reqName, cost: money(reqReward) }));
+          reqCard.appendChild(fulfillBtn);
+        }
+        requestsBox.appendChild(reqCard);
+      }
+      if (!activeRequests) {
+        requestsBox.appendChild(el('p', 'hint classified-empty', t('classifieds.requestsEmpty')));
+      }
     }
 
     var sellCount = 0;
@@ -2102,17 +2233,35 @@
       if (count < 1 || !Core.CROPS[cid]) {
         continue;
       }
+      var seedName = t('crop.' + cid);
+      var seedUnitPrice = Core.seedSellPrice(cid);
       var seedRow = el('div', 'sell-row');
       var seedMain = el('div', 'sell-row-main');
-      seedMain.appendChild(el('span', 'sell-row-name', t('crop.' + cid)));
-      seedMain.appendChild(el('span', 'sell-row-sub', t('classifieds.seedStock', { count: I18n.formatNumber(count) })));
+      seedMain.appendChild(el('span', 'sell-row-name', seedName));
+      seedMain.appendChild(el('span', 'sell-row-sub', t('classifieds.seedStock', { count: I18n.formatNumber(count) }) + ' · ' + t('classifieds.seedPriceEach', { price: money(seedUnitPrice) })));
       seedRow.appendChild(seedMain);
       var seedAct = el('div', 'sell-row-actions');
-      var seedBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellSeed', { cost: money(Core.seedSellPrice(cid)) }));
+      var seedInput = el('input', 'sell-amount-input');
+      seedInput.type = 'number';
+      seedInput.min = '1';
+      seedInput.max = String(count);
+      seedInput.step = '1';
+      seedInput.value = '1';
+      seedInput.inputMode = 'numeric';
+      seedInput.disabled = !running;
+      seedInput.dataset.seedAmount = cid;
+      seedInput.setAttribute('aria-label', t('classifieds.amountAria', { item: seedName }));
+      seedAct.appendChild(seedInput);
+      var seedBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellAmount'));
       seedBtn.type = 'button';
       seedBtn.dataset.sellSeed = cid;
       seedBtn.disabled = !running;
       seedAct.appendChild(seedBtn);
+      var seedAllBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellProduceAll', { cost: money(Math.round(seedUnitPrice * count * 100) / 100) }));
+      seedAllBtn.type = 'button';
+      seedAllBtn.dataset.sellSeedAll = cid;
+      seedAllBtn.disabled = !running;
+      seedAct.appendChild(seedAllBtn);
       seedRow.appendChild(seedAct);
       seedGroup.appendChild(seedRow);
       seedRows += 1;
@@ -2135,17 +2284,34 @@
         continue;
       }
       var total = Math.round(unitPrice * units * 100) / 100;
+      var pName = classifiedProduceName(pid);
       var pRow = el('div', 'sell-row');
       var pMain = el('div', 'sell-row-main');
-      pMain.appendChild(el('span', 'sell-row-name', classifiedProduceName(pid)));
-      pMain.appendChild(el('span', 'sell-row-sub', t('classifieds.produceStock', { units: I18n.formatNumber(units) })));
+      pMain.appendChild(el('span', 'sell-row-name', pName));
+      pMain.appendChild(el('span', 'sell-row-sub', t('classifieds.produceStock', { units: I18n.formatNumber(units) }) + ' · ' + t('classifieds.producePriceEach', { price: money(unitPrice) })));
       pRow.appendChild(pMain);
       var pAct = el('div', 'sell-row-actions');
-      var pBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellProduceAll', { cost: money(total) }));
+      var pInput = el('input', 'sell-amount-input');
+      pInput.type = 'number';
+      pInput.min = '0.01';
+      pInput.max = String(units);
+      pInput.step = 'any';
+      pInput.value = String(units >= 1 ? 1 : units);
+      pInput.inputMode = 'decimal';
+      pInput.disabled = !running;
+      pInput.dataset.produceAmount = pid;
+      pInput.setAttribute('aria-label', t('classifieds.amountAria', { item: pName }));
+      pAct.appendChild(pInput);
+      var pBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellAmount'));
       pBtn.type = 'button';
       pBtn.dataset.sellProduce = pid;
       pBtn.disabled = !running;
       pAct.appendChild(pBtn);
+      var pAllBtn = el('button', 'btn btn-chip btn-small', t('classifieds.sellProduceAll', { cost: money(total) }));
+      pAllBtn.type = 'button';
+      pAllBtn.dataset.sellProduceAll = pid;
+      pAllBtn.disabled = !running;
+      pAct.appendChild(pAllBtn);
       pRow.appendChild(pAct);
       produceGroup.appendChild(pRow);
       produceRows += 1;
@@ -2203,6 +2369,46 @@
     }
     if (interior.sofa) {
       actions.appendChild(lodgeButton('btn-rest-sofa', t(lodge.resting ? 'action.endRest' : 'action.startRest'), 'rest', Boolean(state.finished)));
+    }
+    var benchPanel = document.getElementById('workbench-panel');
+    var benchTools = document.getElementById('workbench-tools');
+    if (benchPanel && benchTools) {
+      clear(benchTools);
+      var hasBench = Boolean(interior.workbench);
+      benchPanel.hidden = !hasBench;
+      if (hasBench) {
+        var repairRows = 0;
+        var repairIds = Object.keys(Core.TOOLS);
+        for (var ri = 0; ri < repairIds.length; ri += 1) {
+          var rid = repairIds[ri];
+          var rts = state.tools ? state.tools[rid] : null;
+          if (!rts || (!rts.owned && !rts.broken)) {
+            continue;
+          }
+          if (rts.owned && rts.condition >= 100) {
+            continue;
+          }
+          var rName = t('tool.' + rid);
+          var rCost = Core.toolRepairCost(rid, rts.owned ? rts.condition : 0);
+          var rRow = el('div', 'sell-row');
+          var rMain = el('div', 'sell-row-main');
+          rMain.appendChild(el('span', 'sell-row-name', rName));
+          rMain.appendChild(el('span', 'sell-row-sub', rts.owned ? t('tool.condition', { percent: I18n.formatNumber(Math.round(rts.condition)) }) : t('tool.broken')));
+          rRow.appendChild(rMain);
+          var rAct = el('div', 'sell-row-actions');
+          var rBtn = el('button', 'btn btn-chip btn-small', t('workbench.repair', { tool: rName, cost: money(rCost) }));
+          rBtn.type = 'button';
+          rBtn.dataset.toolRepair = rid;
+          rBtn.disabled = !running;
+          rAct.appendChild(rBtn);
+          rRow.appendChild(rAct);
+          benchTools.appendChild(rRow);
+          repairRows += 1;
+        }
+        if (repairRows === 0) {
+          benchTools.appendChild(el('p', 'hint', t('workbench.none')));
+        }
+      }
     }
   }
 
@@ -2280,6 +2486,7 @@
     renderCycle(state);
     renderLodge(state);
     renderTools(state);
+    renderInsurance(state);
     renderPlantShop(state);
     renderClassifieds(state);
     renderStats(state);
@@ -2323,6 +2530,24 @@
       case 'heat_stress':
       case 'cold_stress':
         return t('event.' + ev.code, { count: ev.count, cells: ev.cells, amount: I18n.formatNumber(ev.amount || 0) });
+      case 'storm_lodge':
+        return t('event.storm_lodge', { cost: I18n.formatMoney(ev.amount || 0) });
+      case 'storm_greenhouse':
+        return t('event.storm_greenhouse', { cost: I18n.formatMoney(ev.amount || 0) });
+      case 'storm_equipment':
+        return t('event.storm_equipment', { cost: I18n.formatMoney(ev.amount || 0) });
+      case 'liability_damage':
+        return t('event.liability_damage', { cost: I18n.formatMoney(ev.amount || 0) });
+      case 'tool_stolen':
+        var stolenText = t('event.tool_stolen', { tool: t('tool.' + ev.tool) });
+        if (ev.spare) {
+          stolenText += ' ' + t('status.replacedTool', { tool: t('tool.' + ev.tool), percent: I18n.formatNumber(ev.spareCondition || 0) });
+        }
+        return stolenText;
+      case 'insurance_claim':
+        return t('event.insurance_claim', { policy: t('insurance.' + ev.policy), amount: I18n.formatMoney(ev.amount || 0) });
+      case 'insurance_lapsed':
+        return t('event.insurance_lapsed', { policy: t('insurance.' + ev.policy) });
       default:
         return null;
     }
@@ -2361,6 +2586,9 @@
     }
     if (report.monthlyGrant > 0) {
       items.push(t('report.monthlyGrant', { amount: I18n.formatMoney(report.monthlyGrant) }));
+    }
+    if (report.insuranceCost > 0) {
+      items.push(t('report.insuranceCost', { amount: I18n.formatMoney(report.insuranceCost) }));
     }
     var hadEvent = false;
     if (report.events) {
@@ -2764,6 +2992,7 @@
     renderHud: renderHud,
     renderPlantingCalendar: renderPlantingCalendar,
     renderRules: renderRules,
+    renderInsurance: renderInsurance,
     renderPlantShop: renderPlantShop,
     renderClassifieds: renderClassifieds,
     renderSidePanel: renderSidePanel,
