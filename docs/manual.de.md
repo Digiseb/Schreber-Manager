@@ -2,6 +2,8 @@
 
 Diese Anleitung erklärt die Regeln des Spiels. Das Spiel ist eine Simulation. Es ersetzt keine Rechtsberatung.
 
+![Schreber-Manager – Titelbild](titelbild.jpg)
+
 ## 1. Ziel und Ablauf des Spiels
 
 Du übernimmst eine verwilderte Kleingarten-Parzelle mit 384 m² und bewirtschaftest sie eine Saison lang, von Woche 10 bis Woche 52. Frühling, Sommer, Herbst und Winter verändern Wetter, Wasserbedarf und die Kulturen, die du säen kannst. Am Ende von Woche 52 bewertet der Vorstand deine Parzelle beim jährlichen Gartenwettbewerb.

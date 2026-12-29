@@ -4,6 +4,10 @@ Alle wesentlichen Änderungen an Schreber-Manager stehen in dieser Datei. Das Fo
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Titelbild: Das Motiv „Schreber-Manager – by Digiseb“ liegt als `docs/titelbild.jpg` im Repository und wird im README und in allen zehn Anleitungen gezeigt. Die Anleitung im Spiel stellt Bildzeilen (`![Alt](datei)`) jetzt als Bild dar; Ablage, Server und Freebuff-Site liefern `docs/titelbild.jpg` aus, der Service Worker hält es für den Offline-Betrieb vor (29 Cache-Dateien, `site-dist/` 30 Dateien).
+
 ## [1.1.0] – 2026-12-29
 
 ### Hinzugefügt

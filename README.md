@@ -1,5 +1,7 @@
 # Schreber-Manager by Digiseb
 
+![Schreber-Manager – Titelbild](docs/titelbild.jpg)
+
 Schreber-Manager ist eine eigenständige Kleingarten-Simulation für den Browser. Du übernimmst eine verwilderte Parzelle, baust Beete, Laube und Strukturen, achtest auf Schatten, Wasser, Fruchtfolge und Vereinsregeln und stellst dich am Saisonende dem Gartenwettbewerb. Das Spiel läuft als reine HTML5/CSS/JavaScript-PWA ohne Backend, ohne Konto und ohne Fremdquellen.
 
 **Deutsch** · [English](#english)
@@ -95,6 +97,7 @@ src/app.js                 Start, Ablauf, Eingabe, Dialoge, Autosave, Sprache
 src/sw.template.js         Vorlage für den Service Worker
 locales/<code>.js          Übersetzungen (de, fr, es, it, pl, tr, ru, ja, ar)
 docs/manual.<code>.md      Anleitungen in 10 Sprachen mit gleicher Abschnittsstruktur
+docs/titelbild.jpg         Titelbild „Schreber-Manager – by Digiseb“, Motto für README und Anleitungen
 docs/concept.de.md         Spielekonzept „Kleingartenkreislauf“ und Grundlage der Roadmap
 scripts/build.js           Build: Bündeln, Minimieren, Service Worker erzeugen
 scripts/check.js           Prüfskript ohne Zusatzpakete
@@ -301,6 +304,7 @@ src/app.js                 Start, flow, input, dialogs, autosave, language switc
 src/sw.template.js         Service worker template
 locales/<code>.js          Translation files (de, fr, es, it, pl, tr, ru, ja, ar)
 docs/manual.<code>.md      Manuals in 10 languages with the same section structure
+docs/titelbild.jpg         Title picture “Schreber-Manager – by Digiseb” for the README and manuals
 docs/concept.de.md         Game concept “Allotment cycle” and basis of the roadmap (German)
 scripts/build.js           Build: bundle, minify, generate service worker
 scripts/check.js           Check script without extra packages

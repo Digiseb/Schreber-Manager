@@ -2,6 +2,8 @@
 
 Este manual explica las reglas del juego. El juego es una simulación. No sustituye el asesoramiento jurídico.
 
+![Schreber-Manager – imagen de portada](titelbild.jpg)
+
 ## 1. Objetivo y desarrollo del juego
 
 Recibes una parcela de huerto urbano abandonada de 384 m² y la cultivas durante una temporada, desde la semana 10 hasta la semana 52. La primavera, el verano, el otoño y el invierno cambian el tiempo, la necesidad de agua y los cultivos que puedes sembrar. Al final de la semana 52, la junta evalúa tu parcela en el concurso anual de jardines.

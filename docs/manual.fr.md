@@ -2,6 +2,8 @@
 
 Ce manuel explique les règles du jeu. Le jeu est une simulation. Il ne remplace pas un conseil juridique.
 
+![Schreber-Manager – image de titre](titelbild.jpg)
+
 ## 1. But et déroulement du jeu
 
 Vous prenez en charge une parcelle de jardins familiaux en friche de 384 m² et vous la cultivez pendant une saison, de la semaine 10 à la semaine 52. Le printemps, l'été, l'automne et l'hiver modifient la météo, les besoins en eau et les cultures que vous pouvez semer. À la fin de la semaine 52, le comité évalue votre parcelle lors du concours annuel de jardins.

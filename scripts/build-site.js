@@ -21,6 +21,7 @@ const BASE_FILES = [
   'manifest.webmanifest',
   'sw.js',
   'dist/game.min.js',
+  'docs/titelbild.jpg',
   'LICENSE'
 ];
 

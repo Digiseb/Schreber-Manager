@@ -2,6 +2,8 @@
 
 This manual explains the rules of the game. The game is a simulation. It does not replace legal advice.
 
+![Schreber-Manager – title picture](titelbild.jpg)
+
 ## 1. Goal and course of the game
 
 You take over a neglected allotment plot of 384 m² and garden it for one season, from week 10 to week 52. Spring, summer, autumn and winter change the weather, the water need and the crops that can be sown. At the end of week 52 the board judges your plot at the annual garden competition.

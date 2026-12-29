@@ -1455,6 +1455,15 @@ main:focus {
   margin-top: var(--space-4);
 }
 
+.manual-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 var(--space-4);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+}
+
 .manual-h2 {
   margin-top: var(--space-5);
   padding-top: var(--space-3);

@@ -65,6 +65,9 @@ function resolvePublic(pathname) {
   if (decoded === '/dist/game.min.js') {
     return { file: 'dist/game.min.js', type: 'text/javascript; charset=utf-8' };
   }
+  if (decoded === '/docs/titelbild.jpg') {
+    return { file: 'docs/titelbild.jpg', type: 'image/jpeg' };
+  }
   let match = /^\/locales\/([a-z]{2})\.js$/.exec(decoded);
   if (match && match[1] !== 'en' && LANGS.indexOf(match[1]) >= 0) {
     return { file: 'locales/' + match[1] + '.js', type: 'text/javascript; charset=utf-8' };

@@ -684,7 +684,7 @@ function checkPwaFiles() {
 }
 
 function expectedPrecache() {
-  const expected = ['index.html', 'styles.css', 'manifest.webmanifest', 'dist/game.min.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+  const expected = ['index.html', 'styles.css', 'manifest.webmanifest', 'dist/game.min.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'docs/titelbild.jpg'];
   for (const code of LANGS) {
     expected.push('docs/manual.' + code + '.md');
     if (code !== 'en') {
@@ -921,6 +921,7 @@ function checkServerSafety() {
     assert(server.resolvePublic('/index.html'), '/index.html muss erlaubt sein');
     assert(server.resolvePublic('/locales/de.js'), '/locales/de.js muss erlaubt sein');
     assert(server.resolvePublic('/docs/manual.en.md'), '/docs/manual.en.md muss erlaubt sein');
+    assert(server.resolvePublic('/docs/titelbild.jpg'), '/docs/titelbild.jpg muss erlaubt sein');
     assert(server.resolvePublic('/icons/icon-192.png'), '/icons/icon-192.png muss erlaubt sein');
     assert(server.resolvePublic('/dist/game.min.js'), '/dist/game.min.js muss erlaubt sein');
     for (const blocked of ['/server.js', '/scripts/check.js', '/src/core.js', '/tests/logic.test.js', '/../server.js', '/%2e%2e/server.js', '/locales/../server.js', '/.git/config', '/README.md', '/VERSION', '/locales/en.js', '/icons/other.png', '/docs/../server.js', '/foo/bar']) {

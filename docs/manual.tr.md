@@ -2,6 +2,8 @@
 
 Bu kılavuz oyunun kurallarını açıklar. Oyun bir benzetimdir. Hukuki danışmanlığın yerini tutmaz.
 
+![Schreber-Manager – kapak resmi](titelbild.jpg)
+
 ## 1. Oyunun amacı ve akışı
 
 384 m² büyüklüğünde bakımsız bir hobi bahçesi parselini devralır ve onu 10. haftadan 52. haftaya kadar bir sezon boyunca işletirsin. İlkbahar, yaz, sonbahar ve kış; havayı, su ihtiyacını ve ekebileceğin bitkileri değiştirir. 52. haftanın sonunda yönetim kurulu, yıllık bahçe yarışmasında parselini değerlendirir.

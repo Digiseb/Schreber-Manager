@@ -2,6 +2,8 @@
 
 Ten podręcznik wyjaśnia zasady gry. Gra jest symulacją. Nie zastępuje porady prawnej.
 
+![Schreber-Manager – obrazek tytułowy](titelbild.jpg)
+
 ## 1. Cel i przebieg gry
 
 Przejmujesz zaniedbaną działkę w ogrodzie działkowym o powierzchni 384 m² i prowadzisz ją przez jeden sezon, od tygodnia 10 do tygodnia 52. Wiosna, lato, jesień i zima zmieniają pogodę, zapotrzebowanie na wodę oraz rośliny, które możesz siać. Pod koniec tygodnia 52 zarząd ocenia twoją działkę w dorocznym konkursie ogrodniczym.

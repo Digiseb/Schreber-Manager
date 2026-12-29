@@ -2,6 +2,8 @@
 
 Questo manuale spiega le regole del gioco. Il gioco è una simulazione. Non sostituisce una consulenza legale.
 
+![Schreber-Manager – immagine di copertina](titelbild.jpg)
+
 ## 1. Scopo e svolgimento del gioco
 
 Ricevi in gestione una parcella di giardini familiari abbandonata di 384 m² e la coltivi per una stagione, dalla settimana 10 alla settimana 52. Primavera, estate, autunno e inverno cambiano il meteo, il fabbisogno d'acqua e le colture che puoi seminare. Alla fine della settimana 52 il comitato valuta la tua parcella al concorso annuale dei giardini.

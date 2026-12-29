@@ -50,7 +50,7 @@ test('Service Worker wird mit no-cache ausgeliefert', async () => {
 });
 
 test('Öffentliche Dateien sind erreichbar, interne Dateien nicht', async () => {
-  for (const pathname of ['/styles.css', '/manifest.webmanifest', '/dist/game.min.js', '/locales/de.js', '/docs/manual.en.md', '/icons/icon-192.png', '/LICENSE']) {
+  for (const pathname of ['/styles.css', '/manifest.webmanifest', '/dist/game.min.js', '/locales/de.js', '/docs/manual.en.md', '/docs/titelbild.jpg', '/icons/icon-192.png', '/LICENSE']) {
     const res = await fetch(base + pathname);
     assert.equal(res.status, 200, pathname);
     await res.arrayBuffer();
