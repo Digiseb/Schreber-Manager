@@ -1511,9 +1511,12 @@
             if (sid === 'compost' && Core.countStructures(state, 'compost') > 0) {
               continue;
             }
+            var structLabel = sid === 'rain_barrel'
+              ? t('structure.' + sid) + ' · ' + t('barrel.stockShort', { count: I18n.formatNumber(isFiniteNumber(state.barrels) ? state.barrels : 0) })
+              : t('structure.' + sid) + ' · ' + money(Core.noisyCost(state, sdef.cost));
             structItems.push({
               icon: sdef.icon,
-              label: t('structure.' + sid) + ' · ' + money(Core.noisyCost(state, sdef.cost)),
+              label: structLabel,
               action: 'build-structure',
               dataset: { structure: sid }
             });
@@ -1943,7 +1946,10 @@
       body.appendChild(el('strong', 'tool-name', t('tool.' + id)));
       var statusText;
       if (ts.owned) {
-        statusText = t('tool.quality.' + (ts.quality === 'used' ? 'used' : 'new')) + ' · ' + t('tool.condition', { percent: Math.round(ts.condition) }) + ' · ' + t(Core.toolStorage(state, id) === 'rack' ? 'tool.onRack' : 'tool.onFloor');
+        var qualityText = ts.loanDays > 0
+          ? t('tool.loaned', { days: I18n.formatNumber(ts.loanDays) })
+          : t('tool.quality.' + (ts.quality === 'used' ? 'used' : 'new'));
+        statusText = qualityText + ' · ' + t('tool.condition', { percent: Math.round(ts.condition) }) + ' · ' + t(Core.toolStorage(state, id) === 'rack' ? 'tool.onRack' : 'tool.onFloor');
       } else {
         statusText = ts.broken ? t('tool.broken') : t('tool.none');
       }
@@ -1959,16 +1965,20 @@
       row.appendChild(body);
       if (!ts.owned) {
         var buys = el('div', 'tool-buy');
-        var options = [['new', 'tool.new', def.newCost], ['used', 'tool.used', def.usedCost]];
-        for (var q = 0; q < options.length; q += 1) {
-          var btn = el('button', 'btn btn-small tool-buy-btn', t(options[q][1], { cost: money(options[q][2]) }));
-          btn.type = 'button';
-          btn.dataset.toolBuy = id;
-          btn.dataset.toolQuality = options[q][0];
-          btn.disabled = !shopOpen;
-          btn.setAttribute('aria-label', t('tool.' + id) + ' – ' + btn.textContent);
-          buys.appendChild(btn);
-        }
+        // Only new tools are for sale; used tools are lent for a limited time.
+        var btn = el('button', 'btn btn-small tool-buy-btn', t('tool.new', { cost: money(def.newCost) }));
+        btn.type = 'button';
+        btn.dataset.toolBuy = id;
+        btn.dataset.toolQuality = 'new';
+        btn.disabled = !shopOpen;
+        btn.setAttribute('aria-label', t('tool.' + id) + ' – ' + btn.textContent);
+        buys.appendChild(btn);
+        var loanBtn = el('button', 'btn btn-small btn-secondary tool-loan-btn', t('tool.loan', { cost: money(def.loanFee), days: I18n.formatNumber(Core.LOAN_DAYS) }));
+        loanBtn.type = 'button';
+        loanBtn.dataset.toolLoan = id;
+        loanBtn.disabled = !shopOpen;
+        loanBtn.setAttribute('aria-label', t('tool.' + id) + ' – ' + loanBtn.textContent);
+        buys.appendChild(loanBtn);
         row.appendChild(buys);
       }
       box.appendChild(row);
@@ -1976,6 +1986,39 @@
     if (allOwned) {
       box.appendChild(el('p', 'hint tool-all-owned', t('shop.allToolsOwned')));
     }
+  }
+
+  function renderBarrelShop(state) {
+    var box = document.getElementById('barrel-shop');
+    if (!box) {
+      return;
+    }
+    clear(box);
+    if (!state) {
+      return;
+    }
+    var def = Core.STRUCTURES.rain_barrel;
+    if (!def) {
+      return;
+    }
+    var shopOpen = !state.finished && Core.shopIsOpen(state);
+    var stock = isFiniteNumber(state.barrels) ? state.barrels : 0;
+    var card = el('article', 'barrel-card');
+    var head = el('div', 'barrel-head');
+    head.appendChild(el('strong', 'barrel-name', t('structure.rain_barrel')));
+    head.appendChild(el('span', 'barrel-stock', t('barrel.stock', { count: I18n.formatNumber(stock) })));
+    card.appendChild(head);
+    card.appendChild(el('p', 'hint barrel-desc', t('structure.desc.rain_barrel')));
+    var foot = el('div', 'barrel-foot');
+    foot.appendChild(el('span', 'barrel-price', money(def.cost)));
+    var btn = el('button', 'btn btn-small barrel-buy-btn', t('barrel.buy', { cost: money(def.cost) }));
+    btn.type = 'button';
+    btn.dataset.barrelBuy = 'true';
+    btn.disabled = !shopOpen;
+    btn.setAttribute('aria-label', t('structure.rain_barrel') + ' – ' + btn.textContent);
+    foot.appendChild(btn);
+    card.appendChild(foot);
+    box.appendChild(card);
   }
 
   function renderInsurance(state) {
@@ -2227,7 +2270,7 @@
       for (var ti = 0; ti < toolIds.length; ti += 1) {
         var tid = toolIds[ti];
         var ts = state.tools[tid];
-        if (!ts || !ts.owned || !Core.TOOLS[tid]) {
+        if (!ts || !ts.owned || !Core.TOOLS[tid] || ts.loanDays > 0) {
           continue;
         }
         var tPrice = Core.toolSalePrice(tid, ts.condition, ts.quality);
@@ -2540,6 +2583,7 @@
     renderLodge(state);
     renderShopHours(state);
     renderTools(state);
+    renderBarrelShop(state);
     renderInsurance(state);
     renderPlantShop(state);
     renderClassifieds(state);

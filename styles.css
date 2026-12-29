@@ -5797,3 +5797,77 @@ body {
   grid-column: 1 / -1;
   margin: 0;
 }
+
+/* Baumarkt: gebrauchte Werkzeuge ausleihen und Regentonnen kaufen */
+.tool-loan-btn {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--line, #c9c2ae);
+  border-radius: 999px;
+  background: #fffdf7;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tool-loan-btn:hover:not(:disabled),
+.tool-loan-btn:focus-visible {
+  border-color: var(--green, #3f7d4a);
+}
+
+.tool-loan-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.barrel-shop {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.barrel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #ead7ad;
+  border-radius: 0.9rem;
+  background: #fffdf7;
+}
+
+.barrel-head,
+.barrel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.barrel-stock {
+  font-size: 0.78rem;
+  color: #6b634f;
+}
+
+.barrel-price {
+  font-weight: 600;
+}
+
+.barrel-buy-btn {
+  border: 1px solid var(--line, #c9c2ae);
+  border-radius: 999px;
+  background: #fffdf7;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.55rem;
+}
+
+.barrel-buy-btn:hover:not(:disabled),
+.barrel-buy-btn:focus-visible {
+  border-color: var(--green, #3f7d4a);
+}
+
+.barrel-buy-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

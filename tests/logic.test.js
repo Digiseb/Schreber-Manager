@@ -942,6 +942,7 @@ test('Normalisieren ergänzt die Tagesuhr für alte Stände und begrenzt sie', (
 test('Normalisieren stellt gültige Stände wieder her und lehnt Unsinn ab', () => {
   const state = newGame({ supply: 'rain' });
   C.buildBed(state, C.idxOf(0, 4), false);
+  state.barrels = 1;
   C.buildStructure(state, C.idxOf(8, 4), 'rain_barrel');
   state.budget = 123.456;
   state.water.stored = 5000;
@@ -963,6 +964,7 @@ test('Normalisieren stellt gültige Stände wieder her und lehnt Unsinn ab', () 
 
 test('Regentonne passt nur direkt an den Regenabfluss der Laube', () => {
   const state = newGame({ supply: 'rain' });
+  state.barrels = 6;
   const pipe = C.idxOf(7, 5);
   assert.equal(C.downpipeCell(state), pipe);
   assert.equal(C.rainBarrelSpot(state, C.idxOf(8, 4)), true);
@@ -985,6 +987,7 @@ test('Regentonne passt nur direkt an den Regenabfluss der Laube', () => {
   assert.equal(C.countStructures(state, 'water_tank'), 1);
 
   const tap = newGame({ supply: 'tap' });
+  tap.barrels = 1;
   assert.equal(C.rainBarrelSpot(tap, C.idxOf(8, 4)), true);
   assert.equal(C.buildStructure(tap, C.idxOf(8, 4), 'rain_barrel').ok, true);
   assert.equal(tap.water.capacity, 300);
@@ -992,6 +995,7 @@ test('Regentonne passt nur direkt an den Regenabfluss der Laube', () => {
   assert.equal(tap.water.capacity, 1300);
 
   const smallTurned = newGame({ supply: 'rain', lodgeKind: 'small', rotated: true, lodgeX: 4, lodgeY: 2 });
+  smallTurned.barrels = 1;
   assert.deepEqual(C.lodgeDims('small', true), { w: 2, h: 4 });
   assert.equal(C.downpipeCell(smallTurned), C.idxOf(5, 5));
   assert.equal(C.rainBarrelSpot(smallTurned, C.idxOf(4, 6)), true);
@@ -1003,6 +1007,7 @@ test('Regentonne passt nur direkt an den Regenabfluss der Laube', () => {
 test('Feinkacheln: Strukturen belegen 2 × 2 Kacheln und alte 12 × 8-Stände werden umgestellt', () => {
   const state = newGame({ supply: 'rain' });
   const anchor = C.idxOf(8, 4);
+  state.barrels = 1;
   assert.equal(C.buildStructure(state, anchor, 'rain_barrel').ok, true);
   for (const idx of [C.idxOf(8, 4), C.idxOf(9, 4), C.idxOf(8, 5), C.idxOf(9, 5)]) {
     assert.equal(state.grid[idx].kind, 'structure');
@@ -2465,6 +2470,7 @@ test('Bewässerungsnetz: Schlauch und Rohr von der Quelle zum Rasensprenger', ()
 test('Wasseranschluss mit Regentonne nutzt Regen zuerst', () => {
   const state = newGame();
   state.budget = 1000;
+  state.barrels = 1;
   assert.equal(C.buildStructure(state, C.idxOf(8, 4), 'rain_barrel').ok, true);
   assert.equal(state.water.capacity, 300);
   const bed = C.idxOf(0, 4);
@@ -2496,7 +2502,7 @@ test('Wasseranschluss mit Regentonne nutzt Regen zuerst', () => {
 
 
 
-test('Werkzeuge: Flachbeet gratis, Kauf nötig, gebraucht günstiger und kürzer haltbar, Verschleiß und Bruch', () => {
+test('Werkzeuge: Flachbeet gratis, Kauf nötig, neu kaufen oder gebraucht leihen, Verschleiß und Bruch', () => {
   const fresh = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
   for (const id of Object.keys(C.TOOLS)) {
     assert.equal(fresh.tools[id].owned, false);
@@ -2511,15 +2517,20 @@ test('Werkzeuge: Flachbeet gratis, Kauf nötig, gebraucht günstiger und kürzer
   assert.equal(res.tool, 'spade');
   assert.equal(fresh.grid[bedA].kind, 'grass');
 
+  // Der Baumarkt verkauft nur neue Werkzeuge; gebrauchte werden ausgeliehen.
   const beforeBuy = fresh.budget;
-  const buySpade = C.buyTool(fresh, 'spade', 'used');
+  assert.equal(C.buyTool(fresh, 'spade', 'used').error, 'toolNotForSale');
+  const buySpade = C.borrowTool(fresh, 'spade');
   assert.equal(buySpade.ok, true);
-  assert.equal(buySpade.kind, 'tool');
-  assert.equal(buySpade.cost, C.TOOLS.spade.usedCost);
+  assert.equal(buySpade.kind, 'toolLoan');
+  assert.equal(buySpade.cost, C.TOOLS.spade.loanFee);
+  assert.equal(buySpade.days, C.LOAN_DAYS);
   assert.equal(fresh.tools.spade.quality, 'used');
+  assert.equal(fresh.tools.spade.loanDays, C.LOAN_DAYS);
   assert.equal(fresh.tools.spade.condition, C.USED_TOOL_CONDITION);
   assert.equal(fresh.budget, Math.round((beforeBuy - buySpade.cost) * 100) / 100);
   assert.equal(C.buyTool(fresh, 'spade', 'new').error, 'toolAlreadyOwned');
+  assert.equal(C.borrowTool(fresh, 'spade').error, 'toolAlreadyOwned');
 
   const beforeBed = fresh.budget;
   res = C.buildBed(fresh, bedA, false);
@@ -2540,25 +2551,28 @@ test('Werkzeuge: Flachbeet gratis, Kauf nötig, gebraucht günstiger und kürzer
   res = C.plantCrop(fresh, bedA, 'radish', 'direct');
   assert.equal(res.error, 'toolMissing');
   assert.equal(res.tool, 'rake');
-  assert.equal(C.buyTool(fresh, 'rake', 'used').ok, true);
+  assert.equal(C.borrowTool(fresh, 'rake').ok, true);
   res = C.plantCrop(fresh, bedA, 'radish', 'direct');
   assert.equal(res.ok, true);
   assert.equal(fresh.tools.rake.condition, Math.round((C.USED_TOOL_CONDITION - C.TOOLS.rake.wear) * 100) / 100);
 
+  // Ein geliehenes Werkzeug geht bei Bruch zurück in den Baumarkt (kein Ersatz, kein Schaden).
   fresh.tools.rake.condition = 0.1;
   res = C.plantCrop(fresh, bedB, 'radish', 'direct');
   assert.equal(res.ok, true);
   assert.equal(res.toolBroke, 'rake');
   assert.equal(fresh.tools.rake.owned, false);
-  assert.equal(fresh.tools.rake.broken, true);
+  assert.equal(fresh.tools.rake.broken, false);
+  assert.equal(fresh.tools.rake.loanDays, 0);
   res = C.sowCover(fresh, C.idxOf(0, 6), 'meadow');
-  assert.equal(res.error, 'toolBroken');
+  assert.equal(res.error, 'toolMissing');
   assert.equal(res.tool, 'rake');
 
   fresh.tools.wheelbarrow.condition = 1;
   const beforeReplace = fresh.budget;
-  assert.equal(C.buyTool(fresh, 'rake', 'used').ok, true);
+  assert.equal(C.borrowTool(fresh, 'rake').ok, true);
   assert.equal(fresh.tools.rake.condition, C.USED_TOOL_CONDITION);
+  assert.equal(fresh.tools.rake.loanDays, C.LOAN_DAYS);
   assert.ok(fresh.budget < beforeReplace);
 
   const life = function (quality) {
@@ -2567,7 +2581,7 @@ test('Werkzeuge: Flachbeet gratis, Kauf nötig, gebraucht günstiger und kürzer
       s.tools = C.starterTools('new');
     } else {
       s.clock.hour = 15;
-      assert.equal(C.buyTool(s, 'saw', 'used').ok, true);
+      assert.equal(C.borrowTool(s, 'saw').ok, true);
     }
     let uses = 0;
     while (s.tools.saw.owned && uses < 500) {
@@ -2578,7 +2592,8 @@ test('Werkzeuge: Flachbeet gratis, Kauf nötig, gebraucht günstiger und kürzer
       assert.equal(s.tools.saw.owned, r.toolBroke ? false : true);
       uses += 1;
     }
-    assert.equal(s.tools.saw.broken, true);
+    assert.equal(s.tools.saw.owned, false);
+    assert.equal(s.tools.saw.broken, quality === 'new');
     return uses;
   };
   const newUses = life('new');
@@ -2811,6 +2826,7 @@ test('Positive Ereignisse: Marienkäfer und sanfter Regen', () => {
   let rain = null;
   for (let seed = 1; seed <= 200 && !rain; seed += 1) {
     const state = newGame({ seed: seed, supply: 'rain' });
+    state.barrels = 1;
     assert.equal(C.buildStructure(state, C.idxOf(8, 4), 'rain_barrel').ok, true);
     state.water.stored = 10;
     state.week = 20;
@@ -2969,7 +2985,7 @@ test('Laube: Stellplätze, Werkzeugregal, Saatgutregal, Werkbank und Couch', () 
   small.clock.hour = 15;
   small.tools.mower.owned = false;
   small.tools.mower.broken = false;
-  assert.equal(C.buyTool(small, 'mower', 'used').ok, true);
+  assert.equal(C.borrowTool(small, 'mower').ok, true);
   small.tools.mower.owned = false;
   small.grid[C.idxOf(0, 0)].kind = 'bed';
   small.lodge.interior.sofa = false;
@@ -2978,7 +2994,7 @@ test('Laube: Stellplätze, Werkzeugregal, Saatgutregal, Werkbank und Couch', () 
   small.lodge.interior.seedRack = false;
   small.tools.mower.owned = false;
   assert.equal(C.lodgeUsedSlots(small), 5);
-  const oneMore = C.buyTool(small, 'mower', 'used');
+  const oneMore = C.borrowTool(small, 'mower');
   assert.equal(oneMore.ok, true);
   assert.equal(C.lodgeUsedSlots(small), 6);
 });
@@ -3771,17 +3787,21 @@ test('Markt: Montag bis Samstag 9 bis 18 Uhr offen, sonst geschlossen mit nächs
   assert.equal(C.shopIsOpen(state), false);
   assert.deepEqual(C.shopNextOpen(state), { weekday: 1, hour: 9 });
 
-  // Sonntag: Einkäufe und Versicherungen werden mit shopClosed abgelehnt.
-  assert.equal(C.buyTool(state, 'spade', 'used').error, 'shopClosed');
+  // Sonntag: Einkäufe, Leihen und Versicherungen werden mit shopClosed abgelehnt.
+  assert.equal(C.buyTool(state, 'spade', 'new').error, 'shopClosed');
+  assert.equal(C.borrowTool(state, 'spade').error, 'shopClosed');
+  assert.equal(C.buyBarrel(state).error, 'shopClosed');
   assert.equal(C.buySeed(state, 'radish').error, 'shopClosed');
   assert.equal(C.buyInsurance(state, 'storm').error, 'shopClosed');
 
-  // Samstag 10:00 bei Pause: Kauf im Markt funktioniert.
+  // Samstag 10:00 bei Pause: Kauf, Leihe und Regentonne im Markt funktionieren.
   state.clock.day = 6;
   state.clock.hour = 10;
   C.pauseClock(state);
   assert.equal(C.shopIsOpen(state), true);
-  assert.equal(C.buyTool(state, 'spade', 'used').ok, true);
+  assert.equal(C.buyTool(state, 'spade', 'new').ok, true);
+  assert.equal(C.borrowTool(state, 'rake').ok, true);
+  assert.equal(C.buyBarrel(state).ok, true);
   assert.equal(C.buySeed(state, 'radish').ok, true);
   assert.equal(C.buyInsurance(state, 'storm').ok, true);
 });
@@ -3871,4 +3891,131 @@ test('Freies Spiel: nach Woche 52 beginnt das nächste Jahr, Kampagnen enden wei
   assert.equal(campaign.finished, true);
   assert.equal(campaign.week, C.END_WEEK);
   assert.equal(C.advanceWeek(campaign).error, 'finished');
+});
+
+test('Baumarkt leiht gebrauchte Werkzeuge für 14 Tage aus und nimmt sie danach zurück', () => {
+  const state = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  state.clock.hour = 15;
+  assert.equal(C.LOAN_DAYS, 14);
+  assert.equal(C.TOOLS.spade.loanFee, 2);
+  assert.equal(C.buyTool(state, 'spade', 'used').error, 'toolNotForSale');
+  assert.equal(state.tools.spade.owned, false);
+
+  const before = state.budget;
+  const loan = C.borrowTool(state, 'spade');
+  assert.equal(loan.ok, true);
+  assert.equal(loan.kind, 'toolLoan');
+  assert.equal(loan.cost, C.TOOLS.spade.loanFee);
+  assert.equal(loan.days, C.LOAN_DAYS);
+  assert.equal(state.tools.spade.owned, true);
+  assert.equal(state.tools.spade.quality, 'used');
+  assert.equal(state.tools.spade.loanDays, C.LOAN_DAYS);
+  assert.equal(state.tools.spade.condition, C.USED_TOOL_CONDITION);
+  assert.equal(state.budget, Math.round((before - C.TOOLS.spade.loanFee) * 100) / 100);
+  assert.equal(C.borrowTool(state, 'spade').error, 'toolAlreadyOwned');
+
+  // Geliehenes Werkzeug darf nicht verkauft oder repariert werden.
+  assert.equal(C.sellTool(state, 'spade', null).error, 'toolLoaned');
+  state.lodge.interior.workbench = true;
+  state.tools.spade.condition = 50;
+  assert.equal(C.repairTool(state, 'spade').error, 'toolLoaned');
+  state.tools.spade.condition = C.USED_TOOL_CONDITION;
+
+  // Tage zählen herunter; am Ende geht das Werkzeug zurück.
+  assert.deepEqual(C.advanceLoans(state, 5), []);
+  assert.equal(state.tools.spade.loanDays, 9);
+  assert.equal(state.tools.spade.owned, true);
+  assert.deepEqual(C.advanceLoans(state, 9), ['spade']);
+  assert.equal(state.tools.spade.owned, false);
+  assert.equal(state.tools.spade.loanDays, 0);
+  assert.equal(state.tools.spade.quality, null);
+  assert.equal(state.tools.spade.broken, false);
+
+  // Auch die Uhr zählt die Leihfrist pro Tag herunter und meldet das Ende.
+  state.clock.hour = 15;
+  assert.equal(C.borrowTool(state, 'rake').ok, true);
+  state.clock.day = 1;
+  state.clock.hour = 23;
+  state.clock.minute = 59;
+  state.clock.second = 59;
+  C.setClockSpeed(state, 1);
+  let tick = C.tickClock(state);
+  assert.equal(tick.ok, true);
+  assert.equal(tick.dayEnded, true);
+  assert.deepEqual(tick.returnedTools, []);
+  assert.equal(state.tools.rake.loanDays, C.LOAN_DAYS - 1);
+  state.tools.rake.loanDays = 1;
+  state.clock.hour = 23;
+  state.clock.minute = 59;
+  state.clock.second = 59;
+  tick = C.tickClock(state);
+  assert.equal(tick.ok, true);
+  assert.deepEqual(tick.returnedTools, ['rake']);
+  assert.equal(state.tools.rake.owned, false);
+
+  // Normalisieren erhält die Resttage und begrenzt sie auf die Leihfrist.
+  const raw = JSON.parse(JSON.stringify(newGame()));
+  raw.tools.rake = { owned: true, condition: 30, quality: 'used', broken: false, loanDays: 6 };
+  let loaded = C.normalizeState(raw);
+  assert.equal(loaded.tools.rake.loanDays, 6);
+  assert.equal(loaded.tools.rake.quality, 'used');
+  raw.tools.rake.loanDays = 99;
+  loaded = C.normalizeState(raw);
+  assert.equal(loaded.tools.rake.loanDays, C.LOAN_DAYS);
+  raw.tools.rake = { owned: true, condition: 30, quality: 'new', broken: false };
+  loaded = C.normalizeState(raw);
+  assert.equal(loaded.tools.rake.loanDays, 0);
+  assert.equal(loaded.tools.rake.quality, 'new');
+});
+
+test('Regentonnen: erst im Baumarkt kaufen, dann aufstellen; Abbau bringt sie ins Lager', () => {
+  const state = newGame({ supply: 'rain' });
+  state.clock.day = 6;
+  state.clock.hour = 10;
+  const spot = C.idxOf(8, 4);
+  assert.equal(state.barrels, 0);
+  // Ohne gekaufte Tonne lässt sie sich nicht aufstellen.
+  assert.equal(C.buildStructure(state, spot, 'rain_barrel').error, 'noBarrel');
+  assert.equal(state.grid[spot].kind, 'grass');
+
+  state.budget = 200;
+  const bought = C.buyBarrel(state);
+  assert.equal(bought.ok, true);
+  assert.equal(bought.kind, 'barrel');
+  assert.equal(bought.cost, C.STRUCTURES.rain_barrel.cost);
+  assert.equal(bought.stock, 1);
+  assert.equal(state.barrels, 1);
+  assert.equal(state.budget, 200 - C.STRUCTURES.rain_barrel.cost);
+  assert.equal(state.stats.spentGarden, C.STRUCTURES.rain_barrel.cost);
+
+  // Aufstellen kostet kein weiteres Geld und verbraucht die Tonne aus dem Lager.
+  const beforeBuild = state.budget;
+  const built = C.buildStructure(state, spot, 'rain_barrel');
+  assert.equal(built.ok, true);
+  assert.equal(built.cost, 0);
+  assert.equal(state.budget, beforeBuild);
+  assert.equal(state.barrels, 0);
+  assert.equal(state.grid[spot].structure, 'rain_barrel');
+  assert.equal(state.water.capacity, 300);
+  assert.equal(C.buildStructure(state, C.idxOf(6, 6), 'rain_barrel').error, 'noBarrel');
+
+  // Abbau kostet die normale Abbaugebühr und stellt die Tonne zurück ins Lager.
+  const beforeClear = state.budget;
+  const cleared = C.clearCell(state, spot);
+  assert.equal(cleared.ok, true);
+  assert.equal(cleared.removed, 'rain_barrel');
+  assert.equal(cleared.barrelReturned, true);
+  assert.equal(cleared.cost, C.STRUCTURES.rain_barrel.removeCost);
+  assert.equal(state.budget, beforeClear - cleared.cost);
+  assert.equal(state.barrels, 1);
+  assert.equal(state.water.capacity, 0);
+
+  // Normalisieren erhält den Lagerbestand.
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.barrels = 3;
+  assert.equal(C.normalizeState(raw).barrels, 3);
+  raw.barrels = 'x';
+  assert.equal(C.normalizeState(raw).barrels, 0);
+  raw.barrels = -2;
+  assert.equal(C.normalizeState(raw).barrels, 0);
 });

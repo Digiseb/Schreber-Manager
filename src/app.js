@@ -186,6 +186,9 @@
       if (res.report.firstWeek) {
         reportText += ' ' + t(res.report.firstWeek.completed ? 'firstWeek.allDone' : 'firstWeek.ended');
       }
+      if (res.returnedTools && res.returnedTools.length) {
+        reportText += ' ' + t('status.loanEnded', { tools: res.returnedTools.map(function (id) { return t('tool.' + id); }).join(', ') });
+      }
       commit(reportText);
       tickSinceSave = 0;
       autosave();
@@ -202,6 +205,11 @@
     if (res.dayEnded) {
       resetBuild();
       refreshGame();
+      if (res.returnedTools && res.returnedTools.length) {
+        var loanEndedText = t('status.loanEnded', { tools: res.returnedTools.map(function (id) { return t('tool.' + id); }).join(', ') });
+        setStatus(loanEndedText);
+        announce(loanEndedText);
+      }
     } else {
       Render.refreshGameGrid(byId('garden-grid'), state, ui);
       Render.renderSunPanel(state);
@@ -899,6 +907,10 @@
     var msg;
     if (res.kind === 'tool') {
       msg = t('status.boughtTool', { tool: t('tool.' + res.tool), quality: t('tool.quality.' + res.quality), percent: I18n.formatNumber(res.condition) });
+    } else if (res.kind === 'toolLoan') {
+      msg = t('status.toolLoaned', { tool: t('tool.' + res.tool), days: I18n.formatNumber(res.days), cost: I18n.formatMoney(res.cost) });
+    } else if (res.kind === 'barrel') {
+      msg = t('status.barrelBought', { cost: I18n.formatMoney(res.cost), count: I18n.formatNumber(res.stock) });
     } else if (res.kind === 'seed') {
       msg = t('status.boughtSeed', { crop: t('crop.' + res.crop), cost: I18n.formatMoney(res.cost), count: I18n.formatNumber(res.count) });
     } else if (res.kind === 'classifiedTool') {
@@ -971,7 +983,7 @@
     } else if (res.kind === 'trimmed') {
       msg = t('status.trimmed', { cell: cell });
     } else if (res.kind === 'removed') {
-      msg = t('status.removed', { cell: cell });
+      msg = res.barrelReturned ? t('status.barrelReturned') : t('status.removed', { cell: cell });
     } else if (res.kind === 'cover') {
       msg = t(res.cover === 'meadow' ? 'status.meadowSown' : 'status.lawnSown', { cell: cell });
     } else if (res.kind === 'mown') {
@@ -1732,6 +1744,38 @@
         armUndo(undoDraft);
         refreshGame();
         commit(buyMsg);
+        return;
+      }
+      var loanBtn = event.target.closest ? event.target.closest('button[data-tool-loan]') : null;
+      if (loanBtn && !loanBtn.disabled && state) {
+        var loanUndo = captureUndo();
+        var loanRes = Core.borrowTool(state, loanBtn.dataset.toolLoan);
+        if (!loanRes.ok) {
+          var loanErr = t('error.' + loanRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES, tool: loanRes.tool ? t('tool.' + loanRes.tool) : '' });
+          setStatus(loanErr);
+          announce(loanErr);
+          return;
+        }
+        var loanMsg = successMessage(loanRes, ui.selected === null ? 0 : ui.selected);
+        armUndo(loanUndo);
+        refreshGame();
+        commit(loanMsg);
+        return;
+      }
+      var barrelBtn = event.target.closest ? event.target.closest('button[data-barrel-buy]') : null;
+      if (barrelBtn && !barrelBtn.disabled && state) {
+        var barrelUndo = captureUndo();
+        var barrelRes = Core.buyBarrel(state);
+        if (!barrelRes.ok) {
+          var barrelErr = t('error.' + barrelRes.error, { max: store ? store.maxSaves : Storage.MAX_SAVES });
+          setStatus(barrelErr);
+          announce(barrelErr);
+          return;
+        }
+        var barrelMsg = successMessage(barrelRes, ui.selected === null ? 0 : ui.selected);
+        armUndo(barrelUndo);
+        refreshGame();
+        commit(barrelMsg);
         return;
       }
       var seedBtn = event.target.closest ? event.target.closest('button[data-seed-buy]') : null;

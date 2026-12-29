@@ -96,23 +96,26 @@
   var SHOP_OPEN_HOUR = 9;
   var SHOP_CLOSE_HOUR = 18;
   var SHOP_DAYS = [1, 2, 3, 4, 5, 6];
-  // Tools wear slowly with every use. Used tools start with less condition,
-  // so they cost less and last a shorter time than new ones.
+  // Tools wear slowly with every use. Used tools start with less condition.
+  // The hardware store sells only new tools; used tools are lent for a limited
+  // number of game days for a small loan fee. usedCost is the second-hand value
+  // (classifieds, spares, insurance claim).
   var USED_TOOL_CONDITION = 40;
+  var LOAN_DAYS = 14;
   var TOOLS = {
-    spade: { newCost: 18, usedCost: 8, wear: 0.25, icon: '⛏️' },
-    rake: { newCost: 12, usedCost: 5, wear: 0.2, icon: '🧹' },
-    wheelbarrow: { newCost: 35, usedCost: 16, wear: 0.3, icon: '🛒' },
-    shears: { newCost: 15, usedCost: 7, wear: 0.4, icon: '✂️' },
-    saw: { newCost: 20, usedCost: 9, wear: 0.5, icon: '🪚' },
-    mower: { newCost: 60, usedCost: 28, wear: 0.35, icon: '🚜' }
+    spade: { newCost: 18, usedCost: 8, loanFee: 2, wear: 0.25, icon: '⛏️' },
+    rake: { newCost: 12, usedCost: 5, loanFee: 1, wear: 0.2, icon: '🧹' },
+    wheelbarrow: { newCost: 35, usedCost: 16, loanFee: 4, wear: 0.3, icon: '🛒' },
+    shears: { newCost: 15, usedCost: 7, loanFee: 2, wear: 0.4, icon: '✂️' },
+    saw: { newCost: 20, usedCost: 9, loanFee: 2, wear: 0.5, icon: '🪚' },
+    mower: { newCost: 60, usedCost: 28, loanFee: 6, wear: 0.35, icon: '🚜' }
   };
 
   function emptyTools() {
     var tools = {};
     var ids = Object.keys(TOOLS);
     for (var i = 0; i < ids.length; i += 1) {
-      tools[ids[i]] = { owned: false, condition: 0, quality: null, broken: false };
+      tools[ids[i]] = { owned: false, condition: 0, quality: null, broken: false, loanDays: 0 };
     }
     return tools;
   }
@@ -122,7 +125,7 @@
     var ids = Object.keys(TOOLS);
     var q = quality === 'used' ? 'used' : 'new';
     for (var i = 0; i < ids.length; i += 1) {
-      tools[ids[i]] = { owned: true, condition: q === 'used' ? USED_TOOL_CONDITION : 100, quality: q, broken: false };
+      tools[ids[i]] = { owned: true, condition: q === 'used' ? USED_TOOL_CONDITION : 100, quality: q, broken: false, loanDays: 0 };
     }
     return tools;
   }
@@ -165,6 +168,14 @@
       var wear = def.wear * (lodgeInterior(state).workbench ? 0.75 : 1);
       t.condition = round2(Math.max(0, t.condition - wear));
       if (t.condition <= 0) {
+        if (t.loanDays > 0) {
+          // A borrowed tool breaks and goes back to the shop: no claim, no spare.
+          state.tools[id] = { owned: false, condition: 0, quality: null, broken: false, loanDays: 0 };
+          if (!broke) {
+            broke = id;
+          }
+          continue;
+        }
         var claim = 0;
         if (insuranceActive(state, 'theft')) {
           claim = round2(def.usedCost * INSURANCE_COVER);
@@ -200,6 +211,9 @@
     if (!state.tools) {
       state.tools = emptyTools();
     }
+    if (quality === 'used') {
+      return fail('toolNotForSale');
+    }
     var current = state.tools[id];
     if (current && current.owned) {
       return fail('toolAlreadyOwned');
@@ -207,14 +221,65 @@
     if (lodgeUsedSlots(state, 1, null) > lodgeFloorSlots(state)) {
       return fail('noLodgeSpace');
     }
-    var q = quality === 'used' ? 'used' : 'new';
-    var cost = q === 'used' ? def.usedCost : def.newCost;
+    var cost = def.newCost;
     if (!canAfford(state, cost)) {
       return fail('noMoney');
     }
     spend(state, cost, false);
-    state.tools[id] = { owned: true, condition: q === 'used' ? USED_TOOL_CONDITION : 100, quality: q, broken: false };
-    return { ok: true, kind: 'tool', tool: id, quality: q, cost: cost, condition: state.tools[id].condition };
+    state.tools[id] = { owned: true, condition: 100, quality: 'new', broken: false, loanDays: 0 };
+    return { ok: true, kind: 'tool', tool: id, quality: 'new', cost: cost, condition: state.tools[id].condition };
+  }
+
+  // Lend a used tool from the hardware store for LOAN_DAYS game days. It works
+  // like an owned tool during the loan and goes back automatically afterwards.
+  function borrowTool(state, id) {
+    var blocked = requireShopOpen(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = TOOLS[id];
+    if (!def) {
+      return fail('unknown');
+    }
+    if (!state.tools) {
+      state.tools = emptyTools();
+    }
+    var current = state.tools[id];
+    if (current && current.owned) {
+      return fail('toolAlreadyOwned');
+    }
+    if (lodgeUsedSlots(state, 1, null) > lodgeFloorSlots(state)) {
+      return fail('noLodgeSpace');
+    }
+    var fee = def.loanFee || 0;
+    if (!canAfford(state, fee)) {
+      return fail('noMoney');
+    }
+    spend(state, fee, false);
+    state.tools[id] = { owned: true, condition: USED_TOOL_CONDITION, quality: 'used', broken: false, loanDays: LOAN_DAYS };
+    return { ok: true, kind: 'toolLoan', tool: id, quality: 'used', cost: fee, days: LOAN_DAYS, condition: USED_TOOL_CONDITION };
+  }
+
+  // Count down running tool loans by a number of days. Returns the tools that
+  // reached the end of their loan and went back to the hardware store.
+  function advanceLoans(state, days) {
+    var returned = [];
+    if (!state || !state.tools || !isFiniteNumber(days) || days <= 0) {
+      return returned;
+    }
+    var ids = Object.keys(TOOLS);
+    for (var i = 0; i < ids.length; i += 1) {
+      var t = state.tools[ids[i]];
+      if (!t || !t.owned || !(t.loanDays > 0)) {
+        continue;
+      }
+      t.loanDays = Math.max(0, t.loanDays - days);
+      if (t.loanDays === 0) {
+        state.tools[ids[i]] = { owned: false, condition: 0, quality: null, broken: false, loanDays: 0 };
+        returned.push(ids[i]);
+      }
+    }
+    return returned;
   }
   function buyLodgeItem(state, itemId) {
     var blocked = requireRunning(state);
@@ -277,6 +342,9 @@
     if (!ts || (!ts.owned && !ts.broken)) {
       return fail('toolMissing');
     }
+    if (ts.loanDays > 0) {
+      return fail('toolLoaned');
+    }
     if (ts.owned && ts.condition >= 100) {
       return fail('toolFull');
     }
@@ -291,7 +359,7 @@
     }
     spend(state, cost, false);
     var quality = ts.quality === 'new' ? 'new' : 'used';
-    state.tools[toolId] = { owned: true, condition: 100, quality: quality, broken: false };
+    state.tools[toolId] = { owned: true, condition: 100, quality: quality, broken: false, loanDays: 0 };
     return { ok: true, kind: 'repairedTool', tool: toolId, cost: cost, condition: 100, quality: quality };
   }
 
@@ -975,6 +1043,7 @@
       weather: weatherFor(seed, startWeek),
       water: { stored: 0, capacity: 0, used: 0, cost: 0 },
       compost: 0,
+      barrels: 0,
       materials: { leaves: 0, wood: 0, chips: 0 },
       seeds: {},
       produce: {},
@@ -2598,6 +2667,11 @@
     if (id === 'rain_barrel' && !rainBarrelSpot(state, idx)) {
       return fail('rainBarrelDownpipe');
     }
+    // Rain barrels are bought at the hardware store first and placed from stock.
+    var fromStock = id === 'rain_barrel';
+    if (fromStock && !(isInt(state.barrels) && state.barrels > 0)) {
+      return fail('noBarrel');
+    }
     if (id === 'sprinkler' && !sprinklerNetworkAt(state, idx)) {
       return fail('sprinklerNeedsWater');
     }
@@ -2627,11 +2701,14 @@
         return fail('noSpace');
       }
     }
-    var charge = chargeNoisy(state, def.cost);
+    var charge = chargeNoisy(state, fromStock ? 0 : def.cost);
     if (!canAfford(state, charge.cost)) {
       return fail('noMoney');
     }
     spend(state, charge.cost, true);
+    if (fromStock) {
+      state.barrels -= 1;
+    }
     if (id === 'greenhouse') {
       // The first greenhouse tile is a plantable bed like a raised bed.
       setGreenhouseTile(cell, idx);
@@ -2761,6 +2838,11 @@
     spend(state, charge.cost, true);
     var ghEmpty = cell.kind === 'bed' && cell.greenhouse && !cell.crop && !cell.method;
     var removed = cell.kind === 'bed' ? (ghEmpty ? 'greenhouse' : 'bed') : (cell.kind === 'path' ? cell.path : (cell.kind === 'irrigation' ? cell.irrigation : cell.structure));
+    var barrelReturned = cell.kind === 'structure' && cell.structure === 'rain_barrel' && !(cell.structureAnchor !== idx && cell.structureAnchor !== null && cell.structureAnchor !== undefined);
+    if (barrelReturned) {
+      // A taken-down rain barrel goes back to stock instead of being lost.
+      state.barrels = (isInt(state.barrels) ? state.barrels : 0) + 1;
+    }
     if (cell.kind === 'structure') {
       var anchor = structureAnchorOf(state, idx);
       var parts = structureCellsAt(colOf(anchor), rowOf(anchor));
@@ -2790,7 +2872,26 @@
     }
     state.water.capacity = totalCapacity(state);
     state.water.stored = Math.min(state.water.stored, state.water.capacity);
-    return { ok: true, kind: 'removed', removed: removed, cost: charge.cost, violation: charge.violation, toolBroke: wearTools(state, ['spade']) };
+    return { ok: true, kind: 'removed', removed: removed, cost: charge.cost, violation: charge.violation, barrelReturned: barrelReturned, toolBroke: wearTools(state, ['spade']) };
+  }
+
+  // Buy a new rain barrel at the hardware store. It waits in stock until it is
+  // placed at the lodge downpipe with buildStructure(..., 'rain_barrel').
+  function buyBarrel(state) {
+    var blocked = requireShopOpen(state);
+    if (blocked) {
+      return blocked;
+    }
+    var def = STRUCTURES.rain_barrel;
+    if (!def) {
+      return fail('unknown');
+    }
+    if (!canAfford(state, def.cost)) {
+      return fail('noMoney');
+    }
+    spend(state, def.cost, false);
+    state.barrels = (isInt(state.barrels) ? state.barrels : 0) + 1;
+    return { ok: true, kind: 'barrel', cost: def.cost, stock: state.barrels };
   }
 
   function applyBedCover(state, idx, coverType) {
@@ -3401,14 +3502,17 @@
     var tool = owned[Math.floor(rand(state.seed, week * 139 + 9101, 2) * owned.length) % owned.length];
     var ts = state.tools[tool];
     var def = TOOLS[tool];
-    var claim = insuranceActive(state, 'theft') ? round2(def.usedCost * INSURANCE_COVER) : 0;
+    var borrowed = ts.loanDays > 0;
+    var claim = !borrowed && insuranceActive(state, 'theft') ? round2(def.usedCost * INSURANCE_COVER) : 0;
     if (claim > 0) {
       state.budget = round2(state.budget + claim);
     }
-    var ev = { code: 'tool_stolen', tool: tool, claim: claim };
+    var ev = { code: 'tool_stolen', tool: tool, claim: claim, loaned: borrowed };
     // A matching spare from the lodge takes over, like a tool that broke.
-    var spareIndex = bestSpareIndex(state, tool);
-    if (spareIndex >= 0) {
+    var spareIndex = borrowed ? -1 : bestSpareIndex(state, tool);
+    if (borrowed) {
+      state.tools[tool] = { owned: false, condition: 0, quality: null, broken: false, loanDays: 0 };
+    } else if (spareIndex >= 0) {
       var spare = sparesOf(state).splice(spareIndex, 1)[0];
       state.tools[tool] = { owned: true, condition: spare.condition, quality: 'used', broken: false };
       ev.spare = true;
@@ -3789,6 +3893,9 @@
       if (!TOOLS[request.tool] || !ts || !ts.owned) {
         return fail('nothingToSell');
       }
+      if (ts.loanDays > 0) {
+        return fail('toolLoaned');
+      }
       var toolReward = requestReward(request, ts.condition, ts.quality);
       ts.owned = false;
       ts.condition = 0;
@@ -3821,6 +3928,9 @@
     var ts = state.tools && state.tools[toolId];
     if (!def || !ts || !ts.owned) {
       return fail('nothingToSell');
+    }
+    if (ts.loanDays > 0) {
+      return fail('toolLoaned');
     }
     var condition = ts.condition;
     var cost = toolSalePrice(toolId, condition, ts.quality);
@@ -4304,6 +4414,7 @@
     var weekResolved = false;
     var report = null;
     var campaign = null;
+    var returnedTools = advanceLoans(state, daysPassed);
     var newDay = state.clock.day + daysPassed;
     var nextParts = clockParts(remainder);
     state.clock.hour = nextParts.hour;
@@ -4340,7 +4451,8 @@
         weekResolved: true,
         report: report,
         finished: Boolean(report.finished),
-        campaign: campaign
+        campaign: campaign,
+        returnedTools: returnedTools
       };
     }
     if (daysPassed > 0) {
@@ -4357,7 +4469,8 @@
       weekResolved: weekResolved,
       report: report,
       finished: false,
-      campaign: null
+      campaign: null,
+      returnedTools: returnedTools
     };
   }
 
@@ -5383,6 +5496,7 @@
       weather: weatherFor(Math.floor(raw.seed), raw.week, isInt(raw.year) && raw.year >= 1 ? raw.year : 1),
       water: { stored: 0, capacity: 0, used: 0, cost: 0 },
       compost: clamp(isFiniteNumber(raw.compost) ? Math.floor(raw.compost) : 0, 0, MAX_COMPOST),
+      barrels: clamp(isInt(raw.barrels) ? raw.barrels : 0, 0, 9999),
       materials: { leaves: 0, wood: 0, chips: 0 },
       seeds: {},
       produce: {},
@@ -5755,11 +5869,13 @@
         var tr = raw.tools[tid];
         var tcond = isFiniteNumber(tr && tr.condition) ? clamp(tr.condition, 0, 100) : 0;
         var towned = Boolean(tr && tr.owned) && tcond > 0;
+        var tloan = towned && isFiniteNumber(tr.loanDays) && tr.loanDays > 0 ? clamp(Math.ceil(tr.loanDays), 1, LOAN_DAYS) : 0;
         base.tools[tid] = {
           owned: towned,
           condition: towned ? round2(tcond) : 0,
-          quality: towned ? (tr.quality === 'used' ? 'used' : 'new') : null,
-          broken: !towned && Boolean(tr && tr.broken)
+          quality: towned ? (tloan > 0 || tr.quality === 'used' ? 'used' : 'new') : null,
+          broken: !towned && Boolean(tr && tr.broken),
+          loanDays: tloan
         };
         if (towned) {
           anyToolOwned = true;
@@ -5819,6 +5935,7 @@
     BED_FLAT_COST: BED_FLAT_COST,
     TOOLS: TOOLS,
     USED_TOOL_CONDITION: USED_TOOL_CONDITION,
+    LOAN_DAYS: LOAN_DAYS,
     BED_RAISED_COST: BED_RAISED_COST,
     BED_CLEAR_COST: BED_CLEAR_COST,
     TILE_DIVISOR: TILE_DIVISOR,
@@ -6014,6 +6131,9 @@
     buildBed: buildBed,
     bedBaseCost: bedBaseCost,
     buyTool: buyTool,
+    borrowTool: borrowTool,
+    advanceLoans: advanceLoans,
+    buyBarrel: buyBarrel,
     toolRepairCost: toolRepairCost,
     repairTool: repairTool,
     emptyTools: emptyTools,
