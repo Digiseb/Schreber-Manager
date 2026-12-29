@@ -17,7 +17,7 @@ Legende Größe: S = klein, M = mittel, L = groß. Status: **Erledigt**, **Offen
 | 09 | Build, Prüfskript, Node-Tests und GitHub-Action | Erledigt | M |
 | 10 | Recht und Transparenz: Lizenz, README, Changelog, Backlog | Erledigt | M |
 | 11 | Git-Push auf `dev`, Vorschau und GitHub-Metadaten | Blockiert | S |
-| 12 | Release 1.0.0 (main, Tag, GitHub-Release, öffentliche Adresse) | Nur auf Ansage | M |
+| 12 | Release (main, Tag, GitHub-Release, öffentliche Adresse) | Erledigt | M |
 | 13 | Muttersprachler-Prüfung der maschinellen Übersetzungen | Offen | M |
 | 14 | Manuelle Prüfung mit Screenreader und echten Geräten | Offen | M |
 | 15 | Offline-Modus und JSON-Export/Import im echten Browser bestätigen | Erledigt | S |
@@ -139,11 +139,11 @@ Legende Größe: S = klein, M = mittel, L = groß. Status: **Erledigt**, **Offen
 - **Umsetzung:** Lokaler Arbeitsstand auf Branch `freebuff/d7406c50143147dd7b57e8c3`; noch keine Commits. Die Vorschau des Cloud-Servers wurde im Chat-Panel gezeigt (Port 3000). Metadaten-Vorschlag steht in `README.md`.
 - **Prüfung:** **Blockiert.** Der Push auf `https://github.com/Digiseb/Schreber-Manager.git` scheitert ohne Zugangsdaten („could not read Username“); `gh` ist nicht installiert. Die verbundene GitHub-App liefert ebenfalls „Bad credentials“ (HTTP 401), daher konnten Beschreibung, Homepage und Topics nicht gesetzt werden. Es gibt keinen Branch `dev` auf dem Remote und keine öffentliche Vorschau-Adresse. Nötig: Zugang bereitstellen, GitHub-Verbindung erneuern oder selbst pushen. Die lokale Vorschau unter Port 3000 wurde im Browser geprüft (siehe Punkte 04, 05 und 08).
 
-## 12 – Release 1.0.0 (main, Tag, GitHub-Release, öffentliche Adresse)
+## 12 – Release (main, Tag, GitHub-Release, öffentliche Adresse)
 
 - **Regeln:** Release nur auf ausdrückliche Ansage: Version erhöhen, Changelog-Eintrag mit Datum, Tag, Push, Veröffentlichung, Pakete, GitHub-Release. Vorher Build, Prüfskript und passende Tests. Bestehende Releases und Tags nicht löschen.
-- **Umsetzung:** Vorbereitet; `VERSION` steht auf 1.0.0, Changelog-Abschnitt mit Datum 2026-12-24 vorhanden, Build und Prüfungen laufen.
-- **Prüfung:** **Nur auf Ansage.** Kein Release, kein Tag, kein Push auf `main` durchgeführt. Offene Voraussetzungen: Punkt 11 (Zugang), Punkt 15 (Offline- und Export/Import-Browserprüfung), idealerweise Punkt 13 (Übersetzungen) und 14 (Screenreader).
+- **Umsetzung:** Release 1.1.0 am 29.12.2026 auf Ansage: `VERSION` und `app-version` in `index.html` auf 1.1.0 erhöht, Changelog `[1.1.0] – 2026-12-29` angelegt (Punkte 25–77, ältere Korrekturen unter `[1.0.0] – 2026-12-24`), `node scripts/build.js` und `node scripts/build-site.js` ausgeführt, auf `main` gepusht, Tag `v1.1.0` gesetzt, GitHub-Release angelegt, Vorschau und Produktion veröffentlicht.
+- **Prüfung:** Build-Stand `a56f472f07ec`, `dist/game.min.js` 463797 Bytes, 28 Cache-Dateien, `site-dist/` 29 Dateien; `node scripts/check.js`: 67 bestanden, 0 fehlgeschlagen; `node --test tests/*.test.js`: 97 bestanden, 0 fehlgeschlagen. Im Browser nicht erneut geprüft (Stand der Browserprüfung siehe Punkt 77).
 
 ## 13 – Muttersprachler-Prüfung der maschinellen Übersetzungen
 

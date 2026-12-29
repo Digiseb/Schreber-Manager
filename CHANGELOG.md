@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen an Schreber-Manager stehen in dieser Datei. Das Fo
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-29
+
 ### Hinzugefügt
 
 - Versicherungen im Baumarkt: Unter dem Werkzeugangebot lassen sich drei monatliche Policen abschließen: Laubenschutz (3 €/Monat, 80 % bei Sturmschäden an Laube, Gewächshaus und Geräten), Gartenhaftpflicht (2 €/Monat, 80 % bei Schäden am Nachbargrundstück) und Werkzeug- und Diebstahlschutz (2 €/Monat, 80 % bei Diebstahl und Bruch von Werkzeugen). Die Policen liegen in `state.insurance`; `buyInsurance` zahlt den ersten Monatsbeitrag sofort, `cancelInsurance` kündigt jederzeit ohne Erstattung. Jeder Wochenwechsel prüft deterministisch Sturmschäden in Sturmwochen, einen Haftungsfall und einen Werkzeugdiebstahl und erstattet bei aktiver Police 80 % (`INSURANCE_COVER`); ein Bruch durch Verschleiß wird beim Werkzeug- und Diebstahlschutz ebenfalls zu 80 % erstattet. Der Monatsbeitrag wird an jedem Monatswechsel (alle vier Wochen, wie der Monatszuschuss) neu abgebucht (`insuranceCost` im Bericht); reicht das Budget nicht, läuft die Police aus (`insurance_lapsed`). Die Baumarkt-Ansicht zeigt drei Karten mit Beitrag, Status und Knopf „Abschließen“/„Kündigen“. 29 neue Texte in zehn Sprachen (852 Schlüssel je Sprache), ein neuer Logik-Test (95 gesamt), Anleitungen in zehn Sprachen, Konzept 6.23, README, Roadmap-Punkt 76 und Backlog.
@@ -92,6 +94,7 @@ Alle wesentlichen Änderungen an Schreber-Manager stehen in dieser Datei. Das Fo
 - Schraffur für Schatten war nie sichtbar, weil das CSS die Klassen `shade-some`/`shade-heavy` nutzte, das Raster aber `shade-1`/`shade-2` setzt. Das CSS verwendet jetzt die tatsächlich gesetzten Klassen.
 - Das Seitenpanel zeigte beim Pausieren nach einem Tageswechsel noch die alte Tageszeit-Beschriftung. Es wird jetzt beim Takt (außer bei Fokus im Panel) und beim Tempowechsel aktualisiert.
 - Die Sonnenanzeige brach wegen einer überdeckten Hilfsfunktion ab; behoben, bevor die Funktion ausgeliefert wurde.
+- Beete ließen sich in alten freien Spielständen nicht mehr anlegen: Stände aus der Zeit vor der ersten-Woche-Führung (ohne `firstWeek`), in denen nie ein Werkzeug gekauft wurde, hatten keinen Spaten und keine Führung. `normalizeState` gibt solchen Ständen jetzt gebrauchtes Startwerkzeug; freie Spiele mit Führung starten weiter ohne Werkzeug. Fehlt ein Werkzeug, nennt `error.toolMissing` zusätzlich den Baumarkt. Außerdem übernimmt bei einem Werkzeugdiebstahl ein passendes Ersatzgerät aus `state.spares` mit dem höchsten Zustand wie bei Bruch (Ereignis `tool_stolen` mit `spare: true`, „Ersatzgerät übernimmt“ im Bericht). Zwei neue Logik-Tests (97 gesamt), keine neuen Sprachschlüssel (852 je Sprache).
 
 ## [1.0.0] – 2026-12-24
 
@@ -118,9 +121,9 @@ Erste vollständige Fassung von Schreber-Manager (früher Parzellen-Profi).
 
 ### Behoben
 
-- Beete ließen sich in alten freien Spielständen nicht mehr anlegen: Stände aus der Zeit vor der ersten-Woche-Führung (ohne `firstWeek`), in denen nie ein Werkzeug gekauft wurde, hatten keinen Spaten und keine Führung. `normalizeState` gibt solchen Ständen jetzt gebrauchtes Startwerkzeug; freie Spiele mit Führung starten weiter ohne Werkzeug. Fehlt ein Werkzeug, nennt `error.toolMissing` zusätzlich den Baumarkt. Außerdem übernimmt bei einem Werkzeugdiebstahl ein passendes Ersatzgerät aus `state.spares` mit dem höchsten Zustand wie bei Bruch (Ereignis `tool_stolen` mit `spare: true`, „Ersatzgerät übernimmt“ im Bericht). Zwei neue Logik-Tests (97 gesamt), keine neuen Sprachschlüssel (852 je Sprache).
 - Aufbaubereich für Beete: Die Anbau-Steuerung (Kultur, Anbauweise, Pflanzen-Knopf) wurde nicht aktualisiert, weil das gemeinsame Aktualisieren von Anbau- und Struktur-Steuerung ein Struktur-Auswahlfeld verlangte. Anbau- und Struktur-Steuerung werden jetzt unabhängig voneinander aktualisiert. Vor dem ersten Release bei der Browserprüfung gefunden und behoben.
 - Statusmeldung bleibt beim Sprachwechsel nicht in der alten Sprache stehen; die sichtbare Meldung wird geleert und neu angesagt.
 
-[Unreleased]: https://github.com/Digiseb/Schreber-Manager/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Digiseb/Schreber-Manager/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Digiseb/Schreber-Manager/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Digiseb/Schreber-Manager/releases/tag/v1.0.0
