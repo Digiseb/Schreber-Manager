@@ -90,6 +90,12 @@
     hose: { cost: 3, removeCost: 1 },
     pipe: { cost: 6, removeCost: 2 }
   };
+  // Market opening hours: the hardware store and the plant market are open
+  // Monday to Saturday from 9:00 to 18:00 (closing at 18:00 sharp) and closed
+  // on Sunday. clock.day: 1 = Monday ... 7 = Sunday.
+  var SHOP_OPEN_HOUR = 9;
+  var SHOP_CLOSE_HOUR = 18;
+  var SHOP_DAYS = [1, 2, 3, 4, 5, 6];
   // Tools wear slowly with every use. Used tools start with less condition,
   // so they cost less and last a shorter time than new ones.
   var USED_TOOL_CONDITION = 40;
@@ -183,7 +189,7 @@
   }
 
   function buyTool(state, id, quality) {
-    var blocked = requireRunning(state);
+    var blocked = requireShopOpen(state);
     if (blocked) {
       return blocked;
     }
@@ -3202,7 +3208,7 @@
   }
 
   function buySeed(state, cropId) {
-    var blocked = requireRunning(state);
+    var blocked = requireShopOpen(state);
     if (blocked) {
       return blocked;
     }
@@ -3268,7 +3274,7 @@
   // Book a policy: the first monthly premium is paid right away for the
   // current month. Every month change renews it until the player cancels.
   function buyInsurance(state, policy) {
-    var blocked = requireRunning(state);
+    var blocked = requireShopOpen(state);
     if (blocked) {
       return blocked;
     }
@@ -3290,7 +3296,7 @@
 
   // Cancel a policy at any time. The premium for the current month is not refunded.
   function cancelInsurance(state, policy) {
-    var blocked = requireRunning(state);
+    var blocked = requireShopOpen(state);
     if (blocked) {
       return blocked;
     }
@@ -4177,6 +4183,61 @@
     }
     if (state.lodge && state.lodge.resting) {
       return fail('resting');
+    }
+    return null;
+  }
+
+  // Seconds since midnight of the current game day (0 when the clock is missing).
+  function clockSecondsOfDay(state) {
+    if (!state || !state.clock) {
+      return 0;
+    }
+    var hour = isFiniteNumber(state.clock.hour) ? clamp(Math.floor(state.clock.hour), 0, DAY_HOURS) : 0;
+    var minute = isFiniteNumber(state.clock.minute) ? clamp(Math.floor(state.clock.minute), 0, 59) : 0;
+    var second = isFiniteNumber(state.clock.second) ? clamp(Math.floor(state.clock.second), 0, 59) : 0;
+    return hour * 3600 + minute * 60 + second;
+  }
+
+  // Weekday of the current game day: 1 = Monday ... 7 = Sunday.
+  function shopWeekday(state) {
+    var day = state && state.clock && isInt(state.clock.day) ? state.clock.day : 1;
+    return clamp(day, 1, DAYS_PER_WEEK);
+  }
+
+  // True while the market (hardware store and plant market) is open:
+  // Monday to Saturday from 9:00 up to 18:00.
+  function shopIsOpen(state) {
+    if (!state || !state.clock) {
+      return false;
+    }
+    if (SHOP_DAYS.indexOf(shopWeekday(state)) < 0) {
+      return false;
+    }
+    var total = clockSecondsOfDay(state);
+    return total >= SHOP_OPEN_HOUR * 3600 && total < SHOP_CLOSE_HOUR * 3600;
+  }
+
+  // Next opening after now: { weekday: 1..7, hour: SHOP_OPEN_HOUR }.
+  function shopNextOpen(state) {
+    var weekday = shopWeekday(state);
+    if (SHOP_DAYS.indexOf(weekday) >= 0 && clockSecondsOfDay(state) < SHOP_OPEN_HOUR * 3600) {
+      return { weekday: weekday, hour: SHOP_OPEN_HOUR };
+    }
+    var next = weekday + 1;
+    if (next > DAYS_PER_WEEK || SHOP_DAYS.indexOf(next) < 0) {
+      next = SHOP_DAYS[0];
+    }
+    return { weekday: next, hour: SHOP_OPEN_HOUR };
+  }
+
+  // Market purchases work while the market is open, even when the clock is
+  // paused. While the market is closed they fail with 'shopClosed'.
+  function requireShopOpen(state) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    if (!shopIsOpen(state)) {
+      return fail('shopClosed');
     }
     return null;
   }
@@ -5682,6 +5743,13 @@
     SPEED_HOUR: SPEED_HOUR,
     SPEED_DAY: SPEED_DAY,
     DAY_START_HOUR: DAY_START_HOUR,
+    SHOP_OPEN_HOUR: SHOP_OPEN_HOUR,
+    SHOP_CLOSE_HOUR: SHOP_CLOSE_HOUR,
+    SHOP_DAYS: SHOP_DAYS,
+    shopWeekday: shopWeekday,
+    shopIsOpen: shopIsOpen,
+    shopNextOpen: shopNextOpen,
+    requireShopOpen: requireShopOpen,
     NOISY_WINDOWS: NOISY_WINDOWS,
     GREENHOUSE_GROW: GREENHOUSE_GROW,
     GREENHOUSE_WINDOW: GREENHOUSE_WINDOW,

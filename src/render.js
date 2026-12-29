@@ -1874,6 +1874,49 @@
     }
   }
 
+  // Simple line icons for the six tools, so the shop never depends on emoji
+  // fonts that may show a different or missing glyph.
+  var TOOL_ICON_PATHS = {
+    spade: '<path d="M12 3v10M9.5 3h5M8 13h8l-1.2 4.5L12 21l-2.8-3.5z"/>',
+    rake: '<path d="M12 3v8M6.5 11h11M8.5 11v4M12 11v4M15.5 11v4"/>',
+    wheelbarrow: '<path d="M4 8h12l-2 6H7zM3 6l1 2M16 9l4-4M13 14l2 3"/><circle cx="9.5" cy="18" r="2"/>',
+    shears: '<path d="M8.2 15.2L17 4M15.8 15.2L7 4"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/>',
+    saw: '<path d="M3 8h4v8H3zM7 10h11l3 2-3 2H7zM9 14l1.5 1.5M12 14l1.5 1.5M15 14l1.5 1.5"/>',
+    mower: '<path d="M4 12h10v5H4zM14 12l4-7M2 12h2"/><circle cx="7" cy="19" r="2"/><circle cx="14" cy="19" r="2"/>'
+  };
+
+  function toolIconNode(id, extraClass) {
+    var span = el('span', extraClass || 'tool-icon');
+    span.setAttribute('aria-hidden', 'true');
+    var paths = TOOL_ICON_PATHS[id] || '<circle cx="12" cy="12" r="8"/>';
+    span.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + paths + '</svg>';
+    return span;
+  }
+
+  // Text for the market opening hours: open all day or the next opening.
+  function shopHoursText(state) {
+    if (!state || !state.clock) {
+      return '';
+    }
+    if (Core.shopIsOpen(state)) {
+      return t('shop.open');
+    }
+    var next = Core.shopNextOpen(state);
+    return t('shop.closed', {
+      weekday: t('date.weekday.' + next.weekday),
+      time: next.hour + ':' + '00'
+    });
+  }
+
+  function renderShopHours(state) {
+    var box = document.getElementById('shop-hours');
+    if (!box) {
+      return;
+    }
+    box.textContent = shopHoursText(state);
+    box.dataset.state = state && Core.shopIsOpen(state) ? 'open' : 'closed';
+  }
+
   function renderTools(state) {
     var box = document.getElementById('tool-info');
     if (!box) {
@@ -1883,15 +1926,18 @@
     if (!state || !state.tools) {
       return;
     }
-    var running = state.clock && state.clock.running && !state.finished;
+    var shopOpen = !state.finished && Core.shopIsOpen(state);
     var ids = Object.keys(Core.TOOLS);
+    var allOwned = true;
     for (var i = 0; i < ids.length; i += 1) {
       var id = ids[i];
       var def = Core.TOOLS[id];
       var ts = state.tools[id] || { owned: false, condition: 0, quality: null, broken: false };
+      if (!ts.owned) {
+        allOwned = false;
+      }
       var row = el('div', 'tool-row' + (ts.owned ? ' is-owned' : '') + (!ts.owned && ts.broken ? ' is-broken' : ''));
-      var icon = el('span', 'tool-icon', def.icon || '');
-      icon.setAttribute('aria-hidden', 'true');
+      var icon = toolIconNode(id);
       row.appendChild(icon);
       var body = el('div', 'tool-body');
       body.appendChild(el('strong', 'tool-name', t('tool.' + id)));
@@ -1919,13 +1965,16 @@
           btn.type = 'button';
           btn.dataset.toolBuy = id;
           btn.dataset.toolQuality = options[q][0];
-          btn.disabled = !running;
+          btn.disabled = !shopOpen;
           btn.setAttribute('aria-label', t('tool.' + id) + ' – ' + btn.textContent);
           buys.appendChild(btn);
         }
         row.appendChild(buys);
       }
       box.appendChild(row);
+    }
+    if (allOwned) {
+      box.appendChild(el('p', 'hint tool-all-owned', t('shop.allToolsOwned')));
     }
   }
 
@@ -1938,7 +1987,7 @@
     if (!state) {
       return;
     }
-    var running = state.clock && state.clock.running && !state.finished;
+    var shopOpen = !state.finished && Core.shopIsOpen(state);
     var ids = Object.keys(Core.INSURANCE);
     for (var i = 0; i < ids.length; i += 1) {
       var id = ids[i];
@@ -1964,7 +2013,7 @@
         btn.setAttribute('aria-label', t('insurance.buyAria', { policy: name, cost: money(def.monthly) }));
       }
       btn.type = 'button';
-      btn.disabled = !running;
+      btn.disabled = !shopOpen;
       foot.appendChild(btn);
       card.appendChild(foot);
       box.appendChild(card);
@@ -1984,7 +2033,7 @@
     if (!state) {
       return;
     }
-    var running = state.clock && state.clock.running && !state.finished;
+    var shopOpen = !state.finished && Core.shopIsOpen(state);
     var cropIds = Object.keys(Core.CROPS);
     var capacity = Core.seedCapacity(state);
     for (var i = 0; i < cropIds.length; i += 1) {
@@ -2010,7 +2059,7 @@
       var btn = el('button', 'btn btn-primary btn-small plant-shop-buy', stock >= capacity ? t('plantShop.full') : t('plantShop.buy', { cost: money(price) }));
       btn.type = 'button';
       btn.dataset.seedBuy = cropId;
-      btn.disabled = !running || stock >= capacity;
+      btn.disabled = !shopOpen || stock >= capacity;
       btn.setAttribute('aria-label', stock >= capacity
         ? t('crop.' + cropId) + ' – ' + t('plantShop.full')
         : t('plantShop.buyAria', { crop: t('crop.' + cropId), cost: money(price) }));
@@ -2060,8 +2109,10 @@
       var itemName = isTool ? t('tool.' + listing.tool) : t('crop.' + listing.crop);
       var card = el('article', 'classified-card' + (isTool ? ' classified-card-tool' : ' classified-card-plant'));
       var head = el('div', 'classified-head');
-      var ico = el('span', 'classified-icon', isTool ? def.icon : cropDef.icon);
-      ico.setAttribute('aria-hidden', 'true');
+      var ico = isTool ? toolIconNode(listing.tool, 'classified-icon') : el('span', 'classified-icon', cropDef.icon);
+      if (!isTool) {
+        ico.setAttribute('aria-hidden', 'true');
+      }
       head.appendChild(ico);
       head.appendChild(el('h3', 'classified-name', itemName));
       card.appendChild(head);
@@ -2126,8 +2177,10 @@
         activeRequests += 1;
         var reqCard = el('article', 'classified-card classified-card-request');
         var reqHead = el('div', 'classified-head');
-        var reqIco = el('span', 'classified-icon', reqIcon);
-        reqIco.setAttribute('aria-hidden', 'true');
+        var reqIco = isToolReq ? toolIconNode(request.tool, 'classified-icon') : el('span', 'classified-icon', reqIcon);
+        if (!isToolReq) {
+          reqIco.setAttribute('aria-hidden', 'true');
+        }
         reqHead.appendChild(reqIco);
         reqHead.appendChild(el('h3', 'classified-name', reqTitle));
         reqCard.appendChild(reqHead);
@@ -2485,6 +2538,7 @@
     renderFieldOptions(state, ui.selected, ui, lightProfile);
     renderCycle(state);
     renderLodge(state);
+    renderShopHours(state);
     renderTools(state);
     renderInsurance(state);
     renderPlantShop(state);
@@ -2993,6 +3047,8 @@
     renderPlantingCalendar: renderPlantingCalendar,
     renderRules: renderRules,
     renderInsurance: renderInsurance,
+    renderShopHours: renderShopHours,
+    shopHoursText: shopHoursText,
     renderPlantShop: renderPlantShop,
     renderClassifieds: renderClassifieds,
     renderSidePanel: renderSidePanel,

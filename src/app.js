@@ -39,6 +39,7 @@
     buildIrrigation: '',
     bedMaterial: '',
     lastReport: null,
+    shopOpen: null,
     setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100 }
   };
 
@@ -203,7 +204,9 @@
       Render.renderSunPanel(state);
       var gameViews = document.querySelector('.game-views');
       var active = document.activeElement;
-      if (!gameViews || !active || !gameViews.contains(active)) {
+      var shopOpen = Core.shopIsOpen(state);
+      if (!gameViews || !active || !gameViews.contains(active) || ui.shopOpen !== shopOpen) {
+        ui.shopOpen = shopOpen;
         Render.renderSidePanel(state, ui);
       }
     }
@@ -705,6 +708,7 @@
     Render.renderCampaignPanel(state);
     Render.renderFirstWeekPanel(state);
     Render.renderSidePanel(state, ui, lightProfile);
+    ui.shopOpen = Core.shopIsOpen(state);
     var summary = byId('garden-summary');
     if (summary) {
       summary.textContent = Render.gardenSummary(state);
@@ -782,7 +786,7 @@
     }
   }
 
-  var MAIN_VIEWS = ['garden', 'lodge', 'market', 'plants', 'classifieds'];
+  var MAIN_VIEWS = ['garden', 'lodge', 'market', 'classifieds'];
 
   function switchMainView(view) {
     if (!state) {

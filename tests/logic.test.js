@@ -1426,8 +1426,11 @@ test('Pflanzenmarkt: Saatgut kaufen, Lager füllen und auf dem Beet anpflanzen',
   assert.equal(C.seedPrice('carrot'), 0.4);
   assert.equal(C.seedPrice('tomato'), 1.5);
   assert.equal(C.seedPrice('unknown'), 0);
+  // Montag 8:00: der Markt ist noch geschlossen.
+  assert.equal(C.buySeed(state, 'radish').error, 'shopClosed');
+  state.clock.hour = 15;
   C.pauseClock(state);
-  assert.equal(C.buySeed(state, 'radish').error, 'paused');
+  assert.equal(C.shopIsOpen(state), true);
   C.setClockSpeed(state, C.SPEED_REALTIME);
   const before = state.budget;
   const bought = C.buySeed(state, 'radish');
@@ -1487,6 +1490,7 @@ test('Kleinanzeigen: Angebote sind zufällig, deterministisch und wechseln pro W
   assert.notDeepEqual(nextWeek.listings, a.listings);
   assert.equal(nextWeek.week, 11);
   const fresh = newGame();
+  fresh.clock.hour = 15;
   assert.deepEqual(fresh.classifieds, C.generateClassifieds(42, 10));
   const startBudget = fresh.budget;
   assert.equal(C.buySeed(fresh, 'physalis').error, 'noCrop');
@@ -2932,6 +2936,7 @@ test('Laube: Stellplätze, Werkzeugregal, Saatgutregal, Werkbank und Couch', () 
   assert.equal(C.buyLodgeItem(small, 'seedRack').ok, true);
   assert.equal(C.lodgeUsedSlots(small), 4);
 
+  small.clock.hour = 15;
   small.tools.mower.owned = false;
   small.tools.mower.broken = false;
   assert.equal(C.buyTool(small, 'mower', 'used').ok, true);
@@ -3227,6 +3232,7 @@ test('Erste Woche: Speichern erhält den Fortschritt, alte Stände starten ohne 
 
 test('Rückgängig: Snapshot stellt den Stand vor der letzten Aktion wieder her', () => {
   const state = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  state.clock.hour = 15;
   assert.equal(C.buyTool(state, 'spade', 'new').ok, true);
   const entry = C.createUndoEntry(state, 10000);
   assert.ok(entry);
@@ -3277,6 +3283,7 @@ test('Jahresrückblick: Ausgaben werden erfasst und am Jahresende in der Chronik
   assert.equal(state.stats.spentWater, C.TAP_FEE);
   assert.equal(state.stats.spentGarden, 0);
   assert.equal(state.stats.spentTotal, C.TAP_FEE);
+  state.clock.hour = 15;
   assert.equal(C.buyTool(state, 'spade', 'new').ok, true);
   assert.equal(state.stats.spentGarden, C.TOOLS.spade.newCost);
   assert.equal(state.stats.spentTotal, Math.round((C.TAP_FEE + C.TOOLS.spade.newCost) * 100) / 100);
@@ -3417,13 +3424,15 @@ test('Versicherungen: Monatsbeitrag, Schadenersatz und Kündigung', () => {
   const state = newGame();
   assert.deepEqual(state.insurance, { storm: false, liability: false, theft: false });
 
-  // Pause, Geld, unbekannte Police und Kündigung ohne Police werden abgelehnt.
+  // Montag 8:00: der Markt ist geschlossen; ab 9:00 ist er offen, auch bei Pause.
+  assert.equal(C.shopIsOpen(state), false);
+  assert.equal(C.buyInsurance(state, 'storm').error, 'shopClosed');
+  state.clock.hour = 15;
   state.clock.running = false;
-  assert.equal(C.buyInsurance(state, 'storm').error, 'paused');
-  state.clock.running = true;
   assert.equal(C.buyInsurance(state, 'nope').error, 'unknown');
   assert.equal(C.cancelInsurance(state, 'storm').error, 'insuranceNotActive');
   const poor = newGame();
+  poor.clock.hour = 15;
   poor.budget = 2;
   assert.equal(C.buyInsurance(poor, 'storm').error, 'noMoney');
   assert.equal(poor.insurance.storm, false);
@@ -3452,6 +3461,7 @@ test('Versicherungen: Monatsbeitrag, Schadenersatz und Kündigung', () => {
 
   // Alle drei Policen kosten 7 € im Monat; abgebucht wird nur alle vier Wochen.
   const renew = newGame();
+  renew.clock.hour = 15;
   assert.equal(C.buyInsurance(renew, 'storm').ok, true);
   assert.equal(C.buyInsurance(renew, 'liability').ok, true);
   assert.equal(C.buyInsurance(renew, 'theft').ok, true);
@@ -3477,6 +3487,7 @@ test('Versicherungen: Monatsbeitrag, Schadenersatz und Kündigung', () => {
     s.week = 13;
     s.weather = C.weatherFor(seed, 13);
     s.classifieds = C.generateClassifieds(seed, 13);
+    s.clock.hour = 15;
     s.budget = 3;
     assert.equal(C.buyInsurance(s, 'storm').ok, true);
     s.budget = 1;
@@ -3496,6 +3507,7 @@ test('Versicherungen: Monatsbeitrag, Schadenersatz und Kündigung', () => {
     s.tools = C.starterTools('new');
     s.week = week;
     s.weather = C.weatherFor(seed, week);
+    s.clock.hour = 15;
     s.budget = 500;
     s.classifieds = C.generateClassifieds(seed, week);
     for (const policy of policies || []) {
@@ -3575,6 +3587,7 @@ test('Versicherungen: Monatsbeitrag, Schadenersatz und Kündigung', () => {
   // Bruch bei 0 % Zustand: Werkzeug- und Diebstahlschutz erstattet 80 % des Gebrauchtpreises.
   const breakPlain = newGame();
   const breakInsured = newGame();
+  breakInsured.clock.hour = 15;
   breakPlain.tools.spade.condition = 0.1;
   breakInsured.tools.spade.condition = 0.1;
   assert.equal(C.buyInsurance(breakInsured, 'theft').ok, true);
@@ -3680,4 +3693,56 @@ test('Werkzeugdiebstahl: passendes Ersatzgerät übernimmt wie bei Bruch', () =>
     assert.equal(bed.error, 'toolMissing');
     assert.equal(bed.tool, 'spade');
   }
+});
+
+test('Markt: Montag bis Samstag 9 bis 18 Uhr offen, sonst geschlossen mit nächster Öffnung', () => {
+  const state = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false });
+  assert.equal(C.SHOP_OPEN_HOUR, 9);
+  assert.equal(C.SHOP_CLOSE_HOUR, 18);
+  assert.deepEqual(C.SHOP_DAYS, [1, 2, 3, 4, 5, 6]);
+
+  // Montag 8:00: noch zu, öffnet heute um 9:00.
+  assert.equal(state.clock.day, 1);
+  assert.equal(state.clock.hour, 8);
+  assert.equal(C.shopIsOpen(state), false);
+  assert.deepEqual(C.shopNextOpen(state), { weekday: 1, hour: 9 });
+
+  // Um 9:00 öffnet der Markt, bis 17:59:59 ist er offen, ab 18:00 zu.
+  state.clock.hour = 9;
+  state.clock.minute = 0;
+  state.clock.second = 0;
+  assert.equal(C.shopIsOpen(state), true);
+  state.clock.hour = 17;
+  state.clock.minute = 59;
+  state.clock.second = 59;
+  assert.equal(C.shopIsOpen(state), true);
+  state.clock.hour = 18;
+  state.clock.minute = 0;
+  state.clock.second = 0;
+  assert.equal(C.shopIsOpen(state), false);
+  assert.deepEqual(C.shopNextOpen(state), { weekday: 2, hour: 9 });
+
+  // Samstag nach 18:00 und der ganze Sonntag: nächste Öffnung ist Montag 9:00.
+  state.clock.day = 6;
+  state.clock.hour = 18;
+  assert.equal(C.shopIsOpen(state), false);
+  assert.deepEqual(C.shopNextOpen(state), { weekday: 1, hour: 9 });
+  state.clock.day = 7;
+  state.clock.hour = 12;
+  assert.equal(C.shopIsOpen(state), false);
+  assert.deepEqual(C.shopNextOpen(state), { weekday: 1, hour: 9 });
+
+  // Sonntag: Einkäufe und Versicherungen werden mit shopClosed abgelehnt.
+  assert.equal(C.buyTool(state, 'spade', 'used').error, 'shopClosed');
+  assert.equal(C.buySeed(state, 'radish').error, 'shopClosed');
+  assert.equal(C.buyInsurance(state, 'storm').error, 'shopClosed');
+
+  // Samstag 10:00 bei Pause: Kauf im Markt funktioniert.
+  state.clock.day = 6;
+  state.clock.hour = 10;
+  C.pauseClock(state);
+  assert.equal(C.shopIsOpen(state), true);
+  assert.equal(C.buyTool(state, 'spade', 'used').ok, true);
+  assert.equal(C.buySeed(state, 'radish').ok, true);
+  assert.equal(C.buyInsurance(state, 'storm').ok, true);
 });

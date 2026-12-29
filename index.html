@@ -325,7 +325,6 @@
           <button type="button" class="btn btn-chip game-tab" id="tab-garden" role="tab" aria-controls="view-garden" aria-selected="true" data-main-view="garden"><span aria-hidden="true">🌱</span> <span data-i18n="mainView.garden"></span></button>
           <button type="button" class="btn btn-chip game-tab" id="tab-lodge" role="tab" aria-controls="view-lodge" aria-selected="false" tabindex="-1" data-main-view="lodge"><span aria-hidden="true">🏡</span> <span data-i18n="mainView.lodge"></span></button>
           <button type="button" class="btn btn-chip game-tab" id="tab-market" role="tab" aria-controls="view-market" aria-selected="false" tabindex="-1" data-main-view="market"><span aria-hidden="true">🛠️</span> <span data-i18n="mainView.market"></span></button>
-          <button type="button" class="btn btn-chip game-tab" id="tab-plants" role="tab" aria-controls="view-plants" aria-selected="false" tabindex="-1" data-main-view="plants"><span aria-hidden="true">🌷</span> <span data-i18n="mainView.plants"></span></button>
           <button type="button" class="btn btn-chip game-tab" id="tab-classifieds" role="tab" aria-controls="view-classifieds" aria-selected="false" tabindex="-1" data-main-view="classifieds"><span aria-hidden="true">📰</span> <span data-i18n="mainView.classifieds"></span> <span class="tab-badge" id="tab-classifieds-badge" data-i18n="classifieds.newBadge" hidden></span></button>
         </nav>
 
@@ -430,30 +429,27 @@
           </section>
 
           <section class="game-view" id="view-market" role="tabpanel" aria-labelledby="tab-market" hidden>
-            <section class="shop-panel" aria-labelledby="market-title">
+            <section class="shop-panel shop-market" aria-labelledby="market-title">
               <div class="panel-head">
                 <h2 id="market-title" data-i18n="mainView.market"></h2>
+                <p id="shop-hours" class="shop-hours" role="status"></p>
+              </div>
+              <section class="shop-section" aria-labelledby="shop-tools-title">
+                <h3 id="shop-tools-title" class="classified-section-title" data-i18n="shop.toolsTitle"></h3>
                 <p class="hint" data-i18n="tools.hint"></p>
-              </div>
-              <div id="tool-info" class="tool-info shop-grid"></div>
-            </section>
-            <section class="shop-panel" aria-labelledby="insurance-title">
-              <div class="panel-head">
-                <h2 id="insurance-title" data-i18n="insurance.title"></h2>
-                <p class="hint" data-i18n="insurance.hint"></p>
-              </div>
-              <div id="insurance-list" class="insurance-grid"></div>
-              <p id="insurance-total" class="insurance-total"></p>
-            </section>
-          </section>
-
-          <section class="game-view" id="view-plants" role="tabpanel" aria-labelledby="tab-plants" hidden>
-            <section class="shop-panel" aria-labelledby="plants-title">
-              <div class="panel-head">
-                <h2 id="plants-title" data-i18n="mainView.plants"></h2>
+                <div id="tool-info" class="tool-info shop-grid"></div>
+              </section>
+              <section class="shop-section" aria-labelledby="plants-title">
+                <h3 id="plants-title" class="classified-section-title" data-i18n="mainView.plants"></h3>
                 <p class="hint" data-i18n="plantShop.hint"></p>
-              </div>
-              <div id="plant-shop" class="shop-grid plant-shop"></div>
+                <div id="plant-shop" class="shop-grid plant-shop"></div>
+              </section>
+              <section class="shop-section" aria-labelledby="insurance-title">
+                <h3 id="insurance-title" class="classified-section-title" data-i18n="insurance.title"></h3>
+                <p class="hint" data-i18n="insurance.hint"></p>
+                <div id="insurance-list" class="insurance-grid"></div>
+                <p id="insurance-total" class="insurance-total"></p>
+              </section>
             </section>
           </section>
 

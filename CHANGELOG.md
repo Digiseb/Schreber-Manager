@@ -7,6 +7,15 @@ Alle wesentlichen Änderungen an Schreber-Manager stehen in dieser Datei. Das Fo
 ### Hinzugefügt
 
 - Titelbild: Das Motiv „Schreber-Manager – by Digiseb“ liegt als `docs/titelbild.jpg` im Repository und wird im README und in allen zehn Anleitungen gezeigt. Die Anleitung im Spiel stellt Bildzeilen (`![Alt](datei)`) jetzt als Bild dar; Ablage, Server und Freebuff-Site liefern `docs/titelbild.jpg` aus, der Service Worker hält es für den Offline-Betrieb vor (29 Cache-Dateien, `site-dist/` 30 Dateien).
+- Öffnungszeiten des Markts: Baumarkt und Pflanzenmarkt sind nur Montag bis Samstag von 9 bis 18 Uhr (Spielzeit) geöffnet, am Sonntag geschlossen. Der Kern kennt `shopIsOpen(state)`, `shopNextOpen(state)` und `shopWeekday(state)`; `buyTool`, `buySeed`, `buyInsurance` und `cancelInsurance` melden außerhalb der Zeiten `shopClosed` und funktionieren auch bei pausiertem Spiel, solange der Markt offen ist. Die Ansicht zeigt oben eine Statuszeile („Geöffnet · Montag bis Samstag, 9 bis 18 Uhr“ oder „Der Baumarkt ist derzeit geschlossen und öffnet wieder am Montag um 9:00 Uhr.“) und sperrt die Kaufknöpfe, solange er zu ist. 12 neue Texte in zehn Sprachen (864 Schlüssel je Sprache), ein neuer Logik-Test, Anleitungen in zehn Sprachen, Konzept 6.21, README und Roadmap-Punkt 79.
+
+### Geändert
+
+- Baumarkt und Pflanzenmarkt sind eine Ansicht: Der Tab „Pflanzenmarkt“ entfällt; der Baumarkt zeigt unter der Überschrift die Bereiche Werkzeuge, Pflanzenmarkt (Saatgut) und Versicherungen. Es gibt vier Hauptansichten (Garten, Laube, Baumarkt, Kleinanzeigen); `MAIN_VIEWS` und die Tab-Leiste sind entsprechend kürzer.
+
+### Behoben
+
+- Werkzeuge im Baumarkt: Statt Emojis zeigen die Werkzeugkarten eigene kleine Strichsymbole (SVG), die überall gleich aussehen; besitzt du schon alle Werkzeuge, steht dort ein Hinweis. Kaufen geht jetzt auch bei pausiertem Spiel, solange der Markt geöffnet ist – vorher blieben die Knöpfe nach dem Laden eines Spielstands stumm gesperrt.
 
 ## [1.1.0] – 2026-12-29
 
