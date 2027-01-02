@@ -915,6 +915,9 @@
     // Neue Schlüssel: Figur, Zeit, Aufträge
     "worker.legend": "Твой садовник",
     "worker.hint": "Создай фигурку, которая потом будет работать за тебя в саду.",
+    "worker.gender": "Пол",
+    "worker.gender.female": "Женский",
+    "worker.gender.male": "Мужской",
     "worker.hair": "Волосы",
     "worker.skin": "Кожа",
     "worker.shirt": "Рубашка",

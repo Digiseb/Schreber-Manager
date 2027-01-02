@@ -4294,8 +4294,140 @@ test('Garten: Mathe und Zeiten der Aufträge sind gesetzt', () => {
   assert.equal(C.orderMinutes('mow'), 20);
   assert.equal(C.orderMinutes('plant'), 10);
   assert.equal(C.orderMinutes('unbekannt'), 0);
-  const look = C.normalizeLook({ hair: 'red', skin: 'dark', shirt: 'green', hat: 'cap' });
-  assert.deepEqual(look, { hair: 'red', skin: 'dark', shirt: 'green', hat: 'cap' });
-  const fallback = C.normalizeLook({ hair: 'blue', skin: 'x', shirt: 'y', hat: 'z' });
+  const look = C.normalizeLook({ gender: 'male', hair: 'red', skin: 'dark', shirt: 'green', hat: 'cap' });
+  assert.deepEqual(look, { gender: 'male', hair: 'red', skin: 'dark', shirt: 'green', hat: 'cap' });
+  const fallback = C.normalizeLook({ gender: 'x', hair: 'blue', skin: 'x', shirt: 'y', hat: 'z' });
   assert.deepEqual(fallback, C.WORKER_DEFAULT_LOOK);
+});
+
+test('Figur: Geschlecht weiblich und männlich, Frisur und alte Spielstände', () => {
+  assert.deepEqual(C.WORKER_GENDERS, ['female', 'male']);
+  assert.equal(C.WORKER_DEFAULT_LOOK.gender, 'female');
+  const male = C.normalizeLook({ gender: 'male', hair: 'red', skin: 'dark', shirt: 'green', hat: 'cap' });
+  assert.deepEqual(male, { gender: 'male', hair: 'red', skin: 'dark', shirt: 'green', hat: 'cap' });
+  assert.equal(C.workerHairStyle(male), 'short');
+  assert.equal(C.workerHairStyle({ gender: 'female', hair: 'blond' }), 'long');
+  assert.equal(C.workerHairStyle({ gender: 'unknown' }), 'long');
+  // The setup passes the gender into the game.
+  const state = C.createGame({ seed: 42, supply: 'tap', lodgeKind: 'medium', lodgeX: 4, lodgeY: 2, rotated: false, look: { gender: 'male', hair: 'black', skin: 'light', shirt: 'red', hat: 'none' } });
+  assert.equal(state.worker.look.gender, 'male');
+  assert.equal(state.worker.look.hair, 'black');
+  assert.equal(state.worker.look.hat, 'none');
+  // A save round trip keeps the gender; an old save without it gets the default.
+  const loaded = C.normalizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(loaded.worker.look.gender, 'male');
+  const old = JSON.parse(JSON.stringify(state));
+  old.worker.look = { hair: 'blond', skin: 'light', shirt: 'red', hat: 'none' };
+  const upgraded = C.normalizeState(old);
+  assert.equal(upgraded.worker.look.gender, 'female');
+  assert.equal(upgraded.worker.look.hair, 'blond');
+});
+
+test('Figur: Werkzeug und Bewegung sind jedem Auftrag zugeordnet', () => {
+  const actions = Object.keys(C.ORDER_MINUTES);
+  const tools = new Set();
+  const motions = new Set();
+  for (const action of actions) {
+    const tool = C.orderTool(action);
+    const motion = C.orderMotion(action);
+    assert.equal(typeof tool, 'string', action);
+    assert.ok(tool.length > 0, action);
+    assert.equal(typeof motion, 'string', action);
+    assert.ok(motion.length > 0, action);
+    tools.add(tool);
+    motions.add(motion);
+  }
+  assert.equal(C.orderTool('build-flat'), 'spade');
+  assert.equal(C.orderTool('mow'), 'mower');
+  assert.equal(C.orderTool('water'), 'watercan');
+  assert.equal(C.orderTool('plant'), 'rake');
+  assert.equal(C.orderTool('harvest'), 'basket');
+  assert.equal(C.orderTool('prune'), 'saw');
+  assert.equal(C.orderTool('build-structure'), 'hammer');
+  assert.equal(C.orderTool('whitewash'), 'brush');
+  assert.equal(C.orderTool('trim'), 'shears');
+  assert.equal(C.orderTool('chip-wood'), 'axe');
+  assert.equal(C.orderTool('unbekannt'), 'hands');
+  assert.equal(C.orderMotion('mow'), 'mow');
+  assert.equal(C.orderMotion('build-flat'), 'dig');
+  assert.equal(C.orderMotion('water'), 'water');
+  assert.equal(C.orderMotion('unbekannt'), 'idle');
+  assert.ok(tools.size >= 12, 'many tools: ' + tools.size);
+  assert.ok(motions.size >= 10, 'many motions: ' + motions.size);
+  // The order the figure works on decides tool and motion; walking has none.
+  const state = newGame();
+  state.clock.hour = 10;
+  C.setClockSpeed(state, C.SPEED_MINUTE);
+  const idx = C.idxOf(0, 0);
+  const queued = C.orderAction(state, idx, 'mow');
+  // Mowing needs a grown lawn, so use a bed action that works on grass.
+  assert.equal(queued.ok, false);
+  const ok = C.orderAction(state, idx, 'build-flat');
+  assert.equal(ok.ok, true);
+  assert.equal(C.orderAct(state), null);
+  let guard = 0;
+  while (state.worker.phase !== 'work' && guard < 100) {
+    C.tickClock(state);
+    guard += 1;
+  }
+  assert.equal(state.worker.phase, 'work');
+  const act = C.orderAct(state);
+  assert.equal(act.action, 'build-flat');
+  assert.equal(act.tool, 'spade');
+  assert.equal(act.motion, 'dig');
+});
+
+test('Aufträge: Nur angeklickte Felder werden erledigt, Nachbarfelder bleiben unberührt', () => {
+  const state = newGame();
+  state.clock.hour = 10;
+  state.clock.day = 2;
+  C.setClockSpeed(state, C.SPEED_HOUR);
+  const a = C.idxOf(15, 10);
+  const b = C.idxOf(16, 10);
+  const keepC = C.idxOf(17, 10);
+  const keepD = C.idxOf(15, 11);
+  const beforeC = JSON.stringify(state.grid[keepC]);
+  const beforeD = JSON.stringify(state.grid[keepD]);
+  assert.equal(C.orderAction(state, a, 'build-flat').ok, true);
+  assert.equal(C.orderAction(state, b, 'sow-lawn').ok, true);
+  let guard = 0;
+  while (state.orders.length && guard < 100) {
+    state.clock.hour = 10;
+    C.tickClock(state);
+    guard += 1;
+  }
+  assert.equal(state.orders.length, 0);
+  assert.equal(state.grid[a].kind, 'bed');
+  assert.equal(state.grid[b].cover, 'lawn');
+  assert.equal(JSON.stringify(state.grid[keepC]), beforeC, 'field C was never clicked');
+  assert.equal(JSON.stringify(state.grid[keepD]), beforeD, 'field D was never clicked');
+  // An order without a field is refused and changes nothing.
+  const before = JSON.stringify(state);
+  const bad = C.orderAction(state, null, 'build-flat');
+  assert.equal(bad.ok, false);
+  assert.equal(JSON.stringify(state), before);
+  // A build order on another field touches only that field.
+  const oneMore = C.idxOf(18, 10);
+  assert.equal(C.orderAction(state, oneMore, 'build-flat').ok, true);
+  guard = 0;
+  while (state.orders.length && guard < 100) {
+    state.clock.hour = 10;
+    C.tickClock(state);
+    guard += 1;
+  }
+  assert.equal(state.grid[oneMore].kind, 'bed');
+  assert.equal(JSON.stringify(state.grid[keepC]), beforeC);
+  assert.equal(JSON.stringify(state.grid[keepD]), beforeD);
+});
+
+test('Ansicht: Ein Ansichtswechsel wählt kein Feld aus', () => {
+  assert.equal(C.selectionForView(0, 0), 0);
+  assert.equal(C.selectionForView(0, 1), null);
+  assert.equal(C.selectionForView(0, 3), null);
+  assert.equal(C.selectionForView(C.idxOf(13, 4), 2), C.idxOf(13, 4));
+  assert.equal(C.selectionForView(C.idxOf(13, 4), 1), null);
+  assert.equal(C.selectionForView(null, 1), null);
+  assert.equal(C.selectionForView(undefined, 0), null);
+  assert.equal(C.selectionForView('7', 1), null);
+  assert.equal(C.idxOf(6, 0), C.idxOf(1 * 6, 0));
 });

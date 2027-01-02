@@ -915,6 +915,9 @@
     // Neue Schlüssel: Figur, Zeit, Aufträge
     "worker.legend": "Twój ogrodnik",
     "worker.hint": "Utwórz postać, która później będzie za ciebie pracować w ogrodzie.",
+    "worker.gender": "Płeć",
+    "worker.gender.female": "Kobieta",
+    "worker.gender.male": "Mężczyzna",
     "worker.hair": "Włosy",
     "worker.skin": "Skóra",
     "worker.shirt": "Koszula",

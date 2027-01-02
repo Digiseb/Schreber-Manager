@@ -915,6 +915,9 @@
     // Neue Schlüssel: Figur, Zeit, Aufträge
     "worker.legend": "Bahçıvanın",
     "worker.hint": "Bahçede senin için çalışacak figürü oluştur.",
+    "worker.gender": "Cinsiyet",
+    "worker.gender.female": "Kadın",
+    "worker.gender.male": "Erkek",
     "worker.hair": "Saç",
     "worker.skin": "Ten",
     "worker.shirt": "Gömlek",

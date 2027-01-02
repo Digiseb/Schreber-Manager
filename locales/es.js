@@ -915,6 +915,9 @@
     // Neue Schlüssel: Figur, Zeit, Aufträge
     "worker.legend": "Tu jardinero",
     "worker.hint": "Crea la figura que después trabajará por ti en el jardín.",
+    "worker.gender": "Género",
+    "worker.gender.female": "Femenino",
+    "worker.gender.male": "Masculino",
     "worker.hair": "Pelo",
     "worker.skin": "Piel",
     "worker.shirt": "Camisa",

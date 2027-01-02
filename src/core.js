@@ -6088,13 +6088,35 @@
     'chip-wood': 15, 'compost-leaves': 15, 'collect-snails': 10, 'slug-pellets': 10
   };
   var ORDER_OPTION_KEYS = ['material', 'structure', 'crop', 'method', 'path', 'irrigation'];
+  // Tool that the gardener holds for each order and the motion that the
+  // figure shows while working on it (see styles.css, data-motion).
+  var ORDER_TOOLS = {
+    'build-flat': 'spade', 'build-raised': 'spade', 'sow-meadow': 'rake', 'sow-lawn': 'rake',
+    'mow': 'mower', 'clear-cover': 'rake', 'mulch': 'wheelbarrow', 'prune': 'saw',
+    'build-structure': 'hammer', 'extend-greenhouse': 'hammer', 'cover-net': 'net', 'cover-tarp': 'tarp',
+    'remove-cover': 'hands', 'whitewash': 'brush', 'lay-path': 'spade', 'lay-irrigation': 'spade',
+    'water': 'watercan', 'plant': 'rake', 'sow-green': 'rake', 'harvest': 'basket', 'dig-in': 'spade',
+    'harvest-tree': 'basket', 'compost': 'wheelbarrow', 'trim': 'shears', 'remove': 'spade',
+    'chip-wood': 'axe', 'compost-leaves': 'pitchfork', 'collect-snails': 'bucket', 'slug-pellets': 'bucket'
+  };
+  var ORDER_MOTIONS = {
+    'build-flat': 'dig', 'build-raised': 'dig', 'sow-meadow': 'rake', 'sow-lawn': 'rake',
+    'mow': 'mow', 'clear-cover': 'rake', 'mulch': 'push', 'prune': 'chop',
+    'build-structure': 'build', 'extend-greenhouse': 'build', 'cover-net': 'spread', 'cover-tarp': 'spread',
+    'remove-cover': 'spread', 'whitewash': 'paint', 'lay-path': 'dig', 'lay-irrigation': 'dig',
+    'water': 'water', 'plant': 'rake', 'sow-green': 'rake', 'harvest': 'pick', 'dig-in': 'dig',
+    'harvest-tree': 'pick', 'compost': 'push', 'trim': 'snip', 'remove': 'dig',
+    'chip-wood': 'chop', 'compost-leaves': 'push', 'collect-snails': 'pick', 'slug-pellets': 'spread'
+  };
+  var WORKER_GENDERS = ['female', 'male'];
+  var WORKER_FACE = ['brow', 'eye', 'cheek', 'smile'];
   var WORKER_LOOKS = {
     hair: { brown: '#6b4a2f', blond: '#d9b25f', black: '#2c2623', red: '#a34a2a' },
     skin: { light: '#f1c9a5', medium: '#d19a6e', dark: '#8d5a3b' },
     shirt: { blue: '#3f7ea8', green: '#4f8a4b', red: '#b5523f', yellow: '#d9b44a' },
     hat: ['none', 'straw', 'cap']
   };
-  var WORKER_DEFAULT_LOOK = { hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' };
+  var WORKER_DEFAULT_LOOK = { gender: 'female', hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' };
   var WALK_SECONDS_PER_CELL = 10;
   var NEED_HUNGER_PER_HOUR = 9;
   var NEED_THIRST_PER_HOUR = 13;
@@ -6114,6 +6136,7 @@
   function normalizeLook(look) {
     var l = look && typeof look === 'object' ? look : {};
     return {
+      gender: WORKER_GENDERS.indexOf(l.gender) >= 0 ? l.gender : WORKER_DEFAULT_LOOK.gender,
       hair: ownKey(WORKER_LOOKS.hair, l.hair) ? l.hair : WORKER_DEFAULT_LOOK.hair,
       skin: ownKey(WORKER_LOOKS.skin, l.skin) ? l.skin : WORKER_DEFAULT_LOOK.skin,
       shirt: ownKey(WORKER_LOOKS.shirt, l.shirt) ? l.shirt : WORKER_DEFAULT_LOOK.shirt,
@@ -6209,6 +6232,43 @@
 
   function orderMinutes(action) {
     return ORDER_MINUTES[action] || 0;
+  }
+
+  // Tool in the hand for an order action ('hands' when no tool is needed).
+  function orderTool(action) {
+    return ownKey(ORDER_TOOLS, action) ? ORDER_TOOLS[action] : 'hands';
+  }
+
+  // Motion that the figure shows while it works on an order.
+  function orderMotion(action) {
+    return ownKey(ORDER_MOTIONS, action) ? ORDER_MOTIONS[action] : 'idle';
+  }
+
+  // Hair style depends on the gender: long hair or short hair.
+  function workerHairStyle(look) {
+    var l = normalizeLook(look);
+    return l.gender === 'male' ? 'short' : 'long';
+  }
+
+  // The order the figure is working on right now, with its tool and motion.
+  // Returns null while the figure walks or rests.
+  function orderAct(state) {
+    var worker = state && state.worker;
+    var list = state && Array.isArray(state.orders) ? state.orders : [];
+    if (!worker || worker.phase !== 'work' || list.length === 0 || worker.orderId !== list[0].id) {
+      return null;
+    }
+    var action = list[0].action;
+    return { id: list[0].id, action: action, tool: orderTool(action), motion: orderMotion(action) };
+  }
+
+  // A view switch never selects a field by itself. Only a selected field that
+  // lies in the new view stays selected; all other cases leave no selection.
+  function selectionForView(selected, view) {
+    if (!isInt(selected)) {
+      return null;
+    }
+    return Math.floor(colOf(selected) / 6) === Number(view) ? selected : null;
   }
 
   function orderTarget(state, order) {
@@ -6853,10 +6913,19 @@
     goodsOf: goodsOf,
     goodCount: goodCount,
     ORDER_MINUTES: ORDER_MINUTES,
+    ORDER_TOOLS: ORDER_TOOLS,
+    ORDER_MOTIONS: ORDER_MOTIONS,
+    WORKER_GENDERS: WORKER_GENDERS,
+    WORKER_FACE: WORKER_FACE,
     WORKER_LOOKS: WORKER_LOOKS,
     WORKER_DEFAULT_LOOK: WORKER_DEFAULT_LOOK,
     normalizeLook: normalizeLook,
     orderMinutes: orderMinutes,
+    orderTool: orderTool,
+    orderMotion: orderMotion,
+    workerHairStyle: workerHairStyle,
+    orderAct: orderAct,
+    selectionForView: selectionForView,
     orderAction: orderAction,
     cancelOrder: cancelOrder,
     moveOrder: moveOrder,

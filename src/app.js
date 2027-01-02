@@ -40,7 +40,7 @@
     bedMaterial: '',
     lastReport: null,
     shopOpen: null,
-    setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100, look: { hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' } }
+    setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100, look: { gender: 'female', hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' } }
   };
 
   function byId(id) {
@@ -547,7 +547,7 @@
   }
 
   function resetSetupForm() {
-    ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100, look: { hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' } };
+    ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100, look: { gender: 'female', hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' } };
     ui.setupView = 0;
     var form = byId('setup-form');
     if (form) {
@@ -649,7 +649,7 @@
     }
     updateSetupBudgetUI();
     var look = Core.normalizeLook(setup.look);
-    var lookIds = [['setup-worker-hair', 'hair'], ['setup-worker-skin', 'skin'], ['setup-worker-shirt', 'shirt'], ['setup-worker-hat', 'hat']];
+    var lookIds = [['setup-worker-gender', 'gender'], ['setup-worker-hair', 'hair'], ['setup-worker-skin', 'skin'], ['setup-worker-shirt', 'shirt'], ['setup-worker-hat', 'hat']];
     for (var li = 0; li < lookIds.length; li += 1) {
       var lookSelect = byId(lookIds[li][0]);
       if (lookSelect) {
@@ -867,9 +867,12 @@
       return;
     }
     ui.view = view;
-    var selectedView = ui.selected === null ? null : Math.floor(Core.colOf(ui.selected) / 6);
-    if (selectedView !== view) {
-      ui.selected = Core.idxOf(view * 6, 0);
+    // Switching the view never selects a field on its own: the player orders
+    // only on a field that was clicked. A field outside the new view leaves
+    // the selection empty.
+    var nextSelected = Core.selectionForView(ui.selected, view);
+    if (nextSelected !== ui.selected) {
+      ui.selected = nextSelected;
       resetBuild();
     }
     Render.refreshGameGrid(byId('garden-grid'), state, ui);
@@ -1671,6 +1674,10 @@
         ui.setup.lodgeKind = Core.LODGES[target.value] ? target.value : 'medium';
         hideSetupError();
         renderSetup();
+      } else if (target.id === 'setup-worker-gender') {
+        ui.setup.look.gender = target.value;
+        ui.setup.look = Core.normalizeLook(ui.setup.look);
+        Render.renderWorkerPreview(byId('worker-preview'), ui.setup.look);
       } else if (target.id === 'setup-worker-hair') {
         ui.setup.look.hair = target.value;
         ui.setup.look = Core.normalizeLook(ui.setup.look);

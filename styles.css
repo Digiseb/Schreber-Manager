@@ -5987,10 +5987,11 @@ body {
 
 .worker {
   position: absolute;
-  transform: translate(-50%, -72%);
-  font-size: clamp(11px, 2.2vw, 20px);
+  transform: translate(-50%, -88%);
+  font-size: clamp(12px, 2.5vw, 22px);
   line-height: 1;
-  transition: left 0.25s linear, top 0.25s linear;
+  transition: left 0.3s linear, top 0.3s linear;
+  z-index: 2;
 }
 
 .worker[hidden] {
@@ -5998,64 +5999,501 @@ body {
 }
 
 .worker-figure {
+  --worker-shirt: #3f7ea8;
+  --worker-skin: #d19a6e;
+  --worker-hair: #6b4a2f;
   position: relative;
   display: block;
-  width: 1.8em;
-  height: 2.4em;
-  filter: drop-shadow(0 0.12em 0.15em rgba(20, 40, 20, 0.4));
+  width: 2.4em;
+  height: 3.25em;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.12em 0.15em rgba(20, 40, 20, 0.35));
 }
 
-.worker-legs,
-.worker-body,
-.worker-head,
-.worker-hair,
-.worker-hat {
+.worker-figure span {
   position: absolute;
   display: block;
-  left: 50%;
-  transform: translateX(-50%);
 }
 
-.worker-legs {
-  bottom: 0;
-  width: 0.7em;
-  height: 0.75em;
-  background: #39414f;
-  border-radius: 0.22em 0.22em 0.12em 0.12em;
+.worker-shadow {
+  left: 50%;
+  bottom: -0.1em;
+  width: 1.5em;
+  height: 0.3em;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(20, 40, 20, 0.22);
+}
+
+.worker-leg {
+  bottom: 0.24em;
+  width: 0.38em;
+  height: 0.86em;
+  background: #3e4a5c;
+  border-radius: 0.16em 0.16em 0.14em 0.14em;
+  transform-origin: 50% 0.08em;
+}
+
+.worker-leg::after {
+  content: "";
+  position: absolute;
+  bottom: -0.14em;
+  left: 0;
+  width: 0.48em;
+  height: 0.22em;
+  background: #6b4429;
+  border-radius: 0.12em 0.2em 0.16em 0.1em;
+}
+
+.worker-leg-left {
+  left: calc(50% - 0.42em);
+}
+
+.worker-leg-right {
+  left: calc(50% + 0.04em);
 }
 
 .worker-body {
-  bottom: 0.6em;
-  width: 1.15em;
-  height: 0.95em;
-  border-radius: 0.4em 0.4em 0.25em 0.25em;
+  left: 50%;
+  bottom: 0.98em;
+  width: 1.12em;
+  height: 1.18em;
+  transform: translateX(-50%);
+  background: var(--worker-shirt);
+  border-radius: 0.44em 0.44em 0.3em 0.3em;
+  box-shadow: inset -0.08em -0.06em 0 rgba(0, 0, 0, 0.08);
+}
+
+.worker-apron {
+  left: 50%;
+  bottom: 0.04em;
+  width: 0.72em;
+  height: 0.78em;
+  transform: translateX(-50%);
+  background: #f6f0dd;
+  border-radius: 0.1em 0.1em 0.28em 0.28em;
+  box-shadow: inset 0 0.06em 0 #e2d7b8;
+}
+
+.worker-figure-female .worker-apron {
+  width: 0.8em;
+  height: 0.9em;
+  border-radius: 0.1em 0.1em 0.36em 0.36em;
+}
+
+.worker-figure-male .worker-body {
+  width: 1.22em;
+  border-radius: 0.5em 0.5em 0.26em 0.26em;
+}
+
+.worker-arm {
+  bottom: 1.06em;
+  width: 0.28em;
+  height: 0.86em;
+  background: var(--worker-shirt);
+  border-radius: 0.14em;
+  transform-origin: 50% 0.14em;
+  z-index: 3;
+}
+
+.worker-arm-left {
+  left: calc(50% - 0.74em);
+}
+
+.worker-arm-right {
+  left: calc(50% + 0.46em);
+}
+
+.worker-hand {
+  left: 50%;
+  bottom: -0.14em;
+  width: 0.3em;
+  height: 0.3em;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--worker-skin);
+}
+
+.worker-tool {
+  left: 50%;
+  bottom: 0.02em;
+  width: 0.13em;
+  height: 0.9em;
+  transform-origin: 50% 95%;
+  transform: translateX(-50%) rotate(-32deg);
+  border-radius: 0.06em;
+  background: #8b5a33;
+}
+
+.worker-tool::before,
+.worker-tool::after {
+  content: "";
+  position: absolute;
+  display: block;
+}
+
+.worker-tool-spade::before {
+  left: -0.17em;
+  bottom: -0.5em;
+  width: 0.46em;
+  height: 0.56em;
+  background: #aeb9c6;
+  border-radius: 0.08em 0.08em 0.24em 0.24em;
+  box-shadow: inset 0 0.08em 0 #8f9aa8;
+}
+
+.worker-tool-rake::before {
+  left: -0.26em;
+  bottom: -0.24em;
+  width: 0.62em;
+  height: 0.1em;
+  background: #8f9aa8;
+  border-radius: 0.05em;
+}
+
+.worker-tool-rake::after {
+  left: -0.26em;
+  bottom: -0.4em;
+  width: 0.62em;
+  height: 0.16em;
+  background: repeating-linear-gradient(90deg, #8f9aa8 0 0.09em, transparent 0.09em 0.21em);
+}
+
+.worker-tool-pitchfork::before {
+  left: -0.26em;
+  bottom: -0.24em;
+  width: 0.62em;
+  height: 0.1em;
+  background: #c9a24a;
+  border-radius: 0.05em;
+}
+
+.worker-tool-pitchfork::after {
+  left: -0.26em;
+  bottom: -0.42em;
+  width: 0.62em;
+  height: 0.18em;
+  background: repeating-linear-gradient(90deg, #c9a24a 0 0.08em, transparent 0.08em 0.21em);
+}
+
+.worker-tool-mower::before {
+  left: -0.34em;
+  bottom: -0.36em;
+  width: 0.76em;
+  height: 0.34em;
+  background: #c94f3f;
+  border-radius: 0.1em 0.14em 0.14em 0.1em;
+  box-shadow: inset 0 -0.09em 0 #7d2f25;
+}
+
+.worker-tool-mower::after {
+  left: -0.22em;
+  bottom: -0.48em;
+  width: 0.22em;
+  height: 0.22em;
+  border-radius: 50%;
+  background: #2e2a28;
+}
+
+.worker-tool-saw::before {
+  left: -0.42em;
+  bottom: -0.08em;
+  width: 0.82em;
+  height: 0.24em;
+  background: linear-gradient(#d5dce3, #9aa7b4);
+  border-radius: 0.06em 0.16em 0.16em 0.06em;
+  transform: rotate(-12deg);
+}
+
+.worker-tool-shears::before,
+.worker-tool-shears::after {
+  left: -0.3em;
+  bottom: -0.2em;
+  width: 0.7em;
+  height: 0.1em;
+  background: #c3ccd6;
+  border-radius: 0.05em;
+}
+
+.worker-tool-shears::before {
+  transform: rotate(24deg);
+}
+
+.worker-tool-shears::after {
+  transform: rotate(-24deg);
+}
+
+.worker-tool-hammer::before {
+  left: -0.2em;
+  bottom: -0.2em;
+  width: 0.48em;
+  height: 0.28em;
+  background: #6f7a86;
+  border-radius: 0.06em;
+}
+
+.worker-tool-watercan {
+  height: 0.6em;
+}
+
+.worker-tool-watercan::before {
+  left: -0.3em;
+  bottom: -0.34em;
+  width: 0.5em;
+  height: 0.4em;
+  background: #6aa6c9;
+  border-radius: 0.1em 0.1em 0.16em 0.16em;
+}
+
+.worker-tool-watercan::after {
+  left: 0.14em;
+  bottom: 0.02em;
+  width: 0.44em;
+  height: 0.1em;
+  background: #6aa6c9;
+  border-radius: 0.05em;
+  transform: rotate(-42deg);
+}
+
+.worker-tool-basket::before {
+  left: -0.28em;
+  bottom: -0.3em;
+  width: 0.56em;
+  height: 0.38em;
+  background: repeating-linear-gradient(45deg, #b98a4e 0 0.08em, #d7ab6c 0.08em 0.16em);
+  border-radius: 0.06em 0.06em 0.18em 0.18em;
+}
+
+.worker-tool-wheelbarrow {
+  height: 0.6em;
+}
+
+.worker-tool-wheelbarrow::before {
+  left: -0.34em;
+  bottom: -0.3em;
+  width: 0.68em;
+  height: 0.3em;
+  background: #4f8a4b;
+  border-radius: 0.08em 0.08em 0.22em 0.22em;
+}
+
+.worker-tool-wheelbarrow::after {
+  left: 0.08em;
+  bottom: -0.42em;
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: #3a3a3a;
+}
+
+.worker-tool-brush::before {
+  left: -0.14em;
+  bottom: -0.26em;
+  width: 0.4em;
+  height: 0.34em;
+  background: #efe6cf;
+  border-radius: 0.06em;
+  box-shadow: inset 0 -0.1em 0 #c9b98f;
+}
+
+.worker-tool-axe::before {
+  left: -0.24em;
+  bottom: -0.14em;
+  width: 0.38em;
+  height: 0.34em;
+  background: #b9c3ce;
+  border-radius: 0.06em 0.24em 0.06em 0.06em;
+  transform: rotate(10deg);
+}
+
+.worker-tool-bucket::before {
+  left: -0.24em;
+  bottom: -0.3em;
+  width: 0.48em;
+  height: 0.38em;
+  background: #9aa7b4;
+  border-radius: 0.06em 0.06em 0.2em 0.2em;
+  box-shadow: inset 0 0.08em 0 #7f8b99;
+}
+
+.worker-tool-net::before {
+  left: -0.3em;
+  bottom: -0.4em;
+  width: 0.6em;
+  height: 0.56em;
+  border: 0.06em dashed #dfe7ee;
+  border-radius: 0.12em;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.worker-tool-tarp::before {
+  left: -0.3em;
+  bottom: -0.3em;
+  width: 0.6em;
+  height: 0.42em;
+  background: linear-gradient(135deg, #7fa8c4, #5f87a4);
+  border-radius: 0.08em;
+  transform: rotate(-8deg);
 }
 
 .worker-head {
-  bottom: 1.38em;
-  width: 0.78em;
-  height: 0.78em;
+  left: 50%;
+  bottom: 2.06em;
+  width: 1.04em;
+  height: 1.04em;
+  transform: translateX(-50%);
   border-radius: 50%;
-  box-shadow: inset 0 -0.06em 0 rgba(0, 0, 0, 0.08);
+  background: var(--worker-skin);
+  box-shadow: inset 0 -0.05em 0 rgba(0, 0, 0, 0.08);
+  z-index: 2;
+}
+
+.worker-head::before,
+.worker-head::after {
+  content: "";
+  position: absolute;
+  top: 0.42em;
+  width: 0.2em;
+  height: 0.26em;
+  border-radius: 50%;
+  background: var(--worker-skin);
+  box-shadow: inset 0 -0.03em 0 rgba(0, 0, 0, 0.08);
+}
+
+.worker-head::before {
+  left: -0.08em;
+}
+
+.worker-head::after {
+  right: -0.08em;
+}
+
+.worker-face {
+  inset: 0;
+  z-index: 2;
+}
+
+.worker-brow {
+  top: 0.27em;
+  width: 0.2em;
+  height: 0.055em;
+  border-radius: 0.05em;
+  background: #4a3528;
+}
+
+.worker-brow-left {
+  left: 0.2em;
+  transform: rotate(-7deg);
+}
+
+.worker-brow-right {
+  right: 0.2em;
+  transform: rotate(7deg);
+}
+
+.worker-eye {
+  top: 0.41em;
+  width: 0.17em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: #2e2420;
+}
+
+.worker-eye-left {
+  left: 0.21em;
+}
+
+.worker-eye-right {
+  right: 0.21em;
+}
+
+.worker-eye-shine {
+  top: 0.03em;
+  left: 0.03em;
+  width: 0.07em;
+  height: 0.07em;
+  border-radius: 50%;
+  background: #fffdf7;
+}
+
+.worker-cheek {
+  top: 0.6em;
+  width: 0.18em;
+  height: 0.1em;
+  border-radius: 50%;
+  background: rgba(233, 108, 104, 0.42);
+}
+
+.worker-cheek-left {
+  left: 0.1em;
+}
+
+.worker-cheek-right {
+  right: 0.1em;
+}
+
+.worker-smile {
+  left: 50%;
+  bottom: 0.17em;
+  width: 0.38em;
+  height: 0.2em;
+  transform: translateX(-50%);
+  border-bottom: 0.08em solid #8a3b2c;
+  border-radius: 0 0 0.34em 0.34em;
+}
+
+.worker-hair-back {
+  left: 50%;
+  bottom: 1.9em;
+  width: 1.24em;
+  height: 1.1em;
+  transform: translateX(-50%);
+  background: var(--worker-hair);
+  border-radius: 0.6em 0.6em 0.42em 0.42em;
+  z-index: 1;
 }
 
 .worker-hair {
-  bottom: 1.86em;
-  width: 0.8em;
-  height: 0.34em;
-  border-radius: 0.4em 0.4em 0.1em 0.1em;
+  left: 50%;
+  top: -0.14em;
+  width: 1.1em;
+  height: 0.44em;
+  transform: translateX(-50%);
+  background: var(--worker-hair);
+  border-radius: 0.6em 0.6em 0.18em 0.18em;
+  z-index: 1;
+}
+
+.worker-hair-long::after {
+  content: "";
+  position: absolute;
+  right: -0.08em;
+  top: 0.16em;
+  width: 0.36em;
+  height: 0.36em;
+  border-radius: 50%;
+  background: var(--worker-hair);
+}
+
+.worker-hair-short {
+  top: -0.12em;
+  height: 0.36em;
+  border-radius: 0.52em 0.52em 0.1em 0.1em;
 }
 
 .worker-hat {
-  bottom: 2.0em;
-  width: 1.25em;
+  left: 50%;
+  bottom: 2.92em;
+  width: 1.62em;
   height: 0.24em;
+  transform: translateX(-50%);
   border-radius: 999px;
+  z-index: 3;
 }
 
 .worker-hat-straw {
   background: #e2c063;
-  box-shadow: 0 0.1em 0 #b8943f;
+  box-shadow: 0 0.09em 0 #b8943f;
 }
 
 .worker-hat-straw::before {
@@ -6063,51 +6501,311 @@ body {
   position: absolute;
   left: 50%;
   bottom: 0.14em;
-  width: 0.66em;
-  height: 0.34em;
+  width: 0.82em;
+  height: 0.42em;
   transform: translateX(-50%);
   background: #ecd07c;
-  border-radius: 0.4em 0.4em 0 0;
+  border-radius: 0.42em 0.42em 0 0;
+  box-shadow: inset 0 -0.06em 0 #d6b354;
+}
+
+.worker-hat-straw::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1em;
+  height: 0.08em;
+  transform: translateX(-50%);
+  background: #c94f3f;
+  border-radius: 999px;
 }
 
 .worker-hat-cap {
   background: #c94f3f;
-  bottom: 1.96em;
+  bottom: 2.88em;
+  width: 1.12em;
+  height: 0.36em;
+  border-radius: 0.5em 0.5em 0.12em 0.12em;
 }
 
+.worker-hat-cap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.08em;
+  width: 0.74em;
+  height: 0.12em;
+  transform: translateX(-50%);
+  background: #a83c30;
+  border-radius: 0.16em 0.16em 0.42em 0.42em;
+}
+
+/* Walking: legs and arms swing, the body bobs. */
 .worker[data-moving="true"] .worker-figure {
-  animation: worker-walk 0.36s infinite alternate ease-in-out;
+  animation: worker-bob 0.5s infinite ease-in-out;
 }
 
+.worker[data-moving="true"] .worker-leg-left {
+  animation: worker-step-left 0.5s infinite ease-in-out;
+}
+
+.worker[data-moving="true"] .worker-leg-right {
+  animation: worker-step-right 0.5s infinite ease-in-out;
+}
+
+.worker[data-moving="true"] .worker-arm-left {
+  animation: worker-swing-left 0.5s infinite ease-in-out;
+}
+
+.worker[data-moving="true"] .worker-arm-right {
+  animation: worker-swing-right 0.5s infinite ease-in-out;
+}
+
+/* Working: every action group has its own motion. */
 .worker[data-phase="work"] .worker-figure {
-  animation: worker-work 0.45s infinite alternate ease-in-out;
+  animation: worker-work 0.9s infinite ease-in-out;
 }
 
-@keyframes worker-walk {
-  from { transform: translateY(0) rotate(-3deg); }
-  to { transform: translateY(-0.16em) rotate(3deg); }
+.worker[data-phase="work"] .worker-arm-left {
+  transform: rotate(8deg);
+}
+
+.worker[data-motion="dig"] .worker-figure {
+  animation: worker-lean 0.8s infinite ease-in-out;
+}
+
+.worker[data-motion="dig"] .worker-arm-right {
+  animation: worker-dig 0.8s infinite ease-in-out;
+}
+
+.worker[data-motion="dig"] .worker-arm-left {
+  animation: worker-hold 0.8s infinite ease-in-out;
+}
+
+.worker[data-motion="rake"] .worker-figure {
+  animation: worker-lean 0.7s infinite ease-in-out;
+}
+
+.worker[data-motion="rake"] .worker-arm-right {
+  animation: worker-rake 0.7s infinite ease-in-out;
+}
+
+.worker[data-motion="rake"] .worker-arm-left {
+  animation: worker-hold 0.7s infinite ease-in-out;
+}
+
+.worker[data-motion="mow"] .worker-figure {
+  animation: worker-push 0.6s infinite ease-in-out;
+}
+
+.worker[data-motion="mow"] .worker-arm-left,
+.worker[data-motion="mow"] .worker-arm-right {
+  transform: rotate(-56deg);
+}
+
+.worker[data-motion="mow"] .worker-leg-left {
+  animation: worker-step-left 0.6s infinite ease-in-out;
+}
+
+.worker[data-motion="mow"] .worker-leg-right {
+  animation: worker-step-right 0.6s infinite ease-in-out;
+}
+
+.worker[data-motion="chop"] .worker-figure {
+  animation: worker-lean 0.9s infinite ease-in-out;
+}
+
+.worker[data-motion="chop"] .worker-arm-right {
+  animation: worker-chop 0.9s infinite ease-in-out;
+}
+
+.worker[data-motion="chop"] .worker-arm-left {
+  animation: worker-hold 0.9s infinite ease-in-out;
+}
+
+.worker[data-motion="snip"] .worker-figure {
+  animation: worker-work 0.7s infinite ease-in-out;
+}
+
+.worker[data-motion="snip"] .worker-arm-right {
+  animation: worker-snip 0.6s infinite ease-in-out;
+}
+
+.worker[data-motion="water"] .worker-figure {
+  animation: worker-lean 0.9s infinite ease-in-out;
+}
+
+.worker[data-motion="water"] .worker-arm-right {
+  animation: worker-water 0.9s infinite ease-in-out;
+}
+
+.worker[data-motion="water"] .worker-arm-left {
+  animation: worker-hold 0.9s infinite ease-in-out;
+}
+
+.worker[data-motion="pick"] .worker-figure {
+  animation: worker-bob 0.7s infinite ease-in-out;
+}
+
+.worker[data-motion="pick"] .worker-arm-right {
+  animation: worker-pick 0.7s infinite ease-in-out;
+}
+
+.worker[data-motion="pick"] .worker-arm-left {
+  animation: worker-hold 0.7s infinite ease-in-out;
+}
+
+.worker[data-motion="push"] .worker-figure {
+  animation: worker-push 0.9s infinite ease-in-out;
+}
+
+.worker[data-motion="push"] .worker-arm-left,
+.worker[data-motion="push"] .worker-arm-right {
+  transform: rotate(-48deg);
+}
+
+.worker[data-motion="build"] .worker-figure {
+  animation: worker-lean 0.6s infinite ease-in-out;
+}
+
+.worker[data-motion="build"] .worker-arm-right {
+  animation: worker-build 0.5s infinite ease-in-out;
+}
+
+.worker[data-motion="build"] .worker-arm-left {
+  animation: worker-hold 0.5s infinite ease-in-out;
+}
+
+.worker[data-motion="paint"] .worker-figure {
+  animation: worker-lean 0.8s infinite ease-in-out;
+}
+
+.worker[data-motion="paint"] .worker-arm-right {
+  animation: worker-paint 0.8s infinite ease-in-out;
+}
+
+.worker[data-motion="paint"] .worker-arm-left {
+  animation: worker-hold 0.8s infinite ease-in-out;
+}
+
+.worker[data-motion="spread"] .worker-figure {
+  animation: worker-lean 0.8s infinite ease-in-out;
+}
+
+.worker[data-motion="spread"] .worker-arm-right {
+  animation: worker-spread 0.8s infinite ease-in-out;
+}
+
+.worker[data-motion="spread"] .worker-arm-left {
+  animation: worker-hold 0.8s infinite ease-in-out;
+}
+
+@keyframes worker-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.1em); }
+}
+
+@keyframes worker-step-left {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-18deg); }
+}
+
+@keyframes worker-step-right {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes worker-swing-left {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes worker-swing-right {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(14deg); }
 }
 
 @keyframes worker-work {
-  from { transform: translateY(0) rotate(-5deg); }
-  to { transform: translateY(0.1em) rotate(5deg); }
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(0.06em) rotate(3deg); }
+}
+
+@keyframes worker-lean {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(0.06em); }
+}
+
+@keyframes worker-push {
+  0%, 100% { transform: translateX(-0.05em) rotate(-6deg); }
+  50% { transform: translateX(0.08em) rotate(-3deg); }
+}
+
+@keyframes worker-hold {
+  0%, 100% { transform: rotate(10deg); }
+  50% { transform: rotate(-6deg); }
+}
+
+@keyframes worker-dig {
+  0%, 100% { transform: rotate(-58deg); }
+  50% { transform: rotate(-14deg); }
+}
+
+@keyframes worker-rake {
+  0%, 100% { transform: rotate(-34deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes worker-chop {
+  0%, 100% { transform: rotate(-78deg); }
+  50% { transform: rotate(26deg); }
+}
+
+@keyframes worker-snip {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes worker-water {
+  0%, 100% { transform: rotate(-46deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes worker-pick {
+  0%, 100% { transform: rotate(-70deg); }
+  50% { transform: rotate(-24deg); }
+}
+
+@keyframes worker-build {
+  0%, 100% { transform: rotate(-64deg); }
+  50% { transform: rotate(-30deg); }
+}
+
+@keyframes worker-paint {
+  0%, 100% { transform: rotate(-52deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes worker-spread {
+  0%, 100% { transform: rotate(-64deg); }
+  50% { transform: rotate(-12deg); }
 }
 
 .worker-preview {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-height: 4.4rem;
+  min-height: 5.8rem;
   margin-bottom: 0.5rem;
   padding: 0.4rem;
-  font-size: 22px;
+  font-size: 26px;
   border-radius: 0.8rem;
   background: #dff0c4;
   border: 1px solid #bfe0a6;
 }
 
 .worker-status-figure {
-  font-size: 24px;
+  font-size: 28px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -6258,9 +6956,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .worker[data-moving="true"] .worker-figure,
-  .worker[data-phase="work"] .worker-figure {
-    animation: none;
+  .worker-figure,
+  .worker-figure span {
+    animation: none !important;
   }
   .worker {
     transition: none;

@@ -36,6 +36,8 @@ Ayrıca bütçeni seçersin: «Tasarruflu» (zor, 350 € başlangıç, her 4 ha
 
 Serbest oyunun ilk haftasında bahçenin üstündeki bir panel beş küçük hedefle sana yol gösterir: bir yatak kur, bir ürün ek veya dik, bir yatağı elle sula, „1 s = 1 gün“ ile bir gün geçsin ve ilk haftayı bitir. Bir ipucu sıradaki adımı söyler. „Rehberi atla“ ile paneli gizler ve hemen serbestçe oynarsın.
 
+Bahçeyi kiralamadan önce figürünü oluşturursun: cinsiyet (kadın veya erkek), saçlar, ten rengi, gömlek ve başlık. Oyunda kulübeden çıkar ve görev verdiğin yerde çalışır (bkz. bölüm 4).
+
 ## 3. Bahçe planı: alanlar, güneş ve gölge
 
 Parsel, 24 sütun ve 16 satırdan oluşan bir ızgaradır; yani 24 × 16 karelik bir plandır. Her karenin alanı 1 m²'dir. Sütunlar A'dan X'e, satırlar 1'den 16'ya kadar adlandırılır; A1 karesi sol üsttedir. Bir kare çim, tarh, yapı veya kulübenin bir parçası olabilir.
@@ -117,7 +119,7 @@ Tohum stoğu: her hasat aynı üründen 2 tohum verir, ürün başına en fazla 
 İki özel bitki yalnızca ilanlarda bulunur: altın çilek (ekim hafta 15–24, yaklaşık 11 hafta, haftada 18 L, güneş, fide, 10 birim, birim başına 3 puan, ağır besleyici) ve acı biber (ekim hafta 17–25, yaklaşık 10 hafta, haftada 16 L, güneş, fide, 8 birim, birim başına 3 puan, ağır besleyici). Tohumları birim başına 1,20 € olup bitki pazarında satılmaz. Her bitkinin hasadı ve meyve önce hasat deposuna girer ve ilanlarda satılabilir: sebzeler puan ve birim başına 0,50 €, meyve birim başına 1,50 € getirir. Tohum fiyatının yarısını, sahip olunan bir alet durumuna göre yeni fiyatın %45'ini (yeni) veya %25'ini (kullanılmış) getirir. İlanlardan alınan yedek aletler kulübede durur ve bir yer kaplar. Hasat ve tohum kısmi miktarlarda satılabilir; tohum ayrıca tüm parti olarak. Miktarı girip „Sat“ düğmesine bas veya „Hepsini sat“ı seç. Her hafta ayrıca hasat, tohum veya aletler için 1–2 süreli istek gelir: yalnızca o hafta geçerlidir ve normal satıştan %50 fazla öder.
 
 
-Zaman ve bahçıvan: her bahçe işi artık bir görev. Ne yapılacağını sen söylersin; bahçeyi kiralamadan önce oluşturduğun bahçıvan kulübeden çıkar, yatağa yürür ve düğmede yazan süre boyunca çalışır (örneğin yatak kazmak 20 dk, çim biçmek 20 dk, dikmek 10 dk, hasat 20 dk). Görevler Bahçe görünümündeki „Bahçıvan ve görevler” altında listelenir; iptal edebilir veya taşıyabilirsin. Bahçıvanın enerjisi, açlığı ve susuzluğu vardır; kulübede dinlenir, stoktan yer (kendi hasadın veya satın alınan yiyecek) ve musluktan ya da satın alınan içeceklerden içer. Yiyecek veya içecek yoksa açlık ve susuzluk işi yavaşlatır; geceleri uyur.
+Zaman ve bahçıvan: her bahçe işi artık bir görev. Ne yapılacağını sen söylersin; bahçeyi kiralamadan önce oluşturduğun bahçıvan kulübeden çıkar, yatağa yürür ve düğmede yazan süre boyunca çalışır (örneğin yatak kazmak 20 dk, çim biçmek 20 dk, dikmek 10 dk, hasat 20 dk). Görevler Bahçe görünümündeki „Bahçıvan ve görevler” altında listelenir; iptal edebilir veya taşıyabilirsin. Bahçıvanın enerjisi, açlığı ve susuzluğu vardır; kulübede dinlenir, stoktan yer (kendi hasadın veya satın alınan yiyecek) ve musluktan ya da satın alınan içeceklerden içer. Yiyecek veya içecek yoksa açlık ve susuzluk işi yavaşlatır; geceleri uyur. Figürün dost canlısı bir yüzü vardır; kadın ve erkek figürler belirgin şekilde farklıdır (uzun veya kısa saç). Çalışırken görevin aletini elinde tutar (örneğin kürek, çim biçme makinesi, sulama kabı) ve her iş için kendi hareketini gösterir. Görünüm değiştirmek hiçbir alanı seçmez: görevleri yalnızca tıkladığın alana verirsin.
 
 ## 5. Su, hava ve toprak
 

@@ -3349,22 +3349,68 @@
     return t('time.minutes', { count: I18n.formatNumber(m) });
   }
 
-  function buildWorkerFigure(look) {
+  function workerToolNode(tool) {
+    if (!tool || tool === 'hands') {
+      return null;
+    }
+    var node = el('span', 'worker-tool worker-tool-' + tool);
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
+
+  // Friendly gardener figure from CSS shapes. The act (from Core.orderAct)
+  // adds the tool in the hand and the motion class while the figure works.
+  function buildWorkerFigure(look, act) {
     var colors = Core.WORKER_LOOKS;
     var l = Core.normalizeLook(look);
-    var fig = el('div', 'worker-figure');
-    fig.appendChild(el('span', 'worker-legs'));
+    var gender = l.gender === 'male' ? 'male' : 'female';
+    var hairStyle = Core.workerHairStyle(l);
+    var fig = el('div', 'worker-figure worker-figure-' + gender);
+    fig.dataset.gender = gender;
+    fig.style.setProperty('--worker-shirt', colors.shirt[l.shirt]);
+    fig.style.setProperty('--worker-skin', colors.skin[l.skin]);
+    fig.style.setProperty('--worker-hair', colors.hair[l.hair]);
+    fig.appendChild(el('span', 'worker-shadow'));
+    if (hairStyle === 'long') {
+      fig.appendChild(el('span', 'worker-hair-back'));
+    }
     var body = el('span', 'worker-body');
-    body.style.background = colors.shirt[l.shirt];
+    body.appendChild(el('span', 'worker-apron'));
     fig.appendChild(body);
+    fig.appendChild(el('span', 'worker-leg worker-leg-left'));
+    fig.appendChild(el('span', 'worker-leg worker-leg-right'));
+    var armLeft = el('span', 'worker-arm worker-arm-left');
+    armLeft.appendChild(el('span', 'worker-hand'));
+    fig.appendChild(armLeft);
+    var armRight = el('span', 'worker-arm worker-arm-right');
+    armRight.appendChild(el('span', 'worker-hand'));
+    var tool = act ? workerToolNode(act.tool) : null;
+    if (tool) {
+      armRight.appendChild(tool);
+    }
+    fig.appendChild(armRight);
     var head = el('span', 'worker-head');
-    head.style.background = colors.skin[l.skin];
+    var face = el('span', 'worker-face');
+    face.appendChild(el('span', 'worker-brow worker-brow-left'));
+    face.appendChild(el('span', 'worker-brow worker-brow-right'));
+    var eyeLeft = el('span', 'worker-eye worker-eye-left');
+    eyeLeft.appendChild(el('span', 'worker-eye-shine'));
+    face.appendChild(eyeLeft);
+    var eyeRight = el('span', 'worker-eye worker-eye-right');
+    eyeRight.appendChild(el('span', 'worker-eye-shine'));
+    face.appendChild(eyeRight);
+    face.appendChild(el('span', 'worker-cheek worker-cheek-left'));
+    face.appendChild(el('span', 'worker-cheek worker-cheek-right'));
+    face.appendChild(el('span', 'worker-smile'));
+    head.appendChild(face);
+    head.appendChild(el('span', 'worker-hair worker-hair-' + hairStyle));
     fig.appendChild(head);
-    var hair = el('span', 'worker-hair');
-    hair.style.background = colors.hair[l.hair];
-    fig.appendChild(hair);
     if (l.hat !== 'none') {
       fig.appendChild(el('span', 'worker-hat worker-hat-' + l.hat));
+    }
+    if (act && act.motion) {
+      fig.dataset.motion = act.motion;
+      fig.classList.add('is-working', 'motion-' + act.motion);
     }
     return fig;
   }
@@ -3378,7 +3424,8 @@
   }
 
   // Draw the gardener on the plot while walking or working. Inside the shed
-  // the figure is not shown.
+  // the figure is not shown. While working it holds the tool of the order and
+  // shows the motion that belongs to the action.
   function renderWorker(state) {
     var workerEl = document.getElementById('worker');
     if (!workerEl || !state || !state.worker) {
@@ -3390,12 +3437,25 @@
     if (!outdoors) {
       return;
     }
-    if (!workerEl.firstChild) {
-      workerEl.appendChild(buildWorkerFigure(state.worker.look));
+    var act = pos.phase === 'work' ? Core.orderAct(state) : null;
+    var look = Core.normalizeLook(state.worker.look);
+    var tool = act ? act.tool : '';
+    var motion = pos.phase === 'walk' ? 'walk' : (act ? act.motion : 'idle');
+    var figKey = JSON.stringify(look) + '|' + tool + '|' + motion;
+    if (workerEl.dataset.fig !== figKey) {
+      clear(workerEl);
+      workerEl.appendChild(buildWorkerFigure(look, act));
+      workerEl.dataset.fig = figKey;
     }
     workerEl.style.left = ((pos.col / Core.COLS) * 100) + '%';
     workerEl.style.top = ((pos.row / Core.ROWS) * 100) + '%';
     workerEl.dataset.phase = pos.phase;
+    workerEl.dataset.motion = motion;
+    if (tool && tool !== 'hands') {
+      workerEl.dataset.tool = tool;
+    } else {
+      delete workerEl.dataset.tool;
+    }
     if (pos.moving) {
       workerEl.dataset.moving = 'true';
     } else {
@@ -3414,7 +3474,7 @@
     clear(box);
     clear(listBox);
     var figBox = el('div', 'worker-status-figure');
-    figBox.appendChild(buildWorkerFigure(worker.look));
+    figBox.appendChild(buildWorkerFigure(worker.look, phase === 'work' ? Core.orderAct(state) : null));
     box.appendChild(figBox);
     var info = el('div', 'worker-status-info');
     var active = orders.length ? orders[0] : null;
@@ -3516,6 +3576,8 @@
     renderWorker: renderWorker,
     renderWorkerPanel: renderWorkerPanel,
     renderWorkerPreview: renderWorkerPreview,
+    renderFieldOptions: renderFieldOptions,
+    buildWorkerFigure: buildWorkerFigure,
     orderTitle: orderTitle,
     formatDuration: formatDuration,
     describeField: describeField,
