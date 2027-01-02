@@ -2,7 +2,7 @@
 
 Dieses Dokument beschreibt die Spielidee von Schreber-Manager als Ganzes und ist die Grundlage für die Roadmap in `BACKLOG.md`. Es wird mit jedem erledigten Roadmap-Punkt aktualisiert. Der Stand unten nennt, was bereits spielbar ist und was noch offen ist.
 
-- **Stand:** Dezember 2026, Roadmap-Punkte 25–44 umgesetzt. Neu sind das Wetter- und Lichtmodell (Sonnenstunden, Tageslicht, zeitgewichteter Schattenanteil je Feld, drei Lichttypen), die Versorgungs- und Stressmechanik (Teilwassergabe, Nährstoffe, Hitze, Kälte) sowie Anzeige, Berichte, Tests und Dokumentation. Version 1.2.0 (Release vom 29.12.2026), neue Änderungen stehen unter `Unreleased`.
+- **Stand:** Dezember 2026, Roadmap-Punkte 25–44 umgesetzt. Neu sind das Wetter- und Lichtmodell (Sonnenstunden, Tageslicht, zeitgewichteter Schattenanteil je Feld, drei Lichttypen), die Versorgungs- und Stressmechanik (Teilwassergabe, Nährstoffe, Hitze, Kälte) sowie Anzeige, Berichte, Tests und Dokumentation. Version 1.2.1 (Stand 02.01.2027; Release 1.2.0 vom 29.12.2026), neue Änderungen stehen unter `Unreleased`.
 - **Geltung:** Konzept und Umsetzung. Wenn sich Zahlen ändern, werden zuerst `src/core.js` und die Tabelle in diesem Dokument geändert, danach Anleitungen und Tests.
 
 ## 1. Leitidee

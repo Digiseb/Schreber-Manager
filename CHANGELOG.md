@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen an Schreber-Manager stehen in dieser Datei. Das Fo
 
 ## [Unreleased]
 
+## [1.2.1] – 2027-01-02
+
 ### Hinzugefügt
 
 - Figur schöner, Geschlecht, Werkzeug in der Hand und richtige Felder: Die Figur hat jetzt ein freundliches Gesicht (Brauen, Augen mit Lichtpunkt, Wangen, Lächeln), Arme, Hände, Beine mit Schuhen und eine Schürze; im Setup wird zusätzlich das Geschlecht gewählt (weiblich mit langen Haaren und Zopf, männlich mit kurzen Haaren und breiteren Schultern; `WORKER_GENDERS`, `workerHairStyle`, alte Spielstände erhalten female). Beim Arbeiten hält die Figur das Werkzeug ihrer Aufgabe in der rechten Hand (`ORDER_TOOLS`: Spaten, Harke, Rasenmäher, Säge, Heckenschere, Hammer, Gießkanne, Korb, Schubkarre, Pinsel, Axt, Gabel, Eimer, Netz, Plane) und zeigt eine eigene, flüssigere Bewegung je Arbeit (`ORDER_MOTIONS`, `orderTool`, `orderMotion`, `orderAct`, `data-motion`/`data-tool` am Element, Keyframes in `styles.css`; Laufen schwingt Beine und Arme). Fehler behoben: Ein Ansichtswechsel der Felder (A–F, G–L, M–R, S–X) wählte bisher stillschweigend das erste Feld der Ansicht aus; ein Klick auf eine Aktion erledigte dann ein nie angeklicktes Feld. Jetzt wählt der Ansichtswechsel kein Feld aus (`selectionForView`), und ohne Auswahl zeigt die Aktionsliste nichts. 3 neue Texte in zehn Sprachen (987 Schlüssel je Sprache), sieben neue Tests in `tests/figure.test.js` und vier in `tests/logic.test.js` (116 gesamt), Konzept 6.26, zehn Anleitungen, Backlog-Punkt 84.
@@ -152,7 +154,8 @@ Erste vollständige Fassung von Schreber-Manager (früher Parzellen-Profi).
 - Aufbaubereich für Beete: Die Anbau-Steuerung (Kultur, Anbauweise, Pflanzen-Knopf) wurde nicht aktualisiert, weil das gemeinsame Aktualisieren von Anbau- und Struktur-Steuerung ein Struktur-Auswahlfeld verlangte. Anbau- und Struktur-Steuerung werden jetzt unabhängig voneinander aktualisiert. Vor dem ersten Release bei der Browserprüfung gefunden und behoben.
 - Statusmeldung bleibt beim Sprachwechsel nicht in der alten Sprache stehen; die sichtbare Meldung wird geleert und neu angesagt.
 
-[Unreleased]: https://github.com/Digiseb/Schreber-Manager/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Digiseb/Schreber-Manager/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/Digiseb/Schreber-Manager/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Digiseb/Schreber-Manager/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Digiseb/Schreber-Manager/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Digiseb/Schreber-Manager/releases/tag/v1.0.0
