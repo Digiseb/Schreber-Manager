@@ -725,7 +725,9 @@
     slug_pellets: { cost: SLUG_PELLETS_COST, category: 'care', nameKey: 'good.slug_pellets', icon: '🐌' },
     green_manure_seed: { cost: METHODS.green_manure.cost, category: 'care', nameKey: 'good.green_manure_seed', icon: '🌿' },
     meadow_seed: { cost: MEADOW_COST, category: 'care', nameKey: 'good.meadow_seed', icon: '🌼' },
-    lawn_seed: { cost: LAWN_COST, category: 'care', nameKey: 'good.lawn_seed', icon: '🌱' }
+    lawn_seed: { cost: LAWN_COST, category: 'care', nameKey: 'good.lawn_seed', icon: '🌱' },
+    pantry_food: { cost: 8, category: 'care', nameKey: 'good.pantry_food', icon: '🥫', pack: 5 },
+    pantry_drinks: { cost: 5, category: 'care', nameKey: 'good.pantry_drinks', icon: '🧃', pack: 5 }
   };
   (function fillGoods() {
     function own(obj, key) {
@@ -815,8 +817,8 @@
     }
     spend(state, def.cost, false);
     var g = goodsOf(state);
-    g[id] = clamp(goodCount(state, id) + 1, 0, MAX_GOODS);
-    return { ok: true, kind: 'good', good: id, cost: def.cost, stock: g[id] };
+    g[id] = clamp(goodCount(state, id) + (def.pack || 1), 0, MAX_GOODS);
+    return { ok: true, kind: 'good', good: id, cost: def.cost, stock: g[id], pack: def.pack || 1 };
   }
 
   var RIVAL_IDS = ['r1', 'r2', 'r3'];
@@ -1161,11 +1163,15 @@
       tools: emptyTools(),
       respectQuietHours: true,
       clock: { day: 1, hour: DAY_START_HOUR, minute: 0, second: 0, running: true, speed: DEFAULT_SPEED },
+      worker: null,
+      orders: [],
+      nextOrderId: 1,
       history: [],
       chronicle: [],
       finished: false,
       result: null
     };
+    state.worker = makeWorker(state, opts.look);
     if (supply === 'tap') {
       state.budget = round2(state.budget - TAP_FEE);
       state.stats.spentWater = round2(state.stats.spentWater + TAP_FEE);
@@ -4522,6 +4528,7 @@
   }
 
   function tickClock(state) {
+    var workerEvents = [];
     if (!state || state.finished) {
       return fail('finished');
     }
@@ -4551,6 +4558,7 @@
     if (state.lodge && state.lodge.resting) {
       applyRestHeal(state, speed);
     }
+    workerEvents = advanceWorker(state, speed);
     if (daysPassed > 0) {
       firstWeekMark(state, 'day');
     }
@@ -4580,7 +4588,8 @@
         report: report,
         finished: Boolean(report.finished),
         campaign: campaign,
-        returnedTools: returnedTools
+        returnedTools: returnedTools,
+        orders: workerEvents
       };
     }
     if (daysPassed > 0) {
@@ -4598,7 +4607,8 @@
       report: report,
       finished: false,
       campaign: null,
-      returnedTools: returnedTools
+      returnedTools: returnedTools,
+      orders: workerEvents
     };
   }
 
@@ -5645,11 +5655,16 @@
         running: Boolean(raw.clock && raw.clock.running),
         speed: raw.clock && CLOCK_SPEEDS.indexOf(raw.clock.speed) >= 0 ? raw.clock.speed : DEFAULT_SPEED
       },
+      worker: null,
+      orders: [],
+      nextOrderId: 1,
       history: [],
       chronicle: [],
       finished: Boolean(raw.finished),
       result: null
     };
+    base.worker = normalizeWorker(raw.worker, base);
+    base.orders = normalizeOrders(raw.orders, base);
     base.classifieds = normalizeClassifieds(raw.classifieds, base.seed, base.week, base.year);
     if (raw.insurance && typeof raw.insurance === 'object') {
       var insIds = Object.keys(INSURANCE);
@@ -6062,6 +6077,566 @@
     }
   }
 
+  /* ---------- Time, gardener and orders ---------- */
+
+  // Game minutes that each order needs. Actions without an entry happen at once.
+  var ORDER_MINUTES = {
+    'build-flat': 20, 'build-raised': 30, 'sow-meadow': 15, 'sow-lawn': 15, 'mow': 20, 'clear-cover': 15,
+    'mulch': 10, 'prune': 25, 'build-structure': 30, 'extend-greenhouse': 40, 'cover-net': 10, 'cover-tarp': 10,
+    'remove-cover': 8, 'whitewash': 20, 'lay-path': 15, 'lay-irrigation': 15, 'water': 8, 'plant': 10,
+    'sow-green': 10, 'harvest': 20, 'dig-in': 15, 'harvest-tree': 25, 'compost': 12, 'trim': 25, 'remove': 15,
+    'chip-wood': 15, 'compost-leaves': 15, 'collect-snails': 10, 'slug-pellets': 10
+  };
+  var ORDER_OPTION_KEYS = ['material', 'structure', 'crop', 'method', 'path', 'irrigation'];
+  var WORKER_LOOKS = {
+    hair: { brown: '#6b4a2f', blond: '#d9b25f', black: '#2c2623', red: '#a34a2a' },
+    skin: { light: '#f1c9a5', medium: '#d19a6e', dark: '#8d5a3b' },
+    shirt: { blue: '#3f7ea8', green: '#4f8a4b', red: '#b5523f', yellow: '#d9b44a' },
+    hat: ['none', 'straw', 'cap']
+  };
+  var WORKER_DEFAULT_LOOK = { hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' };
+  var WALK_SECONDS_PER_CELL = 10;
+  var NEED_HUNGER_PER_HOUR = 9;
+  var NEED_THIRST_PER_HOUR = 13;
+  var NEED_ENERGY_IDLE_PER_HOUR = 2;
+  var NEED_ENERGY_WALK_PER_HOUR = 6;
+  var NEED_ENERGY_WORK_PER_HOUR = 20;
+  var NEED_ENERGY_REST_PER_HOUR = 35;
+  var EAT_SECONDS = 1200;
+  var DRINK_SECONDS = 300;
+  var NIGHT_START_HOUR = 21;
+  var NIGHT_END_HOUR = 6;
+
+  function ownKey(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  function normalizeLook(look) {
+    var l = look && typeof look === 'object' ? look : {};
+    return {
+      hair: ownKey(WORKER_LOOKS.hair, l.hair) ? l.hair : WORKER_DEFAULT_LOOK.hair,
+      skin: ownKey(WORKER_LOOKS.skin, l.skin) ? l.skin : WORKER_DEFAULT_LOOK.skin,
+      shirt: ownKey(WORKER_LOOKS.shirt, l.shirt) ? l.shirt : WORKER_DEFAULT_LOOK.shirt,
+      hat: WORKER_LOOKS.hat.indexOf(l.hat) >= 0 ? l.hat : WORKER_DEFAULT_LOOK.hat
+    };
+  }
+
+  function lodgeCenter(state) {
+    var l = state && state.lodge ? state.lodge : { x: 0, y: 0, w: 1, h: 1 };
+    return { col: l.x + l.w / 2, row: l.y + l.h / 2 };
+  }
+
+  function makeWorker(state, look) {
+    var c = lodgeCenter(state);
+    return {
+      look: normalizeLook(look), energy: 100, hunger: 0, thirst: 0,
+      phase: 'idle', phaseLeft: 0, phaseTotal: 0, orderId: null,
+      resumePhase: null, resumeLeft: 0, resumeTotal: 0,
+      col: c.col, row: c.row
+    };
+  }
+
+  function normalizeWorker(raw, state) {
+    var base = makeWorker(state, raw && raw.look);
+    if (raw && typeof raw === 'object') {
+      base.energy = clamp(isFiniteNumber(raw.energy) ? raw.energy : 100, 0, 100);
+      base.hunger = clamp(isFiniteNumber(raw.hunger) ? raw.hunger : 0, 0, 100);
+      base.thirst = clamp(isFiniteNumber(raw.thirst) ? raw.thirst : 0, 0, 100);
+      if (['idle', 'walk', 'work', 'rest', 'sleep', 'eat', 'drink'].indexOf(raw.phase) >= 0) {
+        base.phase = raw.phase;
+      }
+      base.phaseLeft = isFiniteNumber(raw.phaseLeft) && raw.phaseLeft > 0 ? raw.phaseLeft : 0;
+      base.phaseTotal = isFiniteNumber(raw.phaseTotal) && raw.phaseTotal > 0 ? raw.phaseTotal : 0;
+      base.orderId = isFiniteNumber(raw.orderId) ? raw.orderId : null;
+      if (['walk', 'work'].indexOf(raw.resumePhase) >= 0) {
+        base.resumePhase = raw.resumePhase;
+        base.resumeLeft = isFiniteNumber(raw.resumeLeft) && raw.resumeLeft > 0 ? raw.resumeLeft : 0;
+        base.resumeTotal = isFiniteNumber(raw.resumeTotal) && raw.resumeTotal > 0 ? raw.resumeTotal : 0;
+      }
+    }
+    if (base.phase !== 'idle' && base.phaseLeft <= 0) {
+      base.phase = 'idle';
+    }
+    return base;
+  }
+
+  function ensureWorker(state) {
+    if (!state.worker || typeof state.worker !== 'object') {
+      state.worker = makeWorker(state, null);
+    }
+    return state.worker;
+  }
+
+  function ordersOf(state) {
+    if (!Array.isArray(state.orders)) {
+      state.orders = [];
+    }
+    return state.orders;
+  }
+
+  function normalizeOrders(raw, state) {
+    var list = [];
+    if (Array.isArray(raw)) {
+      for (var i = 0; i < raw.length; i += 1) {
+        var r = raw[i];
+        if (!r || typeof r !== 'object' || ORDER_MINUTES[r.action] === undefined) {
+          continue;
+        }
+        var opts = {};
+        var src = r.options && typeof r.options === 'object' ? r.options : {};
+        for (var k = 0; k < ORDER_OPTION_KEYS.length; k += 1) {
+          var key = ORDER_OPTION_KEYS[k];
+          if (typeof src[key] === 'string') {
+            opts[key] = src[key];
+          }
+        }
+        list.push({
+          id: isInt(r.id) && r.id > 0 ? r.id : i + 1,
+          action: r.action,
+          idx: isInt(r.idx) ? r.idx : null,
+          options: opts,
+          minutes: ORDER_MINUTES[r.action]
+        });
+      }
+    }
+    var maxId = 0;
+    for (var j = 0; j < list.length; j += 1) {
+      maxId = Math.max(maxId, list[j].id);
+    }
+    state.nextOrderId = Math.max(isInt(state.nextOrderId) ? state.nextOrderId : 1, maxId + 1);
+    return list;
+  }
+
+  function orderMinutes(action) {
+    return ORDER_MINUTES[action] || 0;
+  }
+
+  function orderTarget(state, order) {
+    if (order.idx === null || order.idx === undefined) {
+      return lodgeCenter(state);
+    }
+    return { col: colOf(order.idx) + 0.5, row: rowOf(order.idx) + 0.5 };
+  }
+
+  function walkSecondsTo(state, target) {
+    var c = lodgeCenter(state);
+    var dist = Math.abs(target.col - c.col) + Math.abs(target.row - c.row);
+    return Math.max(60, Math.round(dist * WALK_SECONDS_PER_CELL));
+  }
+
+  function isNightHour(state) {
+    var h = state && state.clock && isFiniteNumber(state.clock.hour) ? state.clock.hour : 12;
+    return h >= NIGHT_START_HOUR || h < NIGHT_END_HOUR;
+  }
+
+  function secondsUntilMorning(state) {
+    var sec = clockSecondsOfDay(state);
+    var morning = NIGHT_END_HOUR * 3600;
+    var diff = sec < morning ? morning - sec : 24 * 3600 - sec + morning;
+    return Math.max(60, diff);
+  }
+
+  function hasFoodStock(state) {
+    if (goodCount(state, 'pantry_food') > 0) {
+      return true;
+    }
+    var prod = produceOf(state);
+    var ids = Object.keys(prod);
+    for (var i = 0; i < ids.length; i += 1) {
+      if (isFiniteNumber(prod[ids[i]]) && prod[ids[i]] >= 1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function takeFoodRation(state) {
+    if (goodCount(state, 'pantry_food') > 0) {
+      takeGood(state, 'pantry_food', 1);
+      return true;
+    }
+    var prod = produceOf(state);
+    var ids = Object.keys(prod);
+    var best = null;
+    var bestVal = 0;
+    for (var i = 0; i < ids.length; i += 1) {
+      if (isFiniteNumber(prod[ids[i]]) && prod[ids[i]] > bestVal) {
+        best = ids[i];
+        bestVal = prod[ids[i]];
+      }
+    }
+    if (!best) {
+      return false;
+    }
+    prod[best] = round2(Math.max(0, prod[best] - 1));
+    if (prod[best] <= 0) {
+      delete prod[best];
+    }
+    return true;
+  }
+
+  function hasDrinkStock(state) {
+    return state.supply === 'tap' || goodCount(state, 'pantry_drinks') > 0;
+  }
+
+  function takeDrinkRation(state) {
+    if (state.supply === 'tap') {
+      return true;
+    }
+    if (goodCount(state, 'pantry_drinks') > 0) {
+      takeGood(state, 'pantry_drinks', 1);
+      return true;
+    }
+    return false;
+  }
+
+  // One order action on the real state. The same function runs on a copy to
+  // check an order before it is queued.
+  function runOrderAction(state, order) {
+    var o = order.options || {};
+    var idx = order.idx;
+    switch (order.action) {
+      case 'build-flat': return buildBed(state, idx, false, o.material || null);
+      case 'build-raised': return buildBed(state, idx, true, o.material || null);
+      case 'sow-meadow': return sowCover(state, idx, 'meadow');
+      case 'sow-lawn': return sowCover(state, idx, 'lawn');
+      case 'mow': return mowLawn(state, idx);
+      case 'clear-cover': return clearCover(state, idx);
+      case 'mulch': return mulchBed(state, idx);
+      case 'prune': return pruneTree(state, idx);
+      case 'build-structure': return buildStructure(state, idx, o.structure);
+      case 'extend-greenhouse': return extendGreenhouse(state, idx);
+      case 'cover-net': return applyBedCover(state, idx, 'net');
+      case 'cover-tarp': return applyBedCover(state, idx, 'tarp');
+      case 'remove-cover': return removeBedCover(state, idx);
+      case 'whitewash': return whitewashTree(state, idx);
+      case 'lay-path': return buildPath(state, idx, o.path);
+      case 'lay-irrigation': return buildIrrigation(state, idx, o.irrigation);
+      case 'water': return waterBedByHand(state, idx);
+      case 'plant': return plantCrop(state, idx, o.crop, o.method);
+      case 'sow-green': return sowGreenManure(state, idx);
+      case 'harvest': return harvest(state, idx);
+      case 'dig-in': return harvest(state, idx);
+      case 'harvest-tree': return harvest(state, idx);
+      case 'compost': return applyCompost(state, idx);
+      case 'trim': return trimHedge(state, idx);
+      case 'remove': return clearCell(state, idx);
+      case 'chip-wood': return chipWood(state);
+      case 'compost-leaves': return compostLeaves(state);
+      case 'collect-snails': return collectSnails(state);
+      case 'slug-pellets': return spreadSlugPellets(state);
+    }
+    return fail('unknown');
+  }
+
+  // Queue an order for the gardener. The action is checked on a copy of the
+  // state, so a bad order fails at once and changes nothing.
+  function orderAction(state, idx, action, options) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    if (!state.clock || !state.clock.running) {
+      return fail('roundClosed');
+    }
+    var minutes = ORDER_MINUTES[action];
+    if (!minutes) {
+      return fail('unknown');
+    }
+    var opts = {};
+    if (options && typeof options === 'object') {
+      for (var i = 0; i < ORDER_OPTION_KEYS.length; i += 1) {
+        var key = ORDER_OPTION_KEYS[i];
+        if (typeof options[key] === 'string') {
+          opts[key] = options[key];
+        }
+      }
+    }
+    var order = { id: 0, action: action, idx: isInt(idx) ? idx : null, options: opts, minutes: minutes };
+    var probe = null;
+    try {
+      probe = JSON.parse(JSON.stringify(state));
+    } catch (err) {
+      probe = null;
+    }
+    if (!probe) {
+      return fail('unknown');
+    }
+    var check = runOrderAction(probe, order);
+    if (!check || !check.ok) {
+      return check || fail('unknown');
+    }
+    var list = ordersOf(state);
+    if (!isInt(state.nextOrderId) || state.nextOrderId < 1) {
+      state.nextOrderId = 1;
+    }
+    order.id = state.nextOrderId;
+    state.nextOrderId += 1;
+    list.push(order);
+    return { ok: true, kind: 'ordered', action: action, idx: order.idx, minutes: minutes, id: order.id };
+  }
+
+  function resetWorkerIdle(state, worker) {
+    var c = lodgeCenter(state);
+    worker.phase = 'idle';
+    worker.phaseLeft = 0;
+    worker.phaseTotal = 0;
+    worker.orderId = null;
+    worker.resumePhase = null;
+    worker.resumeLeft = 0;
+    worker.resumeTotal = 0;
+    worker.col = c.col;
+    worker.row = c.row;
+  }
+
+  function cancelOrder(state, id) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    var list = ordersOf(state);
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].id === id) {
+        var ord = list.splice(i, 1)[0];
+        var worker = ensureWorker(state);
+        if (worker.orderId === id || i === 0) {
+          resetWorkerIdle(state, worker);
+        }
+        return { ok: true, kind: 'orderCancelled', action: ord.action, idx: ord.idx, minutes: ord.minutes, id: id, options: ord.options };
+      }
+    }
+    return fail('unknown');
+  }
+
+  function moveOrder(state, id, delta) {
+    if (!state || state.finished) {
+      return fail('finished');
+    }
+    var list = ordersOf(state);
+    var at = -1;
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].id === id) {
+        at = i;
+        break;
+      }
+    }
+    if (at < 0) {
+      return fail('unknown');
+    }
+    var to = at + (delta < 0 ? -1 : 1);
+    if (to < 0 || to >= list.length) {
+      return fail('unknown');
+    }
+    var tmp = list[to];
+    list[to] = list[at];
+    list[at] = tmp;
+    if (at === 0) {
+      var worker = ensureWorker(state);
+      if (worker.orderId === id) {
+        resetWorkerIdle(state, worker);
+      }
+    }
+    return { ok: true, kind: 'orderMoved', id: id };
+  }
+
+  function applyWorkerNeeds(worker, sec, mode) {
+    var h = Math.max(0, sec) / 3600;
+    if (mode === 'work') {
+      worker.energy -= NEED_ENERGY_WORK_PER_HOUR * h;
+      worker.hunger += 12 * h;
+      worker.thirst += 16 * h;
+    } else if (mode === 'walk') {
+      worker.energy -= NEED_ENERGY_WALK_PER_HOUR * h;
+      worker.hunger += NEED_HUNGER_PER_HOUR * h;
+      worker.thirst += NEED_THIRST_PER_HOUR * h;
+    } else if (mode === 'rest' || mode === 'sleep') {
+      worker.energy += NEED_ENERGY_REST_PER_HOUR * h;
+      worker.hunger += 5 * h;
+      worker.thirst += 7 * h;
+    } else if (mode === 'eat' || mode === 'drink') {
+      /* eating and drinking pause the needs */
+    } else {
+      worker.energy -= NEED_ENERGY_IDLE_PER_HOUR * h;
+      worker.hunger += NEED_HUNGER_PER_HOUR * h;
+      worker.thirst += NEED_THIRST_PER_HOUR * h;
+    }
+    worker.energy = clamp(worker.energy, 0, 100);
+    worker.hunger = clamp(worker.hunger, 0, 100);
+    worker.thirst = clamp(worker.thirst, 0, 100);
+  }
+
+  function chooseBreak(state, worker) {
+    if (isNightHour(state)) {
+      return worker.phase === 'sleep' ? null : 'sleep';
+    }
+    if (worker.energy <= 10) {
+      return worker.phase === 'rest' ? null : 'rest';
+    }
+    if (worker.hunger >= 85 && hasFoodStock(state)) {
+      return worker.phase === 'eat' ? null : 'eat';
+    }
+    if (worker.thirst >= 85 && hasDrinkStock(state)) {
+      return worker.phase === 'drink' ? null : 'drink';
+    }
+    return null;
+  }
+
+  function startBreak(state, worker, phase) {
+    var secs = 0;
+    if (phase === 'sleep') {
+      secs = secondsUntilMorning(state);
+    } else if (phase === 'rest') {
+      secs = Math.max(60, Math.ceil((100 - worker.energy) / NEED_ENERGY_REST_PER_HOUR * 3600));
+    } else if (phase === 'eat') {
+      if (!takeFoodRation(state)) {
+        return false;
+      }
+      secs = EAT_SECONDS;
+    } else if (phase === 'drink') {
+      if (!takeDrinkRation(state)) {
+        return false;
+      }
+      secs = DRINK_SECONDS;
+    }
+    if (worker.phase === 'walk' || worker.phase === 'work') {
+      worker.resumePhase = worker.phase;
+      worker.resumeLeft = worker.phaseLeft;
+      worker.resumeTotal = worker.phaseTotal;
+    }
+    worker.phase = phase;
+    worker.phaseLeft = secs;
+    worker.phaseTotal = secs;
+    return true;
+  }
+
+  function finishBreakPhase(worker) {
+    if (worker.phase === 'sleep' || worker.phase === 'rest') {
+      worker.energy = 100;
+    } else if (worker.phase === 'eat') {
+      worker.hunger = 5;
+    } else if (worker.phase === 'drink') {
+      worker.thirst = 5;
+    }
+    if (worker.resumePhase) {
+      worker.phase = worker.resumePhase;
+      worker.phaseLeft = worker.resumeLeft;
+      worker.phaseTotal = worker.resumeTotal || worker.resumeLeft;
+      worker.resumePhase = null;
+      worker.resumeLeft = 0;
+      worker.resumeTotal = 0;
+    } else {
+      worker.phase = 'idle';
+      worker.phaseLeft = 0;
+      worker.phaseTotal = 0;
+    }
+  }
+
+  // Move the game time forward for the gardener: walking, work breaks, food
+  // and drink from the pantry, rest at night. Returns finished orders.
+  function advanceWorker(state, seconds) {
+    var events = [];
+    var left = Math.max(0, seconds);
+    if (left <= 0 || !state || state.finished) {
+      return events;
+    }
+    var worker = ensureWorker(state);
+    var list = ordersOf(state);
+    var guard = 0;
+    while (left > 0.0001 && guard < 120) {
+      guard += 1;
+      if (worker.phase === 'idle') {
+        if (list.length === 0) {
+          worker.orderId = null;
+          var idleBreak = chooseBreak(state, worker);
+          if (idleBreak && startBreak(state, worker, idleBreak)) {
+            continue;
+          }
+          applyWorkerNeeds(worker, left, 'idle');
+          left = 0;
+          break;
+        }
+        var first = list[0];
+        if (worker.orderId !== first.id) {
+          worker.orderId = first.id;
+          worker.phase = 'walk';
+          worker.phaseTotal = walkSecondsTo(state, orderTarget(state, first));
+          worker.phaseLeft = worker.phaseTotal;
+        }
+        continue;
+      }
+      if (worker.phase === 'walk' || worker.phase === 'work') {
+        if (!list.length || list[0].id !== worker.orderId) {
+          resetWorkerIdle(state, worker);
+          continue;
+        }
+        var active = list[0];
+        var wantBreak = chooseBreak(state, worker);
+        if (wantBreak) {
+          if (!startBreak(state, worker, wantBreak)) {
+            applyWorkerNeeds(worker, left, worker.phase);
+            left = 0;
+          }
+          continue;
+        }
+        var step = Math.min(left, worker.phaseLeft);
+        var eff = 1;
+        if (worker.phase === 'work') {
+          if (worker.hunger >= 85 && !hasFoodStock(state)) {
+            eff *= 0.5;
+          }
+          if (worker.thirst >= 85 && !hasDrinkStock(state)) {
+            eff *= 0.5;
+          }
+        }
+        applyWorkerNeeds(worker, step, worker.phase);
+        worker.phaseLeft -= step * eff;
+        left -= step;
+        if (worker.phaseLeft > 0.0001) {
+          break;
+        }
+        if (worker.phase === 'walk') {
+          worker.phase = 'work';
+          worker.phaseTotal = active.minutes * 60;
+          worker.phaseLeft = worker.phaseTotal;
+          continue;
+        }
+        var done = list.shift();
+        var res = runOrderAction(state, done) || fail('unknown');
+        events.push({ orderId: done.id, action: done.action, idx: done.idx, ok: Boolean(res.ok), result: res, order: done });
+        resetWorkerIdle(state, worker);
+        continue;
+      }
+      var tstep = Math.min(left, worker.phaseLeft);
+      applyWorkerNeeds(worker, tstep, worker.phase);
+      worker.phaseLeft -= tstep;
+      left -= tstep;
+      if (worker.phaseLeft > 0.0001) {
+        break;
+      }
+      finishBreakPhase(worker);
+    }
+    return events;
+  }
+
+  // Where the gardener stands right now, in grid cell coordinates (columns
+  // and rows, 0-based, fractional). The renderer draws the figure there.
+  function workerPosition(state) {
+    var worker = ensureWorker(state);
+    var c = lodgeCenter(state);
+    var list = ordersOf(state);
+    var phase = worker.phase;
+    if (list.length && worker.orderId === list[0].id) {
+      var target = orderTarget(state, list[0]);
+      if (phase === 'walk') {
+        var total = worker.phaseTotal > 0 ? worker.phaseTotal : 1;
+        var frac = clamp(1 - worker.phaseLeft / total, 0, 1);
+        return { col: c.col + (target.col - c.col) * frac, row: c.row + (target.row - c.row) * frac, phase: phase, moving: true };
+      }
+      if (phase === 'work') {
+        return { col: target.col, row: target.row, phase: phase, moving: false };
+      }
+    }
+    return { col: c.col, row: c.row, phase: phase, moving: false };
+  }
+
   var api = {
     COLS: COLS,
     ROWS: ROWS,
@@ -6277,6 +6852,19 @@
     MAX_GOODS: MAX_GOODS,
     goodsOf: goodsOf,
     goodCount: goodCount,
+    ORDER_MINUTES: ORDER_MINUTES,
+    WORKER_LOOKS: WORKER_LOOKS,
+    WORKER_DEFAULT_LOOK: WORKER_DEFAULT_LOOK,
+    normalizeLook: normalizeLook,
+    orderMinutes: orderMinutes,
+    orderAction: orderAction,
+    cancelOrder: cancelOrder,
+    moveOrder: moveOrder,
+    hasFoodStock: hasFoodStock,
+    hasDrinkStock: hasDrinkStock,
+    isNightHour: isNightHour,
+    workerPosition: workerPosition,
+    lodgeCenter: lodgeCenter,
     addGood: addGood,
     takeGood: takeGood,
     goodFailure: goodFailure,

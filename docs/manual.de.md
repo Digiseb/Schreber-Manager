@@ -38,6 +38,9 @@ Zusätzlich wählst du das Budget: „Sparsam“ (schwer, 350 € Start, +40 €
 
 In der ersten Woche deines freien Spiels führt dich ein Panel über dem Garten mit fünf kleinen Zielen: Baue ein Beet, säe oder pflanze eine Kultur, gieße ein Beet von Hand, lass mit „1 s = 1 Tag“ einen Tag vergehen und beende die erste Woche. Ein Tipp nennt jeweils den nächsten Schritt. Mit „Führung überspringen“ blendest du den Hinweis aus und spielst sofort frei weiter.
 
+
+Vor dem Pachten erstellst du deine Figur: Haare, Hautfarbe, Hemd und Kopfbedeckung. Sie kommt im Spiel aus der Laube und arbeitet dort, wo du einen Auftrag gibst (siehe Abschnitt 4).
+
 ## 3. Gartenplan: Felder, Sonne und Schatten
 
 Die Parzelle ist ein Raster aus 24 × 16 Kacheln: 24 Spalten und 16 Reihen. Jede Kachel hat 1 m². Die Spalten heißen A bis X, die Reihen 1 bis 16; Kachel A1 liegt oben links. Eine Kachel kann Gras, Beet, Struktur oder Teil der Laube sein.
@@ -128,6 +131,9 @@ Der Fruchtwechsel zählt. Jedes Beet merkt sich die Familie der letzten Kultur. 
 Saatgut-Vorrat: Jede Ernte gibt dir 2 Saatgut derselben Kultur, höchstens 20 Saatgut je Kultur (mit Saatgutregal 30). Jedes Anbauen verbraucht 1 Saatgut aus dem Lager; ohne Saatgut meldet das Spiel den fehlenden Vorrat und wo du Saatgut bekommst. Anbauen kostet kein Geld. Der Saatgutvorrat bleibt für das nächste Jahr erhalten. Im Pflanzenmarkt kaufst du Saatgut für alle Kulturen nach; der Bereich Gartenkreislauf in der Gartenansicht listet dein Saatgut mit dem Hinweis, ob die Kultur jetzt in Saison ist; der Bereich Statistik zeigt Ernten, gespeichertes, verbrauchtes und gekauftes Saatgut, Kompost, Mahden, Laubkompost, Beete aus eigenem Material und Wasserverbrauch.
 
 Zwei Spezialkulturen gibt es nur auf den Kleinanzeigen: Andenbeere (säen Woche 15–24, etwa 11 Wochen, 18 L pro Woche, Sonne, Vorzucht, 10 Einheiten, 3 Punkte je Einheit, Starkzehrer) und Chili (säen Woche 17–25, etwa 10 Wochen, 16 L pro Woche, Sonne, Vorzucht, 8 Einheiten, 3 Punkte je Einheit, Starkzehrer). Ihr Saatgut kostet 1,20 € je Einheit und ist nicht im Pflanzenmarkt erhältlich. Jede Ernte einer Kultur sowie Obst kommt zuerst in das Erntelager und lässt sich auf den Kleinanzeigen verkaufen: Gemüse bringt 0,50 € je Punkt und Einheit, Obst 1,50 € je Einheit. Saatgut bringt die Hälfte des Saatgutpreises, ein eigenes Werkzeug 45 % (neu) oder 25 % (gebraucht) des Neupreises, je nach Zustand. Ersatzwerkzeuge aus den Kleinanzeigen stehen in der Laube und belegen dort einen Stellplatz. Ernte und Saatgut lassen sich in Teilmengen verkaufen, Saatgut zusätzlich als ganze Charge: Menge eingeben und „Verkaufen“ drücken oder „Alles verkaufen“ wählen. Jede Woche kommen außerdem 1–2 befristete Gesuche für Ernte, Saatgut oder Werkzeuge: Sie gelten nur in dieser Woche und bringen 50 % mehr als der normale Verkauf.
+
+
+Zeit und Figur: Jede Gartenarbeit ist jetzt ein Auftrag. Du sagst, was zu tun ist; deine Figur – vor dem Pachten erstellt – kommt aus der Laube, läuft zum Feld und arbeitet die Dauer ab, die am Knopf steht (z. B. Beet graben 20 Min., Rasen mähen 20 Min., Anbauen 10 Min., Ernten 20 Min.). Aufträge stehen unter „Figur und Aufträge“ in der Gartenansicht; du kannst sie abbrechen oder verschieben. Die Figur hat Energie, Hunger und Durst, ruht in der Laube, isst aus dem Vorrat (eigene Ernte oder gekaufte Lebensmittel) und trinkt am Wasseranschluss oder aus gekauften Getränken. Bei Hunger oder Durst ohne Vorrat arbeitet sie langsamer; nachts schläft sie.
 
 ## 5. Wasser, Wetter und Boden
 

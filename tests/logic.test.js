@@ -4157,3 +4157,145 @@ test('Regentonnen: erst im Baumarkt kaufen, dann aufstellen; Abbau bringt sie in
   raw.barrels = -2;
   assert.equal(C.normalizeState(raw).barrels, 0);
 });
+
+test('Aufträge: Figur arbeitet mit Zeit, Prüfung ändert nichts, Abbruch', () => {
+  const state = newGame();
+  state.clock.hour = 10;
+  C.setClockSpeed(state, C.SPEED_MINUTE);
+  const idx = C.idxOf(0, 0);
+  const before = JSON.stringify(state);
+  const bad = C.orderAction(state, idx, 'harvest');
+  assert.equal(bad.ok, false);
+  assert.equal(bad.error, 'notMature');
+  assert.equal(JSON.stringify(state), before);
+
+  const res = C.orderAction(state, idx, 'build-flat');
+  assert.equal(res.ok, true);
+  assert.equal(res.kind, 'ordered');
+  assert.equal(res.minutes, C.ORDER_MINUTES['build-flat']);
+  assert.equal(state.orders.length, 1);
+  // The work only starts with the game time: the field is not a bed yet.
+  assert.equal(state.grid[idx].kind, 'grass');
+
+  C.tickClock(state);
+  C.tickClock(state);
+  assert.equal(state.grid[idx].kind, 'grass');
+  assert.equal(state.orders.length, 1);
+  assert.equal(state.worker.phase, 'work');
+
+  let guard = 0;
+  let done = [];
+  while (state.orders.length && guard < 200) {
+    const tick = C.tickClock(state);
+    done = done.concat(tick.orders);
+    guard += 1;
+  }
+  assert.equal(state.orders.length, 0);
+  assert.equal(state.grid[idx].kind, 'bed');
+  assert.equal(done.length, 1);
+  assert.equal(done[0].ok, true);
+  assert.equal(done[0].result.kind, 'bed');
+  assert.equal(state.worker.phase, 'idle');
+
+  // Cancel and reorder keep the queue in order.
+  const second = C.idxOf(1, 0);
+  const third = C.idxOf(2, 0);
+  const first = C.orderAction(state, second, 'sow-lawn');
+  const next = C.orderAction(state, third, 'sow-meadow');
+  assert.equal(first.ok, true);
+  assert.equal(next.ok, true);
+  const moved = C.moveOrder(state, next.id, -1);
+  assert.equal(moved.ok, true);
+  assert.equal(state.orders[0].id, next.id);
+  assert.equal(state.orders[1].id, first.id);
+  const cancelled = C.cancelOrder(state, next.id);
+  assert.equal(cancelled.ok, true);
+  assert.equal(state.orders.length, 1);
+  assert.equal(state.orders[0].id, first.id);
+  assert.equal(C.cancelOrder(state, 9999).ok, false);
+
+  // Orders and the figure survive a save and load round trip.
+  const raw = JSON.parse(JSON.stringify(state));
+  const loaded = C.normalizeState(raw);
+  assert.equal(loaded.orders.length, 1);
+  assert.equal(loaded.orders[0].action, 'sow-lawn');
+  assert.equal(loaded.worker.look.hair, 'brown');
+  assert.equal(loaded.worker.energy, state.worker.energy);
+});
+
+test('Figur: Energie, Hunger, Durst, Ruhe und Vorräte', () => {
+  const state = newGame();
+  state.clock.hour = 10;
+  C.setClockSpeed(state, C.SPEED_HOUR);
+  C.orderAction(state, C.idxOf(0, 0), 'build-flat');
+
+  // Low energy: the figure rests at once and recovers.
+  state.worker.energy = 5;
+  C.tickClock(state);
+  assert.equal(state.worker.phase, 'rest');
+  assert.ok(state.worker.energy > 5);
+
+  // Night: the figure sleeps in the shed.
+  const night = newGame();
+  night.clock.hour = 22;
+  C.setClockSpeed(night, C.SPEED_HOUR);
+  C.tickClock(night);
+  assert.equal(night.worker.phase, 'sleep');
+  assert.ok(C.isNightHour(night));
+
+  // Rain water without stock: no drinks, the work slows down.
+  const rain = newGame({ supply: 'rain' });
+  rain.clock.hour = 10;
+  C.setClockSpeed(rain, C.SPEED_HOUR);
+  rain.goods.pantry_food = 0;
+  rain.goods.pantry_drinks = 0;
+  rain.produce = {};
+  assert.equal(C.hasFoodStock(rain), false);
+  assert.equal(C.hasDrinkStock(rain), false);
+
+  // With stock the figure eats and drinks one ration each.
+  rain.goods.pantry_food = 2;
+  rain.goods.pantry_drinks = 2;
+  rain.worker.hunger = 90;
+  rain.worker.thirst = 90;
+  assert.equal(C.hasFoodStock(rain), true);
+  assert.equal(C.hasDrinkStock(rain), true);
+  C.tickClock(rain);
+  assert.ok(rain.goods.pantry_food <= 1);
+  assert.ok(rain.goods.pantry_drinks <= 1);
+  assert.ok(rain.worker.hunger < 30);
+  assert.ok(rain.worker.thirst < 30);
+
+  // Tap water needs no drinks; stored harvest feeds the figure.
+  const tap = newGame();
+  tap.clock.hour = 10;
+  C.setClockSpeed(tap, C.SPEED_HOUR);
+  tap.goods.pantry_food = 0;
+  tap.goods.pantry_drinks = 0;
+  tap.produce = { radish: 2 };
+  assert.equal(C.hasFoodStock(tap), true);
+  assert.equal(C.hasDrinkStock(tap), true);
+  tap.worker.hunger = 90;
+  C.tickClock(tap);
+  assert.equal(tap.goods.pantry_drinks, 0);
+  assert.ok(tap.produce.radish === undefined || tap.produce.radish < 2);
+
+  // Market pack: food and drinks come in packs of 5.
+  const shop = newGame();
+  shop.clock.day = 2;
+  shop.clock.hour = 10;
+  const bought = C.buyGood(shop, 'pantry_food');
+  assert.equal(bought.ok, true);
+  assert.equal(bought.stock, 25);
+});
+
+test('Garten: Mathe und Zeiten der Aufträge sind gesetzt', () => {
+  assert.equal(C.orderMinutes('build-flat'), 20);
+  assert.equal(C.orderMinutes('mow'), 20);
+  assert.equal(C.orderMinutes('plant'), 10);
+  assert.equal(C.orderMinutes('unbekannt'), 0);
+  const look = C.normalizeLook({ hair: 'red', skin: 'dark', shirt: 'green', hat: 'cap' });
+  assert.deepEqual(look, { hair: 'red', skin: 'dark', shirt: 'green', hat: 'cap' });
+  const fallback = C.normalizeLook({ hair: 'blue', skin: 'x', shirt: 'y', hat: 'z' });
+  assert.deepEqual(fallback, C.WORKER_DEFAULT_LOOK);
+});

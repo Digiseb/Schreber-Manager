@@ -116,6 +116,9 @@ Tohum stoğu: her hasat aynı üründen 2 tohum verir, ürün başına en fazla 
 
 İki özel bitki yalnızca ilanlarda bulunur: altın çilek (ekim hafta 15–24, yaklaşık 11 hafta, haftada 18 L, güneş, fide, 10 birim, birim başına 3 puan, ağır besleyici) ve acı biber (ekim hafta 17–25, yaklaşık 10 hafta, haftada 16 L, güneş, fide, 8 birim, birim başına 3 puan, ağır besleyici). Tohumları birim başına 1,20 € olup bitki pazarında satılmaz. Her bitkinin hasadı ve meyve önce hasat deposuna girer ve ilanlarda satılabilir: sebzeler puan ve birim başına 0,50 €, meyve birim başına 1,50 € getirir. Tohum fiyatının yarısını, sahip olunan bir alet durumuna göre yeni fiyatın %45'ini (yeni) veya %25'ini (kullanılmış) getirir. İlanlardan alınan yedek aletler kulübede durur ve bir yer kaplar. Hasat ve tohum kısmi miktarlarda satılabilir; tohum ayrıca tüm parti olarak. Miktarı girip „Sat“ düğmesine bas veya „Hepsini sat“ı seç. Her hafta ayrıca hasat, tohum veya aletler için 1–2 süreli istek gelir: yalnızca o hafta geçerlidir ve normal satıştan %50 fazla öder.
 
+
+Zaman ve bahçıvan: her bahçe işi artık bir görev. Ne yapılacağını sen söylersin; bahçeyi kiralamadan önce oluşturduğun bahçıvan kulübeden çıkar, yatağa yürür ve düğmede yazan süre boyunca çalışır (örneğin yatak kazmak 20 dk, çim biçmek 20 dk, dikmek 10 dk, hasat 20 dk). Görevler Bahçe görünümündeki „Bahçıvan ve görevler” altında listelenir; iptal edebilir veya taşıyabilirsin. Bahçıvanın enerjisi, açlığı ve susuzluğu vardır; kulübede dinlenir, stoktan yer (kendi hasadın veya satın alınan yiyecek) ve musluktan ya da satın alınan içeceklerden içer. Yiyecek veya içecek yoksa açlık ve susuzluk işi yavaşlatır; geceleri uyur.
+
 ## 5. Su, hava ve toprak
 
 Altı hava türü vardır: güneşli, bulutlu, yağmur, sıcak hava dalgası, fırtına ve kurak dönem. Hava, büyüme hızını ve su ihtiyacını değiştirir. Yağmur ve fırtınada su ihtiyacı düşüktür; sıcak hava dalgasında %65 daha yüksektir. Fırtınalar bitkilere zarar verebilir.

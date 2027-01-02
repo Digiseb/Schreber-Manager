@@ -6,7 +6,7 @@ Schreber-Manager ist eine eigenständige Kleingarten-Simulation für den Browser
 
 **Deutsch** · [English](#english)
 
-- Aktuelle Version: `1.1.0` (siehe [VERSION](VERSION))
+- Aktuelle Version: `1.2.0` (siehe [VERSION](VERSION))
 - Lizenz: GPL-3.0-only (siehe [LICENSE](LICENSE))
 - Anleitung: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md) · [Italiano](docs/manual.it.md) · [Polski](docs/manual.pl.md) · [Türkçe](docs/manual.tr.md) · [Русский](docs/manual.ru.md) · [日本語](docs/manual.ja.md) · [العربية](docs/manual.ar.md)
 - Spielekonzept: [Deutsch](docs/concept.de.md) (Grundlage der Roadmap, wird mit jedem Punkt aktualisiert)

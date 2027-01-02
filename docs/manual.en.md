@@ -38,6 +38,9 @@ Also choose the budget: “Saving” (hard, 350 € start, +40 € every 4 weeks
 
 In the first week of free play, a panel above the garden guides you with five small goals: build a bed, sow or plant a crop, water a bed by hand, let a day pass with “1 s = 1 day” and finish the first week. A tip names the next step. With “Skip guide” you hide the panel and play freely right away.
 
+
+Before you rent the plot you create your gardener: hair, skin, shirt and headwear. In the game the gardener comes out of the shed and works where you give an order (see section 4).
+
 ## 3. The garden plan: fields, sun and shade
 
 The plot is a grid of 24 columns and 16 rows. Every tile is 1 m² (24 × 16 tiles). Columns are named A to X and rows 1 to 16, so tile A1 is at the top left. A tile can be grass, a bed, a structure or part of the lodge.
@@ -130,6 +133,9 @@ Crop rotation matters. Each bed remembers the family of the last crop. Planting 
 Seed stock: Each harvest gives you 2 seeds of the same crop, up to 20 seeds per crop (30 with a seed rack). Every planting uses 1 seed from stock; without seed the game reports the missing stock and where to get seed. Planting costs no money. The seed stock stays for the next year. You can buy more seed for all crops in the Plant market; the garden cycle area in the Garden view lists your seeds with a note whether the crop is in season now; the statistics area shows harvests, seeds saved, used and bought, compost, mowings, leaf compost, beds from own material and water use.
 
 Two special crops are available only on the Classifieds: cape gooseberry (sow week 15–24, about 11 weeks, 18 L per week, sun, seedlings, 10 units, 3 points per unit, heavy feeder) and chili (sow week 17–25, about 10 weeks, 16 L per week, sun, seedlings, 8 units, 3 points per unit, heavy feeder). Their seed costs €1.20 per unit and is not sold in the Plant market. Every harvest of a crop and fruit first goes into the harvest storage and can be sold on the Classifieds: vegetables bring €0.50 per point and unit, fruit €1.50 per unit. Seed brings half the seed price; an owned tool brings 45 % (new) or 25 % (used) of the new price, depending on condition. Spare tools from the Classifieds sit in the lodge and use one slot there. Harvest and seed can be sold in partial amounts; seed can also be sold as a whole batch. Enter the amount and press “Sell”, or use “Sell all”. Each week also brings 1–2 limited requests for harvest, seed or tools: they are valid only that week and pay 50 % more than the normal sale.
+
+
+Time and gardener: every garden job is now an order. You say what to do; your gardener – created before you rent the plot – comes out of the shed, walks to the field and works for the time shown on the button (for example digging a bed 20 min, mowing the lawn 20 min, planting 10 min, harvesting 20 min). Orders are listed under “Gardener and orders” in the Garden view; you can cancel or move them. The gardener has energy, hunger and thirst, rests in the shed, eats from stock (own harvest or bought food) and drinks from the tap or bought drinks. Without food or drinks, hunger and thirst slow the work; at night the gardener sleeps.
 
 ## 5. Water, weather and soil
 

@@ -40,7 +40,7 @@
     bedMaterial: '',
     lastReport: null,
     shopOpen: null,
-    setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100 }
+    setup: { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100, look: { hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' } }
   };
 
   function byId(id) {
@@ -175,6 +175,18 @@
     if (!res.ok) {
       return;
     }
+    var orderTexts = [];
+    if (res.orders && res.orders.length) {
+      for (var oe = 0; oe < res.orders.length; oe += 1) {
+        var ev = res.orders[oe];
+        var evName = Render.orderTitle(state, ev.order);
+        if (ev.ok) {
+          orderTexts.push(t('status.orderDone', { name: evName }) + ' ' + successMessage(ev.result, ev.idx === null ? 0 : ev.idx));
+        } else {
+          orderTexts.push(t('status.orderFailed', { name: evName }) + ' ' + actionErrorText(ev.result));
+        }
+      }
+    }
     if (res.dayEnded) {
       clearUndo();
     }
@@ -183,6 +195,9 @@
       resetBuild();
       refreshGame();
       var reportText = Render.reportItems(res.report).join(' ');
+      if (orderTexts.length) {
+        reportText += ' ' + orderTexts.join(' ');
+      }
       if (res.report.firstWeek) {
         reportText += ' ' + t(res.report.firstWeek.completed ? 'firstWeek.allDone' : 'firstWeek.ended');
       }
@@ -211,8 +226,15 @@
         announce(loanEndedText);
       }
     } else {
-      Render.refreshGameGrid(byId('garden-grid'), state, ui);
-      Render.renderSunPanel(state);
+      if (orderTexts.length) {
+        resetBuild();
+        refreshGame();
+        commit(orderTexts.join(' '));
+        autosave();
+      } else {
+        Render.refreshGameGrid(byId('garden-grid'), state, ui);
+        Render.renderSunPanel(state);
+      }
       var gameViews = document.querySelector('.game-views');
       var active = document.activeElement;
       var shopOpen = Core.shopIsOpen(state);
@@ -525,7 +547,7 @@
   }
 
   function resetSetupForm() {
-    ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100 };
+    ui.setup = { lodgeKind: 'medium', rotated: false, x: 4, y: 2, supply: 'tap', budgetPreset: 'hobby', startBudget: 700, monthlyBudget: 100, look: { hair: 'brown', skin: 'medium', shirt: 'blue', hat: 'straw' } };
     ui.setupView = 0;
     var form = byId('setup-form');
     if (form) {
@@ -626,6 +648,15 @@
       budgetRadios[br].checked = budgetRadios[br].value === setup.budgetPreset;
     }
     updateSetupBudgetUI();
+    var look = Core.normalizeLook(setup.look);
+    var lookIds = [['setup-worker-hair', 'hair'], ['setup-worker-skin', 'skin'], ['setup-worker-shirt', 'shirt'], ['setup-worker-hat', 'hat']];
+    for (var li = 0; li < lookIds.length; li += 1) {
+      var lookSelect = byId(lookIds[li][0]);
+      if (lookSelect) {
+        lookSelect.value = look[lookIds[li][1]];
+      }
+    }
+    Render.renderWorkerPreview(byId('worker-preview'), look);
     var lodgeSelect = byId('setup-lodge-kind');
     if (lodgeSelect) {
       lodgeSelect.value = setup.lodgeKind;
@@ -700,7 +731,8 @@
       rotated: setup.rotated,
       budgetPreset: setup.budgetPreset,
       startBudget: Number(setup.startBudget),
-      monthlyBudget: Number(setup.monthlyBudget)
+      monthlyBudget: Number(setup.monthlyBudget),
+      look: setup.look
     });
     startGameState(next, t('status.newGame', { week: Core.START_WEEK }), true);
   }
@@ -1113,68 +1145,22 @@
     }
     var idx = ui.selected;
     var undoDraft = captureUndo();
-    var res = null;
-    if (action === 'build-flat') {
-      res = Core.buildBed(state, idx, false, ui.bedMaterial || null);
-    } else if (action === 'build-raised') {
-      res = Core.buildBed(state, idx, true, ui.bedMaterial || null);
-    } else if (action === 'sow-meadow') {
-      res = Core.sowCover(state, idx, 'meadow');
-    } else if (action === 'sow-lawn') {
-      res = Core.sowCover(state, idx, 'lawn');
-    } else if (action === 'mow') {
-      res = Core.mowLawn(state, idx);
-    } else if (action === 'clear-cover') {
-      res = Core.clearCover(state, idx);
-    } else if (action === 'mulch') {
-      res = Core.mulchBed(state, idx);
-    } else if (action === 'prune') {
-      res = Core.pruneTree(state, idx);
-    } else if (action === 'build-structure') {
-      res = Core.buildStructure(state, idx, ui.buildStructure);
-    } else if (action === 'extend-greenhouse') {
-      res = Core.extendGreenhouse(state, idx);
-    } else if (action === 'cover-net') {
-      res = Core.applyBedCover(state, idx, 'net');
-    } else if (action === 'cover-tarp') {
-      res = Core.applyBedCover(state, idx, 'tarp');
-    } else if (action === 'remove-cover') {
-      res = Core.removeBedCover(state, idx);
-    } else if (action === 'whitewash') {
-      res = Core.whitewashTree(state, idx);
-    } else if (action === 'lay-path') {
-      res = Core.buildPath(state, idx, ui.buildPath);
-    } else if (action === 'lay-irrigation') {
-      res = Core.buildIrrigation(state, idx, ui.buildIrrigation);
-    } else if (action === 'water') {
-      res = Core.waterBedByHand(state, idx);
-    } else if (action === 'plant') {
-      res = Core.plantCrop(state, idx, ui.buildCrop, ui.buildMethod);
-    } else if (action === 'sow-green') {
-      res = Core.sowGreenManure(state, idx);
-    } else if (action === 'harvest') {
-      res = Core.harvest(state, idx);
-    } else if (action === 'dig-in') {
-      res = Core.harvest(state, idx);
-    } else if (action === 'harvest-tree') {
-      res = Core.harvest(state, idx);
-    } else if (action === 'compost') {
-      res = Core.applyCompost(state, idx);
-    } else if (action === 'trim') {
-      res = Core.trimHedge(state, idx);
-    } else if (action === 'remove') {
-      res = Core.clearCell(state, idx);
-    }
-    if (!res) {
-      return;
-    }
+    var res = Core.orderAction(state, idx, action, {
+      material: ui.bedMaterial || '',
+      structure: ui.buildStructure || '',
+      crop: ui.buildCrop || '',
+      method: ui.buildMethod || '',
+      path: ui.buildPath || '',
+      irrigation: ui.buildIrrigation || ''
+    });
     if (!res.ok) {
       var errorText = actionErrorText(res);
       setStatus(errorText);
       announce(errorText);
       return;
     }
-    var msg = successMessage(res, idx);
+    var ordered = state.orders[state.orders.length - 1];
+    var msg = t('status.ordered', { name: Render.orderTitle(state, ordered), time: Render.formatDuration(res.minutes * 60) });
     armUndo(undoDraft);
     resetBuild();
     refreshGame();
@@ -1238,26 +1224,15 @@
       return;
     }
     var undoDraft = captureUndo();
-    var res = null;
-    if (action === 'chip-wood') {
-      res = Core.chipWood(state);
-    } else if (action === 'compost-leaves') {
-      res = Core.compostLeaves(state);
-    } else if (action === 'collect-snails') {
-      res = Core.collectSnails(state);
-    } else if (action === 'slug-pellets') {
-      res = Core.spreadSlugPellets(state);
-    }
-    if (!res) {
-      return;
-    }
+    var res = Core.orderAction(state, null, action, {});
     if (!res.ok) {
       var errorText = actionErrorText(res);
       setStatus(errorText);
       announce(errorText);
       return;
     }
-    var msg = successMessage(res, ui.selected === null ? 0 : ui.selected);
+    var ordered = state.orders[state.orders.length - 1];
+    var msg = t('status.ordered', { name: Render.orderTitle(state, ordered), time: Render.formatDuration(res.minutes * 60) });
     armUndo(undoDraft);
     refreshGame();
     commit(msg);
@@ -1696,6 +1671,22 @@
         ui.setup.lodgeKind = Core.LODGES[target.value] ? target.value : 'medium';
         hideSetupError();
         renderSetup();
+      } else if (target.id === 'setup-worker-hair') {
+        ui.setup.look.hair = target.value;
+        ui.setup.look = Core.normalizeLook(ui.setup.look);
+        Render.renderWorkerPreview(byId('worker-preview'), ui.setup.look);
+      } else if (target.id === 'setup-worker-skin') {
+        ui.setup.look.skin = target.value;
+        ui.setup.look = Core.normalizeLook(ui.setup.look);
+        Render.renderWorkerPreview(byId('worker-preview'), ui.setup.look);
+      } else if (target.id === 'setup-worker-shirt') {
+        ui.setup.look.shirt = target.value;
+        ui.setup.look = Core.normalizeLook(ui.setup.look);
+        Render.renderWorkerPreview(byId('worker-preview'), ui.setup.look);
+      } else if (target.id === 'setup-worker-hat') {
+        ui.setup.look.hat = target.value;
+        ui.setup.look = Core.normalizeLook(ui.setup.look);
+        Render.renderWorkerPreview(byId('worker-preview'), ui.setup.look);
       }
     });
     setupForm.addEventListener('input', function (event) {
@@ -1953,6 +1944,30 @@
         armUndo(classifiedUndo);
         refreshGame();
         commit(classifiedMsg);
+        return;
+      }
+      var orderBtn = event.target.closest ? event.target.closest('button[data-order-cancel], button[data-order-up], button[data-order-down]') : null;
+      if (orderBtn && !orderBtn.disabled && state) {
+        var orderRes;
+        if (orderBtn.dataset.orderCancel) {
+          orderRes = Core.cancelOrder(state, Number(orderBtn.dataset.orderCancel));
+        } else if (orderBtn.dataset.orderUp) {
+          orderRes = Core.moveOrder(state, Number(orderBtn.dataset.orderUp), -1);
+        } else {
+          orderRes = Core.moveOrder(state, Number(orderBtn.dataset.orderDown), 1);
+        }
+        if (!orderRes.ok) {
+          var orderErr = actionErrorText(orderRes);
+          setStatus(orderErr);
+          announce(orderErr);
+          return;
+        }
+        refreshGame();
+        if (orderRes.kind === 'orderCancelled') {
+          commit(t('status.orderCancelled', { name: Render.orderTitle(state, { action: orderRes.action, options: orderRes.options }) }));
+        } else {
+          autosave();
+        }
         return;
       }
       var cycleBtn = event.target.closest ? event.target.closest('button[data-cycle-action]') : null;

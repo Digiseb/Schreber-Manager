@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#23804b">
   <meta name="description" content="Schreber-Manager by Digiseb – allotment garden simulation">
-  <meta name="app-version" content="1.1.0">
+  <meta name="app-version" content="1.2.0">
   <title>Schreber-Manager by Digiseb</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -204,6 +204,38 @@
             <button type="button" class="btn btn-secondary" id="btn-rotate-lodge" data-i18n="setup.rotate"></button>
           </fieldset>
 
+          <fieldset class="field-group setup-worker">
+            <legend data-i18n="worker.legend"></legend>
+            <p class="hint" data-i18n="worker.hint"></p>
+            <div class="worker-preview" id="worker-preview" aria-hidden="true"></div>
+            <label class="field-label" for="setup-worker-hair" data-i18n="worker.hair"></label>
+            <select id="setup-worker-hair" name="workerHair" class="input" autocomplete="off">
+              <option value="brown" data-i18n="worker.hair.brown"></option>
+              <option value="blond" data-i18n="worker.hair.blond"></option>
+              <option value="black" data-i18n="worker.hair.black"></option>
+              <option value="red" data-i18n="worker.hair.red"></option>
+            </select>
+            <label class="field-label" for="setup-worker-skin" data-i18n="worker.skin"></label>
+            <select id="setup-worker-skin" name="workerSkin" class="input" autocomplete="off">
+              <option value="light" data-i18n="worker.skin.light"></option>
+              <option value="medium" selected data-i18n="worker.skin.medium"></option>
+              <option value="dark" data-i18n="worker.skin.dark"></option>
+            </select>
+            <label class="field-label" for="setup-worker-shirt" data-i18n="worker.shirt"></label>
+            <select id="setup-worker-shirt" name="workerShirt" class="input" autocomplete="off">
+              <option value="blue" data-i18n="worker.shirt.blue"></option>
+              <option value="green" data-i18n="worker.shirt.green"></option>
+              <option value="red" data-i18n="worker.shirt.red"></option>
+              <option value="yellow" data-i18n="worker.shirt.yellow"></option>
+            </select>
+            <label class="field-label" for="setup-worker-hat" data-i18n="worker.hat"></label>
+            <select id="setup-worker-hat" name="workerHat" class="input" autocomplete="off">
+              <option value="none" data-i18n="worker.hat.none"></option>
+              <option value="straw" selected data-i18n="worker.hat.straw"></option>
+              <option value="cap" data-i18n="worker.hat.cap"></option>
+            </select>
+          </fieldset>
+
         </div>
 
         <fieldset class="field-group setup-place">
@@ -352,6 +384,9 @@
                     <span class="plot-haze"></span>
                   </div>
                   <div id="garden-grid" class="garden-grid" role="group" data-i18n-aria="garden.aria"></div>
+                  <div id="worker-layer" class="worker-layer" aria-hidden="true">
+                    <div id="worker" class="worker" data-phase="idle" hidden></div>
+                  </div>
                 </div>
                 <p id="garden-summary" class="garden-summary"></p>
                 <p id="garden-light" class="garden-summary garden-light"></p>
@@ -382,6 +417,13 @@
                 <p class="hint planting-hint" data-i18n="calendar.greenhouseHint"></p>
               </aside>
             </div>
+
+            <section class="worker-panel" id="worker-panel" aria-labelledby="worker-panel-title">
+              <h3 id="worker-panel-title" class="build-title" data-i18n="worker.panelTitle"></h3>
+              <div id="worker-status" class="worker-status"></div>
+              <h4 class="worker-orders-title" data-i18n="worker.ordersTitle"></h4>
+              <div id="orders-list" class="orders-list"></div>
+            </section>
 
             <div class="garden-extras">
               <section class="cycle garden-card" id="cycle-panel" aria-labelledby="cycle-title">

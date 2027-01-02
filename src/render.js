@@ -747,6 +747,7 @@
       }
       badge.textContent = ready || treeReady ? '✓' : '';
     }
+    renderWorker(state, container);
   }
 
   function refreshSetupGrid(container, preview, view) {
@@ -1484,6 +1485,12 @@
     }
     btn.appendChild(ico);
     btn.appendChild(el('span', 'option-label', label));
+    var orderMins = Core.orderMinutes(action);
+    if (orderMins > 0) {
+      var dur = el('span', 'option-duration', formatDuration(orderMins * 60));
+      dur.setAttribute('aria-hidden', 'true');
+      btn.appendChild(dur);
+    }
     if (o.hint) {
       btn.classList.add('is-disabled');
       btn.setAttribute('aria-disabled', 'true');
@@ -3291,12 +3298,226 @@
         hint.textContent = t('sun.pausedHint', { time: timeText });
       }
     }
+    renderWorkerPanel(state);
+  }
+
+  /* ---------- Gardener, needs and orders ---------- */
+
+  function orderTitle(state, order) {
+    var o = order.options || {};
+    switch (order.action) {
+      case 'build-flat': return t('task.buildFlat');
+      case 'build-raised': return t('task.buildRaised');
+      case 'sow-meadow': return t('task.sowMeadow');
+      case 'sow-lawn': return t('task.sowLawn');
+      case 'mow': return t('task.mow');
+      case 'clear-cover': return t('task.clearCover');
+      case 'mulch': return t('task.mulch');
+      case 'prune': return t('task.prune');
+      case 'build-structure': return t('task.buildStructure', { name: t('structure.' + o.structure) });
+      case 'extend-greenhouse': return t('task.extendGreenhouse');
+      case 'cover-net': return t('task.coverNet');
+      case 'cover-tarp': return t('task.coverTarp');
+      case 'remove-cover': return t('task.removeCover');
+      case 'whitewash': return t('task.whitewash');
+      case 'lay-path': return t('task.layPath', { name: t('path.' + o.path) });
+      case 'lay-irrigation': return t('task.layIrrigation', { name: t('irrigation.' + o.irrigation) });
+      case 'water': return t('task.water');
+      case 'plant': return t('task.plant', { name: t('crop.' + o.crop) });
+      case 'sow-green': return t('task.sowGreen');
+      case 'harvest': return t('task.harvest');
+      case 'dig-in': return t('task.digIn');
+      case 'harvest-tree': return t('task.harvestTree');
+      case 'compost': return t('task.compost');
+      case 'trim': return t('task.trim');
+      case 'remove': return t('task.remove');
+      case 'chip-wood': return t('task.chipWood');
+      case 'compost-leaves': return t('task.compostLeaves');
+      case 'collect-snails': return t('task.collectSnails');
+      case 'slug-pellets': return t('task.slugPellets');
+    }
+    return t('error.unknown');
+  }
+
+  function formatDuration(seconds) {
+    var mins = Math.max(1, Math.ceil((seconds || 0) / 60));
+    var h = Math.floor(mins / 60);
+    var m = mins % 60;
+    if (h > 0) {
+      return t('time.hours', { count: I18n.formatNumber(h) }) + (m > 0 ? ' ' + t('time.minutes', { count: I18n.formatNumber(m) }) : '');
+    }
+    return t('time.minutes', { count: I18n.formatNumber(m) });
+  }
+
+  function buildWorkerFigure(look) {
+    var colors = Core.WORKER_LOOKS;
+    var l = Core.normalizeLook(look);
+    var fig = el('div', 'worker-figure');
+    fig.appendChild(el('span', 'worker-legs'));
+    var body = el('span', 'worker-body');
+    body.style.background = colors.shirt[l.shirt];
+    fig.appendChild(body);
+    var head = el('span', 'worker-head');
+    head.style.background = colors.skin[l.skin];
+    fig.appendChild(head);
+    var hair = el('span', 'worker-hair');
+    hair.style.background = colors.hair[l.hair];
+    fig.appendChild(hair);
+    if (l.hat !== 'none') {
+      fig.appendChild(el('span', 'worker-hat worker-hat-' + l.hat));
+    }
+    return fig;
+  }
+
+  function renderWorkerPreview(container, look) {
+    if (!container) {
+      return;
+    }
+    clear(container);
+    container.appendChild(buildWorkerFigure(look));
+  }
+
+  // Draw the gardener on the plot while walking or working. Inside the shed
+  // the figure is not shown.
+  function renderWorker(state) {
+    var workerEl = document.getElementById('worker');
+    if (!workerEl || !state || !state.worker) {
+      return;
+    }
+    var pos = Core.workerPosition(state);
+    var outdoors = pos.phase === 'walk' || pos.phase === 'work';
+    workerEl.hidden = !outdoors;
+    if (!outdoors) {
+      return;
+    }
+    if (!workerEl.firstChild) {
+      workerEl.appendChild(buildWorkerFigure(state.worker.look));
+    }
+    workerEl.style.left = ((pos.col / Core.COLS) * 100) + '%';
+    workerEl.style.top = ((pos.row / Core.ROWS) * 100) + '%';
+    workerEl.dataset.phase = pos.phase;
+    if (pos.moving) {
+      workerEl.dataset.moving = 'true';
+    } else {
+      delete workerEl.dataset.moving;
+    }
+  }
+
+  function renderWorkerPanel(state) {
+    var box = document.getElementById('worker-status');
+    var listBox = document.getElementById('orders-list');
+    if (!box || !listBox || !state || !state.worker) {
+      return;
+    }
+    var worker = state.worker;
+    var orders = Array.isArray(state.orders) ? state.orders : [];
+    clear(box);
+    clear(listBox);
+    var figBox = el('div', 'worker-status-figure');
+    figBox.appendChild(buildWorkerFigure(worker.look));
+    box.appendChild(figBox);
+    var info = el('div', 'worker-status-info');
+    var active = orders.length ? orders[0] : null;
+    var phase = worker.phase;
+    var statusText;
+    if (active && (phase === 'walk' || phase === 'work')) {
+      statusText = t(phase === 'walk' ? 'worker.phase.walk' : 'worker.phase.work', { name: orderTitle(state, active), time: formatDuration(worker.phaseLeft) });
+    } else if (phase === 'rest') {
+      statusText = t('worker.phase.rest');
+    } else if (phase === 'sleep') {
+      statusText = t('worker.phase.sleep');
+    } else if (phase === 'eat') {
+      statusText = t('worker.phase.eat');
+    } else if (phase === 'drink') {
+      statusText = t('worker.phase.drink');
+    } else {
+      statusText = t('worker.phase.idle');
+    }
+    info.appendChild(el('p', 'worker-phase', statusText));
+    var needs = [
+      { key: 'worker.energy', value: worker.energy, badHigh: false },
+      { key: 'worker.hunger', value: worker.hunger, badHigh: true },
+      { key: 'worker.thirst', value: worker.thirst, badHigh: true }
+    ];
+    for (var i = 0; i < needs.length; i += 1) {
+      var n = needs[i];
+      var row = el('div', 'need-row');
+      row.appendChild(el('span', 'need-label', t(n.key)));
+      var bar = el('span', 'need-bar');
+      var fill = el('span', 'need-fill');
+      var pct = Math.max(0, Math.min(100, Math.round(n.value)));
+      fill.style.width = pct + '%';
+      if ((n.badHigh && pct >= 85) || (!n.badHigh && pct <= 20)) {
+        fill.classList.add('is-warn');
+      }
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      row.appendChild(el('span', 'need-value', I18n.formatNumber(pct)));
+      info.appendChild(row);
+    }
+    info.appendChild(el('p', 'hint worker-stock', t('worker.foodStock', { count: I18n.formatNumber(Core.goodCount(state, 'pantry_food')) }) + ' · ' + t('worker.drinkStock', { count: I18n.formatNumber(Core.goodCount(state, 'pantry_drinks')) })));
+    if (state.supply === 'tap') {
+      info.appendChild(el('p', 'hint worker-stock', t('worker.tapNote')));
+    }
+    if (!Core.hasFoodStock(state)) {
+      info.appendChild(el('p', 'hint worker-warn', t('worker.noFood')));
+    }
+    if (!Core.hasDrinkStock(state)) {
+      info.appendChild(el('p', 'hint worker-warn', t('worker.noDrinks')));
+    }
+    if (phase === 'work' && ((worker.hunger >= 85 && !Core.hasFoodStock(state)) || (worker.thirst >= 85 && !Core.hasDrinkStock(state)))) {
+      info.appendChild(el('p', 'hint worker-warn', t('worker.slowed')));
+    }
+    box.appendChild(info);
+    if (orders.length === 0) {
+      listBox.appendChild(el('p', 'hint', t('worker.noOrders')));
+      return;
+    }
+    for (var oi = 0; oi < orders.length; oi += 1) {
+      var ord = orders[oi];
+      var orow = el('div', 'order-row' + (oi === 0 ? ' is-active' : ''));
+      orow.dataset.orderId = String(ord.id);
+      var omain = el('div', 'order-main');
+      omain.appendChild(el('span', 'order-title', orderTitle(state, ord)));
+      var ometa = formatDuration(ord.minutes * 60);
+      if (oi === 0 && (phase === 'walk' || phase === 'work')) {
+        ometa = formatDuration(worker.phaseLeft);
+      }
+      omain.appendChild(el('span', 'order-meta', ometa));
+      orow.appendChild(omain);
+      var oact = el('div', 'order-actions');
+      var up = el('button', 'btn btn-chip btn-small', '↑');
+      up.type = 'button';
+      up.dataset.orderUp = String(ord.id);
+      up.disabled = oi === 0;
+      up.setAttribute('aria-label', t('worker.up'));
+      up.title = t('worker.up');
+      oact.appendChild(up);
+      var down = el('button', 'btn btn-chip btn-small', '↓');
+      down.type = 'button';
+      down.dataset.orderDown = String(ord.id);
+      down.disabled = oi === orders.length - 1;
+      down.setAttribute('aria-label', t('worker.down'));
+      down.title = t('worker.down');
+      oact.appendChild(down);
+      var cancel = el('button', 'btn btn-chip btn-small', t('worker.cancel'));
+      cancel.type = 'button';
+      cancel.dataset.orderCancel = String(ord.id);
+      oact.appendChild(cancel);
+      orow.appendChild(oact);
+      listBox.appendChild(orow);
+    }
   }
 
   var api = {
     el: el,
     clear: clear,
     renderSunPanel: renderSunPanel,
+    renderWorker: renderWorker,
+    renderWorkerPanel: renderWorkerPanel,
+    renderWorkerPreview: renderWorkerPreview,
+    orderTitle: orderTitle,
+    formatDuration: formatDuration,
     describeField: describeField,
     buildGardenGrid: buildGardenGrid,
     refreshGameGrid: refreshGameGrid,
